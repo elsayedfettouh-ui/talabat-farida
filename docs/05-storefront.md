@@ -1,5 +1,5 @@
 # القسم 05: واجهة المتجر في Laravel
-> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-04
+> الحالة: منجز — آخر تحديث: 2026-12-04
 
 ## الهدف
 ننقل الصفحات المعتمدة في النموذج المؤقت (`preview/`) إلى Laravel بـ Blade و Livewire، ببيانات وهمية بنفس شكل بيانات المحاسبي، في طبقة منفصلة تنبدل لاحقاً بجداول المتجر (القسم 03) بدون ما نلمس الصفحات.
@@ -13,7 +13,7 @@
 
 | الملف | الدور |
 |---|---|
-| `app/Catalog/Catalog.php` | الواجهة: `categories()`، `products(Filters $f)`، `find(string $sku)`، `search(string $q)` |
+| `app/Catalog/Catalog.php` | الواجهة: `categories()`، `category(string $slug)`، `products(?Filters $f)`، `find(string $sku)`، `search(string $q, ?Filters $f)` |
 | `app/Catalog/MockCatalog.php` | التنفيذ الوهمي، يقرأ من `resources/mock/catalog.php` |
 | `app/Providers/AppServiceProvider.php` | يربط `Catalog` بـ `MockCatalog`. في القسم 04 يتبدل هذا السطر بس |
 | `resources/mock/catalog.php` | الـ 12 منتج والـ 5 تصنيفات من النموذج |
@@ -157,7 +157,7 @@ flowchart TD
 - ما فيه تمرير أفقي على 375 بكسل في أي صفحة.
 
 ### 10. المكونات
-- **Blade:** `x-header`، `x-footer`، `x-logo`، `x-button`، `x-product-card`، `x-product-grid`، `x-price`، `x-art`، `x-breadcrumb`، `x-input`، `x-empty`، `x-status-badge`.
+- **Blade:** `x-header`، `x-footer`، `x-logo`، `x-button`، `x-product-card`، `x-product-grid`، `x-price`، `x-art`، `x-breadcrumb`، `x-empty`، `x-status-badge`، `x-mini-line` (سطر منتج في الملخصات)، `x-tbd` (قيمة ناقصة مظللة). الحقول مكتوبة مباشرة في كل نموذج بدل `x-input`، لأن كل نموذج له خصائص مختلفة (اتجاه الكتابة، نوع لوحة المفاتيح، الإكمال التلقائي).
 - **Livewire:** `CartCounter`، `AddToCart`، `CatalogListing` (الفلترة والترتيب)، `CartPage`، `Checkout`، `Login`، `TrackOrder`.
 - النصوص كلها في `lang/ar/store.php`، جاهزة للإنجليزي لاحقاً.
 
@@ -170,6 +170,7 @@ flowchart TD
 - [D-025](decisions.md): صفحة الخصوصية.
 - [D-026](decisions.md): ترتيب البناء.
 - [D-028](decisions.md): تفاصيل سلوك السلة.
+- [D-029](decisions.md): النموذج المؤقت يبقى مرجع.
 
 ## المهام
 كل صفحة تتعرض للمراجعة قبل اللي بعدها ([D-026](decisions.md))، ولكل وحدة commit.
@@ -184,7 +185,7 @@ flowchart TD
 - [x] التتبع.
 - [x] الصفحات الثابتة الخمس. النص في `resources/views/pages/info/`، والقيم الناقصة بمكوّن `x-tbd` المظلل لين ينحل [Q-19](open-questions.md). نص الخصوصية مسودة جديدة ما كانت في النموذج، وتحتاج مراجعة نظامية قبل الإطلاق.
 - [x] الـ sitemap و robots.txt. `app/Http/Controllers/SeoController.php`. الـ sitemap فيه 24 رابط (الرئيسية، كل المنتجات، 5 تصنيفات، 12 منتج منها غير المتوفر، 5 صفحات ثابتة). انحذف `public/robots.txt` الافتراضي من Laravel عشان الرابط يجي من الكود بعنوان الموقع الكامل.
-- [ ] نقل `preview/` لمرجع بعد ما تخلص كل الصفحات (يتقرر وقتها: يبقى أو ينحذف).
+- [x] `preview/` يبقى مكانه مرجع للتصميم ([D-029](decisions.md)).
 
 ## معيار الإنجاز
 - كل صفحة تطابق شكل النموذج المعتمد على الجوال (375) والكمبيوتر (1280).
@@ -198,6 +199,7 @@ flowchart TD
 - [Q-01](open-questions.md): الشعار. حالياً العلامة المؤقتة.
 - [Q-09](open-questions.md): العملة (مؤجلة).
 - [Q-19](open-questions.md): محتوى الصفحات الثابتة.
+- [Q-21](open-questions.md): اعتماد ملف نظام التصميم.
 
 ## اقتراحات (غير معتمدة)
 - بيانات منظمة (schema.org Product) في صفحة المنتج، تساعد ظهور السعر والتوفر في نتائج البحث.
