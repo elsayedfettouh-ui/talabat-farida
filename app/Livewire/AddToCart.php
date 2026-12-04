@@ -32,6 +32,7 @@ class AddToCart extends Component
 
         $want = $cart->quantity($product->sku) + max(1, $qty);
         $cart->set($product->sku, min($want, $product->qty));
+        $cart->seen($product->sku, $product->price);
 
         $this->dispatch('cart-updated');
         $this->dispatch('toast', message: $want > $product->qty

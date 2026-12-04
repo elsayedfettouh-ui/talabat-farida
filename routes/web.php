@@ -10,4 +10,5 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/products', [ListingController::class, 'all'])->name('products');
 Route::get('/products/{sku}', ProductController::class)->name('product');
 Route::get('/search', SearchController::class)->name('search');
+Route::view('/cart', 'pages.cart')->name('cart');
 Route::get('/c/{slug}', [ListingController::class, 'category'])->name('category');
