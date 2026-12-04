@@ -236,3 +236,6 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
   .serv li { padding: var(--s4) var(--s2); flex-direction: column; align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Livewire: dim results while a filter request is in flight. */
+.loading { opacity: .6; transition: opacity .15s; }

@@ -6,3 +6,8 @@ menu?.addEventListener('click', () => {
     const open = cats.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
 });
+
+// Listing filters start open on desktop and folded on mobile.
+document.querySelectorAll('details.fd').forEach((details) => {
+    details.open = window.innerWidth > 760;
+});
