@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CheckoutDoneController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InfoController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
@@ -22,4 +23,7 @@ Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
 Route::get('/account', [AccountController::class, 'index'])->name('account');
 Route::get('/account/orders/{no}', [AccountController::class, 'order'])->where('no', '[0-9]{1,12}')->name('account.order');
 Route::get('/track/{no?}', TrackController::class)->where('no', '[0-9]{1,12}')->name('track');
+foreach (InfoController::PAGES as $page) {
+    Route::get('/'.$page, InfoController::class)->defaults('page', $page)->name('info.'.$page);
+}
 Route::get('/c/{slug}', [ListingController::class, 'category'])->name('category');
