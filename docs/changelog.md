@@ -29,4 +29,6 @@
 - حفظ برومتات الأقسام في `docs/prompts/`، وإضافة `.gitignore`، وأول commit ورفعه على GitHub.
 - اختيار MySQL وتسجيل D-019: `docs/decisions.md`.
 - مسودة الهيكل والمعمارية: `docs/01-architecture.md`، وتسجيل Q-20، وتحديث `docs/00-index.md`.
+- اعتماد الهيكل D-020، واختيار DBngin D-021، وإغلاق Q-20.
+- إنشاء مشروع Laravel 13 مع Livewire 4 و Tailwind 4 في جذر المستودع، وصفحة رئيسية فاضية عربي RTL بخطوط وألوان نظام التصميم، و `.env.example` حسب [01-architecture.md](01-architecture.md)، وربط الموقع في Herd على `talabat-farida.test`. ملفات Laravel الافتراضية `CLAUDE.md` و `AGENTS.md` و `README.md` ما انضافت عشان ما تتعارض مع قواعد المشروع.
 - إنشاء `docs/00-index.md` و `docs/decisions.md` و `docs/changelog.md` و `docs/open-questions.md`.

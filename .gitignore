@@ -3,13 +3,33 @@
 .env.*
 !.env.example
 .claude/settings.local.json
+/auth.json
+/storage/*.key
 
-# Dependencies (Laravel and Node)
+# Dependencies and build output
 /vendor/
-node_modules/
+/node_modules/
+/public/build
+/public/hot
+/public/storage
+/public/fonts-manifest.dev.json
+
+# Logs, caches and tool files
+*.log
+.phpunit.result.cache
+/.phpunit.cache
+/storage/pail
+.phpactor.json
+_ide_helper.php
+Homestead.json
+Homestead.yaml
 
 # OS and editor files
 .DS_Store
 Thumbs.db
-.idea/
-.vscode/
+/.idea
+/.vscode
+/.zed
+/.nova
+/.cursor/
+/.codex
