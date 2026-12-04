@@ -38,7 +38,7 @@
 - حقول `external_id` و `synced_at`، وجدول `sync_logs`.
 - حماية حقول المحاسبي في الموديل من التعديل.
 
-### 3. قائمة الجداول المقترحة (مسودة، تنتظر اعتمادك)
+### 3. قائمة الجداول (معتمدة، [D-075](decisions.md))
 18 جدول جديد في أربع مجموعات. الحقول بالتفصيل والـ ERD تجي بعد اعتماد القائمة.
 
 **أ. الحسابات (7)**
@@ -77,7 +77,7 @@
 
 **جداول Laravel الموجودة:** `sessions` و `cache` و `cache_locks` و `jobs` و `job_batches` و `failed_jobs` و `password_reset_tokens` تبقى.
 
-**أربع نقاط في التصميم تحتاج اعتمادك مع القائمة:**
+**أربع نقاط في التصميم (معتمدة مع القائمة):**
 1. **المنتج بدون متغيرات له متغير واحد تلقائي.** فيه الـ SKU والسعر والكمية. كذا السلة والطلبات تتعامل مع المتغيرات بس، بطريقة وحدة للنوعين، والتاجر ما يشوف هذا المتغير.
 2. **التعديل اللي ينتظر الموافقة ينحفظ في `product_revisions`.** النسخة المعتمدة في `products` تبقى معروضة وتنباع. لما توافق، التعديل ينسخ على المنتج. المنتج الجديد ما يحتاج هذا الجدول، لأنه ينتظر بحالته في `products`.
 3. **جدول `users` الافتراضي من Laravel ينحذف.** الحسابات في الجداول الثلاثة ([D-038](decisions.md))، وجدول `users` فاضي.
@@ -85,19 +85,282 @@
    - تحويل فلوس التاجر ([D-035](decisions.md)): مكانه القسم 07.
    - مراحل الدفع والشحنات: القسم 07.
 
-### 4. اللي يجي بعد اعتماد القائمة
-- مخطط ERD بـ Mermaid.
-- لكل جدول: الحقول، والنوع، وهل يقبل null، والقيمة الافتراضية، والفهارس، والعلاقات.
-- دقة المبالغ والعملة.
-- الـ timestamps وسياسة الحذف.
+### 4. تفاصيل الجداول (مسودة، تنتظر اعتمادك)
+
+#### قواعد عامة لكل الجداول
+- **المفتاح:** `id` رقم `bigint unsigned` يزيد تلقائي، إلا `settings` مفتاحه `key`.
+- **الوقت:** `created_at` و `updated_at` في كل جدول.
+- **الحذف:** `deleted_at` (soft delete) في `merchants` و `merchant_users` و `customers` و `categories` و `products` و `product_variants` ([D-065](decisions.md)). موظفين التاجر ومتغيرات المنتج داخلين تحت "التجار" و"المنتجات" عشان الطلبات القديمة تبقى مربوطة فيهم. الطلبات ما تنحذف أبداً.
+- **المبالغ:** `decimal(12,P)`، وما فيه float. `P` رقمين أو ثلاثة حسب العملات في [Q-09](open-questions.md). النسب (الضريبة) `decimal(5,2)`، مثل `15.00`.
+- **الحالات:** عمود نص `varchar(20)` بقيم ثابتة في الكود (PHP enum)، مو `ENUM` في MySQL، عشان إضافة حالة ما تحتاج تعديل جدول.
+- **الملفات:** ملفات التاجر في قرص خاص (`storage/app/private`) ما ينفتح من المتصفح مباشرة. صور المنتجات والشعار في قرص `public`.
+- **العلاقات:** كل `_id` عليه foreign key. حذف الأب الفعلي يحذف الأبناء (cascade) في الجداول التابعة بس: ملفات التاجر، العناوين، الخيارات، القيم، الصور، التعديلات. الطلبات تمنع حذف التاجر والمنتج (restrict).
+
+#### أ. الحسابات
+
+**1. `admins`** (guard `admin`)
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `name` | varchar(100) | لا | | |
+| `email` | varchar(191) | لا | | unique |
+| `password` | varchar(255) | لا | | مشفرة (hash) |
+| `two_factor_secret` | text | نعم | null | مفتاح Google Authenticator، مشفر ([D-045](decisions.md)) |
+| `two_factor_confirmed_at` | timestamp | نعم | null | وقت تفعيل الرمز الثاني |
+| `remember_token` | varchar(100) | نعم | null | |
+
+**2. `merchants`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `trade_name` | varchar(150) | لا | | الاسم التجاري |
+| `contact_name` | varchar(100) | لا | | اسم المسؤول |
+| `phone` | varchar(20) | لا | | index |
+| `email` | varchar(191) | لا | | index |
+| `cr_number` | varchar(30) | نعم | null | رقم السجل. null لسجل صاحب المتجر بس، ونموذج التسجيل يطلبه |
+| `iban` | varchar(34) | نعم | null | نفس الملاحظة |
+| `vat_number` | varchar(20) | نعم | null | الرقم الضريبي، إجباري في النموذج لو فعّل الضريبة |
+| `city` | varchar(100) | نعم | null | نفس ملاحظة رقم السجل |
+| `logo_path` | varchar(255) | نعم | null | |
+| `status` | varchar(20) | لا | `pending` | `pending` ينتظر، `approved` معتمد، `rejected` مرفوض، `suspended` موقوف. index |
+| `rejection_reason` | text | نعم | null | يشوفه التاجر ([D-056](decisions.md)) |
+| `approved_at` | timestamp | نعم | null | |
+| `tax_enabled` | boolean | لا | false | [D-061](decisions.md) |
+| `shipping_fee` | decimal(12,P) | لا | 0 | مبلغ ثابت لكل طلب فرعي ([D-071](decisions.md)) |
+| `is_owner` | boolean | لا | false | true لسجل "طلبات فريدة" بس: منتجاته بدون موافقة وبدون عمولة ([D-052](decisions.md)، [D-074](decisions.md)). سجل واحد بس، والكود يمنع الثاني |
+| `deleted_at` | timestamp | نعم | null | |
+
+**3. `merchant_documents`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `merchant_id` | FK → merchants | لا | | cascade |
+| `type` | varchar(20) | لا | | `cr` سجل، `id` هوية، `iban` آيبان، `vat` ضريبة، `extra` إضافي |
+| `path` | varchar(255) | لا | | في القرص الخاص |
+| `original_name` | varchar(255) | لا | | |
+| `size` | int unsigned | لا | | بالبايت، وأقصى 2 ميجا ([D-044](decisions.md)) |
+- unique على (`merchant_id`، `type`): ملف واحد من كل نوع، والرفع من جديد يستبدله.
+
+**4. `merchant_users`** (guard `merchant`)
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `merchant_id` | FK → merchants | لا | | index |
+| `name` | varchar(100) | لا | | |
+| `email` | varchar(191) | لا | | unique، للدخول بالإيميل وكلمة السر |
+| `phone` | varchar(20) | لا | | unique، للدخول بالجوال والرمز ([D-037](decisions.md)) |
+| `password` | varchar(255) | لا | | مشفرة |
+| `is_primary` | boolean | لا | false | حساب التاجر نفسه: يشوف كل شي ويضيف الموظفين |
+| `permissions` | json | نعم | null | صلاحيات الموظف: `products`، `orders`، `order_status`، `reports`، `store` ([D-053](decisions.md)). ما تنقرأ للحساب الرئيسي |
+| `remember_token` | varchar(100) | نعم | null | |
+| `deleted_at` | timestamp | نعم | null | |
+
+**5. `customers`** (guard `customer`)
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `phone` | varchar(20) | لا | | unique، بعد التوحيد (أرقام إنجليزية بدون مسافات) |
+| `name` | varchar(100) | نعم | null | ينحفظ من أول طلب |
+| `remember_token` | varchar(100) | نعم | null | |
+| `deleted_at` | timestamp | نعم | null | |
+
+**6. `customer_addresses`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `customer_id` | FK → customers | لا | | cascade |
+| `name` | varchar(100) | لا | | نفس حقول صفحة الدفع |
+| `phone` | varchar(20) | لا | | |
+| `city` | varchar(100) | لا | | |
+| `area` | varchar(100) | لا | | الحي |
+| `address` | varchar(255) | لا | | |
+
+**7. `phone_codes`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `phone` | varchar(20) | لا | | |
+| `guard` | varchar(20) | لا | | `customer` أو `merchant` |
+| `code_hash` | varchar(255) | لا | | الرمز مشفر، ما ينحفظ كنص |
+| `expires_at` | timestamp | لا | | |
+| `attempts` | tinyint unsigned | لا | 0 | |
+| `used_at` | timestamp | نعم | null | |
+- index على (`phone`، `guard`). مدة الرمز وعدد المحاولات تتحدد في القسم 12.
+
+#### ب. المنتجات
+
+**8. `categories`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `name` | varchar(100) | لا | | |
+| `slug` | varchar(100) | لا | | unique، رابط التصنيف `/c/{slug}` |
+| `art` | varchar(30) | نعم | null | اسم الرسمة الحالية في الواجهة |
+| `sort_order` | smallint unsigned | لا | 0 | |
+| `deleted_at` | timestamp | نعم | null | |
+
+**9. `products`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `merchant_id` | FK → merchants | لا | | restrict، index |
+| `category_id` | FK → categories | لا | | restrict، index |
+| `name` | varchar(200) | لا | | |
+| `description` | text | لا | | |
+| `weight` | decimal(8,3) | نعم | null | بالكيلو |
+| `has_variants` | boolean | لا | false | false = المنتج له متغير تلقائي واحد ما يشوفه التاجر ([D-075](decisions.md)) |
+| `status` | varchar(20) | لا | `pending` | `pending` ينتظر، `approved` معتمد، `rejected` مرفوض. index |
+| `rejection_reason` | text | نعم | null | |
+| `approved_at` | timestamp | نعم | null | |
+| `commission_type` | varchar(10) | نعم | null | `percent` نسبة أو `fixed` مبلغ على القطعة ([D-060](decisions.md)). null لمنتجات صاحب المتجر |
+| `commission_value` | decimal(12,P) | نعم | null | النسبة (مثل `10.00`) أو المبلغ |
+| `deleted_at` | timestamp | نعم | null | |
+- المشتري يشوف المنتج لو: `status = approved`، والتاجر `approved`، والمنتج والتصنيف مو محذوفين.
+
+**10. `product_options`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `product_id` | FK → products | لا | | cascade |
+| `name` | varchar(50) | لا | | يكتبه التاجر، مثل "اللون" |
+| `position` | tinyint unsigned | لا | | 1 أو 2 ([D-069](decisions.md)) |
+- unique على (`product_id`، `position`).
+
+**11. `product_option_values`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `product_option_id` | FK → product_options | لا | | cascade |
+| `value` | varchar(50) | لا | | مثل "أحمر" |
+| `position` | smallint unsigned | لا | 0 | ترتيب العرض |
+- unique على (`product_option_id`، `value`).
+
+**12. `product_variants`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `product_id` | FK → products | لا | | restrict، index |
+| `sku` | varchar(50) | لا | | unique. ينولد تلقائي مثل `TF-0013` ويتعدل ([D-067](decisions.md)) |
+| `option_value1_id` | FK → product_option_values | نعم | null | قيمة الخيار الأول |
+| `option_value2_id` | FK → product_option_values | نعم | null | قيمة الخيار الثاني |
+| `price` | decimal(12,P) | لا | | قبل الضريبة ([D-061](decisions.md)) |
+| `compare_at_price` | decimal(12,P) | نعم | null | السعر قبل الخصم ([D-058](decisions.md)) |
+| `qty` | int unsigned | لا | 0 | |
+| `image_id` | FK → product_images | نعم | null | ينتظر [Q-40](open-questions.md)، وينشال لو الجواب لا |
+| `deleted_at` | timestamp | نعم | null | |
+
+**13. `product_images`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `product_id` | FK → products | لا | | cascade |
+| `path` | varchar(255) | لا | | لين 8 صور، JPG أو PNG أو WebP، وأقصى 2 ميجا ([D-068](decisions.md)) |
+| `position` | tinyint unsigned | لا | 0 | الأولى هي صورة الكرت |
+
+**14. `product_revisions`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `product_id` | FK → products | لا | | cascade |
+| `merchant_user_id` | FK → merchant_users | نعم | null | مين عدل |
+| `data` | json | لا | | نسخة كاملة من المنتج المعدل: الحقول والخيارات والمتغيرات والصور |
+| `status` | varchar(20) | لا | `pending` | `pending` ينتظر، `approved` معتمد، `rejected` مرفوض |
+| `rejection_reason` | text | نعم | null | |
+| `reviewed_by` | FK → admins | نعم | null | |
+| `reviewed_at` | timestamp | نعم | null | |
+- index على (`product_id`، `status`).
+- تعديل واحد ينتظر لكل منتج. لو التاجر عدل مرة ثانية قبل موافقتك، التعديل الجديد يحل محل اللي ينتظر.
+- مثال: التاجر يغير سعر "قدر طبخ" من 149.00 إلى 139.00. المنتج يبقى ينباع بـ 149.00، وينضاف سطر هنا بحالة `pending`. لما توافق، السعر يصير 139.00 والسطر يصير `approved`.
+
+#### ج. الطلبات
+
+**15. `orders`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `number` | bigint unsigned | لا | | unique. رقم الطلب للمشتري، يبدأ من 1001 زي الواجهة الحالية |
+| `customer_id` | FK → customers | نعم | null | null للضيف |
+| `name` | varchar(100) | لا | | منسوخ وقت الطلب |
+| `phone` | varchar(20) | لا | | index، للتتبع برقم الطلب والجوال |
+| `city` | varchar(100) | لا | | |
+| `area` | varchar(100) | لا | | |
+| `address` | varchar(255) | لا | | |
+| `note` | text | نعم | null | |
+| `payment_method` | varchar(20) | لا | | `cod` عند الاستلام، `card` بطاقة، `bank` تحويل ([D-023](decisions.md)) |
+| `currency` | char(3) | لا | | العملة وقت الطلب، مثل `SAR` |
+| `subtotal` | decimal(12,P) | لا | | مجموع المنتجات قبل الضريبة |
+| `shipping_total` | decimal(12,P) | لا | | مجموع شحن الطلبات الفرعية |
+| `tax_total` | decimal(12,P) | لا | | |
+| `total` | decimal(12,P) | لا | | |
+
+**16. `merchant_orders`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `order_id` | FK → orders | لا | | restrict |
+| `merchant_id` | FK → merchants | لا | | restrict، index |
+| `status` | varchar(20) | لا | `new` | `new` تم استلام الطلب، `shipped` تم الشحن، `delivered` تم التوصيل. index |
+| `shipped_at` | timestamp | نعم | null | |
+| `delivered_at` | timestamp | نعم | null | |
+| `subtotal` | decimal(12,P) | لا | | |
+| `shipping_fee` | decimal(12,P) | لا | | منسوخ من التاجر وقت الطلب |
+| `tax_total` | decimal(12,P) | لا | | |
+| `commission_total` | decimal(12,P) | لا | 0 | على المنتجات بس ([D-070](decisions.md)) |
+| `total` | decimal(12,P) | لا | | subtotal + shipping_fee + tax_total |
+- unique على (`order_id`، `merchant_id`).
+
+**17. `order_items`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `merchant_order_id` | FK → merchant_orders | لا | | restrict |
+| `product_id` | FK → products | لا | | restrict |
+| `product_variant_id` | FK → product_variants | لا | | restrict |
+| `product_name` | varchar(200) | لا | | منسوخ ([D-064](decisions.md)) |
+| `variant_name` | varchar(100) | نعم | null | منسوخ، مثل "أحمر / كبير" |
+| `sku` | varchar(50) | لا | | منسوخ |
+| `unit_price` | decimal(12,P) | لا | | منسوخ، قبل الضريبة |
+| `qty` | int unsigned | لا | | |
+| `tax_rate` | decimal(5,2) | لا | 0 | منسوخ، 0 لو التاجر ما فعّل الضريبة |
+| `tax_amount` | decimal(12,P) | لا | 0 | |
+| `commission_type` | varchar(10) | نعم | null | منسوخ من المنتج |
+| `commission_value` | decimal(12,P) | نعم | null | منسوخ |
+| `commission_amount` | decimal(12,P) | لا | 0 | |
+| `line_total` | decimal(12,P) | لا | | unit_price × qty + tax_amount |
+- مثال بنسبة ضريبة 15٪ وعمولة 10٪: قدر 149.00 × 2. `tax_amount` = 44.70، و `line_total` = 342.70، و `commission_amount` = 29.80 (10٪ من 298.00 قبل الضريبة).
+
+#### د. الإعدادات
+
+**18. `settings`**
+| الحقل | النوع | null | الافتراضي | ملاحظة |
+|---|---|---|---|---|
+| `key` | varchar(50) | لا | | المفتاح الأساسي |
+| `value` | text | نعم | null | |
+- المفاتيح: `currency` (مثل `SAR`، [D-062](decisions.md))، و `tax_rate` (مثل `15.00`، [D-072](decisions.md)).
+
+#### تعديل جداول Laravel
+- حذف إنشاء `users` من migration Laravel الأول ([D-075](decisions.md)). `sessions` و `password_reset_tokens` يبقون. عمود `user_id` في `sessions` يبقى بدون ربط، وطريقة استرجاع كلمة السر للتاجر والسوبر أدمن تتحدد في القسم 12.
+
+### 5. مخطط ERD
+```mermaid
+erDiagram
+  merchants ||--o{ merchant_documents : "ملفات"
+  merchants ||--o{ merchant_users : "حسابات"
+  merchants ||--o{ products : "يبيع"
+  merchants ||--o{ merchant_orders : "يشحن"
+  customers ||--o{ customer_addresses : "عناوين"
+  customers |o--o{ orders : "يطلب"
+  categories ||--o{ products : "تصنيف"
+  products ||--o{ product_options : "خيارات"
+  product_options ||--o{ product_option_values : "قيم"
+  products ||--o{ product_variants : "متغيرات"
+  products ||--o{ product_images : "صور"
+  products ||--o{ product_revisions : "تعديلات"
+  product_option_values |o--o{ product_variants : "قيمة الخيار"
+  product_images |o--o{ product_variants : "صورة المتغير"
+  merchant_users |o--o{ product_revisions : "عدل"
+  admins |o--o{ product_revisions : "راجع"
+  orders ||--|{ merchant_orders : "ينقسم"
+  merchant_orders ||--|{ order_items : "سطور"
+  products ||--o{ order_items : "منتج"
+  product_variants ||--o{ order_items : "متغير"
+```
+`admins` و `phone_codes` و `settings` ما لها علاقات غير اللي فوق.
+
+### 6. الأثر على الواجهة الحالية
+- رابط المنتج اليوم `/products/{sku}`. مع المتغيرات، الـ SKU صار للمتغير مو للمنتج، فالرابط يصير برقم المنتج `/products/{id}`.
+- اختيار المتغير في صفحة المنتج والسلة، وتحويل الواجهة من البيانات الوهمية للقاعدة، مكانها في [Q-48](open-questions.md).
 
 ## القرارات المرتبطة
-[D-013](decisions.md)، [D-019](decisions.md)، [D-030](decisions.md) إلى [D-074](decisions.md).
+[D-013](decisions.md)، [D-019](decisions.md)، [D-030](decisions.md) إلى [D-075](decisions.md).
 
 ## المهام
 - [x] الأسئلة، وباقي جزئين ما يغيرون القائمة: Q-09 و Q-40.
-- [ ] اعتماد قائمة الجداول المقترحة.
-- [ ] تفاصيل الجداول و ERD واعتمادها.
+- [x] اعتماد قائمة الجداول ([D-075](decisions.md)).
+- [ ] اعتماد تفاصيل الجداول و ERD.
 - [ ] migrations لكل الجداول المعتمدة.
 - [ ] models والعلاقات بينها.
 - [ ] seeders للتجربة بس، وأسماؤها تبدأ بـ `Demo`.
@@ -111,6 +374,7 @@
 ## أسئلة مفتوحة
 - [Q-09](open-questions.md): العملات في القائمة. منها تتحدد دقة المبالغ: رقمين بعد الفاصلة، أو ثلاثة لو فيها الدينار الكويتي أو البحريني أو الريال العماني.
 - [Q-40](open-questions.md): صورة خاصة لكل متغير أو لا.
+- [Q-48](open-questions.md): مكان تحويل الواجهة للقاعدة واختيار المتغير.
 
 ## اقتراحات (غير معتمدة)
 ما فيه.
