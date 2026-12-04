@@ -34,4 +34,5 @@
 - تثبيت DBngin و MySQL 8.4.2، وإنشاء قاعدة `talabat_farida`، وتشغيل migrations Laravel الأساسية. الصفحة الرئيسية تشتغل على `http://talabat-farida.test`. إغلاق القسم 01: `docs/01-architecture.md`، `docs/00-index.md`.
 - قرارات القسم 05 (D-022 إلى D-026)، وإغلاق Q-10 و Q-12، ومسودة `docs/05-storefront.md`، وإضافة `app/Catalog/` و `resources/mock/` لشجرة `docs/01-architecture.md`.
 - اعتماد خطة القسم 05 وتسجيل D-027. أول وحدة: طبقة البيانات (`app/Catalog/`، `app/Support/Money.php`، `resources/mock/catalog.php`)، والسلة في الجلسة (`app/Cart/Cart.php`)، ونقل تنسيقات النموذج والرسومات (`resources/css/store.css`، `app/Support/Art.php`)، والهيدر والفوتر والمكونات الأساسية (`resources/views/components/`)، ونصوص الواجهة (`lang/ar/store.php`).
+- الصفحة الرئيسية في Laravel مطابقة للنموذج: `app/Http/Controllers/HomeController.php`، `resources/views/pages/home.blade.php`، `resources/mock/home.php`، `lang/ar/store.php`.
 - إنشاء `docs/00-index.md` و `docs/decisions.md` و `docs/changelog.md` و `docs/open-questions.md`.
