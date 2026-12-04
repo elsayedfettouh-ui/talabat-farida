@@ -183,7 +183,7 @@ flowchart TD
 - [x] الدخول وحسابي وطلباتي وتفاصيل الطلب.
 - [x] التتبع.
 - [x] الصفحات الثابتة الخمس. النص في `resources/views/pages/info/`، والقيم الناقصة بمكوّن `x-tbd` المظلل لين ينحل [Q-19](open-questions.md). نص الخصوصية مسودة جديدة ما كانت في النموذج، وتحتاج مراجعة نظامية قبل الإطلاق.
-- [ ] الـ sitemap و robots.txt.
+- [x] الـ sitemap و robots.txt. `app/Http/Controllers/SeoController.php`. الـ sitemap فيه 24 رابط (الرئيسية، كل المنتجات، 5 تصنيفات، 12 منتج منها غير المتوفر، 5 صفحات ثابتة). انحذف `public/robots.txt` الافتراضي من Laravel عشان الرابط يجي من الكود بعنوان الموقع الكامل.
 - [ ] نقل `preview/` لمرجع بعد ما تخلص كل الصفحات (يتقرر وقتها: يبقى أو ينحذف).
 
 ## معيار الإنجاز
@@ -201,6 +201,7 @@ flowchart TD
 
 ## اقتراحات (غير معتمدة)
 - بيانات منظمة (schema.org Product) في صفحة المنتج، تساعد ظهور السعر والتوفر في نتائج البحث.
+- `robots.txt` على staging يمنع كل الموقع (`Disallow: /`)، زيادة على `noindex` الموجود في كل الصفحات خارج production.
 
 ## ملفات مرتبطة
 - [05-storefront-prompt.md](05-storefront-prompt.md)، [prompts/05-storefront.md](prompts/05-storefront.md)
