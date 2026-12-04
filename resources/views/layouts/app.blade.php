@@ -3,11 +3,19 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@hasSection('title')@yield('title') | @endif{{ config('app.name') }}</title>
+    <title>@hasSection('title')@yield('title') | {{ __('store.name') }}@else{{ __('store.name') }} | {{ __('store.tagline') }}@endif</title>
+    @hasSection('description')<meta name="description" content="@yield('description')">@endif
+    @if (! app()->isProduction() || View::hasSection('noindex'))<meta name="robots" content="noindex">@endif
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-ground font-sans text-navy antialiased">
+<body>
+    @if (app()->isLocal())
+        <div class="tools"><div class="wrap"><span>{{ __('store.preview_notice') }}</span></div></div>
+    @endif
+    <x-header />
     @yield('content')
+    <x-footer />
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

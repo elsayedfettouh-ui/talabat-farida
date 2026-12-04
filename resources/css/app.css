@@ -1,12 +1,13 @@
 @import 'tailwindcss';
+@import './store.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Design tokens: docs/05-design-system.md (D-012) */
+/* Design tokens: docs/05-design-system.md (D-012). The component styles are in store.css. */
 @theme {
-    --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Alexandria', 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
+    --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+    --font-display: 'Alexandria', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
 
     --color-navy: #0f172a;
     --color-gold: #d4af37;
