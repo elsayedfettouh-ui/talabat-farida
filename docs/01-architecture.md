@@ -68,6 +68,7 @@ flowchart LR
 ```
 talabat-farida/
 ├── app/
+│   ├── Catalog/               واجهة بيانات المنتجات وتنفيذها الوهمي (05)
 │   ├── Console/Commands/      أوامر artisan: المزامنة (04) والأمر التجريبي للمحاسبي (02)
 │   ├── Http/Controllers/      استقبال الطلبات و webhooks الدفع (07)
 │   ├── Livewire/              مكونات تفاعلية: السلة، الفلترة، الـ checkout (05)
@@ -86,6 +87,7 @@ talabat-farida/
 ├── preview/                   النموذج المؤقت المعتمد، مرجع للتصميم لين ينتقل لـ Blade (05)
 ├── public/                    الملف الوحيد المكشوف للمتصفح (index.php) والملفات المجمعة
 ├── resources/
+│   ├── mock/                  البيانات الوهمية لين تجي المزامنة (05)
 │   ├── css/app.css            Tailwind وألوان نظام التصميم
 │   ├── js/app.js              JS الواجهة
 │   └── views/

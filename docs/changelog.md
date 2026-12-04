@@ -32,4 +32,5 @@
 - اعتماد الهيكل D-020، واختيار DBngin D-021، وإغلاق Q-20.
 - إنشاء مشروع Laravel 13 مع Livewire 4 و Tailwind 4 في جذر المستودع، وصفحة رئيسية فاضية عربي RTL بخطوط وألوان نظام التصميم، و `.env.example` حسب [01-architecture.md](01-architecture.md)، وربط الموقع في Herd على `talabat-farida.test`. ملفات Laravel الافتراضية `CLAUDE.md` و `AGENTS.md` و `README.md` ما انضافت عشان ما تتعارض مع قواعد المشروع.
 - تثبيت DBngin و MySQL 8.4.2، وإنشاء قاعدة `talabat_farida`، وتشغيل migrations Laravel الأساسية. الصفحة الرئيسية تشتغل على `http://talabat-farida.test`. إغلاق القسم 01: `docs/01-architecture.md`، `docs/00-index.md`.
+- قرارات القسم 05 (D-022 إلى D-026)، وإغلاق Q-10 و Q-12، ومسودة `docs/05-storefront.md`، وإضافة `app/Catalog/` و `resources/mock/` لشجرة `docs/01-architecture.md`.
 - إنشاء `docs/00-index.md` و `docs/decisions.md` و `docs/changelog.md` و `docs/open-questions.md`.
