@@ -80,6 +80,7 @@ return [
 
     'listing' => [
         'all' => 'كل المنتجات',
+        'search' => 'نتائج البحث: :q',
         'all_description' => 'تسوق كل أدوات المنزل من طلبات فريدة.',
         'category_description' => 'تسوق :name من طلبات فريدة.',
         'count' => 'عدد المنتجات: :count',

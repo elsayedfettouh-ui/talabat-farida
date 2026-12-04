@@ -1,11 +1,16 @@
 @extends('layouts.app')
 
 @section('title', $title)
-@section('description', $description)
+@if ($description ?? null)
+    @section('description', $description)
+@endif
+@if ($noindex ?? false)
+    @section('noindex', true)
+@endif
 
 @section('content')
     <main class="wrap">
         <x-breadcrumb :items="[[$title, null]]" />
-        <livewire:catalog-listing :title="$title" :category="$category" />
+        <livewire:catalog-listing :title="$title" :category="$category" :query="$query ?? null" />
     </main>
 @endsection
