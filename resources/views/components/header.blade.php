@@ -1,5 +1,4 @@
 @inject('catalog', 'App\Catalog\Catalog')
-@inject('cart', 'App\Cart\Cart')
 @php($current = request()->is('c/*') ? request()->segment(2) : (request()->is('products') ? 'all' : null))
 <header>
     <div class="wrap bar">
@@ -20,11 +19,7 @@
                 <svg class="ic" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>
                 <span class="lbl">{{ __('store.header.account') }}</span>
             </a>
-            <a class="act" href="{{ url('/cart') }}" aria-label="{{ __('store.header.cart_count', ['count' => $cart->count()]) }}">
-                <svg class="ic" aria-hidden="true"><path d="M3 4h2.5l2 11.5h10.5L20.5 7.5H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
-                <span class="lbl">{{ __('store.header.cart') }}</span>
-                <span class="count num" id="count" aria-hidden="true">{{ $cart->count() }}</span>
-            </a>
+            <livewire:cart-counter />
         </div>
     </div>
     <nav class="wrap cats" id="cats" aria-label="{{ __('store.header.categories') }}">

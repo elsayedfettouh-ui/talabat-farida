@@ -24,4 +24,21 @@ final class Cart
     {
         return array_sum($this->lines());
     }
+
+    public function quantity(string $sku): int
+    {
+        return $this->lines()[$sku] ?? 0;
+    }
+
+    /** Set a line's quantity; zero or less removes the line. */
+    public function set(string $sku, int $qty): void
+    {
+        $lines = $this->lines();
+        if ($qty > 0) {
+            $lines[$sku] = $qty;
+        } else {
+            unset($lines[$sku]);
+        }
+        $this->session->put(self::KEY, $lines);
+    }
 }

@@ -11,3 +11,13 @@ menu?.addEventListener('click', () => {
 document.querySelectorAll('details.fd').forEach((details) => {
     details.open = window.innerWidth > 760;
 });
+
+// Short message at the bottom of the page, sent by Livewire components.
+const toast = document.getElementById('toast');
+let toastTimer;
+window.addEventListener('toast', (event) => {
+    toast.textContent = event.detail.message;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('on'), 2000);
+});

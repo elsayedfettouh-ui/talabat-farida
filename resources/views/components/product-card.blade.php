@@ -10,7 +10,7 @@
     <h3><a href="{{ $url }}">{{ $product->name }}</a></h3>
     <x-price :amount="$product->price" />
     @if ($product->inStock())
-        <button class="btn" type="button" data-add="{{ $product->sku }}" aria-label="{{ __('store.card.add_label', ['name' => $product->name]) }}">{{ __('store.card.add') }}</button>
+        <livewire:add-to-cart :sku="$product->sku" :key="'add-'.$product->sku" />
     @else
         <button class="btn" type="button" disabled aria-label="{{ __('store.card.out_label', ['name' => $product->name]) }}">{{ __('store.card.out') }}</button>
     @endif
