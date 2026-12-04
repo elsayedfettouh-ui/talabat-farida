@@ -27,4 +27,6 @@
 - نقل المشروع من `Downloads\project` إلى `C:\Users\h.gamal\Projects\talabat-farida`، وتسجيل D-018.
 - إنشاء مستودع خاص فاضي على GitHub: https://github.com/elsayedfettouh-ui/talabat-farida
 - حفظ برومتات الأقسام في `docs/prompts/`، وإضافة `.gitignore`، وأول commit ورفعه على GitHub.
+- اختيار MySQL وتسجيل D-019: `docs/decisions.md`.
+- مسودة الهيكل والمعمارية: `docs/01-architecture.md`، وتسجيل Q-20، وتحديث `docs/00-index.md`.
 - إنشاء `docs/00-index.md` و `docs/decisions.md` و `docs/changelog.md` و `docs/open-questions.md`.
