@@ -34,8 +34,8 @@ class AccountController extends Controller
             return redirect()->guest(route('login'));
         }
 
-        $order = $orders->find($no);
-        if (! $order || ! $customer->owns($order->customer['phone'])) {
+        $order = $orders->find($no, $customer->phone());
+        if (! $order) {
             return response()->view('pages.account.missing', status: 404);
         }
 

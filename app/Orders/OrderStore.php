@@ -8,12 +8,20 @@ use Illuminate\Contracts\Session\Session;
 
 /**
  * Orders kept in the session only, until the orders tables in section 06.
+ * An order is found by its number together with its phone number, because
+ * the demo orders reuse the same numbers for every phone.
  */
 final class OrderStore
 {
+    /** Phone used for the tracking demo on local (docs/05-storefront.md, part 7). */
+    public const DEMO_PHONE = '0512345678';
+
     private const LIST = 'orders.list';
 
     private const LAST = 'orders.last';
+
+    /** Orders a guest has unlocked on this session by number + phone. */
+    private const TRACKED = 'orders.tracked';
 
     public function __construct(private readonly Session $session) {}
 
@@ -36,14 +44,15 @@ final class OrderStore
         );
 
         $this->save($order);
-        $this->session->put(self::LAST, $order->no);
+        $this->session->put(self::LAST, self::key($order->no, $order->customer['phone']));
+        $this->allowTracking($order);
 
         return $order;
     }
 
-    public function find(string $no): ?Order
+    public function find(string $no, string $phone): ?Order
     {
-        $data = $this->session->get(self::LIST, [])[$no] ?? null;
+        $data = $this->session->get(self::LIST, [])[self::key($no, $phone)] ?? null;
 
         return $data ? Order::fromArray($data) : null;
     }
@@ -51,9 +60,9 @@ final class OrderStore
     /** The order placed last in this session, for the confirmation page. */
     public function last(): ?Order
     {
-        $no = $this->session->get(self::LAST);
+        $data = $this->session->get(self::LIST, [])[$this->session->get(self::LAST, '')] ?? null;
 
-        return $no ? $this->find((string) $no) : null;
+        return $data ? Order::fromArray($data) : null;
     }
 
     /**
@@ -63,16 +72,30 @@ final class OrderStore
      */
     public function forPhone(string $phone): array
     {
-        $orders = array_map(fn (array $data) => Order::fromArray($data), array_values($this->session->get(self::LIST, [])));
-        $orders = array_values(array_filter($orders, fn (Order $o) => $o->customer['phone'] === $phone));
+        $orders = array_values(array_filter($this->all(), fn (Order $o) => $o->customer['phone'] === $phone));
         usort($orders, fn (Order $a, Order $b) => (int) $b->no <=> (int) $a->no);
 
         return $orders;
     }
 
+    public function allowTracking(Order $order): void
+    {
+        $tracked = $this->session->get(self::TRACKED, []);
+        $tracked[$order->no] = $order->customer['phone'];
+        $this->session->put(self::TRACKED, $tracked);
+    }
+
+    /** An order this guest already unlocked by number + phone. */
+    public function tracked(string $no): ?Order
+    {
+        $phone = $this->session->get(self::TRACKED, [])[$no] ?? null;
+
+        return $phone ? $this->find($no, $phone) : null;
+    }
+
     /**
      * The two demo orders, 1000 and 999, for this phone (docs/05-storefront.md, part 7).
-     * Called on local only.
+     * Called on local only. Kept as they are if they already exist.
      */
     public function addDemoOrders(Catalog $catalog, string $phone): void
     {
@@ -82,6 +105,9 @@ final class OrderStore
         ];
 
         foreach ($demo as [$no, $date, $status, $pay, $items]) {
+            if ($this->find($no, $phone)) {
+                continue;
+            }
             $lines = [];
             foreach ($items as [$sku, $qty]) {
                 if ($p = $catalog->find($sku)) {
@@ -99,17 +125,28 @@ final class OrderStore
         }
     }
 
+    /** @return list<Order> */
+    private function all(): array
+    {
+        return array_map(fn (array $data) => Order::fromArray($data), array_values($this->session->get(self::LIST, [])));
+    }
+
     private function save(Order $order): void
     {
         $orders = $this->session->get(self::LIST, []);
-        $orders[$order->no] = $order->toArray();
+        $orders[self::key($order->no, $order->customer['phone'])] = $order->toArray();
         $this->session->put(self::LIST, $orders);
+    }
+
+    private static function key(string $no, string $phone): string
+    {
+        return $no.'|'.$phone;
     }
 
     /** Preview numbering: one more than the highest number so far, starting at 1001. */
     private function nextNumber(): string
     {
-        $numbers = array_map('intval', array_keys($this->session->get(self::LIST, [])));
+        $numbers = array_map(fn (Order $o) => (int) $o->no, $this->all());
 
         return (string) (max([1000, ...$numbers]) + 1);
     }

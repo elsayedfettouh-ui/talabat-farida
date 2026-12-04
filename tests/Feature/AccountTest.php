@@ -92,10 +92,16 @@ class AccountTest extends TestCase
 
     public function test_other_peoples_orders_are_not_shown(): void
     {
-        $this->signIn('0500000001');
-        app(OrderStore::class)->addDemoOrders(app(\App\Catalog\Catalog::class), '0500000002');
+        // Order 1001 placed by someone else with another phone.
+        $cart = app(Cart::class);
+        $cart->set('TF-006', 1);
+        app(OrderStore::class)->place($cart->review(app(\App\Catalog\Catalog::class)), [
+            'name' => 'آخر', 'phone' => '0500000002', 'city' => 'جدة', 'area' => 'الحي', 'address' => 'شارع 1', 'note' => '',
+        ], 'cod');
 
-        $this->get('/account/orders/1000')->assertNotFound()->assertSee('ما لقينا هذا الطلب');
+        $this->signIn('0500000001');
+        $this->get('/account/orders/1001')->assertNotFound()->assertSee('ما لقينا هذا الطلب');
+        $this->get('/account/orders/1000')->assertOk();
         $this->get('/account/orders/5555')->assertNotFound();
     }
 

@@ -50,10 +50,31 @@ final class Order
         )));
     }
 
+    public const STEPS = ['new', 'shipped', 'delivered'];
+
     /** Order date as in the approved prototype, e.g. "2026/11/28". */
     public function dateText(): string
     {
         return Carbon::parse($this->date)->format('Y/m/d');
+    }
+
+    /**
+     * Tracking steps with their dates, or null when not reached yet.
+     * Preview dates: shipped 2 days and delivered 4 days after the order.
+     * The real source of these dates is decided with the backend (D-014).
+     *
+     * @return array<string, ?string>
+     */
+    public function steps(): array
+    {
+        $reached = array_search($this->status, self::STEPS, true);
+        $date = Carbon::parse($this->date);
+
+        return [
+            'new' => $date->format('Y/m/d'),
+            'shipped' => $reached >= 1 ? $date->copy()->addDays(2)->format('Y/m/d') : null,
+            'delivered' => $reached >= 2 ? $date->copy()->addDays(4)->format('Y/m/d') : null,
+        ];
     }
 
     public function address(): string
