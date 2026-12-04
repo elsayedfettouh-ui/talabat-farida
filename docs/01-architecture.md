@@ -1,5 +1,5 @@
 # القسم 01: الهيكل والمعمارية
-> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-04
+> الحالة: منجز — آخر تحديث: 2026-12-04
 
 ## الهدف
 نحدد نطاق المشروع وتقنياته ومكوناته ومجلداته وبيئاته قبل أي كود. هذا القسم ما فيه منطق متجر ولا جداول، فمكانها القسم 03.
@@ -115,6 +115,15 @@ talabat-farida/
 
 **التشغيل المحلي بأمر واحد:** `composer run dev`. يشغل خادم الواجهة (Vite) ومشغل المهام الخلفية وعرض السجلات مع بعض، والمتجر يفتح على `http://talabat-farida.test`.
 
+**أول تشغيل على جهاز جديد:**
+1. شغل MySQL 8.4 من DBngin (المستخدم `root` بدون كلمة سر على الجهاز المحلي بس).
+2. أنشئ القاعدة: `CREATE DATABASE talabat_farida CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
+3. `composer run setup`: يثبت المكتبات، وينسخ `.env.example` إلى `.env`، ويولد المفتاح، ويشغل الـ migrations، ويبني ملفات الواجهة.
+4. `herd link talabat-farida` من مجلد المشروع، مرة وحدة.
+5. `composer run dev`.
+
+جداول Laravel الأساسية (`users` و `sessions` و `cache` و `jobs`) تنشأ مع أول migrate لأن الجلسات والكاش والمهام على `database`. جداول المتجر نفسها في القسم 03.
+
 ### 6. متغيرات .env (الأسماء بس، والقيم تحطها أنت)
 | المتغير | الوصف | القسم |
 |---|---|---|
@@ -160,12 +169,12 @@ talabat-farida/
 ## المهام
 - [x] الأسئلة الأساسية: الستاك، وقاعدة البيانات، والمستودع، والمجلد، واللغة.
 - [x] اعتماد هذا الملف ([D-020](decisions.md)).
-- [ ] إنشاء مشروع Laravel فاضي في جذر المستودع، مع بقاء `docs/` و `preview/` و `CLAUDE.md`.
-- [ ] تثبيت Livewire و Tailwind.
-- [ ] تجهيز MySQL محلي وقاعدة باسم `talabat_farida` بـ DBngin ([D-021](decisions.md)).
-- [ ] `.env.example` بالأسماء أعلاه، وتحديث `.gitignore`.
-- [ ] صفحة رئيسية فاضية بالعربي RTL تشتغل على `http://talabat-farida.test`.
-- [ ] commit ورفع على GitHub.
+- [x] إنشاء مشروع Laravel فاضي في جذر المستودع، مع بقاء `docs/` و `preview/` و `CLAUDE.md`.
+- [x] تثبيت Livewire و Tailwind.
+- [x] تجهيز MySQL محلي وقاعدة باسم `talabat_farida` بـ DBngin ([D-021](decisions.md)).
+- [x] `.env.example` بالأسماء أعلاه، وتحديث `.gitignore`.
+- [x] صفحة رئيسية فاضية بالعربي RTL تشتغل على `http://talabat-farida.test`.
+- [x] commit ورفع على GitHub.
 
 ## معيار الإنجاز
 - المتجر يشتغل محلياً بالأمر `composer run dev`.
