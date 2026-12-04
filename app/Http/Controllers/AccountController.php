@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Account\Customer;
+use App\Orders\OrderStore;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
+
+/** Account pages; guests are sent to sign in and come back after. */
+class AccountController extends Controller
+{
+    public function login(Customer $customer): View|RedirectResponse
+    {
+        return $customer->check() ? redirect()->route('account') : view('pages.account.login');
+    }
+
+    public function index(Customer $customer, OrderStore $orders): View|RedirectResponse
+    {
+        if (! $customer->check()) {
+            return redirect()->guest(route('login'));
+        }
+
+        return view('pages.account.index', [
+            'phone' => $customer->phone(),
+            'orders' => $orders->forPhone($customer->phone()),
+        ]);
+    }
+
+    public function order(Customer $customer, OrderStore $orders, string $no): View|RedirectResponse|Response
+    {
+        if (! $customer->check()) {
+            return redirect()->guest(route('login'));
+        }
+
+        $order = $orders->find($no);
+        if (! $order || ! $customer->owns($order->customer['phone'])) {
+            return response()->view('pages.account.missing', status: 404);
+        }
+
+        return view('pages.account.order', ['order' => $order]);
+    }
+
+    public function logout(Customer $customer): RedirectResponse
+    {
+        $customer->logout();
+
+        return redirect()->route('home')->with('toast', __('store.account.logged_out'));
+    }
+}

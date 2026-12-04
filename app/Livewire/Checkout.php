@@ -7,6 +7,7 @@ use App\Cart\CartReview;
 use App\Catalog\Catalog;
 use App\Orders\Order;
 use App\Orders\OrderStore;
+use App\Support\Digits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -119,15 +120,15 @@ class Checkout extends Component
     private function validateDetails(): array
     {
         foreach (self::FIELDS as $field) {
-            $this->{$field} = trim(self::westernDigits($this->{$field}));
+            $this->{$field} = trim(Digits::western($this->{$field}));
         }
-        $this->phone = preg_replace('/[\s()\-]/u', '', $this->phone);
+        $this->phone = Digits::phone($this->phone);
 
         $this->dispatch('form-checked');
 
         return $this->validate([
             'name' => ['required', 'string', 'min:3', 'max:120'],
-            'phone' => ['required', 'regex:/^\+?\d{8,15}$/'],
+            'phone' => ['required', 'regex:'.Digits::PHONE_PATTERN],
             'city' => ['required', 'string', 'min:2', 'max:120'],
             'area' => ['required', 'string', 'min:2', 'max:120'],
             'address' => ['required', 'string', 'min:5', 'max:120'],
@@ -140,13 +141,5 @@ class Checkout extends Component
             'address.*' => __('store.checkout.errors.address'),
             'note.*' => __('store.checkout.errors.note'),
         ]) + ['note' => ''];
-    }
-
-    private static function westernDigits(string $value): string
-    {
-        return strtr($value, [
-            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
-            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
-        ]);
     }
 }

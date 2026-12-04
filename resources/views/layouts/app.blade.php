@@ -17,6 +17,6 @@
     <x-header />
     @yield('content')
     <x-footer />
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite" @if (session('toast')) data-flash="{{ session('toast') }}" @endif></div>
 </body>
 </html>

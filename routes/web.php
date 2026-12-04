@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CheckoutDoneController;
 use App\Http\Controllers\HomeController;
@@ -15,4 +16,8 @@ Route::get('/search', SearchController::class)->name('search');
 Route::view('/cart', 'pages.cart')->name('cart');
 Route::get('/checkout', CheckoutController::class)->name('checkout');
 Route::get('/checkout/done', CheckoutDoneController::class)->name('checkout.done');
+Route::get('/login', [AccountController::class, 'login'])->name('login');
+Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
+Route::get('/account', [AccountController::class, 'index'])->name('account');
+Route::get('/account/orders/{no}', [AccountController::class, 'order'])->where('no', '[0-9]{1,12}')->name('account.order');
 Route::get('/c/{slug}', [ListingController::class, 'category'])->name('category');

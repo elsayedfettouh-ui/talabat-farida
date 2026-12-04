@@ -3,6 +3,7 @@
 namespace App\Orders;
 
 use App\Support\Money;
+use Illuminate\Support\Carbon;
 
 /**
  * A placed order. Names and prices are copied at order time, so later catalog
@@ -47,6 +48,12 @@ final class Order
             fn (array $line) => Money::toMinor($line['price']) * $line['qty'],
             $this->lines,
         )));
+    }
+
+    /** Order date as in the approved prototype, e.g. "2026/11/28". */
+    public function dateText(): string
+    {
+        return Carbon::parse($this->date)->format('Y/m/d');
     }
 
     public function address(): string

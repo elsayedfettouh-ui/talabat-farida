@@ -1,0 +1,43 @@
+@extends('layouts.app')
+
+@section('title', __('store.account.title'))
+@section('noindex', true)
+
+@section('content')
+    <main class="wrap acc" style="padding-block-start:32px">
+        <div class="acc-head">
+            <div>
+                <h1 tabindex="-1">{{ __('store.account.title') }}</h1>
+                <p>{{ __('store.account.phone') }} <bdi class="num">{{ $phone }}</bdi></p>
+            </div>
+            <form method="post" action="{{ route('logout') }}">
+                @csrf
+                <button class="btn" type="submit">{{ __('store.account.logout') }}</button>
+            </form>
+        </div>
+
+        <section id="orders">
+            <div class="head">
+                <h2>{{ __('store.account.orders') }}</h2>
+                <span class="muted">{{ __('store.account.count', ['count' => count($orders)]) }}</span>
+            </div>
+            @if ($orders)
+                <div class="olist">
+                    @foreach ($orders as $order)
+                        <a class="orow" href="{{ route('account.order', $order->no) }}">
+                            <span><strong>{{ __('store.account.order_no') }} <bdi class="num">{{ $order->no }}</bdi></strong><span class="small muted">{{ $order->dateText() }}</span></span>
+                            <x-status-badge :status="$order->status" />
+                            <x-price :amount="$order->total()" />
+                            <span class="link">{{ __('store.account.details') }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <x-empty>
+                    <p>{{ __('store.account.no_orders') }}</p>
+                    <x-button :href="url('/products')">{{ __('store.cart.browse') }}</x-button>
+                </x-empty>
+            @endif
+        </section>
+    </main>
+@endsection

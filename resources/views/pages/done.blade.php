@@ -23,6 +23,9 @@
         <div class="co-acts">
             <x-button :href="url('/products')">{{ __('store.done.continue') }}</x-button>
             <x-button :href="url('/track/'.$order->no)" variant="line">{{ __('store.done.track') }}</x-button>
+            @if (app(\App\Account\Customer::class)->owns($order->customer['phone']))
+                <x-button :href="route('account.order', $order->no)" variant="line">{{ __('store.done.view') }}</x-button>
+            @endif
         </div>
     </main>
 @endsection
