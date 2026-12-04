@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>طلبات فريدة | معاينة</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+    --r1: 10px; --r2: 18px; --r3: 28px;
+    --surface: #fff; --danger: #b42318; --success: #17663a;
+    --display: "Alexandria", "Segoe UI", Tahoma, sans-serif;
+    --body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  }
+  /* Exactly three solid brand colors: c1, c2 and c3 (white). Grey is for text and borders only. */
+  :root { --c3: #ffffff; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --ground: #f8fafc; --on2: #0f172a; --c1: #0f172a; --c2: #d4af37; --gold: linear-gradient(115deg, #b8892b 0%, #d4af37 22%, #f7e39a 46%, #d4af37 66%, #b8892b 100%); }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.7 var(--body); }
+  h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.35; text-wrap: balance; color: var(--c1); }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; } button:disabled { cursor: not-allowed; }
+  svg { display: block; }
+  :focus-visible { outline: 3px solid var(--c1); outline-offset: 2px; }
+  .hero-copy :focus-visible, .feature .txt :focus-visible, footer :focus-visible, .done .banner :focus-visible { outline-color: var(--c2); }
+  .wrap { width: min(1240px, 100% - 32px); margin-inline: auto; }
+  .num { font-variant-numeric: tabular-nums; }
+  .small { font-size: 14px; } .muted { color: var(--muted); }
+  .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .tools { background: #fff; border-block-end: 1px dashed #b9b9b3; font-size: 14px; color: #444; }
+  .tools .wrap { display: flex; flex-wrap: wrap; gap: 6px var(--s4); align-items: center; justify-content: space-between; padding-block: 6px; }
+  .tools nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tools button, .tools nav a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; border: 1px solid #c9c9c3; border-radius: var(--r1); padding: 2px 10px; }
+  .tools [aria-pressed="true"] { border: 2px solid #222; font-weight: 600; }
+  .dots { display: inline-flex; border: 1px solid #999; } .dots i { width: 16px; height: 16px; }
+
+  header { background: var(--surface); position: sticky; inset-block-start: 0; z-index: 20; border-block-end: 1px solid var(--line); }
+  .bar { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s6); align-items: center; padding-block: 14px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font: 800 22px/1.2 var(--display); white-space: nowrap; color: var(--c1); }
+  .logo b { font-weight: 800; }
+  .logo svg { width: 40px; height: 40px; }
+  .searchbox { display: flex; width: 100%; max-width: 560px; justify-self: center; background: #fff; border-radius: var(--r1); border: 2px solid var(--c1); }
+  .searchbox:focus-within { outline: 2px solid var(--c1); outline-offset: 2px; }
+  .searchbox input { flex: 1; min-width: 0; border: 0; background: none; padding: 9px 14px; min-height: 44px; outline: 0; }
+  .searchbox input::placeholder { color: var(--muted); opacity: 1; }
+  .searchbox button { width: 52px; display: grid; place-items: center; background: var(--c1); color: #fff; border-radius: 6px 0 0 6px; }
+  .acts { display: flex; gap: var(--s4); align-items: center; }
+  .act { position: relative; display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-weight: 500; }
+  .count { background: var(--gold); color: var(--on2); font-weight: 600; font-size: 14px; min-width: 24px; line-height: 24px; text-align: center; border-radius: 12px; padding-inline: 6px; }
+  .menu-btn { display: none; width: 44px; height: 44px; place-items: center; }
+  .cats { display: flex; gap: var(--s6); }
+  .cats a { padding-block: 10px; min-height: 44px; font-weight: 500; border-block-end: 3px solid transparent; }
+  .cats a:hover, .cats a[aria-current] { border-color: var(--c2); color: var(--c1); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 46px; padding: 8px 22px; border-radius: var(--r1); font-weight: 600; background: var(--c1); color: #fff; transition: background .15s; }
+  .btn:hover:not(:disabled) { background: var(--gold); color: var(--on2); }
+  .btn.hot { background: var(--gold); color: var(--on2); } .btn.hot:hover:not(:disabled) { background: var(--c1); color: #fff; }
+  .btn.sun { background: var(--gold); color: var(--on2); } .btn.sun:hover:not(:disabled) { background: #fff; color: var(--c1); }
+  .btn.line { background: none; color: var(--c1); box-shadow: inset 0 0 0 2px var(--c1); }
+  .btn:disabled { background: #fff; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+  .link { font-weight: 600; color: var(--c1); text-decoration: underline; text-decoration-color: var(--c2); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+  .hero { display: grid; grid-template-columns: 2.1fr 1fr; gap: var(--s4); padding-block: var(--s5) 0; }
+  .hero-main { position: relative; overflow: hidden; background: var(--c1); color: #fff; border-radius: var(--r3); min-height: 460px; display: grid; grid-template-columns: 1.15fr 1fr; }
+  .hero-main h1 { color: #fff; font-size: clamp(32px, 4.2vw, 56px); font-weight: 800; line-height: 1.3; }
+  .hero-main p { margin-block: var(--s4) var(--s5); font-size: 18px; max-width: 32ch; color: #fff; }
+  .hero-copy { padding: var(--s7); align-self: center; }
+  .hero-art { background: var(--gold); display: grid; place-items: center; }
+  .hero-art svg { width: min(80%, 320px); }
+  .hero-side { display: grid; gap: var(--s4); }
+  .promo { position: relative; overflow: hidden; border-radius: var(--r3); padding: var(--s5); display: flex; flex-direction: column; justify-content: flex-end; min-height: 200px; }
+  .promo.a { background: var(--gold); color: var(--on2); } .promo.b { background: var(--c3); color: var(--c1); border: 2px solid var(--c1); }
+  .promo h2 { font-size: 22px; color: inherit; } .promo > span { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+  .promo svg { position: absolute; width: 150px; inset-block-start: 8px; inset-inline-end: 4px; transition: transform .3s; }
+  .promo:hover svg { transform: translateY(-6px); }
+
+  section.block { padding-block: var(--s8) 0; }
+  .head { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); justify-content: space-between; align-items: baseline; margin-block-end: var(--s5); }
+  .head h2 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; }
+
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s4); }
+  .tile { border-radius: var(--r2); padding: var(--s4); text-align: center; font-weight: 600; transition: background .2s; }
+  .tile svg { width: 72%; margin-inline: auto; margin-block-end: var(--s2); transition: transform .3s; }
+  .tile:hover svg { transform: scale(1.06); }
+  .tile { background: #fff; border: 1px solid var(--line); color: var(--c1); } .tile:hover { border-color: var(--c1); box-shadow: inset 0 0 0 1px var(--c1); } .pic { background: #fff; border: 1px solid var(--line); } .card:hover .pic { border-color: var(--c1); }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s6) var(--s4); }
+  .card { display: flex; flex-direction: column; min-width: 0; }
+  .pic { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r2); overflow: hidden; position: relative; }
+  .pic svg { width: 78%; transition: transform .3s; }
+  .card:hover .pic svg { transform: scale(1.05); }
+  .off .pic svg { filter: grayscale(1); opacity: .45; }
+  .flag { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; background: var(--c1); color: #fff; border-radius: 8px; padding: 2px 10px; font-size: 14px; font-weight: 600; }
+  .card h3 { font-size: 16px; font-weight: 500; margin-block-start: var(--s3); }
+  .card h3 a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .card .price { margin-block: 2px var(--s3); }
+  .price { font: 700 19px/1.5 var(--display); color: var(--c1); }
+  .card .btn { margin-block-start: auto; width: 100%; }
+
+  .feature { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r3); overflow: hidden; background: var(--c1); color: #fff; }
+  .feature .txt { padding: clamp(28px, 5vw, 72px); align-self: center; }
+  .feature h2 { color: #fff; font-size: clamp(26px, 3.4vw, 42px); font-weight: 800; }
+  .feature p { margin-block: var(--s3) var(--s5); font-size: 18px; max-width: 40ch; }
+  .feature .side { background: var(--gold); display: grid; place-items: center; min-height: 360px; }
+  .feature .side svg { width: min(78%, 320px); }
+
+  .serv { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); margin-block-start: var(--s8); }
+  .serv li { display: flex; gap: var(--s3); align-items: center; padding: var(--s5) var(--s4); }
+  .serv li + li { border-inline-start: 1px solid var(--line); }
+  .serv .ic { width: 32px; height: 32px; color: var(--c1); }
+  .serv strong { display: block; line-height: 1.5; }
+
+  footer { background: var(--c1); color: #fff; margin-block-start: var(--s8); }
+  .foot { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: var(--s6); padding-block: var(--s7); }
+  footer h3 { font-size: 16px; margin-block-end: var(--s2); color: #fff; padding-block-end: 4px; border-block-end: 3px solid var(--c2); width: fit-content; }
+  footer li a { display: inline-block; padding-block: 6px; } footer li a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  footer .logo, footer .logo b { color: #fff; } footer p { max-width: 36ch; margin-block-start: var(--s3); color: #fff; }
+
+  .crumb { padding-block: var(--s4); color: var(--muted); font-size: 14px; } .crumb a { display: inline-block; padding-block: 8px; text-decoration: underline; text-underline-offset: 4px; }
+  .list { display: grid; grid-template-columns: 240px 1fr; gap: var(--s6); align-items: start; }
+  .fd { position: sticky; inset-block-start: 150px; }
+  .fd summary { font: 700 18px var(--display); cursor: pointer; padding-block: 10px; margin-block-end: var(--s2); }
+  .filters { display: grid; gap: var(--s5); }
+  .filters h3 { font-size: 16px; margin-block-end: var(--s2); }
+  .check { display: flex; gap: var(--s2); align-items: center; min-height: 40px; } .check input { width: 20px; height: 20px; accent-color: var(--c1); }
+  .filters input[type=range] { width: 100%; accent-color: var(--c1); min-height: 32px; }
+  .list .grid { grid-template-columns: repeat(3, 1fr); }
+  .sort { display: flex; gap: var(--s2); align-items: center; }
+  .input { min-height: 46px; width: 100%; border: 1px solid #7f8d88; border-radius: var(--r1); background: #fff; padding: 8px 12px; }
+  .sort .input { width: auto; }
+  .input[aria-invalid="true"] { border: 2px solid var(--danger); } .error { color: var(--danger); font-size: 14px; }
+  .empty { background: #fff; border: 2px solid var(--c1); border-radius: var(--r2); padding: var(--s7) var(--s4); text-align: center; display: grid; gap: var(--s4); justify-items: center; }
+
+  .pd { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--s7); align-items: start; }
+  .pd .pic { border-radius: var(--r3); } .pd h1 { font-size: clamp(26px, 3vw, 38px); }
+  .pd .price { font-size: 30px; }
+  .pd .desc { color: var(--muted); margin-block: var(--s3) var(--s5); max-width: 54ch; font-size: 17px; }
+  .buyrow { display: flex; flex-wrap: wrap; gap: var(--s3); } .buyrow .btn { flex: 1; min-width: 180px; }
+  .stock { font-weight: 600; color: var(--success); } .stock.no { color: var(--danger); }
+  .spec { margin-block-start: var(--s5); border-block-start: 1px solid var(--line); }
+  .spec div { display: grid; grid-template-columns: 130px 1fr; padding-block: 10px; border-block-end: 1px solid var(--line); } .spec dt { color: var(--muted); }
+  .qty { display: inline-flex; align-items: center; border: 1px solid #7f8d88; border-radius: var(--r1); background: #fff; }
+  .qty button { width: 44px; height: 44px; font-size: 20px; } .qty button:disabled { color: #a9b3b0; } .qty span { min-width: 30px; text-align: center; font-weight: 600; }
+
+  .cart { display: grid; grid-template-columns: 1fr 340px; gap: var(--s6); align-items: start; }
+  .line-item { display: grid; grid-template-columns: 110px 1fr auto auto; gap: var(--s4); align-items: center; padding-block: var(--s4); border-block-end: 1px solid var(--line); }
+  .line-item .rm { color: var(--danger); text-decoration: underline; text-underline-offset: 4px; min-height: 40px; padding: 0; font-size: 14px; }
+  .sumbox { background: #fff; border: 2px solid var(--c1); border-radius: var(--r2); padding: var(--s5); }
+  .sumbox dl { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); margin-block: var(--s4); } .sumbox .btn { width: 100%; }
+
+  .steps { list-style: none; margin: 0 0 var(--s5); padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .steps li { border-block-start: 4px solid var(--line); padding-block-start: var(--s2); color: var(--muted); }
+  .steps li.on { border-color: var(--c1); color: var(--c1); font-weight: 600; }
+  .steps li[aria-current] { border-color: var(--c2); color: var(--ink); }
+  .co { display: grid; grid-template-columns: 1fr 380px; gap: var(--s6); align-items: start; }
+  .co h2 { font-size: 24px; margin-block-end: var(--s4); } .co h2:focus { outline: 0; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); } .fields .full { grid-column: 1 / -1; }
+  .fields label, .f-label { display: block; font-weight: 500; margin-block-end: 4px; }
+  textarea.input { min-height: 96px; resize: vertical; font: inherit; }
+  .opts { display: grid; gap: var(--s3); border: 0; margin: 0; padding: 0; } .opts legend { font: 700 24px/1.4 var(--display); color: var(--c1); padding: 0; margin-block-end: var(--s4); }
+  .opt { display: grid; grid-template-columns: 24px 1fr; gap: var(--s3); align-items: center; background: #fff; border: 1px solid #64748b; border-radius: var(--r1); padding: var(--s3) var(--s4); cursor: pointer; }
+  .opt:has(:checked) { border-color: var(--c1); box-shadow: inset 0 0 0 1px var(--c1); } .opt input { width: 20px; height: 20px; accent-color: var(--c1); }
+  .opt strong, .opt small { display: block; } .opt small { font-size: 14px; color: var(--muted); }
+  .co-acts { display: flex; flex-wrap: wrap; gap: var(--s3); margin-block-start: var(--s5); }
+  .mini { display: grid; grid-template-columns: 60px 1fr auto; gap: var(--s3); align-items: center; padding-block: var(--s2); border-block-end: 1px solid var(--line); } .mini .pic { border-radius: var(--r1); } .mini .price { font-size: 16px; }
+  .rev { background: #fff; border: 1px solid var(--line); border-radius: var(--r1); padding: var(--s4); margin-block-end: var(--s3); display: flex; justify-content: space-between; gap: var(--s4); align-items: start; overflow-wrap: anywhere; }
+  .rev h3 { font-size: 16px; margin-block-end: 4px; } .rev button { min-height: 44px; padding: 0 6px; color: var(--c1); text-decoration: underline; text-underline-offset: 4px; }
+  .sumbox details summary { cursor: pointer; font: 700 20px var(--display); color: var(--c1); min-height: 32px; }
+  .done { max-width: 720px; margin-inline: auto; } .done .banner { background: var(--c1); color: #fff; border-radius: var(--r2); padding: var(--s6); margin-block-end: var(--s5); } .done h1 { color: #fff; font-size: clamp(26px, 3vw, 36px); }
+  .auth { max-width: 460px; margin-inline: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s6); }
+  .auth h1 { font-size: 28px; margin-block-end: var(--s2); } .auth h1:focus, .acc h1:focus { outline: 0; }
+  .auth form { display: grid; gap: var(--s4); margin-block-start: var(--s5); } .auth label { display: block; font-weight: 500; margin-block-end: 4px; }
+  .auth .btn { width: 100%; } .otp { letter-spacing: 12px; text-align: center; font: 700 24px var(--display); }
+  .auth .alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); font-size: 14px; }
+  .auth .alt button { color: var(--c1); text-decoration: underline; text-underline-offset: 4px; min-height: 40px; padding: 0; } .auth .alt button:disabled { color: var(--muted); text-decoration: none; }
+  .note { background: var(--ground); border-inline-start: 4px solid var(--c2); border-radius: 6px; padding: var(--s2) var(--s3); font-size: 14px; }
+  .acc-head { background: var(--c1); color: #fff; border-radius: var(--r2); padding: var(--s5) var(--s6); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s4); margin-block-end: var(--s6); }
+  .acc-head h1 { color: #fff; font-size: clamp(24px, 3vw, 32px); } .acc-head .btn { background: #fff; color: var(--c1); }
+  .olist { display: grid; gap: var(--s3); }
+  .orow { background: #fff; border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s4) var(--s5); display: grid; grid-template-columns: 1.2fr 1fr auto auto; gap: var(--s4); align-items: center; }
+  .orow:hover { border-color: var(--c1); } .orow strong { display: block; color: var(--c1); }
+  .st { display: inline-block; border: 1px solid currentColor; border-radius: 8px; padding: 1px 10px; font-size: 14px; font-weight: 600; color: var(--c1); }
+  .st.delivered { color: var(--success); }
+  .odetail { display: grid; grid-template-columns: 1fr 340px; gap: var(--s6); align-items: start; }
+  .trk { max-width: 640px; margin-inline: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s6); }
+  .trk h1:focus { outline: 0; } .auth p.error:empty { display: none; }
+  .tl { list-style: none; margin: 0 0 var(--s6); padding: 0; }
+  .tl li { position: relative; display: flex; gap: var(--s3); align-items: flex-start; padding-block-end: var(--s5); }
+  .tl li:last-child { padding-block-end: 0; }
+  .tl li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 15px; top: 36px; bottom: 4px; width: 2px; background: var(--line); }
+  .tl li.done:has(+ li.done)::before { background: var(--c1); }
+  .tl .dot { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); background: #fff; display: grid; place-items: center; color: #fff; }
+  .tl li.done .dot { background: var(--c1); border-color: var(--c1); }
+  .tl li[aria-current] .dot { background: var(--c2); border-color: var(--c2); color: var(--on2); }
+  .tl strong { display: block; color: var(--c1); line-height: 32px; } .tl li:not(.done) strong { color: var(--muted); font-weight: 500; }
+  .tl .small { display: block; }
+  .info { display: grid; grid-template-columns: 240px 1fr; gap: var(--s6); align-items: start; }
+  .info-nav { position: sticky; top: 140px; background: #fff; border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s2); display: grid; }
+  .info-nav a { padding: 10px var(--s3); border-radius: var(--r1); font-weight: 500; }
+  .info-nav a:hover { background: var(--ground); } .info-nav a[aria-current] { background: var(--c1); color: #fff; }
+  .doc { background: #fff; border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s6) var(--s7); }
+  .doc h1 { font-size: clamp(26px, 3vw, 34px); margin-block-end: var(--s2); } .doc h1:focus { outline: 0; }
+  .doc h2 { font-size: 20px; margin-block: var(--s6) var(--s2); } .doc p, .doc li { line-height: 1.9; }
+  .doc ul, .doc ol { padding-inline-start: 22px; margin: 0; } .doc .note { margin-block: var(--s4) 0; }
+  .tbd { background: #fbf3d9; color: var(--ink); border-bottom: 2px dashed var(--c2); border-radius: 4px; padding: 0 6px; }
+  .contact { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3); margin-block-start: var(--s5); }
+  .contact div { border: 1px solid var(--line); border-radius: var(--r1); padding: var(--s4); display: flex; gap: var(--s3); align-items: flex-start; }
+  .contact svg { flex: none; color: var(--c1); } .contact h2 { font-size: 16px; margin: 0 0 2px; }
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--s4); }
+  .sw i { display: block; height: 84px; border-radius: var(--r2); border: 1px solid var(--line); margin-block-end: var(--s2); } .sw code { direction: ltr; unicode-bidi: isolate; }
+  .inline { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+  .toast { position: fixed; z-index: 30; inset-block-end: 20px; inset-inline-start: 20px; background: var(--ink); color: #fff; border-radius: var(--r1); padding: 12px 20px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+
+  @media (max-width: 1000px) {
+    .grid { grid-template-columns: repeat(3, 1fr); } .list .grid { grid-template-columns: repeat(2, 1fr); }
+    .hero { grid-template-columns: 1fr; } .hero-side { grid-template-columns: 1fr 1fr; }
+    .serv { grid-template-columns: 1fr 1fr; } .serv li:nth-child(3) { border-inline-start: 0; } .serv li:nth-child(n+3) { border-block-start: 1px solid var(--line); }
+    .foot { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    :root { --s8: 48px; --s7: 32px; }
+    .bar { grid-template-columns: auto 1fr auto; gap: 6px var(--s2); padding-block: 8px; }
+    .menu-btn { display: grid; } .searchbox { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+    .act .lbl { display: none; } .logo { font-size: 18px; } .logo svg { width: 34px; height: 34px; }
+    .cats { display: none; flex-direction: column; gap: 0; padding-block-end: var(--s3); } .cats.open { display: flex; }
+    .cats a { border: 0; border-block-start: 1px solid var(--line); }
+    .hero-main { grid-template-columns: 1fr; min-height: 0; border-radius: var(--r2); }
+    .hero-copy { padding: var(--s5); } .hero-art { padding-block: 12px; } .hero-art svg { width: 210px; }
+    .hero-side { gap: var(--s3); } .promo { border-radius: var(--r2); padding: var(--s4); min-height: 224px; } .promo svg { width: 116px; inset-inline-end: 8px; } .promo h2 { font-size: 17px; }
+    .tiles { display: flex; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scroll-snap-type: x proximity; } .tile { flex: 0 0 132px; scroll-snap-align: start; }
+    .grid, .list .grid { grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s3); } .card .btn { padding-inline: 8px; }
+    .feature { grid-template-columns: 1fr; } .feature .side { min-height: 240px; } .feature .side svg { width: 200px; }
+    .list, .pd, .cart, .co, .odetail, .info, .contact { grid-template-columns: 1fr; } .info-nav { position: static; grid-template-columns: 1fr 1fr; gap: 4px; } .info-nav a { text-align: center; padding-inline: 8px; } .doc { padding: var(--s5) var(--s4); } .auth, .trk { padding: var(--s5) var(--s4); } .acc-head { padding: var(--s4); } .orow { grid-template-columns: 1fr auto; } .orow .link { grid-column: 1 / -1; } .co .sumbox { order: -1; padding: var(--s3) var(--s4); } .fields { grid-template-columns: 1fr; } .co-acts .btn { flex: 1; } .fd { position: static; border: 2px solid var(--c1); border-radius: var(--r1); padding: 4px 16px; } .fd summary { margin: 0; font-size: 16px; }
+    .line-item { grid-template-columns: 84px 1fr auto; } .line-item > .price { grid-column: 2 / -1; }
+    .serv li { padding: var(--s4) var(--s2); flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="tools"><div class="wrap"><span>معاينة: المنتجات والأسعار والنصوص أمثلة</span>
+  <nav aria-label="أدوات المعاينة" id="tools"></nav></div></div>
+<header>
+  <div class="wrap bar">
+    <div style="display:flex;align-items:center;gap:4px">
+      <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="cats" aria-label="القائمة"><svg class="ic" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <a class="logo" href="#/" data-logo></a>
+    </div>
+    <form class="searchbox" id="searchform" role="search"><input id="search" type="search" placeholder="وش تدور عليه؟" aria-label="ابحث عن منتج"><button aria-label="بحث"><svg class="ic" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></form>
+    <div class="acts" style="justify-self:end">
+      <a class="act" href="#/account" aria-label="حسابي"><svg class="ic" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.800 2 8 6"/></svg><span class="lbl">حسابي</span></a>
+      <a class="act" href="#/cart"><svg class="ic" aria-hidden="true"><path d="M3 4h2.500l2 11.500h10.500L20.500 7.500H6.200"/><circle cx="9" cy="19.500" r="1.400"/><circle cx="17" cy="19.500" r="1.400"/></svg><span class="lbl">السلة</span><span class="count num" id="count">0</span></a>
+    </div>
+  </div>
+  <nav class="wrap cats" id="cats" aria-label="التصنيفات"></nav>
+</header>
+<div id="app"></div>
+<footer id="footer"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // ---- Demo data (same shape as the future source). Prices are integer minor units. ----
+  const CATS = [['cook', 'أدوات الطبخ', 'pot'], ['serve', 'التقديم والسفرة', 'plates'], ['store', 'التخزين والتنظيم', 'jar'], ['clean', 'التنظيف', 'spray'], ['dev', 'أجهزة المطبخ', 'kettle']];
+  const P = (sku, name, cat, art, price, qty, desc) => ({ sku, name, cat, art, price, qty, desc });
+  const PRODUCTS = [
+    P('TF-001', 'قدر طبخ بغطاء', 'cook', 'pot', 14900, 12, 'قدر بمقابض جانبية وغطاء محكم للطبخ اليومي.'),
+    P('TF-002', 'مقلاة غير لاصقة', 'cook', 'pan', 8900, 20, 'مقلاة بمقبض طويل وسطح سهل التنظيف.'),
+    P('TF-003', 'غلاية كهربائية', 'dev', 'kettle', 12900, 5, 'غلاية بمقبض مريح ومؤشر لمستوى الماء.'),
+    P('TF-004', 'طقم ملاعق طبخ', 'cook', 'utensils', 6900, 25, 'ملعقة وملعقة تقليب وشوكة مع حامل.'),
+    P('TF-005', 'لوح تقطيع', 'cook', 'board', 4900, 18, 'لوح متين بمقبض للتعليق.'),
+    P('TF-006', 'كوب سيراميك', 'serve', 'mug', 2900, 40, 'كوب بمقبض مريح للمشروبات الساخنة.'),
+    P('TF-007', 'طقم صحون', 'serve', 'plates', 11900, 9, 'صحون تقديم بحافة ملونة.'),
+    P('TF-008', 'سلة تنظيم', 'store', 'basket', 5900, 0, 'سلة بمقبض لترتيب الأغراض.'),
+    P('TF-009', 'برطمان حفظ', 'store', 'jar', 3500, 30, 'برطمان بغطاء محكم للبقوليات والتوابل.'),
+    P('TF-010', 'دلو تنظيف', 'clean', 'bucket', 3900, 0, 'دلو بمقبض قوي لأعمال التنظيف.'),
+    P('TF-011', 'بخاخ متعدد الاستخدام', 'clean', 'spray', 1900, 50, 'بخاخ خفيف بزناد سهل الضغط.'),
+    P('TF-012', 'خلاط كهربائي', 'dev', 'blender', 18900, 7, 'خلاط بوعاء كبير وقاعدة ثابتة.'),
+  ];
+
+  // ---- Illustrations: flat, only c1, c2 and white ----
+  const a = 'var(--c1)', b = 'var(--c2)', w = '#fff';
+  const st = (path, col, sw) => `<path d="${path}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const rc = (x, y, wd, h, r, f) => `<rect x="${x}" y="${y}" width="${wd}" height="${h}" rx="${r}" fill="${f}"/>`;
+  const ci = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const pa = (p, f) => `<path d="${p}" fill="${f}"/>`;
+  const ART = {
+    pot: st('M42 104H24v24h18M158 104h18v24h-18', a, 10) + pa('M40 92h120v64a22 22 0 0 1-22 22H62a22 22 0 0 1-22-22z', a) + rc(40, 116, 120, 16, 0, b) + pa('M46 76a54 34 0 0 1 108 0z', b) + rc(34, 76, 132, 12, 6, a) + ci(100, 36, 11, a),
+    pan: st('M130 80 176 42', a, 18) + ci(82, 110, 64, a) + ci(82, 110, 48, b) + ci(80, 112, 25, w) + ci(80, 112, 11, b),
+    kettle: st('M138 76c42 0 42 66 8 78', a, 12) + pa('M64 78 28 64l26 58z', b) + pa('M66 62h68l18 106H48z', b) + rc(62, 46, 76, 18, 8, a) + ci(100, 36, 10, a) + rc(44, 164, 112, 18, 9, a) + rc(91, 86, 18, 58, 9, a),
+    utensils: st('M80 104V56', b, 9) + ci(80, 40, 17, b) + st('M104 104V58', a, 9) + rc(92, 18, 24, 46, 5, a) + st('M130 104V58', b, 9) + st('M119 26v22a11 11 0 0 0 22 0V26M130 26v30', b, 6) + pa('M56 100h88l-8 76a9 9 0 0 1-9 8H73a9 9 0 0 1-9-8z', a) + pa('M59 128h82l-2 18H61z', b),
+    board: rc(84, 18, 32, 40, 12, b) + rc(44, 40, 112, 142, 16, b) + ci(100, 36, 7, w) + pa('M84 66h8c18 0 26 22 26 52H84z', a) + rc(84, 124, 18, 42, 7, a),
+    mug: st('M142 84h10a24 24 0 0 1 0 54h-12', a, 13) + pa('M48 62h96v88a26 26 0 0 1-26 26H74a26 26 0 0 1-26-26z', a) + rc(48, 104, 96, 26, 0, b) + st('M80 46c-8-9 8-14 0-24M112 46c-8-9 8-14 0-24', b, 7),
+    plates: ci(100, 102, 78, a) + ci(100, 102, 64, w) + ci(100, 102, 46, b),
+    basket: st('M60 78c0-64 80-64 80 0', a, 10) + pa('M34 84h132l-14 90a10 10 0 0 1-10 8H58a10 10 0 0 1-10-8z', b) + rc(26, 74, 148, 18, 9, a) + st('M74 112l5 50M100 112v50M126 112l-5 50', a, 8),
+    jar: rc(60, 24, 80, 26, 8, a) + pa('M58 58h84a12 12 0 0 1 12 12v96a16 16 0 0 1-16 16H62a16 16 0 0 1-16-16V70a12 12 0 0 1 12-12z', b) + rc(66, 90, 68, 56, 6, a) + st('M82 111h36M82 127h22', w, 6),
+    bucket: st('M46 76c0-68 108-68 108 0', a, 9) + pa('M40 80h120l-14 94a10 10 0 0 1-10 8H64a10 10 0 0 1-10-8z', b) + rc(32, 68, 136, 18, 9, a) + pa('M47 116h106l-3 18H50z', a),
+    spray: ci(44, 34, 6, b) + ci(30, 24, 5, b) + ci(30, 44, 5, b) + st('M86 58c-2 12-8 18-16 22', a, 9) + pa('M62 24h58a12 12 0 0 1 12 12v26H84V46H62z', a) + rc(86, 60, 30, 24, 2, a) + pa('M80 84h42c4 14 22 22 22 46v38a14 14 0 0 1-14 14H72a14 14 0 0 1-14-14v-38c0-24 18-32 22-46z', b) + rc(58, 120, 86, 34, 0, a),
+    blender: st('M136 50h26v46h-32', a, 10) + pa('M58 38h84l-12 86H70z', b) + rc(50, 20, 100, 18, 7, a) + st('M82 64h22M84 84h14', a, 6) + pa('M70 124h60l14 48a8 8 0 0 1-8 10H64a8 8 0 0 1-8-10z', a) + ci(100, 154, 13, b),
+  };
+  const art = k => `<svg viewBox="0 0 200 200" aria-hidden="true">${ART[k]}</svg>`;
+  const swap = k => art(k).replaceAll('var(--c2)', '#fff'); // for use on a c2 background
+  const ic = p => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  // Temporary mark: a solid house.
+  const mark = (bg, fg) => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 38 17v19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V17z" fill="${bg}"/><path d="M15 39V27a5 5 0 0 1 10 0v12z" fill="${fg}"/></svg>`;
+  const MARK = mark('var(--c1)', 'var(--c2)'), FOOTMARK = mark('#fff', 'var(--c1)');
+
+  // ---- State and helpers ----
+  const cart = new Map(), $ = s => document.querySelector(s), app = $('#app');
+  const filter = { cats: new Set(), avail: false, max: 20000, sort: 'new' };
+  let pdQty = 1;
+  try { for (const [k, q] of JSON.parse(localStorage.getItem('cart') || '[]')) { const p = PRODUCTS.find(x => x.sku === k); if (p && p.qty && Number.isInteger(q) && q > 0) cart.set(k, Math.min(q, p.qty)); } } catch {}
+  const money = m => Math.floor(m / 100) + '.' + String(m % 100).padStart(2, '0');
+  const find = sku => PRODUCTS.find(p => p.sku === sku);
+  const catOf = id => CATS.find(x => x[0] === id);
+  const esc = s => s.replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
+  const updateCount = () => { try { localStorage.setItem('cart', JSON.stringify([...cart])); } catch {} $('#count').textContent = [...cart.values()].reduce((x, y) => x + y, 0); };
+
+  const card = p => `<article class="card ${p.qty ? '' : 'off'}">
+    <a class="pic" href="#/p/${p.sku}" tabindex="-1" aria-hidden="true">${art(p.art)}${p.qty ? '' : '<span class="flag">غير متوفر</span>'}</a>
+    <h3><a href="#/p/${p.sku}">${p.name}</a></h3><span class="price num">${money(p.price)}</span>
+    <button class="btn" data-add="${p.sku}" ${p.qty ? '' : 'disabled'} aria-label="${p.qty ? 'أضف ' + p.name + ' للسلة' : p.name + ' غير متوفر'}">${p.qty ? 'أضف للسلة' : 'غير متوفر'}</button></article>`;
+  const grid = list => `<div class="grid">${list.map(card).join('')}</div>`;
+
+  // ---- Pages ----
+  function home() {
+    const pick = s => s.split(' ').map(n => find('TF-0' + n));
+    app.innerHTML = `<main>
+      <div class="wrap hero">
+        <section class="hero-main">
+          <div class="hero-copy"><h1>كل ما يحتاجه بيتك</h1><p>أدوات عملية للمطبخ والسفرة والتنظيم والتنظيف.</p><div class="inline"><a class="btn sun" href="#/c/all">تسوق الآن</a></div></div>
+          <div class="hero-art">${swap('pot')}</div>
+        </section>
+        <div class="hero-side">
+          <a class="promo a" href="#/c/store">${swap('jar')}<h2>التخزين والتنظيم</h2><span>شوف المجموعة</span></a>
+          <a class="promo b" href="#/c/clean">${art('spray')}<h2>أدوات التنظيف</h2><span>شوف المجموعة</span></a>
+        </div>
+      </div>
+      <section class="block wrap"><div class="head"><h2>تسوق حسب التصنيف</h2></div>
+        <div class="tiles">${CATS.map(([id, n, k], i) => `<a class="tile" href="#/c/${id}">${art(k)}${n}</a>`).join('')}</div></section>
+      <section class="block wrap"><div class="head"><h2>وصل حديثاً</h2><a class="link" href="#/c/all">كل المنتجات</a></div>${grid(pick('01 02 03 04 07 09 11 12'))}</section>
+      <section class="block wrap"><div class="feature"><div class="txt"><h2>غلاية كهربائية لكل يوم</h2><p>مقبض مريح ومؤشر واضح لمستوى الماء.</p><a class="btn sun" href="#/p/TF-003">شوف التفاصيل</a></div><div class="side">${swap('kettle')}</div></div></section>
+      <section class="block wrap"><div class="head"><h2>أساسيات المطبخ</h2><a class="link" href="#/c/cook">عرض الكل</a></div>${grid(PRODUCTS.filter(p => p.cat === 'cook'))}</section>
+      <ul class="wrap serv">
+        <li>${ic('<path d="M2 6h12v10H2zM14 9h4l4 4v3h-8z"/><circle cx="6.500" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/>')}<span><strong>تتبع طلبك</strong><span class="small muted">من الطلب إلى الاستلام</span></span></li>
+        <li>${ic('<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>')}<span><strong>دفع آمن</strong><span class="small muted">طرق دفع متعددة</span></span></li>
+        <li>${ic('<path d="M4 10h11a5 5 0 0 1 0 10H8"/><path d="m8 6-4 4 4 4"/>')}<span><strong>استرجاع واضح</strong><span class="small muted">سياسة مكتوبة بالتفصيل</span></span></li>
+        <li>${ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/>')}<span><strong>تواصل معنا</strong><span class="small muted">نجاوب على استفساراتك</span></span></li>
+      </ul></main>`;
+  }
+  function results(base) {
+    let l = base.filter(p => (!filter.cats.size || filter.cats.has(p.cat)) && (!filter.avail || p.qty) && p.price <= filter.max);
+    if (filter.sort === 'low') l = [...l].sort((x, y) => x.price - y.price);
+    if (filter.sort === 'high') l = [...l].sort((x, y) => y.price - x.price);
+    $('#n').textContent = 'عدد المنتجات: ' + l.length;
+    $('#res').innerHTML = l.length ? grid(l) : '<div class="empty"><p>ما فيه منتجات تطابق اختيارك.</p><button class="btn" data-reset>امسح الفلاتر</button></div>';
+  }
+  let current = [];
+  function listing(title, base, showCats) {
+    Object.assign(filter, { avail: false, max: 20000, sort: 'new' }); filter.cats.clear(); current = base;
+    app.innerHTML = `<main class="wrap"><nav class="crumb" aria-label="مسار التصفح"><a href="#/">الرئيسية</a> / ${title}</nav>
+      <div class="head"><div><h1 style="font-size:clamp(26px,3vw,36px)">${title}</h1><span class="muted" id="n" aria-live="polite"></span></div>
+        <div class="sort"><label for="sort">ترتيب</label><select class="input" id="sort"><option value="new">الأحدث</option><option value="low">السعر من الأقل</option><option value="high">السعر من الأعلى</option></select></div></div>
+      <div class="list"><details class="fd" ${innerWidth > 760 ? 'open' : ''}><summary>الفلاتر</summary><div class="filters">
+        ${showCats ? `<div class="cf"><h3>التصنيف</h3>${CATS.map(([id, n]) => `<label class="check"><input type="checkbox" data-fcat="${id}"> ${n}</label>`).join('')}</div>` : ''}
+        <div><h3><label for="max">أعلى سعر: <span class="num" id="maxv">200.00</span></label></h3><input type="range" id="max" min="2000" max="20000" step="500" value="20000"></div>
+        <label class="check"><input type="checkbox" id="avail"> المتوفر فقط</label></div></details><div id="res"></div></div></main>`;
+    results(base);
+  }
+  function product(p) {
+    pdQty = 1;
+    const rel = [...PRODUCTS.filter(x => x.cat === p.cat && x !== p), ...PRODUCTS.filter(x => x.cat !== p.cat)].slice(0, 4);
+    app.innerHTML = `<main class="wrap"><nav class="crumb" aria-label="مسار التصفح"><a href="#/">الرئيسية</a> / <a href="#/c/${p.cat}">${catOf(p.cat)[1]}</a> / ${p.name}</nav>
+      <div class="pd ${p.qty ? '' : 'off'}"><div class="pic">${art(p.art)}</div><div>
+        <h1>${p.name}</h1><p class="price num">${money(p.price)}</p><p class="stock ${p.qty ? '' : 'no'}">${p.qty ? 'متوفر' : 'غير متوفر حالياً'}</p><p class="desc">${p.desc}</p>
+        <div class="buyrow">${p.qty ? `<div class="qty"><button data-pd="1" aria-label="زيادة الكمية">+</button><span class="num" id="pdq">1</span><button data-pd="-1" aria-label="إنقاص الكمية" disabled>−</button></div>` : ''}<button class="btn hot" data-add="${p.sku}" data-many ${p.qty ? '' : 'disabled'}>${p.qty ? 'أضف للسلة' : 'غير متوفر'}</button></div>
+        <dl class="spec"><div><dt>رمز المنتج</dt><dd><bdi>${p.sku}</bdi></dd></div><div><dt>التصنيف</dt><dd><a class="link" href="#/c/${p.cat}">${catOf(p.cat)[1]}</a></dd></div></dl></div></div>
+      <section class="block"><div class="head"><h2>منتجات ثانية</h2></div>${grid(rel)}</section></main>`;
+  }
+  function cartPage() {
+    const lines = [...cart].map(([s, q]) => ({ p: find(s), q })), total = lines.reduce((s, l) => s + l.p.price * l.q, 0);
+    app.innerHTML = `<main class="wrap" style="padding-block-start:32px"><h1 style="font-size:34px;margin-bottom:16px">السلة</h1>` + (!lines.length
+      ? `<div class="empty"><div style="width:140px">${art('basket')}</div><p>سلتك فاضية.</p><a class="btn" href="#/c/all">تصفح المنتجات</a></div></main>`
+      : `<div class="cart"><div>${lines.map(({ p, q }) => `<div class="line-item"><a class="pic" href="#/p/${p.sku}" tabindex="-1" aria-hidden="true">${art(p.art)}</a>
+        <div><h3 style="font-size:16px"><a href="#/p/${p.sku}">${p.name}</a></h3><button class="rm" data-rm="${p.sku}">حذف</button></div>
+        <div class="qty"><button data-q="${p.sku}" data-d="1" aria-label="زيادة ${p.name}" ${q >= p.qty ? 'disabled' : ''}>+</button><span class="num">${q}</span><button data-q="${p.sku}" data-d="-1" aria-label="إنقاص ${p.name}">−</button></div>
+        <span class="price num">${money(p.price * q)}</span></div>`).join('')}</div>
+        <aside class="sumbox"><h2 style="font-size:20px">ملخص الطلب</h2><dl><dt>المجموع</dt><dd class="price num">${money(total)}</dd><dt>الشحن</dt><dd>يتحدد لاحقاً</dd></dl><a class="btn hot" href="#/checkout">إتمام الطلب</a></aside></div></main>`);
+  }
+  // Payment and shipping are placeholders until their own section. No card data is ever asked for here.
+  const PAY = { cod: ['الدفع عند الاستلام', 'تدفع لما يوصلك الطلب.'], card: ['بطاقة بنكية', 'تنتقل لصفحة بوابة الدفع بعد التأكيد.'], bank: ['تحويل بنكي', 'تظهر لك بيانات الحساب بعد التأكيد.'] };
+  const FIELDS = {
+    name: ['الاسم الكامل', 'autocomplete="name"', v => v.length >= 3 || 'اكتب اسمك الكامل.'],
+    phone: ['رقم الجوال', 'type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right"', v => /^\+?\d{8,15}$/.test(v) || 'اكتب رقم جوال صحيح بالأرقام فقط.'],
+    city: ['المدينة', 'autocomplete="address-level2"', v => v.length >= 2 || 'اكتب المدينة.'],
+    area: ['الحي', 'autocomplete="address-level3"', v => v.length >= 2 || 'اكتب الحي.'],
+    address: ['العنوان بالتفصيل', 'autocomplete="street-address"', v => v.length >= 5 || 'اكتب الشارع ورقم المبنى.'],
+    note: ['ملاحظة للتوصيل (اختياري)', '', () => true],
+  };
+  const co = { step: 1, pay: 'cod', data: {} };
+  let order = null;
+  const digits = v => v.replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g, x => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x));
+  const cartLines = () => [...cart].map(([k, q]) => ({ p: find(k), q }));
+  const snapshot = lines => lines.map(({ p, q }) => ({ p: { sku: p.sku, name: p.name, price: p.price, art: p.art }, q }));
+  const sumOf = l => l.reduce((t, x) => t + x.p.price * x.q, 0);
+  const miniLines = l => l.map(({ p, q }) => `<div class="mini"><div class="pic">${art(p.art)}</div><div>${p.name}<br><span class="small muted">الكمية <bdi class="num">${q}</bdi></span></div><span class="price num">${money(p.price * q)}</span></div>`).join('');
+  const addressText = d => [d.city, d.area, d.address].map(esc).join('، ');
+  function checkout(focus) {
+    const lines = cartLines(), v = k => esc(co.data[k] || '');
+    if (!lines.length) { cartPage(); return; }
+    const input = k => `<div class="${k === 'address' || k === 'note' ? 'full' : ''}"><label for="c-${k}">${FIELDS[k][0]}</label>${k === 'note'
+      ? `<textarea class="input" id="c-note" name="note" maxlength="300">${v(k)}</textarea>`
+      : `<input class="input" id="c-${k}" name="${k}" maxlength="120" value="${v(k)}" ${FIELDS[k][1]} required aria-describedby="e-${k}">`}<span class="error" id="e-${k}"></span></div>`;
+    const body = {
+      1: () => `<form id="coform" novalidate><h2 tabindex="-1">بيانات الاستلام</h2><div class="fields">${Object.keys(FIELDS).map(input).join('')}</div><div class="co-acts"><button class="btn">التالي: الدفع</button><a class="btn line" href="#/cart">العودة للسلة</a></div></form>`,
+      2: () => `<form id="coform"><fieldset class="opts"><legend tabindex="-1">طريقة الدفع</legend>${Object.entries(PAY).map(([k, [n, t]]) => `<label class="opt"><input type="radio" name="pay" value="${k}" ${co.pay === k ? 'checked' : ''}><span><strong>${n}</strong><small>${t}</small></span></label>`).join('')}</fieldset><div class="co-acts"><button class="btn">التالي: المراجعة</button><button class="btn line" type="button" data-step="1">رجوع</button></div></form>`,
+      3: () => `<form id="coform"><h2 tabindex="-1">راجع طلبك</h2>
+        <div class="rev"><div><h3>الاستلام</h3>${v('name')}<br><bdi>${v('phone')}</bdi><br>${addressText(co.data)}${co.data.note ? '<br>' + v('note') : ''}</div><button type="button" data-step="1" aria-label="تعديل بيانات الاستلام">تعديل</button></div>
+        <div class="rev"><div><h3>الدفع</h3>${PAY[co.pay][0]}</div><button type="button" data-step="2" aria-label="تعديل طريقة الدفع">تعديل</button></div>
+        <div class="co-acts"><button class="btn hot">تأكيد الطلب</button><button class="btn line" type="button" data-step="2">رجوع</button></div></form>`,
+    }[co.step]();
+    app.innerHTML = `<main class="wrap" style="padding-block-start:32px"><h1 style="font-size:34px;margin-bottom:20px">إتمام الطلب</h1>
+      <ol class="steps">${['البيانات', 'الدفع', 'المراجعة'].map((n, i) => `<li class="${i + 1 <= co.step ? 'on' : ''}" ${i + 1 === co.step ? 'aria-current="step"' : ''}><bdi class="num">${i + 1}</bdi>. ${n}</li>`).join('')}</ol>
+      <div class="co"><div>${body}</div><aside class="sumbox"><details ${innerWidth > 760 ? 'open' : ''}><summary>ملخص الطلب</summary>${miniLines(lines)}</details>
+        <dl><dt>المجموع</dt><dd class="price num">${money(sumOf(lines))}</dd><dt>الشحن</dt><dd>يتحدد لاحقاً</dd></dl></aside></div></main>`;
+    if (focus) { scrollTo({ top: 0, behavior: 'instant' }); const h = $('#coform h2, #coform legend'); if (h) h.focus({ preventScroll: true }); }
+  }
+  function donePage() {
+    if (!order) { location.hash = '#/'; return; }
+    app.innerHTML = `<main class="wrap done" style="padding-block-start:32px"><div class="banner"><h1 tabindex="-1">وصلنا طلبك</h1><p>رقم طلبك: <bdi class="num">${order.no}</bdi>. تحتاجه مع رقم جوالك عشان تتبع الطلب.</p><p>هذا طلب تجريبي في المعاينة، وما انرسل لأي جهة.</p></div>
+      <div class="rev"><div><h3>الاستلام</h3>${esc(order.data.name)}<br>${addressText(order.data)}</div></div><div class="rev"><div><h3>الدفع</h3>${PAY[order.pay][0]}</div></div>
+      ${miniLines(order.lines)}<div class="sumbox" style="margin-top:20px"><dl style="margin:0"><dt>المجموع</dt><dd class="price num">${money(sumOf(order.lines))}</dd></dl></div>
+      <div class="co-acts"><a class="btn" href="#/c/all">كمل التسوق</a><a class="btn line" href="#/track/${order.no}">تتبع الطلب</a>${user && user.phone === order.phone ? `<a class="btn line" href="#/orders/${order.no}">عرض الطلب</a>` : ''}</div></main>`;
+    $('.done h1').focus({ preventScroll: true });
+  }
+  function submitCheckout(form) {
+    if (co.step === 1) {
+      let first = null;
+      for (const k of Object.keys(FIELDS)) {
+        const el = form.elements[k];
+        let val = el.value.trim();
+        if (k === 'phone') val = digits(val).replace(/[\s()-]/g, '');
+        co.data[k] = val;
+        const ok = FIELDS[k][2](val);
+        $('#e-' + k).textContent = ok === true ? '' : ok;
+        el.setAttribute('aria-invalid', ok !== true);
+        if (ok !== true && !first) first = el;
+      }
+      if (first) { first.focus(); return; }
+      co.step = 2;
+    } else if (co.step === 2) { co.pay = form.elements.pay.value; co.step = 3; }
+    else {
+      const now = new Date();
+      order = { no: String(1001 + ORDERS.length), date: now, steps: stepDates(now, 'new'), status: 'new', lines: snapshot(cartLines()), pay: co.pay, data: { ...co.data }, phone: co.data.phone };
+      ORDERS.unshift(order); trackOk.add(order.no);
+      cart.clear(); Object.assign(co, { step: 1, pay: 'cod', data: {} }); updateCount();
+      location.hash = '#/done'; return;
+    }
+    checkout(true);
+  }
+  // Accounts are a placeholder: login is phone + one-time code, and in the preview any 4 digits pass.
+  let user = null, otpPhone = '', returnTo = '#/account', tick = null;
+  const ORDERS = [];
+  const STATUS = { new: 'تم استلام الطلب', shipped: 'تم الشحن', delivered: 'تم التوصيل' };
+  const fmtDate = d => new Intl.DateTimeFormat('ar', { dateStyle: 'medium', calendar: 'gregory', numberingSystem: 'latn' }).format(d);
+  const ORDER_STEPS = ['new', 'shipped', 'delivered'], trackOk = new Set();
+  const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
+  const stepDates = (d, status) => ({ new: d, shipped: status !== 'new' ? addDays(d, 2) : null, delivered: status === 'delivered' ? addDays(d, 4) : null });
+  const demoOrder = (no, date, status, items, pay, phone) => ({ no, date: new Date(date), steps: stepDates(new Date(date), status), status, pay, phone, lines: snapshot(items.map(([k, q]) => ({ p: find(k), q }))), data: { name: 'عميل تجريبي', city: 'المدينة', area: 'الحي', address: 'عنوان تجريبي' } });
+  const seedOrders = phone => { if (!ORDERS.some(o => o.phone === phone)) ORDERS.push(demoOrder('1000', '2026-11-28', 'shipped', [['TF-003', 1], ['TF-006', 2]], 'card', phone), demoOrder('999', '2026-11-12', 'delivered', [['TF-001', 1], ['TF-009', 3]], 'cod', phone)); };
+  seedOrders('0512345678');
+  const myOrders = () => ORDERS.filter(o => user && o.phone === user.phone);
+  const stBadge = st => `<span class="st ${st}">${STATUS[st]}</span>`;
+  function needLogin() { returnTo = location.hash || '#/account'; location.hash = '#/login'; }
+  function login(focus) {
+    clearInterval(tick);
+    if (user) { location.hash = '#/account'; return; }
+    const otp = !!otpPhone;
+    app.innerHTML = `<main class="wrap" style="padding-block-start:40px"><div class="auth">
+      <h1 tabindex="-1">${otp ? 'اكتب رمز التحقق' : 'تسجيل الدخول'}</h1>
+      <p class="muted">${otp ? `أرسلنا رمز من 4 أرقام إلى <bdi class="num">${esc(otpPhone)}</bdi>` : 'ادخل برقم جوالك، ونرسل لك رمز تحقق.'}</p>
+      <form id="loginform" novalidate>${otp
+        ? `<div><label for="l-code">رمز التحقق</label><input class="input otp num" id="l-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" dir="ltr" aria-describedby="e-code"><span class="error" id="e-code"></span></div>
+           <p class="note">في المعاينة اكتب أي 4 أرقام.</p><button class="btn">تأكيد</button>
+           <div class="alt"><button type="button" data-otp="change">تغيير الرقم</button><button type="button" id="resend" data-otp="resend" disabled></button></div>`
+        : `<div><label for="l-phone">رقم الجوال</label><input class="input" id="l-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" maxlength="20" aria-describedby="e-phone"><span class="error" id="e-phone"></span></div>
+           <button class="btn">أرسل الرمز</button>`}</form></div></main>`;
+    if (otp) startResend();
+    if (focus) $(otp ? '#l-code' : '#l-phone').focus();
+  }
+  function startResend() {
+    let left = 30; const b = $('#resend');
+    const show = () => { if (!b.isConnected) return clearInterval(tick); b.disabled = left > 0; b.textContent = left > 0 ? 'إعادة الإرسال بعد ' + left + ' ثانية' : 'إعادة إرسال الرمز'; };
+    show(); clearInterval(tick); tick = setInterval(() => { left--; show(); if (left <= 0) clearInterval(tick); }, 1000);
+  }
+  function submitLogin(form) {
+    if (!otpPhone) {
+      const val = digits(form.elements.phone.value.trim()).replace(/[\s()-]/g, ''), ok = /^\+?\d{8,15}$/.test(val);
+      $('#e-phone').textContent = ok ? '' : 'اكتب رقم جوال صحيح بالأرقام فقط.';
+      form.elements.phone.setAttribute('aria-invalid', !ok);
+      if (!ok) return form.elements.phone.focus();
+      otpPhone = val; login(true); return;
+    }
+    const code = digits(form.elements.code.value.trim()), ok = /^\d{4}$/.test(code);
+    $('#e-code').textContent = ok ? '' : 'الرمز 4 أرقام.';
+    form.elements.code.setAttribute('aria-invalid', !ok);
+    if (!ok) return form.elements.code.focus();
+    clearInterval(tick);
+    user = { phone: otpPhone }; otpPhone = '';
+    seedOrders(user.phone);
+    toast('سجلت دخولك');
+    const to = returnTo; returnTo = '#/account'; location.hash = to === '#/login' ? '#/account' : to;
+  }
+  function account() {
+    if (!user) return needLogin();
+    const list = myOrders();
+    app.innerHTML = `<main class="wrap acc" style="padding-block-start:32px">
+      <div class="acc-head"><div><h1 tabindex="-1">حسابي</h1><p>رقم الجوال: <bdi class="num">${esc(user.phone)}</bdi></p></div><button class="btn" data-logout>تسجيل الخروج</button></div>
+      <section id="orders"><div class="head"><h2>طلباتي</h2><span class="muted">عدد الطلبات: ${list.length}</span></div>
+      ${list.length ? '<div class="olist">' + list.map(o => `<a class="orow" href="#/orders/${o.no}"><span><strong>طلب رقم <bdi class="num">${o.no}</bdi></strong><span class="small muted">${fmtDate(o.date)}</span></span>${stBadge(o.status)}<span class="price num">${money(sumOf(o.lines))}</span><span class="link">التفاصيل</span></a>`).join('') + '</div>'
+        : '<div class="empty"><p>ما عندك طلبات إلى الآن.</p><a class="btn" href="#/c/all">تصفح المنتجات</a></div>'}</section></main>`;
+  }
+  function orderPage(no) {
+    if (!user) return needLogin();
+    const o = myOrders().find(x => x.no === no);
+    if (!o) { app.innerHTML = '<main class="wrap" style="padding-block-start:32px"><div class="empty"><h1 style="font-size:26px">ما لقينا هذا الطلب</h1><a class="btn" href="#/orders">طلباتي</a></div></main>'; return; }
+    app.innerHTML = `<main class="wrap acc"><nav class="crumb" aria-label="مسار التصفح"><a href="#/account">حسابي</a> / طلب رقم <bdi class="num">${o.no}</bdi></nav>
+      <div class="head"><div><h1 tabindex="-1" style="font-size:clamp(26px,3vw,34px)">طلب رقم <bdi class="num">${o.no}</bdi></h1><span class="muted">${fmtDate(o.date)}</span></div>${stBadge(o.status)}</div>
+      <div class="odetail"><div>${miniLines(o.lines)}
+        <div class="rev" style="margin-top:20px"><div><h3>الاستلام</h3>${esc(o.data.name)}<br>${addressText(o.data)}</div></div><div class="rev"><div><h3>الدفع</h3>${PAY[o.pay][0]}</div></div></div>
+        <aside class="sumbox"><h2 style="font-size:20px">المبلغ</h2><dl><dt>المجموع</dt><dd class="price num">${money(sumOf(o.lines))}</dd><dt>الشحن</dt><dd>يتحدد لاحقاً</dd></dl><a class="btn" href="#/track/${o.no}">تتبع الطلب</a></aside></div></main>`;
+  }
+  // Tracking works for guests too: order number + the phone used at checkout.
+  const CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  function trackPage(no) {
+    no = /^\d{1,12}$/.test(no || '') ? no : '';
+    const o = no && ORDERS.find(x => x.no === no), mine = !!(o && user && o.phone === user.phone);
+    if (o && (mine || trackOk.has(no))) return trackResult(o, mine);
+    app.innerHTML = `<main class="wrap" style="padding-block-start:40px"><div class="auth">
+      <h1 tabindex="-1">تتبع الطلب</h1><p class="muted">اكتب رقم الطلب ورقم الجوال اللي طلبت فيه.</p>
+      <form id="trackform" novalidate>
+        <div><label for="t-no">رقم الطلب</label><input class="input num" id="t-no" name="no" inputmode="numeric" dir="ltr" style="text-align:right" maxlength="12" value="${no}" aria-describedby="e-no"><span class="error" id="e-no"></span></div>
+        <div><label for="t-phone">رقم الجوال</label><input class="input" id="t-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" maxlength="20" aria-describedby="e-tphone"><span class="error" id="e-tphone"></span></div>
+        <p class="error" id="e-track" role="alert"></p>
+        <p class="note">للتجربة في المعاينة: رقم الطلب <bdi class="num">1000</bdi> والجوال <bdi class="num">0512345678</bdi>.</p>
+        <button class="btn">تتبع</button></form>
+      ${user ? '' : '<p class="small muted" style="margin-top:20px">عندك حساب؟ <a class="link" href="#/login">سجل دخولك</a> وتشوف كل طلباتك.</p>'}</div></main>`;
+  }
+  function submitTrack(form) {
+    const no = digits(form.elements.no.value.trim()), phone = digits(form.elements.phone.value.trim()).replace(/[\s()-]/g, '');
+    const okNo = /^\d{1,12}$/.test(no), okPh = /^\+?\d{8,15}$/.test(phone);
+    $('#e-no').textContent = okNo ? '' : 'اكتب رقم الطلب بالأرقام.';
+    $('#e-tphone').textContent = okPh ? '' : 'اكتب رقم جوال صحيح بالأرقام فقط.';
+    form.elements.no.setAttribute('aria-invalid', !okNo); form.elements.phone.setAttribute('aria-invalid', !okPh);
+    $('#e-track').textContent = '';
+    if (!okNo) return form.elements.no.focus();
+    if (!okPh) return form.elements.phone.focus();
+    const o = ORDERS.find(x => x.no === no && x.phone === phone);
+    if (!o) { $('#e-track').textContent = 'ما لقينا طلب بهذا الرقم والجوال. تأكد منهم وجرب مرة ثانية.'; return; }
+    trackOk.add(no); location.hash = '#/track/' + no;
+  }
+  function trackResult(o, mine) {
+    const cur = ORDER_STEPS.indexOf(o.status);
+    app.innerHTML = `<main class="wrap" style="padding-block-start:32px"><div class="trk">
+      <div class="head"><div><h1 tabindex="-1" style="font-size:clamp(24px,3vw,32px)">طلب رقم <bdi class="num">${o.no}</bdi></h1><span class="muted">تاريخ الطلب: ${fmtDate(o.date)}</span></div>${stBadge(o.status)}</div>
+      <ol class="tl">${ORDER_STEPS.map((k, i) => `<li class="${i <= cur ? 'done' : ''}" ${i === cur ? 'aria-current="step"' : ''}><span class="dot">${i <= cur ? CHECK : ''}</span><div><strong>${STATUS[k]}</strong><span class="small muted">${o.steps[k] ? fmtDate(o.steps[k]) : 'لم يتم بعد'}</span></div></li>`).join('')}</ol>
+      <div class="co-acts">${mine ? `<a class="btn" href="#/orders/${o.no}">تفاصيل الطلب</a>` : ''}<a class="btn line" href="#/track">تتبع طلب ثاني</a></div></div></main>`;
+  }
+  // Static pages: layout is final, wording is a draft, and highlighted values are for the owner to fill in.
+  const tbd = t => `<span class="tbd">${t}</span>`;
+  const ico = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const INFO = {
+    about: ['من نحن', () => `
+      <p><strong>طلبات فريدة</strong> متجر إلكتروني لأدوات المنزل: أدوات الطبخ، والتقديم والسفرة، والتخزين والتنظيم، والتنظيف، وأجهزة المطبخ.</p>
+      <h2>قصتنا</h2><p>${tbd('نبذة عن بداية المتجر ومن وراه')}</p>
+      <h2>وش نقدم</h2><p>${tbd('اللي يميز المتجر عن غيره')}</p>
+      <h2>نخدم</h2><p>${tbd('الدول أو المدن اللي نوصل لها')}</p>`],
+    contact: ['تواصل معنا', () => `
+      <p>إذا عندك سؤال عن منتج أو طلب، تواصل معنا بالطريقة اللي تناسبك.</p>
+      <div class="contact">
+        <div>${ico('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}<span><h2>الجوال</h2>${tbd('رقم الجوال')}</span></div>
+        <div>${ico('<path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.5z"/>')}<span><h2>واتساب</h2>${tbd('رقم الواتساب')}</span></div>
+        <div>${ico('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<span><h2>البريد</h2>${tbd('البريد الإلكتروني')}</span></div>
+        <div>${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span><h2>أوقات الرد</h2>${tbd('الأيام والساعات')}</span></div>
+      </div>
+      <p class="note">إذا سؤالك عن طلب، جهز رقم الطلب. وتقدر تشوف حالته من <a class="link" href="#/track">تتبع الطلب</a>.</p>`],
+    returns: ['سياسة الاسترجاع', () => `
+      <p>هذي الصفحة توضح متى تقدر ترجع أو تستبدل منتج، وكيف.</p>
+      <h2>المدة</h2><p>تقدر تطلب الاسترجاع خلال ${tbd('عدد الأيام')} يوم من استلام الطلب.</p>
+      <h2>الشروط</h2><ul><li>${tbd('حالة المنتج المطلوبة، مثل: بتغليفه الأصلي وما انستخدم')}</li><li>${tbd('منتجات ما تنرجع، إن وجدت')}</li></ul>
+      <h2>الخطوات</h2><ol><li>تواصل معنا من صفحة <a class="link" href="#/info/contact">تواصل معنا</a> مع رقم الطلب.</li><li>${tbd('طريقة إرسال المنتج: مندوب يستلمه أو العميل يرسله')}</li><li>${tbd('مدة فحص المنتج')}</li></ol>
+      <h2>استرداد المبلغ</h2><p>يرجع المبلغ ${tbd('بنفس طريقة الدفع أو غيرها')} خلال ${tbd('عدد الأيام')}. تكلفة شحن الإرجاع على ${tbd('المتجر أو العميل')}.</p>`],
+    shipping: ['الشحن والتوصيل', () => `
+      <p>كل اللي تحتاج تعرفه عن توصيل طلبك.</p>
+      <h2>مناطق التوصيل</h2><p>${tbd('الدول أو المدن')}</p>
+      <h2>مدة التوصيل</h2><p>${tbd('عدد أيام العمل')} من تأكيد الطلب.</p>
+      <h2>تكلفة الشحن</h2><p>${tbd('التكلفة، وهل فيه شحن مجاني فوق مبلغ معين')}</p>
+      <h2>شركة الشحن</h2><p>${tbd('اسم شركة الشحن')}</p>
+      <p class="note">بعد ما ينشحن طلبك تقدر تتابعه من <a class="link" href="#/track">تتبع الطلب</a>.</p>`],
+  };
+  function infoPage(id) {
+    if (!INFO[id]) id = 'about';
+    const [title, body] = INFO[id];
+    app.innerHTML = `<main class="wrap"><nav class="crumb" aria-label="مسار التصفح"><a href="#/">الرئيسية</a> / ${title}</nav>
+      <div class="info"><nav class="info-nav" aria-label="صفحات المتجر">${Object.entries(INFO).map(([k, [n]]) => `<a href="#/info/${k}" ${k === id ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+      <article class="doc"><h1 tabindex="-1">${title}</h1>${body()}
+      <p class="note">نص مسودة. المظلل يتعبى من صاحب المتجر.</p></article></div></main>`;
+  }
+  const soon = () => { app.innerHTML = `<main class="wrap" style="padding-block-start:32px"><div class="empty"><h1 style="font-size:28px">هذي الصفحة ما انبنت إلى الآن</h1><p>تنبني بعد اعتماد شكل الصفحة الرئيسية.</p><a class="btn" href="#/">العودة للرئيسية</a></div></main>`; };
+  const token = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+  function ratio(x, y) {
+    const hex = h => h.length === 4 ? '#' + [...h.slice(1)].map(k => k + k).join('') : h;
+    const lum = h => { const v = [1, 3, 5].map(i => parseInt(hex(h).slice(i, i + 2), 16) / 255).map(k => k <= .03928 ? k / 12.92 : ((k + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    const [m, n] = [lum(x), lum(y)].sort((p, q) => q - p); return (m + .05) / (n + .05);
+  }
+  const contrasts = () => Object.fromEntries([['أبيض على الأول', '#fff', 'c1'], ['النص على الثاني', 'on2', 'c2'], ['الأول على الأبيض', 'c1', '#fff'], ['النص على الأبيض', 'ink', '#fff'], ['النص الثانوي على الأبيض', 'muted', '#fff'], ['النص الثانوي على الخلفية', 'muted', 'ground'], ['الثاني على الأول', 'c2', 'c1']].map(([n, x, y]) => [n, ratio(x[0] === '#' ? x : token(x), y[0] === '#' ? y : token(y))]));
+  function design() {
+    app.innerHTML = `<main class="wrap" style="padding-block-start:32px"><h1 style="font-size:36px">نظام التصميم</h1><p class="muted">كحلي وذهبي لامع وأبيض</p>
+      <section class="block"><div class="head"><h2>الألوان</h2></div><div class="sw">${Object.entries({ c1: 'كحلي', c2: 'ذهبي لامع', c3: 'أبيض', ground: 'الخلفية', muted: 'النص الثانوي', line: 'الحدود' }).map(([k, n]) => `<div><i style="background:var(--${k})"></i>${n}<br><code>${token(k)}</code></div>`).join('')}</div>
+      <p class="small muted" style="margin-top:16px">التباين (الحد الأدنى 4.5): ${Object.entries(contrasts()).map(([k, v]) => k + ' <bdi class="num">' + v.toFixed(1) + '</bdi>').join('، ')}</p></section>
+      <section class="block"><div class="head"><h2>الأزرار</h2></div><div class="inline"><button class="btn">أساسي</button><button class="btn hot">شراء</button><button class="btn sun">إبراز</button><button class="btn line">ثانوي</button><button class="btn" disabled>معطل</button></div></section>
+      <section class="block"><div class="head"><h2>الحقول</h2></div><div class="sw" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><div><label for="f1">الاسم</label><input class="input" id="f1"></div><div><label for="f2">رقم الجوال</label><input class="input" id="f2" value="05" aria-invalid="true" aria-describedby="e2"><span class="error" id="e2">اكتب رقم الجوال كامل.</span></div></div></section>
+      <section class="block"><div class="head"><h2>الخط</h2></div><p style="font:800 44px/1.4 var(--display)">طلبات فريدة</p><p style="font:700 28px/1.5 var(--display)">عنوان قسم</p><p>نص الوصف والتفاصيل.</p></section>
+      <section class="block"><div class="head"><h2>الكروت</h2></div>${grid([find('TF-001'), find('TF-007')])}</section></main>`;
+  }
+
+  // ---- Shell ----
+  document.querySelectorAll('[data-logo]').forEach(l => { l.innerHTML = MARK + '<span>طلبات <b>فريدة</b></span>'; });
+  $('#cats').innerHTML = [['all', 'كل المنتجات'], ...CATS].map(([id, n]) => `<a href="#/c/${id}">${n}</a>`).join('');
+  $('#tools').innerHTML = '<a href="#/design">نظام التصميم</a>';
+  $('#footer').innerHTML = `<div class="wrap foot"><div><a class="logo" href="#/">${FOOTMARK}<span>طلبات <b>فريدة</b></span></a><p>نص تعريفي قصير عن المتجر، ويتحدد لاحقاً.</p></div>
+    <nav aria-label="تسوق"><h3>تسوق</h3><ul>${CATS.map(([id, n]) => `<li><a href="#/c/${id}">${n}</a></li>`).join('')}</ul></nav>
+    <nav aria-label="طلباتك"><h3>طلباتك</h3><ul><li><a href="#/account">حسابي</a></li><li><a href="#/orders">طلباتي</a></li><li><a href="#/track">تتبع الطلب</a></li><li><a href="#/cart">السلة</a></li></ul></nav>
+    <nav aria-label="المتجر"><h3>المتجر</h3><ul><li><a href="#/info/about">من نحن</a></li><li><a href="#/info/contact">تواصل معنا</a></li><li><a href="#/info/returns">سياسة الاسترجاع</a></li><li><a href="#/info/shipping">الشحن والتوصيل</a></li></ul></nav></div>`;
+
+  function render() {
+    if (!location.hash.startsWith('#/login')) otpPhone = '';
+    const [r, id] = location.hash.replace(/^#\//, '').split('/');
+    $('#cats').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('#cats a').forEach(l => { if (r === 'c' && l.hash === '#/c/' + id) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current'); });
+    if (r === 'cart') cartPage();
+    else if (r === 'checkout') checkout();
+    else if (r === 'done') donePage();
+    else if (r === 'design') design();
+    else if (r === 'login') login();
+    else if (r === 'account') account();
+    else if (r === 'orders' && id) orderPage(id);
+    else if (r === 'orders') { account(); const o = $('#orders'); if (o) o.scrollIntoView(); }
+    else if (r === 'track') trackPage(id);
+    else if (r === 'info') infoPage(id);
+    else if (r === 'soon') soon();
+    else if (r === 'p' && find(id)) product(find(id));
+    else if (r === 'c' && id === 'all') listing('كل المنتجات', PRODUCTS, true);
+    else if (r === 'c' && catOf(id)) listing(catOf(id)[1], PRODUCTS.filter(p => p.cat === id), false);
+    else if (r === 'search') { let q = ''; try { q = decodeURIComponent(id || ''); } catch {} listing('نتائج البحث: ' + esc(q), PRODUCTS.filter(p => (p.name + ' ' + p.sku + ' ' + catOf(p.cat)[1]).toLowerCase().includes(q.trim().toLowerCase())), true); }
+    else home();
+    updateCount();
+  }
+  let timer;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => el.classList.remove('on'), 2000); }
+
+  document.addEventListener('click', e => {
+    const x = e.target.closest('button'); if (!x || x.disabled) return;
+    const s = x.dataset;
+    if (s.add) {
+      const p = find(s.add), have = cart.get(p.sku) || 0, want = have + ('many' in s ? pdQty : 1), q = Math.min(want, p.qty);
+      cart.set(p.sku, q); updateCount(); toast(want > p.qty ? 'المتوفر من هذا المنتج: ' + p.qty : 'انضاف ' + p.name + ' للسلة');
+    } else if (s.pd) {
+      const max = find(location.hash.split('/')[2]).qty; pdQty = Math.max(1, Math.min(max, pdQty + Number(s.pd))); $('#pdq').textContent = pdQty;
+      $('[data-pd="-1"]').disabled = pdQty <= 1; $('[data-pd="1"]').disabled = pdQty >= max;
+    } else if (s.q) { const q = cart.get(s.q) + Number(s.d); if (q < 1) cart.delete(s.q); else cart.set(s.q, q); render(); }
+    else if (s.rm) { cart.delete(s.rm); render(); }
+    else if ('reset' in s) render();
+    else if (s.step) { co.step = Number(s.step); checkout(true); }
+    else if (s.otp === 'change') { otpPhone = ''; login(true); }
+    else if (s.otp === 'resend') { toast('أرسلنا رمز جديد'); startResend(); }
+    else if ('logout' in s) { user = null; toast('سجلت خروجك'); location.hash = '#/'; }
+    else if (x.id === 'menu') { const o = $('#cats').classList.toggle('open'); x.setAttribute('aria-expanded', o); }
+  });
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'max') { filter.max = Number(t.value); $('#maxv').textContent = money(filter.max); }
+    else if (t.id === 'avail') filter.avail = t.checked;
+    else if (t.id === 'sort') filter.sort = t.value;
+    else if (t.dataset.fcat) filter.cats[t.checked ? 'add' : 'delete'](t.dataset.fcat);
+    else return;
+    results(current);
+  });
+  document.addEventListener('submit', e => { if (e.target.id === 'coform') { e.preventDefault(); submitCheckout(e.target); } else if (e.target.id === 'loginform') { e.preventDefault(); submitLogin(e.target); } else if (e.target.id === 'trackform') { e.preventDefault(); submitTrack(e.target); } });
+  $('#searchform').addEventListener('submit', e => { e.preventDefault(); const q = $('#search').value.trim(); if (q) location.hash = '#/search/' + encodeURIComponent(q); });
+  addEventListener('hashchange', () => { render(); scrollTo({ top: 0, behavior: 'instant' }); });
+  render();
+</script>
+</body>
+</html>
