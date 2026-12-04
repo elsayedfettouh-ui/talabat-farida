@@ -47,6 +47,11 @@ final class Cart
         $this->session->put(self::KEY, $lines);
     }
 
+    public function clear(): void
+    {
+        $this->session->forget([self::KEY, self::SEEN]);
+    }
+
     /** Remember the price the customer just saw for this SKU. */
     public function seen(string $sku, string $price): void
     {
