@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Catalog\Catalog;
-use App\Catalog\MockCatalog;
+use App\Catalog\DbCatalog;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,8 +14,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Mock data until section 04 swaps this line for the synced store tables.
-        $this->app->singleton(Catalog::class, MockCatalog::class);
+        // Products and categories from the store tables (docs/03-database.md, D-079).
+        $this->app->scoped(Catalog::class, DbCatalog::class);
     }
 
     /**

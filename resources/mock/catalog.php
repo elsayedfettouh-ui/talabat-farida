@@ -1,9 +1,8 @@
 <?php
 
 /*
- * Mock catalog: the 12 products and 5 categories from the approved preview.
- * Same fields the accounting system will provide (docs/05-storefront.md, part 1).
- * Products are listed newest first. Used on local only until section 04.
+ * The 12 products and 5 categories from the approved preview, listed newest first.
+ * Source of the demo database rows (database/seeders/DemoCatalogSeeder.php, D-079).
  */
 
 return [

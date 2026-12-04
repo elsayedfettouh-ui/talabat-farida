@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\MerchantStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * A merchant store (docs/03-database.md, table 2). The owner's own store is
+ * the one row with is_owner: its products skip review and carry no commission (D-052, D-074).
+ */
+class Merchant extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'trade_name', 'contact_name', 'phone', 'email', 'cr_number', 'iban',
+        'vat_number', 'city', 'logo_path', 'tax_enabled', 'shipping_fee',
+    ];
+
+    protected $attributes = ['status' => 'pending'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => MerchantStatus::class,
+            'approved_at' => 'datetime',
+            'tax_enabled' => 'boolean',
+            'shipping_fee' => 'decimal:3',
+            'is_owner' => 'boolean',
+        ];
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(MerchantDocument::class);
+    }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(MerchantUser::class);
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    public function merchantOrders(): HasMany
+    {
+        return $this->hasMany(MerchantOrder::class);
+    }
+
+    public function scopeApproved(Builder $query): void
+    {
+        $query->where('status', MerchantStatus::Approved);
+    }
+}

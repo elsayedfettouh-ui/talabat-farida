@@ -1,5 +1,5 @@
 # القسم 03: قاعدة البيانات
-> الحالة: معتمد — آخر تحديث: 2026-12-04
+> الحالة: منجز — آخر تحديث: 2026-12-04
 
 ## الهدف
 نصمم كل جداول المتجر متعدد التجار من الصفر في MySQL ([D-019](decisions.md)): الحسابات الثلاثة، والتجار وملفاتهم وموظفينهم، والتصنيفات، والمنتجات ومتغيراتها وموافقتها، والعمولات، والطلبات والطلبات الفرعية. الأقسام اللي بعده (12، 08، 13، 06) تبني على هذي الجداول ([D-043](decisions.md)).
@@ -91,7 +91,7 @@
 - **المفتاح:** `id` رقم `bigint unsigned` يزيد تلقائي، إلا `settings` مفتاحه `key`.
 - **الوقت:** `created_at` و `updated_at` في كل جدول.
 - **الحذف:** `deleted_at` (soft delete) في `merchants` و `merchant_users` و `customers` و `categories` و `products` و `product_variants` ([D-065](decisions.md)). موظفين التاجر ومتغيرات المنتج داخلين تحت "التجار" و"المنتجات" عشان الطلبات القديمة تبقى مربوطة فيهم. الطلبات ما تنحذف أبداً.
-- **المبالغ:** `decimal(12,P)`، وما فيه float. `P` رقمين أو ثلاثة حسب العملات في [Q-09](open-questions.md). النسب (الضريبة) `decimal(5,2)`، مثل `15.00`.
+- **المبالغ:** `decimal(12,3)`، وما فيه float ([D-077](decisions.md)). العرض حسب العملة، والريال برقمين. النسب (الضريبة) `decimal(5,2)`، مثل `15.00`.
 - **الحالات:** عمود نص `varchar(20)` بقيم ثابتة في الكود (PHP enum)، مو `ENUM` في MySQL، عشان إضافة حالة ما تحتاج تعديل جدول.
 - **الملفات:** ملفات التاجر في قرص خاص (`storage/app/private`) ما ينفتح من المتصفح مباشرة. صور المنتجات والشعار في قرص `public`.
 - **العلاقات:** كل `_id` عليه foreign key. حذف الأب الفعلي يحذف الأبناء (cascade) في الجداول التابعة بس: ملفات التاجر، العناوين، الخيارات، القيم، الصور، التعديلات. الطلبات تمنع حذف التاجر والمنتج (restrict).
@@ -124,7 +124,7 @@
 | `rejection_reason` | text | نعم | null | يشوفه التاجر ([D-056](decisions.md)) |
 | `approved_at` | timestamp | نعم | null | |
 | `tax_enabled` | boolean | لا | false | [D-061](decisions.md) |
-| `shipping_fee` | decimal(12,P) | لا | 0 | مبلغ ثابت لكل طلب فرعي ([D-071](decisions.md)) |
+| `shipping_fee` | decimal(12,3) | لا | 0 | مبلغ ثابت لكل طلب فرعي ([D-071](decisions.md)) |
 | `is_owner` | boolean | لا | false | true لسجل "طلبات فريدة" بس: منتجاته بدون موافقة وبدون عمولة ([D-052](decisions.md)، [D-074](decisions.md)). سجل واحد بس، والكود يمنع الثاني |
 | `deleted_at` | timestamp | نعم | null | |
 
@@ -204,7 +204,7 @@
 | `rejection_reason` | text | نعم | null | |
 | `approved_at` | timestamp | نعم | null | |
 | `commission_type` | varchar(10) | نعم | null | `percent` نسبة أو `fixed` مبلغ على القطعة ([D-060](decisions.md)). null لمنتجات صاحب المتجر |
-| `commission_value` | decimal(12,P) | نعم | null | النسبة (مثل `10.00`) أو المبلغ |
+| `commission_value` | decimal(12,3) | نعم | null | النسبة (مثل `10.00`) أو المبلغ |
 | `deleted_at` | timestamp | نعم | null | |
 - المشتري يشوف المنتج لو: `status = approved`، والتاجر `approved`، والمنتج والتصنيف مو محذوفين.
 
@@ -231,17 +231,16 @@
 | `sku` | varchar(50) | لا | | unique. ينولد تلقائي مثل `TF-0013` ويتعدل ([D-067](decisions.md)) |
 | `option_value1_id` | FK → product_option_values | نعم | null | قيمة الخيار الأول |
 | `option_value2_id` | FK → product_option_values | نعم | null | قيمة الخيار الثاني |
-| `price` | decimal(12,P) | لا | | قبل الضريبة ([D-061](decisions.md)) |
-| `compare_at_price` | decimal(12,P) | نعم | null | السعر قبل الخصم ([D-058](decisions.md)) |
+| `price` | decimal(12,3) | لا | | قبل الضريبة ([D-061](decisions.md)) |
+| `compare_at_price` | decimal(12,3) | نعم | null | السعر قبل الخصم ([D-058](decisions.md)) |
 | `qty` | int unsigned | لا | 0 | |
-| `image_id` | FK → product_images | نعم | null | ينتظر [Q-40](open-questions.md)، وينشال لو الجواب لا |
 | `deleted_at` | timestamp | نعم | null | |
 
 **13. `product_images`**
 | الحقل | النوع | null | الافتراضي | ملاحظة |
 |---|---|---|---|---|
 | `product_id` | FK → products | لا | | cascade |
-| `path` | varchar(255) | لا | | لين 8 صور، JPG أو PNG أو WebP، وأقصى 2 ميجا ([D-068](decisions.md)) |
+| `path` | varchar(255) | لا | | لين 8 صور، JPG أو PNG أو WebP، وأقصى 2 ميجا ([D-068](decisions.md)). مشتركة بين متغيرات المنتج ([D-078](decisions.md)) |
 | `position` | tinyint unsigned | لا | 0 | الأولى هي صورة الكرت |
 
 **14. `product_revisions`**
@@ -273,10 +272,10 @@
 | `note` | text | نعم | null | |
 | `payment_method` | varchar(20) | لا | | `cod` عند الاستلام، `card` بطاقة، `bank` تحويل ([D-023](decisions.md)) |
 | `currency` | char(3) | لا | | العملة وقت الطلب، مثل `SAR` |
-| `subtotal` | decimal(12,P) | لا | | مجموع المنتجات قبل الضريبة |
-| `shipping_total` | decimal(12,P) | لا | | مجموع شحن الطلبات الفرعية |
-| `tax_total` | decimal(12,P) | لا | | |
-| `total` | decimal(12,P) | لا | | |
+| `subtotal` | decimal(12,3) | لا | | مجموع المنتجات قبل الضريبة |
+| `shipping_total` | decimal(12,3) | لا | | مجموع شحن الطلبات الفرعية |
+| `tax_total` | decimal(12,3) | لا | | |
+| `total` | decimal(12,3) | لا | | |
 
 **16. `merchant_orders`**
 | الحقل | النوع | null | الافتراضي | ملاحظة |
@@ -286,11 +285,11 @@
 | `status` | varchar(20) | لا | `new` | `new` تم استلام الطلب، `shipped` تم الشحن، `delivered` تم التوصيل. index |
 | `shipped_at` | timestamp | نعم | null | |
 | `delivered_at` | timestamp | نعم | null | |
-| `subtotal` | decimal(12,P) | لا | | |
-| `shipping_fee` | decimal(12,P) | لا | | منسوخ من التاجر وقت الطلب |
-| `tax_total` | decimal(12,P) | لا | | |
-| `commission_total` | decimal(12,P) | لا | 0 | على المنتجات بس ([D-070](decisions.md)) |
-| `total` | decimal(12,P) | لا | | subtotal + shipping_fee + tax_total |
+| `subtotal` | decimal(12,3) | لا | | |
+| `shipping_fee` | decimal(12,3) | لا | | منسوخ من التاجر وقت الطلب |
+| `tax_total` | decimal(12,3) | لا | | |
+| `commission_total` | decimal(12,3) | لا | 0 | على المنتجات بس ([D-070](decisions.md)) |
+| `total` | decimal(12,3) | لا | | subtotal + shipping_fee + tax_total |
 - unique على (`order_id`، `merchant_id`).
 
 **17. `order_items`**
@@ -302,14 +301,14 @@
 | `product_name` | varchar(200) | لا | | منسوخ ([D-064](decisions.md)) |
 | `variant_name` | varchar(100) | نعم | null | منسوخ، مثل "أحمر / كبير" |
 | `sku` | varchar(50) | لا | | منسوخ |
-| `unit_price` | decimal(12,P) | لا | | منسوخ، قبل الضريبة |
+| `unit_price` | decimal(12,3) | لا | | منسوخ، قبل الضريبة |
 | `qty` | int unsigned | لا | | |
 | `tax_rate` | decimal(5,2) | لا | 0 | منسوخ، 0 لو التاجر ما فعّل الضريبة |
-| `tax_amount` | decimal(12,P) | لا | 0 | |
+| `tax_amount` | decimal(12,3) | لا | 0 | |
 | `commission_type` | varchar(10) | نعم | null | منسوخ من المنتج |
-| `commission_value` | decimal(12,P) | نعم | null | منسوخ |
-| `commission_amount` | decimal(12,P) | لا | 0 | |
-| `line_total` | decimal(12,P) | لا | | unit_price × qty + tax_amount |
+| `commission_value` | decimal(12,3) | نعم | null | منسوخ |
+| `commission_amount` | decimal(12,3) | لا | 0 | |
+| `line_total` | decimal(12,3) | لا | | unit_price × qty + tax_amount |
 - مثال بنسبة ضريبة 15٪ وعمولة 10٪: قدر 149.00 × 2. `tax_amount` = 44.70، و `line_total` = 342.70، و `commission_amount` = 29.80 (10٪ من 298.00 قبل الضريبة).
 
 #### د. الإعدادات
@@ -340,7 +339,6 @@ erDiagram
   products ||--o{ product_images : "صور"
   products ||--o{ product_revisions : "تعديلات"
   product_option_values |o--o{ product_variants : "قيمة الخيار"
-  product_images |o--o{ product_variants : "صورة المتغير"
   merchant_users |o--o{ product_revisions : "عدل"
   admins |o--o{ product_revisions : "راجع"
   orders ||--|{ merchant_orders : "ينقسم"
@@ -352,19 +350,20 @@ erDiagram
 
 ### 6. الأثر على الواجهة الحالية
 - رابط المنتج اليوم `/products/{sku}`. مع المتغيرات، الـ SKU صار للمتغير مو للمنتج، فالرابط يصير برقم المنتج `/products/{id}`.
-- اختيار المتغير في صفحة المنتج والسلة، وتحويل الواجهة من البيانات الوهمية للقاعدة، مكانها في [Q-48](open-questions.md).
+- الواجهة تقرأ من القاعدة في هذا القسم، والمنتجات الـ 12 الحالية تصير بيانات تجريبية. اختيار المتغير، وتغيير الرابط، ونقل السلة والطلبات للقاعدة في القسم 06 ([D-079](decisions.md)). لين ذاك الوقت، الواجهة تعرض أول متغير لكل منتج، والرابط يبقى `/products/{sku}`.
 
 ## القرارات المرتبطة
-[D-013](decisions.md)، [D-019](decisions.md)، [D-030](decisions.md) إلى [D-076](decisions.md).
+[D-013](decisions.md)، [D-019](decisions.md)، [D-030](decisions.md) إلى [D-079](decisions.md).
 
 ## المهام
 - [x] الأسئلة، وباقي جزئين ما يغيرون القائمة: Q-09 و Q-40.
 - [x] اعتماد قائمة الجداول ([D-075](decisions.md)).
 - [x] اعتماد تفاصيل الجداول و ERD ([D-076](decisions.md)).
-- [ ] حسم Q-09 و Q-40 و Q-48 قبل التنفيذ.
-- [ ] migrations لكل الجداول المعتمدة.
-- [ ] models والعلاقات بينها.
-- [ ] seeders للتجربة بس، وأسماؤها تبدأ بـ `Demo`.
+- [x] حسم دقة المبالغ وصور المتغيرات ونطاق التنفيذ ([D-077](decisions.md) إلى [D-079](decisions.md)).
+- [x] الواجهة تقرأ المنتجات والتصنيفات من القاعدة: `app/Catalog/DbCatalog.php`.
+- [x] migrations لكل الجداول المعتمدة: `database/migrations/2026_12_04_*`، وحذف `users`.
+- [x] models والعلاقات بينها: `app/Models/`، والحالات في `app/Enums/`.
+- [x] seeders للتجربة بس: `DemoCatalogSeeder` يشتغل على local والاختبارات بس. صور المنتجات التجريبية مسارها `demo/art/{اسم}.svg` وتعرض الرسومات الحالية.
 
 ## معيار الإنجاز
 - `php artisan migrate:fresh --seed` يشتغل بدون أخطاء على local.
@@ -373,9 +372,7 @@ erDiagram
 - قائمة "قبل ما تقفل أي قسم" في `CLAUDE.md` منفذة.
 
 ## أسئلة مفتوحة
-- [Q-09](open-questions.md): العملات في القائمة. منها تتحدد دقة المبالغ: رقمين بعد الفاصلة، أو ثلاثة لو فيها الدينار الكويتي أو البحريني أو الريال العماني.
-- [Q-40](open-questions.md): صورة خاصة لكل متغير أو لا.
-- [Q-48](open-questions.md): مكان تحويل الواجهة للقاعدة واختيار المتغير.
+ما فيه أسئلة تخص هذا القسم. قائمة العملات في [Q-09](open-questions.md) للقسم 08.
 
 ## اقتراحات (غير معتمدة)
 ما فيه.
