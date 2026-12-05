@@ -70,3 +70,4 @@
   - 58 اختبار ناجحة.
   - الملفات: `app/Auth/`، `app/Livewire/Merchant/`، `app/Livewire/Admin/`، `app/Http/`، `app/Console/Commands/`، `app/Account/Customer.php`، `app/Models/`، `config/auth.php`، `bootstrap/app.php`، `database/migrations/2026_12_05_000001_add_account_columns.php`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `composer.json`، `docs/`.
 - بداية القسم 08 بحالة "أسئلة" وتسجيل أسئلته Q-62 إلى Q-77: `docs/08-admin.md`، `docs/open-questions.md`، `docs/00-index.md`.
+- اعتماد توصيات أسئلة القسم 08 وتسجيل D-094 إلى D-109، وإغلاق Q-62 إلى Q-77 وجزء العملة من Q-09. مسودة توثيق القسم 08: الشاشات الـ 12 وحقولها وأزرارها، ونموذج المنتج، ومنطق المراجعة، وجدول `admin_logs`، والصلاحيات، وأثره على الواجهة (الصور والعملة): `docs/08-admin.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
