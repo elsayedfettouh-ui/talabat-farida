@@ -102,3 +102,4 @@
   - الطلبات الوهمية القديمة انحذفت، والبيانات التجريبية فيها أربع طلبات بحالات مختلفة.
   - 97 اختبار ناجحة.
   - الملفات: `app/Orders/`، `app/Support/Amount.php`، `app/Catalog/`، `app/Cart/`، `app/Enums/`، `app/Models/`، `app/Livewire/`، `app/Http/Controllers/`، `app/Admin/Audit.php`، `app/Providers/AppServiceProvider.php`، `config/app.php`، `database/migrations/2026_12_05_000004_add_lifecycle_to_merchant_orders_table.php`، `database/seeders/`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `docs/`.
+- بداية القسم 07 بحالة "أسئلة" وتسجيل أسئلته Q-104 إلى Q-115 (طرق الدفع والبوابة، والاسترداد، والشحن، ومزود الرسائل، وتحويل فلوس التاجر، والفاتورة الضريبية): `docs/07-payments-shipping.md`، `docs/open-questions.md`، `docs/00-index.md`.
