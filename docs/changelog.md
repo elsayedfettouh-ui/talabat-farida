@@ -57,3 +57,15 @@
 ## 2026-12-05
 - بداية القسم 12 بحالة "أسئلة" وتسجيل أسئلته Q-49 إلى Q-61: `docs/12-accounts.md`، `docs/open-questions.md`، `docs/00-index.md`.
 - اعتماد توصيات أسئلة القسم 12 وتسجيل D-080 إلى D-092، وإغلاق Q-49 إلى Q-60. مسودة توثيق القسم 12: الصفحات والروابط، وخطوات الدخول والتسجيل لكل نوع، والحماية، والتعديلات على الكود والجداول، ومعيار الإنجاز: `docs/12-accounts.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
+- اعتماد توثيق القسم 12 (D-093)، وتنفيذه وإقفاله:
+  - الـ guards الثلاثة.
+  - رموز الجوال في السجل.
+  - دخول المشتري على `customers`.
+  - تسجيل التاجر بتأكيد الجوال وملفات PDF، وصفحة الحالة وإعادة الإرسال.
+  - دخول التاجر والموظف بالطريقتين، وتغيير كلمة السر.
+  - أمرين للسوبر أدمن، ودخوله بالرمز الثاني والرموز الاحتياطية، وانتهاء جلسته بعد ساعتين.
+  - حد المحاولات الفاشلة.
+  - إضافة `/admin` و `/merchant` لـ `robots.txt`.
+  - مكتبتين: `pragmarx/google2fa` و `bacon/bacon-qr-code`.
+  - 58 اختبار ناجحة.
+  - الملفات: `app/Auth/`، `app/Livewire/Merchant/`، `app/Livewire/Admin/`، `app/Http/`، `app/Console/Commands/`، `app/Account/Customer.php`، `app/Models/`، `config/auth.php`، `bootstrap/app.php`، `database/migrations/2026_12_05_000001_add_account_columns.php`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `composer.json`، `docs/`.

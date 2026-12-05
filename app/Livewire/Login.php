@@ -3,7 +3,11 @@
 namespace App\Livewire;
 
 use App\Account\Customer;
+use App\Auth\CodeResult;
+use App\Auth\PhoneCodes;
+use App\Auth\Throttle;
 use App\Catalog\Catalog;
+use App\Enums\CodeGuard;
 use App\Orders\OrderStore;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
@@ -11,13 +15,12 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Sign in with phone number and a 4-digit code (docs/05-storefront.md, part 7).
- * Placeholder: no code is sent. On local any 4 digits pass; anywhere else
- * sign-in is refused until the SMS provider in section 07.
+ * Buyer sign-in with phone number and a 4-digit code (docs/12-accounts.md, part 3).
+ * Codes go to the log on local and staging (D-080); production refuses until section 07.
  */
 class Login extends Component
 {
-    public const RESEND_AFTER = 30;
+    public const RESEND_AFTER = PhoneCodes::RESEND_AFTER;
 
     public string $phone = '';
 
@@ -30,7 +33,7 @@ class Login extends Component
     #[Locked]
     public int $sentAt = 0;
 
-    public function send(): void
+    public function send(PhoneCodes $codes): void
     {
         $this->phone = Digits::phone($this->phone);
         $this->dispatch('form-checked');
@@ -39,25 +42,45 @@ class Login extends Component
 
             return;
         }
-        if (! app()->isLocal()) {
+        if (! $codes->available()) {
             $this->addError('phone', __('store.login.errors.unavailable'));
 
             return;
         }
+        $key = Throttle::key('customer-send', $this->phone);
+        if ($wait = Throttle::wait($key)) {
+            $this->addError('phone', __('store.login.errors.throttled', ['s' => $wait]));
 
+            return;
+        }
+        Throttle::hit($key);
+
+        $codes->send($this->phone, CodeGuard::Customer);
         $this->sentTo = $this->phone;
         $this->sentAt = time();
         $this->code = '';
         $this->dispatch('step-changed');
     }
 
-    public function resend(): void
+    public function resend(PhoneCodes $codes): void
     {
         if ($this->sentTo === '' || time() - $this->sentAt < self::RESEND_AFTER) {
             return;
         }
-        $this->sentAt = time();
-        $this->dispatch('toast', message: __('store.login.resent'));
+        $key = Throttle::key('customer-send', $this->sentTo);
+        if ($wait = Throttle::wait($key)) {
+            $this->addError('code', __('store.login.errors.throttled', ['s' => $wait]));
+
+            return;
+        }
+        Throttle::hit($key);
+
+        if ($codes->send($this->sentTo, CodeGuard::Customer) === 0) {
+            $this->sentAt = time();
+            $this->code = '';
+            $this->resetErrorBag();
+            $this->dispatch('toast', message: __('store.login.resent'));
+        }
     }
 
     public function changeNumber(): void
@@ -67,11 +90,11 @@ class Login extends Component
         $this->dispatch('step-changed');
     }
 
-    public function verify(Customer $customer, OrderStore $orders, Catalog $catalog)
+    public function verify(Customer $customer, OrderStore $orders, Catalog $catalog, PhoneCodes $codes)
     {
         $this->code = Digits::western(trim($this->code));
         $this->dispatch('form-checked');
-        if ($this->sentTo === '' || ! app()->isLocal()) {
+        if ($this->sentTo === '' || ! $codes->available()) {
             return $this->changeNumber();
         }
         if (! preg_match('/^\d{4}$/', $this->code)) {
@@ -79,9 +102,26 @@ class Login extends Component
 
             return;
         }
+        $key = Throttle::key('customer-verify', $this->sentTo);
+        if ($wait = Throttle::wait($key)) {
+            $this->addError('code', __('store.login.errors.throttled', ['s' => $wait]));
+
+            return;
+        }
+
+        $result = $codes->verify($this->sentTo, CodeGuard::Customer, $this->code);
+        if ($result !== CodeResult::Ok) {
+            Throttle::hit($key);
+            $this->addError('code', __($result === CodeResult::Renew ? 'store.login.errors.renew' : 'store.login.errors.wrong'));
+
+            return;
+        }
+        Throttle::clear($key);
 
         $customer->login($this->sentTo);
-        $orders->addDemoOrders($catalog, $this->sentTo);
+        if (app()->isLocal()) {
+            $orders->addDemoOrders($catalog, $this->sentTo);
+        }
         session()->flash('toast', __('store.login.done'));
 
         return $this->redirect(session()->pull('url.intended', url('/account')));

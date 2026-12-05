@@ -21,6 +21,7 @@ class MerchantUser extends Authenticatable
         return [
             'password' => 'hashed',
             'is_primary' => 'boolean',
+            'must_change_password' => 'boolean',
             'permissions' => 'array',
         ];
     }

@@ -59,7 +59,7 @@ class AccountTest extends TestCase
             ->set('phone', '٠٥١ ٢٣٤-٥٦٧٨')
             ->call('send')
             ->assertSet('sentTo', '0512345678')
-            ->assertSee('في المعاينة اكتب أي 4 أرقام.')
+            ->assertSee('storage/logs/laravel.log')
             ->call('resend')
             ->assertNotDispatched('toast')
             ->set('code', '12')

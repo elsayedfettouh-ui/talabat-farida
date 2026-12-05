@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Auth\LogSmsSender;
+use App\Auth\SmsSender;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
 use Illuminate\Support\Facades\Vite;
@@ -16,6 +18,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Products and categories from the store tables (docs/03-database.md, D-079).
         $this->app->scoped(Catalog::class, DbCatalog::class);
+
+        // Sign-in codes go to the log until the SMS provider in section 07 (D-080).
+        $this->app->bind(SmsSender::class, LogSmsSender::class);
     }
 
     /**

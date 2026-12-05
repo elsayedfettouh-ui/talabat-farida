@@ -10,15 +10,22 @@ class Admin extends Authenticatable
 {
     protected $fillable = ['name', 'email', 'password'];
 
-    protected $hidden = ['password', 'two_factor_secret', 'remember_token'];
+    protected $hidden = ['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'];
 
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
             'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /** Signed in fully only after the second step (D-045). */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
     }
 
     public function reviewedRevisions(): HasMany

@@ -2,11 +2,15 @@
 
 namespace Tests;
 
+use App\Auth\PhoneCodes;
 use Database\Seeders\DemoCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
-/** Every test starts from fresh tables with the demo catalog (docs/03-database.md). */
+/**
+ * Every test starts from fresh tables with the demo catalog (docs/03-database.md),
+ * and every phone code is "1234".
+ */
 abstract class TestCase extends BaseTestCase
 {
     use RefreshDatabase;
@@ -14,4 +18,16 @@ abstract class TestCase extends BaseTestCase
     protected $seed = true;
 
     protected $seeder = DemoCatalogSeeder::class;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        PhoneCodes::generateUsing(fn () => '1234');
+    }
+
+    protected function tearDown(): void
+    {
+        PhoneCodes::generateUsing(null);
+        parent::tearDown();
+    }
 }

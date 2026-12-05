@@ -2,26 +2,28 @@
 
 namespace App\Account;
 
-use Illuminate\Contracts\Session\Session;
+use App\Models\Customer as CustomerModel;
+use Illuminate\Support\Facades\Auth;
 
 /**
- * The signed-in customer, kept in the session by phone number only.
- * Placeholder until real sign-in with SMS codes in section 07.
+ * The signed-in buyer on the "customer" guard (docs/12-accounts.md, part 3).
+ * Orders stay in the session until section 06, so pages ask for the phone.
  */
 final class Customer
 {
-    private const KEY = 'customer.phone';
-
-    public function __construct(private readonly Session $session) {}
+    public function user(): ?CustomerModel
+    {
+        return Auth::guard('customer')->user();
+    }
 
     public function phone(): ?string
     {
-        return $this->session->get(self::KEY);
+        return $this->user()?->phone;
     }
 
     public function check(): bool
     {
-        return $this->phone() !== null;
+        return $this->user() !== null;
     }
 
     public function owns(string $phone): bool
@@ -29,15 +31,21 @@ final class Customer
         return $this->phone() === $phone;
     }
 
+    /** Signs in with a confirmed phone, creating the buyer on first sign-in (D-090: remember me). */
     public function login(string $phone): void
     {
-        $this->session->migrate(true);
-        $this->session->put(self::KEY, $phone);
+        $customer = CustomerModel::withTrashed()->firstOrCreate(['phone' => $phone]);
+        if ($customer->trashed()) {
+            $customer->restore();
+        }
+
+        Auth::guard('customer')->login($customer, true);
     }
 
+    /** Signs out and keeps the cart (the session id still changes). */
     public function logout(): void
     {
-        $this->session->forget(self::KEY);
-        $this->session->migrate(true);
+        Auth::guard('customer')->logout();
+        session()->migrate(true);
     }
 }

@@ -9,7 +9,7 @@ use Illuminate\Http\Response;
 class SeoController extends Controller
 {
     /** Pages kept out of search results; same list as the "noindex" pages. */
-    public const PRIVATE = ['/cart', '/checkout', '/account', '/login', '/track', '/search'];
+    public const PRIVATE = ['/cart', '/checkout', '/account', '/login', '/track', '/search', '/admin', '/merchant'];
 
     public function sitemap(Catalog $catalog): Response
     {

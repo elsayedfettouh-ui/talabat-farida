@@ -38,7 +38,7 @@ class SeoTest extends TestCase
         $this->get('/robots.txt')
             ->assertOk()
             ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-            ->assertSee("User-agent: *\nDisallow: /cart\nDisallow: /checkout\nDisallow: /account\nDisallow: /login\nDisallow: /track\nDisallow: /search\n", false)
+            ->assertSee("User-agent: *\nDisallow: /cart\nDisallow: /checkout\nDisallow: /account\nDisallow: /login\nDisallow: /track\nDisallow: /search\nDisallow: /admin\nDisallow: /merchant\n", false)
             ->assertSee('Sitemap: '.url('/sitemap.xml'), false);
     }
 }
