@@ -1,10 +1,17 @@
-@extends('layouts.panel', ['area' => __('panel.admin.area'), 'logout' => route('admin.logout')])
+{{-- What waits for the super admin (docs/08-admin.md, part 2.1, D-104). --}}
+@extends('layouts.panel', ['area' => __('panel.admin.area'), 'logout' => route('admin.logout'), 'nav' => true])
 
-@section('title', __('panel.admin.area'))
+@section('title', __('admin.home.title'))
 
 @section('content')
-    <div class="auth">
-        <h1 tabindex="-1">{{ auth('admin')->user()->name }}</h1>
-        <p class="note">{{ __('panel.admin.home_note') }}</p>
-    </div>
+    <h1 tabindex="-1">{{ __('admin.home.title') }}</h1>
+    <p class="muted">{{ auth('admin')->user()->name }}</p>
+    <ul class="pcards">
+        <li><a href="{{ route('admin.merchants', ['status' => 'pending']) }}"><b class="num">{{ $merchants }}</b> {{ trans_choice('admin.home.merchants', $merchants) }}</a></li>
+        <li><a href="{{ route('admin.products', ['tab' => 'new']) }}"><b class="num">{{ $products }}</b> {{ trans_choice('admin.home.products', $products) }}</a></li>
+        <li><a href="{{ route('admin.products', ['tab' => 'edits']) }}"><b class="num">{{ $edits }}</b> {{ trans_choice('admin.home.edits', $edits) }}</a></li>
+    </ul>
+    @if ($merchants + $products + $edits === 0)
+        <p class="note">{{ __('admin.home.clear') }}</p>
+    @endif
 @endsection

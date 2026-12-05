@@ -9,7 +9,25 @@
         <x-breadcrumb :items="array_values(array_filter([$category ? [$category->name, $categoryUrl] : null, [$product->name, null]]))" />
 
         <div @class(['pd', 'off' => ! $product->inStock()])>
-            <div class="pic"><x-art :name="$product->art" /></div>
+            {{-- All real images with small ones to switch, or the line drawing (docs/08-admin.md, part 7). --}}
+            @if ($product->images)
+                <div class="gallery" x-data="{ i: 0 }">
+                    <div class="pic">
+                        @foreach ($product->images as $n => $src)
+                            <img src="{{ $src }}" alt="{{ $n === 0 ? $product->name : '' }}" x-show="i === {{ $n }}" @if ($n > 0) style="display:none" loading="lazy" @endif>
+                        @endforeach
+                    </div>
+                    @if (count($product->images) > 1)
+                        <ul class="gthumbs">
+                            @foreach ($product->images as $n => $src)
+                                <li><button type="button" @click="i = {{ $n }}" :aria-pressed="i === {{ $n }}" aria-label="{{ __('store.product.image', ['n' => $n + 1]) }}"><img src="{{ $src }}" alt="" loading="lazy"></button></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @else
+                <div class="pic"><x-art :name="$product->art" /></div>
+            @endif
             <div>
                 <h1>{{ $product->name }}</h1>
                 <p><x-price :amount="$product->price" /></p>

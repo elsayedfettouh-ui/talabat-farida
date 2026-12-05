@@ -5,16 +5,15 @@ namespace App\Catalog;
 use App\Models\Category as CategoryModel;
 use App\Models\Product as ProductModel;
 use App\Support\Money;
+use App\Support\ProductPicture;
 
 /**
  * Catalog read from the store tables (docs/03-database.md, D-079).
  * Until section 06 adds variant choice, each product shows its first variant.
+ * Real uploads become image URLs; demo paths stay line drawings (docs/08-admin.md, part 7).
  */
 final class DbCatalog extends ListCatalog
 {
-    /** Demo images point at the line drawings instead of real files, e.g. "demo/art/pan.svg". */
-    public const DEMO_ART = '#^demo/art/([a-z]+)\.svg$#';
-
     protected function load(): array
     {
         $categories = CategoryModel::query()->orderBy('sort_order')->orderBy('id')->get();
@@ -28,7 +27,7 @@ final class DbCatalog extends ListCatalog
             ->filter(fn (ProductModel $p) => $p->variants->isNotEmpty())
             ->map(function (ProductModel $p) {
                 $variant = $p->variants->first();
-                $image = $p->images->first()?->path;
+                $paths = $p->images->pluck('path');
 
                 return new Product(
                     sku: $variant->sku,
@@ -37,7 +36,8 @@ final class DbCatalog extends ListCatalog
                     price: Money::fromStored($variant->price),
                     qty: $variant->qty,
                     category: $p->category->slug,
-                    art: $image && preg_match(self::DEMO_ART, $image, $m) ? $m[1] : ($p->category->art ?? 'basket'),
+                    images: $paths->map(fn ($path) => ProductPicture::url($path))->filter()->values()->all(),
+                    art: ProductPicture::art($paths->first()) ?? $p->category->art ?? 'basket',
                 );
             });
 

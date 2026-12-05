@@ -47,6 +47,7 @@ return [
     ],
 
     'product' => [
+        'image' => 'الصورة :n',
         'in_stock' => 'متوفر',
         'out_of_stock' => 'غير متوفر حالياً',
         'more' => 'زيادة الكمية',

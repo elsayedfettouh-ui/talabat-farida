@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\MerchantStatus;
-use App\Enums\ReviewStatus;
+use App\Enums\ProductStatus;
 use App\Models\Category;
 use App\Models\Merchant;
 use App\Models\Product;
@@ -50,7 +50,7 @@ class DemoCatalogSeeder extends Seeder
             ]);
             $product->merchant()->associate($owner);
             $product->forceFill([
-                'status' => ReviewStatus::Approved,
+                'status' => ProductStatus::Approved,
                 'approved_at' => $at,
                 'created_at' => $at,
                 'updated_at' => $at,

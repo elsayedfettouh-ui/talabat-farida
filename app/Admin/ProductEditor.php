@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Admin;
+
+use App\Enums\ProductStatus;
+use App\Models\Product;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
+
+/**
+ * Direct saves from the product form in the admin panel (docs/08-admin.md, parts 2.7 and 2.8):
+ * the owner's own products go live at once without commission (D-095), and a super admin edit
+ * of a merchant product applies at once and is logged (D-101).
+ */
+final class ProductEditor
+{
+    /**
+     * @param  array  $data  ProductData shape; 'images' is replaced by $images.
+     * @param  list<array{id: ?int, path: ?string, file: ?UploadedFile}>  $images  In display order.
+     */
+    public static function saveStore(?Product $product, array $data, array $images): Product
+    {
+        return self::save($product, $data, $images, null);
+    }
+
+    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission): Product
+    {
+        return self::save($product, $data, $images, $commission);
+    }
+
+    /** Soft delete one of the owner's products; old orders keep pointing at it (D-065). */
+    public static function deleteStore(Product $product): void
+    {
+        DB::transaction(function () use ($product) {
+            if (! $product->merchant->is_owner) {
+                throw new StaleState;
+            }
+            $product->delete();
+            Audit::record('store_product.delete', $product, [__('admin.product.name') => [$product->name, null]]);
+        });
+    }
+
+    private static function save(?Product $product, array $data, array $images, ?Commission $commission): Product
+    {
+        $stored = [];
+        try {
+            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, &$stored) {
+                $isNew = $product === null;
+                if ($isNew) {
+                    $product = new Product;
+                    $product->merchant()->associate(OwnerStore::get());
+                    $product->forceFill(['status' => ProductStatus::Approved, 'approved_at' => now()]);
+                    $product->fill(array_intersect_key($data, array_flip(['name', 'description', 'category_id', 'weight', 'has_variants'])))->save();
+                    $before = null;
+                } else {
+                    $product = Product::query()->with('merchant')->whereKey($product->id)->lockForUpdate()->firstOrFail();
+                    if ($product->merchant->is_owner === ($commission !== null) || ($commission && $product->pendingRevision()->exists())) {
+                        throw new StaleState;
+                    }
+                    $before = ProductData::from($product);
+                }
+
+                $data['images'] = array_map(function (array $image) use ($product, &$stored) {
+                    if (isset($image['file'])) {
+                        $stored[] = $path = $image['file']->store('products/'.$product->id, 'public');
+
+                        return ['id' => null, 'path' => $path];
+                    }
+
+                    return ['id' => $image['id'], 'path' => $image['path']];
+                }, $images);
+
+                $removed = ProductData::apply($product, $data);
+                $changes = $before ? ProductData::logChanges(ProductData::diff($before, $data)) : [];
+
+                if ($commission) {
+                    $old = Commission::text($product->commission_type, $product->commission_value);
+                    $new = Commission::text($commission->type, $commission->value);
+                    if ($old !== $new) {
+                        $changes[__('admin.commission')] = [$old, $new];
+                    }
+                    $product->forceFill(['commission_type' => $commission->type, 'commission_value' => $commission->value])->save();
+                }
+
+                $action = $commission ? 'product.update' : ($isNew ? 'store_product.create' : 'store_product.update');
+                Audit::record($action, $product, $isNew ? [__('admin.product.name') => [null, $product->name]] : $changes);
+
+                return [$product, $removed];
+            });
+        } catch (Throwable $e) {
+            if ($stored) {
+                Storage::disk('public')->delete($stored);
+            }
+            throw $e;
+        }
+
+        ProductReview::deleteFiles($removed);
+
+        return $product;
+    }
+}

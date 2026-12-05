@@ -12,11 +12,6 @@ use Illuminate\Support\Facades\Auth;
 /** Super admin pages around sign-in (docs/12-accounts.md, part 6). */
 class AdminController extends Controller
 {
-    public function home(): View
-    {
-        return view('panel.admin.home');
-    }
-
     public function setup(): View|RedirectResponse
     {
         $admin = AdminPending::get();

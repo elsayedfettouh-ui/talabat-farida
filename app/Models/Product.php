@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CommissionType;
 use App\Enums\MerchantStatus;
+use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -23,14 +24,14 @@ class Product extends Model
 
     protected $fillable = ['category_id', 'name', 'description', 'weight', 'has_variants'];
 
-    protected $attributes = ['status' => 'pending'];
+    protected $attributes = ['status' => 'pending', 'has_variants' => false];
 
     protected function casts(): array
     {
         return [
             'weight' => 'decimal:3',
             'has_variants' => 'boolean',
-            'status' => ReviewStatus::class,
+            'status' => ProductStatus::class,
             'approved_at' => 'datetime',
             'commission_type' => CommissionType::class,
             'commission_value' => 'decimal:3',
@@ -76,7 +77,7 @@ class Product extends Model
     /** What the buyer may see: approved, from an approved merchant, in a category that still exists. */
     public function scopeVisible(Builder $query): void
     {
-        $query->where('status', ReviewStatus::Approved)
+        $query->where('status', ProductStatus::Approved)
             ->whereHas('merchant', fn (Builder $q) => $q->where('status', MerchantStatus::Approved))
             ->whereHas('category');
     }

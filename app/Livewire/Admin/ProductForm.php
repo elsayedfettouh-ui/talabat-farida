@@ -1,0 +1,336 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Admin\Commission;
+use App\Admin\ProductData;
+use App\Admin\ProductEditor;
+use App\Admin\StaleState;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Support\Currency;
+use App\Support\Money;
+use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
+
+/**
+ * The product form (docs/08-admin.md, part 3). Used for the owner's own products
+ * (part 2.7, live at once) and for a super admin edit of a merchant product
+ * (part 2.8, with the commission). Section 13 uses the same fields.
+ */
+class ProductForm extends Component
+{
+    use WithFileUploads;
+
+    public const MAX_IMAGES = 8;
+
+    public const MAX_OPTIONS = 2;
+
+    #[Locked]
+    public ?int $productId = null;
+
+    #[Locked]
+    public bool $merchantProduct = false;
+
+    public string $name = '';
+
+    public string $description = '';
+
+    public string $category_id = '';
+
+    public string $weight = '';
+
+    public bool $has_variants = false;
+
+    /** @var list<array{name: string, values: string}> Values typed with commas, e.g. "أحمر، أزرق". */
+    public array $options = [];
+
+    /** @var list<array{id: ?int, values: list<string>, sku: string, price: string, compare_at_price: string, qty: string}> */
+    public array $variants = [];
+
+    /** @var list<array{id: ?int, path: ?string, photo: ?int}> In display order; photo points into. */
+    public array $images = [];
+
+    /** @var list<TemporaryUploadedFile> */
+    public array $photos = [];
+
+    /** @var list<TemporaryUploadedFile> The files just picked in the file field. */
+    public array $newPhotos = [];
+
+    public string $commission_type = '';
+
+    public string $commission_value = '';
+
+    public function mount(?Product $product = null): void
+    {
+        if (! $product?->exists) {
+            $this->variants = [$this->blankVariant([], [])];
+
+            return;
+        }
+
+        $this->productId = $product->id;
+        $this->merchantProduct = ! $product->merchant->is_owner;
+        $data = ProductData::from($product);
+
+        $this->name = $data['name'];
+        $this->description = $data['description'];
+        $this->category_id = (string) $data['category_id'];
+        $this->weight = $data['weight'] === null ? '' : rtrim(rtrim($data['weight'], '0'), '.');
+        $this->has_variants = $data['has_variants'];
+        $this->options = array_map(fn ($o) => ['name' => $o['name'], 'values' => implode('، ', $o['values'])], $data['options']);
+        $this->variants = array_map(fn ($v) => [
+            'id' => $v['id'],
+            'values' => $v['values'],
+            'sku' => $v['sku'],
+            'price' => Money::fromStored($v['price']),
+            'compare_at_price' => $v['compare_at_price'] === null ? '' : Money::fromStored($v['compare_at_price']),
+            'qty' => (string) $v['qty'],
+        ], $data['variants']);
+        $this->images = array_map(fn ($i) => ['id' => $i['id'], 'path' => $i['path'], 'photo' => null], $data['images']);
+
+        if ($this->merchantProduct && $product->commission_type) {
+            $this->commission_type = $product->commission_type->value;
+            $this->commission_value = Commission::inputValue($product->commission_type, $product->commission_value);
+        }
+    }
+
+    public function updatedNewPhotos(): void
+    {
+        $this->validate(
+            ['newPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048']],
+            [],
+            ['newPhotos.*' => __('admin.product.images')],
+        );
+
+        foreach ($this->newPhotos as $file) {
+            if (count($this->images) >= self::MAX_IMAGES) {
+                $this->addError('images', __('admin.product.errors.images'));
+                break;
+            }
+            $this->photos[] = $file;
+            $this->images[] = ['id' => null, 'path' => null, 'photo' => count($this->photos) - 1];
+        }
+        $this->newPhotos = [];
+    }
+
+    public function moveImage(int $index, int $step): void
+    {
+        $to = $index + $step;
+        if (isset($this->images[$index], $this->images[$to])) {
+            [$this->images[$index], $this->images[$to]] = [$this->images[$to], $this->images[$index]];
+        }
+    }
+
+    public function removeImage(int $index): void
+    {
+        unset($this->images[$index]);
+        $this->images = array_values($this->images);
+    }
+
+    public function addOption(): void
+    {
+        if (count($this->options) < self::MAX_OPTIONS) {
+            $this->options[] = ['name' => '', 'values' => ''];
+        }
+    }
+
+    public function removeOption(int $index): void
+    {
+        unset($this->options[$index]);
+        $this->options = array_values($this->options);
+        $this->rebuildVariants();
+    }
+
+    public function updatedHasVariants(): void
+    {
+        if ($this->has_variants && ! $this->options) {
+            $this->options = [['name' => '', 'values' => '']];
+        }
+        $this->rebuildVariants();
+    }
+
+    public function updatedOptions(): void
+    {
+        $this->rebuildVariants();
+    }
+
+    /** One row per combination of values; rows already typed keep their numbers. */
+    private function rebuildVariants(): void
+    {
+        $combos = [[]];
+        if ($this->has_variants) {
+            foreach ($this->options as $option) {
+                $values = self::split($option['values']);
+                if (! $values) {
+                    continue;
+                }
+                $next = [];
+                foreach ($combos as $combo) {
+                    foreach ($values as $value) {
+                        $next[] = [...$combo, $value];
+                    }
+                }
+                $combos = $next;
+            }
+        }
+
+        $byKey = [];
+        foreach ($this->variants as $row) {
+            $byKey[implode('|', $row['values'])] ??= $row;
+        }
+        $first = $this->variants[0] ?? null;
+
+        $rows = [];
+        foreach ($combos as $combo) {
+            $key = implode('|', $combo);
+            if (isset($byKey[$key])) {
+                $rows[] = $byKey[$key];
+            } elseif ($combo === [] && $first) {
+                $rows[] = ['values' => []] + $first;
+            } else {
+                $rows[] = $this->blankVariant($combo, array_column($rows, 'sku'));
+            }
+        }
+        $this->variants = $rows;
+    }
+
+    private function blankVariant(array $values, array $taken): array
+    {
+        $taken = [...$taken, ...array_column($this->variants, 'sku')];
+
+        return ['id' => null, 'values' => $values, 'sku' => ProductData::nextSku($taken), 'price' => '', 'compare_at_price' => '', 'qty' => '0'];
+    }
+
+    /** "أحمر، أزرق" or "أحمر, أزرق" to ["أحمر", "أزرق"]. */
+    private static function split(string $values): array
+    {
+        return array_values(array_unique(array_filter(array_map('trim', preg_split('/[،,]/u', $values)), fn ($v) => $v !== '')));
+    }
+
+    public function save()
+    {
+        $this->rebuildVariants();
+        $money = 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/';
+
+        $rules = [
+            'name' => ['required', 'string', 'max:200'],
+            'description' => ['required', 'string', 'max:5000'],
+            'category_id' => ['required', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'weight' => ['nullable', 'regex:/^\d{1,5}(\.\d{1,3})?$/'],
+            'variants' => ['required', 'array', 'min:1'],
+            'variants.*.sku' => ['required', 'regex:/^[A-Za-z0-9-]{1,50}$/'],
+            'variants.*.price' => ['required', $money, 'not_regex:/^0+(\.0*)?$/'],
+            'variants.*.compare_at_price' => ['nullable', $money],
+            'variants.*.qty' => ['required', 'integer', 'min:0', 'max:1000000'],
+        ];
+        if ($this->has_variants) {
+            $rules['options'] = ['required', 'array', 'min:1', 'max:'.self::MAX_OPTIONS];
+            $rules['options.*.name'] = ['required', 'string', 'max:50', 'distinct'];
+            $rules['options.*.values'] = ['required', 'string', 'max:1000'];
+        }
+        if ($this->merchantProduct) {
+            $rules += Commission::rules($this->commission_type);
+        }
+
+        $this->withValidator(fn (Validator $v) => $v->after(fn (Validator $v) => $this->extraChecks($v)))
+            ->validate($rules, [], $this->attributeNames());
+
+        $data = [
+            'name' => trim($this->name),
+            'description' => trim($this->description),
+            'category_id' => (int) $this->category_id,
+            'weight' => $this->weight === '' ? null : Money::toStored($this->weight),
+            'has_variants' => $this->has_variants,
+            'options' => $this->has_variants
+                ? array_values(array_filter(array_map(fn ($o) => ['name' => trim($o['name']), 'values' => self::split($o['values'])], $this->options), fn ($o) => $o['values']))
+                : [],
+            'variants' => array_map(fn ($v) => [
+                'id' => $v['id'],
+                'sku' => $v['sku'],
+                'values' => $this->has_variants ? $v['values'] : [],
+                'price' => Money::toStored($v['price']),
+                'compare_at_price' => $v['compare_at_price'] === '' ? null : Money::toStored($v['compare_at_price']),
+                'qty' => (int) $v['qty'],
+            ], $this->variants),
+            'images' => [],
+        ];
+        $images = array_map(fn ($i) => ['id' => $i['id'], 'path' => $i['path'], 'file' => $i['photo'] === null ? null : $this->photos[$i['photo']]], $this->images);
+
+        $product = $this->productId ? Product::query()->findOrFail($this->productId) : null;
+        try {
+            $product = $this->merchantProduct
+                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value))
+                : ProductEditor::saveStore($product, $data, $images);
+        } catch (StaleState $e) {
+            $this->addError('state', $this->merchantProduct ? __('admin.product.blocked') : $e->getMessage());
+
+            return null;
+        }
+
+        session()->flash('toast', __('admin.product.saved'));
+
+        return $this->redirect($this->merchantProduct ? route('admin.products.show', $product) : route('admin.store.products'));
+    }
+
+    private function extraChecks(Validator $v): void
+    {
+        $count = count($this->images);
+        if ($count < 1 || $count > self::MAX_IMAGES) {
+            $v->errors()->add('images', __('admin.product.errors.images'));
+        }
+        if ($this->has_variants) {
+            foreach ($this->options as $i => $option) {
+                if (! self::split($option['values'])) {
+                    $v->errors()->add("options.$i.values", __('admin.product.errors.variants'));
+                }
+            }
+        }
+
+        $skus = array_map(fn ($row) => strtoupper($row['sku']), $this->variants);
+        $ownIds = array_filter(array_column($this->variants, 'id'));
+        foreach ($this->variants as $i => $row) {
+            if (array_count_values($skus)[strtoupper($row['sku'])] > 1) {
+                $v->errors()->add("variants.$i.sku", __('admin.product.errors.sku_twice'));
+            } elseif (ProductVariant::withTrashed()->where('sku', $row['sku'])->whereNotIn('id', $ownIds ?: [0])->exists()) {
+                $v->errors()->add("variants.$i.sku", __('admin.product.errors.sku_taken'));
+            }
+            if ($row['compare_at_price'] !== '' && ! $v->errors()->has("variants.$i.price") && ! $v->errors()->has("variants.$i.compare_at_price")
+                && Money::toMinor($row['compare_at_price']) <= Money::toMinor($row['price'])) {
+                $v->errors()->add("variants.$i.compare_at_price", __('admin.product.errors.compare_at'));
+            }
+        }
+    }
+
+    private function attributeNames(): array
+    {
+        return [
+            'name' => __('admin.product.name'),
+            'description' => __('admin.product.description'),
+            'category_id' => __('admin.product.category'),
+            'weight' => __('admin.product.weight'),
+            'options.*.name' => __('admin.product.option_name'),
+            'options.*.values' => __('admin.product.option_values'),
+            'variants.*.sku' => __('admin.product.sku'),
+            'variants.*.price' => __('admin.product.price'),
+            'variants.*.compare_at_price' => __('admin.product.compare_at'),
+            'variants.*.qty' => __('admin.product.qty'),
+            'commission_type' => __('admin.commission_type'),
+            'commission_value' => __('admin.commission_value'),
+        ];
+    }
+
+    public function render(): View
+    {
+        return view('livewire.admin.product-form', [
+            'categories' => Category::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name']),
+            'title' => $this->productId ? __('admin.product.edit_title') : __('admin.product.create_title'),
+        ]);
+    }
+}

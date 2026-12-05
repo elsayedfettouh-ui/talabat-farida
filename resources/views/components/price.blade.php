@@ -1,3 +1,3 @@
 @props(['amount'])
-{{-- Shown without a currency symbol until the currency is decided (D-004). --}}
-<span {{ $attributes->merge(['class' => 'price num']) }}>{{ $amount }}</span>
+{{-- Amount with the store currency symbol (D-096), e.g. "149.00 ر.س". --}}
+<span {{ $attributes->merge(['class' => 'price num']) }}>{{ $amount }} <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span>

@@ -1,0 +1,96 @@
+@php($S = \App\Enums\MerchantStatus::class)
+<div>
+    <p class="crumbs"><a class="link" href="{{ route('admin.merchants', ['status' => $merchant->status->value]) }}">{{ __('admin.merchants.title') }}</a></p>
+    <div class="phead">
+        <h1 tabindex="-1">{{ $merchant->trade_name }}</h1>
+        <span class="pbadge {{ $merchant->status->value }}">{{ __('admin.merchant_status.'.$merchant->status->value) }}</span>
+    </div>
+
+    @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror
+
+    {{-- Buttons for the current status (part 2.3). --}}
+    <div class="pactions">
+        @if ($merchant->status === $S::Pending)
+            <button class="btn" type="button" wire:click="approve" wire:loading.attr="disabled">{{ __('admin.merchants.approve') }}</button>
+            <button class="btn line" type="button" wire:click="ask('reject')">{{ __('admin.merchants.reject') }}</button>
+        @elseif ($merchant->status === $S::Approved)
+            <button class="btn line" type="button" wire:click="ask('suspend')">{{ __('admin.merchants.suspend') }}</button>
+        @elseif ($merchant->status === $S::Suspended)
+            <button class="btn" type="button" wire:click="reactivate" wire:loading.attr="disabled">{{ __('admin.merchants.reactivate') }}</button>
+        @else
+            <p class="note">{{ __('admin.merchants.rejected_note') }}</p>
+        @endif
+    </div>
+
+    @if ($merchant->rejection_reason && in_array($merchant->status, [$S::Rejected, $S::Suspended], true))
+        <p class="preason"><strong>{{ __('admin.reason') }}:</strong> {{ $merchant->rejection_reason }}</p>
+    @endif
+
+    @if ($asking)
+        @include('livewire.admin.partials.reason', ['title' => __('admin.merchants.'.$asking.'_title'), 'button' => __('admin.merchants.'.$asking)])
+    @endif
+
+    <section class="pbox">
+        <h2>{{ __('admin.merchants.data') }}</h2>
+        <dl class="pdl">
+            <div><dt>{{ __('admin.merchants.trade_name') }}</dt><dd>{{ $merchant->trade_name }}</dd></div>
+            <div><dt>{{ __('admin.merchants.contact_name') }}</dt><dd>{{ $merchant->contact_name }}</dd></div>
+            <div><dt>{{ __('admin.merchants.phone') }}</dt><dd><bdi class="num">{{ $merchant->phone }}</bdi></dd></div>
+            <div><dt>{{ __('admin.merchants.email') }}</dt><dd><bdi>{{ $merchant->email }}</bdi></dd></div>
+            <div><dt>{{ __('admin.merchants.cr_number') }}</dt><dd><bdi class="num">{{ $merchant->cr_number }}</bdi></dd></div>
+            <div><dt>{{ __('admin.merchants.iban') }}</dt><dd><bdi class="num">{{ $merchant->iban }}</bdi></dd></div>
+            <div><dt>{{ __('admin.merchants.tax') }}</dt><dd>{{ $merchant->tax_enabled ? __('admin.merchants.tax_on') : __('admin.merchants.tax_off') }}</dd></div>
+            @if ($merchant->vat_number)
+                <div><dt>{{ __('admin.merchants.vat_number') }}</dt><dd><bdi class="num">{{ $merchant->vat_number }}</bdi></dd></div>
+            @endif
+            <div><dt>{{ __('admin.merchants.city') }}</dt><dd>{{ $merchant->city }}</dd></div>
+            <div><dt>{{ __('admin.merchants.shipping_fee') }}</dt><dd><x-price :amount="\App\Support\Money::fromStored($merchant->shipping_fee)" /></dd></div>
+            <div><dt>{{ __('admin.merchants.registered') }}</dt><dd class="num">{{ $merchant->created_at->format('Y-m-d') }}</dd></div>
+            @if ($merchant->approved_at)
+                <div><dt>{{ __('admin.merchants.approved_at') }}</dt><dd class="num">{{ $merchant->approved_at->format('Y-m-d') }}</dd></div>
+            @endif
+        </dl>
+    </section>
+
+    <section class="pbox">
+        <h2>{{ __('admin.merchants.files') }}</h2>
+        <ul class="plist">
+            @foreach ($documents as $d)
+                <li>
+                    <span>{{ __('admin.documents.'.$d->type->value) }}: <bdi>{{ $d->original_name }}</bdi> <small class="muted num">{{ __('admin.merchants.size_kb', ['kb' => max(1, (int) round($d->size / 1024))]) }}</small></span>
+                    <a class="link" href="{{ route('admin.merchants.document', [$merchant, $d->type->value]) }}" target="_blank" rel="noopener">{{ __('admin.open') }}</a>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
+    <section class="pbox">
+        <h2>{{ __('admin.merchants.staff') }}</h2>
+        <ul class="plist">
+            @foreach ($users as $u)
+                <li>
+                    <span>{{ $u->name }} — <bdi>{{ $u->email }}</bdi> — <bdi class="num">{{ $u->phone }}</bdi></span>
+                    <small class="muted">
+                        @if ($u->is_primary)
+                            {{ __('admin.merchants.staff_primary') }}
+                        @else
+                            {{ __('admin.merchants.permissions') }}: {{ collect($u->permissions ?? [])->map(fn ($p) => __('admin.permissions.'.$p))->implode('، ') }}
+                        @endif
+                    </small>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
+    <section class="pbox">
+        <h2>{{ __('admin.merchants.products') }}</h2>
+        <ul class="plist">
+            @foreach (['pending' => 'new', 'approved' => 'approved', 'rejected' => 'rejected', 'suspended' => 'suspended'] as $status => $tab)
+                <li>
+                    <span>{{ __('admin.product_status.'.$status) }}</span>
+                    <a class="link num" href="{{ route('admin.products', ['tab' => $tab, 'merchant' => $merchant->id]) }}">{{ $products[$status] ?? 0 }}</a>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+</div>

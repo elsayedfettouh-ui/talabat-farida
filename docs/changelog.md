@@ -71,3 +71,11 @@
   - الملفات: `app/Auth/`، `app/Livewire/Merchant/`، `app/Livewire/Admin/`، `app/Http/`، `app/Console/Commands/`، `app/Account/Customer.php`، `app/Models/`، `config/auth.php`، `bootstrap/app.php`، `database/migrations/2026_12_05_000001_add_account_columns.php`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `composer.json`، `docs/`.
 - بداية القسم 08 بحالة "أسئلة" وتسجيل أسئلته Q-62 إلى Q-77: `docs/08-admin.md`، `docs/open-questions.md`، `docs/00-index.md`.
 - اعتماد توصيات أسئلة القسم 08 وتسجيل D-094 إلى D-109، وإغلاق Q-62 إلى Q-77 وجزء العملة من Q-09. مسودة توثيق القسم 08: الشاشات الـ 12 وحقولها وأزرارها، ونموذج المنتج، ومنطق المراجعة، وجدول `admin_logs`، والصلاحيات، وأثره على الواجهة (الصور والعملة): `docs/08-admin.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
+- تنفيذ القسم 08 (لوحة الإدارة) وإقفاله:
+  - جدول `admin_logs` وشاشة السجل، والقائمة الجانبية والرئيسية، والتجار وملفاتهم ومراجعتهم، والمنتجات ومراجعتها ومراجعة التعديل، ونموذج المنتج بالصور والمتغيرات، ومنتجات طلبات فريدة، والتصنيفات، والمشترين، والإعدادات.
+  - العملة تنعرض مع الأسعار في المتجر، و `Money` يشتغل بأرقام العملة. الكرت وصفحة المنتج يعرضون الصور الحقيقية.
+  - بيانات تجريبية للتجار على local في `DemoMerchantsSeeder`.
+  - إصلاح عرض اللوحة على الجوال، و `MerchantAuthTest` يزيف قرص `public`.
+  - سؤال جديد Q-78 (المنطقة الزمنية).
+  - 69 اختبار ناجحة.
+  - الملفات: `app/Admin/`، `app/Livewire/Admin/`، `app/Http/Controllers/Admin/`، `app/Enums/ProductStatus.php`، `app/Models/`، `app/Support/`، `app/Catalog/DbCatalog.php`، `database/migrations/2026_12_05_000002_create_admin_logs_table.php`، `database/seeders/`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `docs/`.

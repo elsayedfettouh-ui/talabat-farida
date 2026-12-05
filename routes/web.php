@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\ScreenController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CheckoutDoneController;
 use App\Http\Controllers\HomeController;
@@ -59,8 +60,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/two-factor', [AdminController::class, 'challenge'])->name('two-factor');
     });
 
+    // Panel screens (docs/08-admin.md, part 2).
     Route::middleware(['auth:admin', AdminIdleTimeout::class])->group(function () {
-        Route::get('/', [AdminController::class, 'home'])->name('home');
+        Route::get('/', [ScreenController::class, 'home'])->name('home');
+        Route::get('/merchants', [ScreenController::class, 'merchants'])->name('merchants');
+        Route::get('/merchants/{merchant}', [ScreenController::class, 'merchant'])->name('merchants.show');
+        Route::get('/merchants/{merchant}/documents/{type}', [ScreenController::class, 'document'])->name('merchants.document');
+        Route::get('/products', [ScreenController::class, 'products'])->name('products');
+        Route::get('/products/{product}', [ScreenController::class, 'product'])->name('products.show');
+        Route::get('/products/{product}/revision', [ScreenController::class, 'revision'])->name('products.revision');
+        Route::get('/products/{product}/edit', [ScreenController::class, 'productEdit'])->name('products.edit');
+        Route::get('/store/products', [ScreenController::class, 'storeProducts'])->name('store.products');
+        Route::get('/store/products/create', [ScreenController::class, 'storeCreate'])->name('store.products.create');
+        Route::get('/store/products/{product}/edit', [ScreenController::class, 'storeEdit'])->name('store.products.edit');
+        Route::get('/categories', [ScreenController::class, 'categories'])->name('categories');
+        Route::get('/customers', [ScreenController::class, 'customers'])->name('customers');
+        Route::get('/customers/{customer}', [ScreenController::class, 'customer'])->name('customers.show');
+        Route::get('/logs', [ScreenController::class, 'logs'])->name('logs');
+        Route::get('/settings', [ScreenController::class, 'settings'])->name('settings');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
     });
 });

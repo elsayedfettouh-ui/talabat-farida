@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Auth\PhoneCodes;
+use App\Support\Currency;
 use Database\Seeders\DemoCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -21,6 +22,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function setUp(): void
     {
+        Currency::forget();
         parent::setUp();
         PhoneCodes::generateUsing(fn () => '1234');
     }
@@ -28,6 +30,7 @@ abstract class TestCase extends BaseTestCase
     protected function tearDown(): void
     {
         PhoneCodes::generateUsing(null);
+        Currency::forget();
         parent::tearDown();
     }
 }

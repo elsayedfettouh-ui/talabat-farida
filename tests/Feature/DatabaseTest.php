@@ -6,7 +6,7 @@ use App\Catalog\Catalog;
 use App\Catalog\MockCatalog;
 use App\Enums\MerchantPermission;
 use App\Enums\MerchantStatus;
-use App\Enums\ReviewStatus;
+use App\Enums\ProductStatus;
 use App\Models\Category;
 use App\Models\Merchant;
 use App\Models\MerchantUser;
@@ -76,7 +76,7 @@ class DatabaseTest extends TestCase
 
         $this->assertNotContains('TF-0013', $visible(), 'pending product, pending merchant');
 
-        $product->forceFill(['status' => ReviewStatus::Approved])->save();
+        $product->forceFill(['status' => ProductStatus::Approved])->save();
         $this->assertNotContains('TF-0013', $visible(), 'merchant not approved yet');
 
         $merchant->forceFill(['status' => MerchantStatus::Approved])->save();
@@ -95,7 +95,7 @@ class DatabaseTest extends TestCase
     public function test_status_fields_are_not_mass_assignable(): void
     {
         $merchant = new Merchant(['trade_name' => 'تاجر', 'status' => 'approved', 'is_owner' => true]);
-        $this->assertNull($merchant->getAttribute('is_owner'));
+        $this->assertFalse($merchant->getAttribute('is_owner'));
         $this->assertSame('pending', $merchant->getAttributes()['status']);
     }
 

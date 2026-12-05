@@ -21,7 +21,7 @@ class Merchant extends Model
         'vat_number', 'city', 'logo_path', 'tax_enabled', 'shipping_fee',
     ];
 
-    protected $attributes = ['status' => 'pending'];
+    protected $attributes = ['status' => 'pending', 'tax_enabled' => false, 'shipping_fee' => '0.000', 'is_owner' => false];
 
     protected function casts(): array
     {

@@ -1,0 +1,136 @@
+<div>
+    <p class="crumbs">
+        @if ($merchantProduct)
+            <a class="link" href="{{ route('admin.products.show', $productId) }}">{{ __('admin.back') }}</a>
+        @else
+            <a class="link" href="{{ route('admin.store.products') }}">{{ __('admin.store.title') }}</a>
+        @endif
+    </p>
+    <h1 tabindex="-1">{{ $title }}</h1>
+    <p class="note">{{ $merchantProduct ? __('admin.product.merchant_note') : __('admin.product.live_note') }}</p>
+
+    @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror
+
+    <form wire:submit="save" novalidate class="pform">
+        <section class="pbox pgrid">
+            <div class="full">
+                <label for="f-name">{{ __('admin.product.name') }}</label>
+                <input class="input" id="f-name" type="text" wire:model="name" maxlength="200" @error('name') aria-invalid="true" @enderror aria-describedby="e-name">
+                <span class="error" id="e-name">@error('name'){{ $message }}@enderror</span>
+            </div>
+            <div class="full">
+                <label for="f-desc">{{ __('admin.product.description') }}</label>
+                <textarea class="input" id="f-desc" rows="5" wire:model="description" maxlength="5000" @error('description') aria-invalid="true" @enderror aria-describedby="e-desc"></textarea>
+                <span class="error" id="e-desc">@error('description'){{ $message }}@enderror</span>
+            </div>
+            <div>
+                <label for="f-cat">{{ __('admin.product.category') }}</label>
+                <select class="input" id="f-cat" wire:model="category_id" @error('category_id') aria-invalid="true" @enderror aria-describedby="e-cat">
+                    <option value="">{{ __('admin.product.choose') }}</option>
+                    @foreach ($categories as $c)
+                        <option value="{{ $c->id }}">{{ $c->name }}</option>
+                    @endforeach
+                </select>
+                <span class="error" id="e-cat">@error('category_id'){{ $message }}@enderror</span>
+            </div>
+            <div>
+                <label for="f-weight">{{ __('admin.product.weight') }}</label>
+                <input class="input num" id="f-weight" type="text" inputmode="decimal" dir="ltr" wire:model="weight" @error('weight') aria-invalid="true" @enderror aria-describedby="e-weight">
+                <span class="error" id="e-weight">@error('weight'){{ $message }}@enderror</span>
+            </div>
+        </section>
+
+        {{-- Images: 1 to 8, the first is the card picture (D-068). --}}
+        <section class="pbox">
+            <h2>{{ __('admin.product.images') }}</h2>
+            <p class="muted small" id="images-hint">{{ __('admin.product.images_hint') }}</p>
+            <ul class="pimages edit">
+                @foreach ($images as $i => $image)
+                    <li wire:key="img-{{ $image['id'] ?? 'new-'.$image['photo'] }}">
+                        @if ($image['photo'] !== null)
+                            <span class="pthumb"><img src="{{ $photos[$image['photo']]->temporaryUrl() }}" alt=""></span>
+                        @else
+                            <x-thumb :path="$image['path']" />
+                        @endif
+                        @if ($i === 0)<small>{{ __('admin.product.image_first') }}</small>@endif
+                        <span class="pimgtools">
+                            <button type="button" wire:click="moveImage({{ $i }}, -1)" @disabled($i === 0) aria-label="{{ __('admin.product.image_up') }}">→</button>
+                            <button type="button" wire:click="moveImage({{ $i }}, 1)" @disabled($i === count($images) - 1) aria-label="{{ __('admin.product.image_down') }}">←</button>
+                            <button type="button" wire:click="removeImage({{ $i }})">{{ __('admin.product.image_remove') }}</button>
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+            @if (count($images) < \App\Livewire\Admin\ProductForm::MAX_IMAGES)
+                <label class="btn line pupload" for="f-photos">{{ __('admin.product.images_add') }}</label>
+                <input class="sr" id="f-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple wire:model="newPhotos" aria-describedby="images-hint e-images">
+            @endif
+            <span class="error" id="e-images" role="alert">@error('images'){{ $message }}@enderror @error('newPhotos.*'){{ $message }}@enderror</span>
+        </section>
+
+        {{-- Options and variants (D-059, D-069). --}}
+        <section class="pbox">
+            <h2>{{ __('admin.product.variants') }}</h2>
+            <label class="check"><input type="checkbox" wire:model.live="has_variants"> {{ __('admin.product.has_variants') }}</label>
+
+            @if ($has_variants)
+                @foreach ($options as $i => $option)
+                    <div class="pgrid poption" wire:key="opt-{{ $i }}">
+                        <div>
+                            <label for="o-name-{{ $i }}">{{ __('admin.product.option_name') }}</label>
+                            <input class="input" id="o-name-{{ $i }}" type="text" maxlength="50" placeholder="{{ __('admin.product.option_name_hint') }}" wire:model.live.blur="options.{{ $i }}.name" @error('options.'.$i.'.name') aria-invalid="true" @enderror>
+                            <span class="error">@error('options.'.$i.'.name'){{ $message }}@enderror</span>
+                        </div>
+                        <div>
+                            <label for="o-values-{{ $i }}">{{ __('admin.product.option_values') }}</label>
+                            <input class="input" id="o-values-{{ $i }}" type="text" placeholder="{{ __('admin.product.option_values_hint') }}" wire:model.live.blur="options.{{ $i }}.values" @error('options.'.$i.'.values') aria-invalid="true" @enderror>
+                            <span class="error">@error('options.'.$i.'.values'){{ $message }}@enderror</span>
+                        </div>
+                        <div class="full"><button class="link" type="button" wire:click="removeOption({{ $i }})">{{ __('admin.product.option_remove') }}</button></div>
+                    </div>
+                @endforeach
+                @if (count($options) < \App\Livewire\Admin\ProductForm::MAX_OPTIONS)
+                    <button class="btn line" type="button" wire:click="addOption">{{ __('admin.product.option_add') }}</button>
+                @endif
+                <span class="error">@error('options'){{ $message }}@enderror</span>
+            @endif
+
+            <div class="ptable">
+                <table class="pvariants">
+                    <thead>
+                        <tr>
+                            @if ($has_variants)<th>{{ __('admin.product.variant') }}</th>@endif
+                            <th>{{ __('admin.product.sku') }}</th>
+                            <th>{{ __('admin.product.price') }}</th>
+                            <th>{{ __('admin.product.compare_at') }}</th>
+                            <th>{{ __('admin.product.qty') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($variants as $i => $v)
+                            <tr wire:key="var-{{ implode('|', $v['values']) ?: 'one' }}">
+                                @if ($has_variants)<th scope="row">{{ implode(' / ', $v['values']) }}</th>@endif
+                                @foreach (['sku' => 'text', 'price' => 'decimal', 'compare_at_price' => 'decimal', 'qty' => 'numeric'] as $field => $mode)
+                                    <td>
+                                        <input class="input num" type="text" dir="ltr" inputmode="{{ $mode }}" wire:model="variants.{{ $i }}.{{ $field }}"
+                                            aria-label="{{ __('admin.product.'.($field === 'compare_at_price' ? 'compare_at' : $field)) }} {{ implode(' / ', $v['values']) }}"
+                                            @error('variants.'.$i.'.'.$field) aria-invalid="true" @enderror>
+                                        <span class="error">@error('variants.'.$i.'.'.$field){{ $message }}@enderror</span>
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        @if ($merchantProduct)
+            <section class="pbox">@include('livewire.admin.partials.commission')</section>
+        @endif
+
+        <div class="pactions">
+            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.product.save') }}</button>
+        </div>
+    </form>
+</div>

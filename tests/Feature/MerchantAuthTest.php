@@ -23,6 +23,8 @@ class MerchantAuthTest extends TestCase
         parent::setUp();
         $this->app['env'] = 'local';
         Storage::fake('local');
+        // Livewire keeps uploads on the default disk (public in .env) until the form is saved.
+        Storage::fake('public');
     }
 
     private function pdf(string $name = 'doc.pdf', int $kb = 100): UploadedFile
