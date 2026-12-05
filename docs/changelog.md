@@ -79,3 +79,4 @@
   - سؤال جديد Q-78 (المنطقة الزمنية).
   - 69 اختبار ناجحة.
   - الملفات: `app/Admin/`، `app/Livewire/Admin/`، `app/Http/Controllers/Admin/`، `app/Enums/ProductStatus.php`، `app/Models/`، `app/Support/`، `app/Catalog/DbCatalog.php`، `database/migrations/2026_12_05_000002_create_admin_logs_table.php`، `database/seeders/`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `docs/`.
+- بداية القسم 13 بحالة "أسئلة" وتسجيل أسئلته Q-79 إلى Q-88: `docs/13-merchant.md`، `docs/open-questions.md`، `docs/00-index.md`.
