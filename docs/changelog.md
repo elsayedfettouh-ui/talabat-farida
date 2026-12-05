@@ -1,8 +1,5 @@
 # سجل الشغل
 
-## 2026-12-05
-- بداية القسم 12 بحالة "أسئلة" وتسجيل أسئلته Q-49 إلى Q-61: `docs/12-accounts.md`، `docs/open-questions.md`، `docs/00-index.md`.
-
 ## 2026-12-04
 - حفظ القواعد العامة في `CLAUDE.md`.
 - نموذج عرض مؤقت بطلب صاحب المشروع، وهو مو كود المتجر: `preview/index.html`، `preview/server.mjs`، `.claude/launch.json`.
@@ -56,3 +53,6 @@
 - اعتماد تفاصيل جداول القسم 03 (D-076)، وحالة القسم صارت "معتمد": `docs/03-database.md`، `docs/decisions.md`، `docs/00-index.md`.
 - تسجيل D-077 إلى D-079، وتنفيذ القسم 03 وإقفاله: 18 migration وحذف جدول `users` وموديله، والموديلات والحالات، و `DemoCatalogSeeder` من المنتجات الـ 12، والواجهة تقرأ من القاعدة (`DbCatalog`)، والاختبارات على قاعدة sqlite مع البيانات التجريبية، واختبار `DatabaseTest`. `migrate:fresh --seed` يشتغل، و43 اختبار ناجحة: `database/`، `app/Models/`، `app/Enums/`، `app/Catalog/`، `app/Support/Money.php`، `app/Providers/AppServiceProvider.php`، `resources/mock/catalog.php`، `tests/`، `docs/`.
 - إنشاء `docs/00-index.md` و `docs/decisions.md` و `docs/changelog.md` و `docs/open-questions.md`.
+
+## 2026-12-05
+- بداية القسم 12 بحالة "أسئلة" وتسجيل أسئلته Q-49 إلى Q-61: `docs/12-accounts.md`، `docs/open-questions.md`، `docs/00-index.md`.
