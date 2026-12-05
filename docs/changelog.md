@@ -1,5 +1,8 @@
 # سجل الشغل
 
+## 2026-12-05
+- بداية القسم 12 بحالة "أسئلة" وتسجيل أسئلته Q-49 إلى Q-61: `docs/12-accounts.md`، `docs/open-questions.md`، `docs/00-index.md`.
+
 ## 2026-12-04
 - حفظ القواعد العامة في `CLAUDE.md`.
 - نموذج عرض مؤقت بطلب صاحب المشروع، وهو مو كود المتجر: `preview/index.html`، `preview/server.mjs`، `.claude/launch.json`.
