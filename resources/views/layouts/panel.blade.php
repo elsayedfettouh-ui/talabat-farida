@@ -35,6 +35,8 @@
                         @foreach ([
                             'home' => ['merchant.home', 'merchant.home', null],
                             'products' => ['merchant.products', 'merchant.products*', 'products'],
+                            'orders' => ['merchant.orders', 'merchant.orders*', 'orders'],
+                            'reports' => ['merchant.reports', 'merchant.reports', 'reports'],
                             'store' => ['merchant.store', 'merchant.store*', 'store'],
                             'staff' => ['merchant.staff', 'merchant.staff*', 'primary'],
                             'account' => ['merchant.account', 'merchant.account', null],
@@ -47,6 +49,8 @@
                         @foreach ([
                             'home' => ['admin.home', 'admin.home'],
                             'merchants' => ['admin.merchants', 'admin.merchants*'],
+                            'orders' => ['admin.orders', 'admin.orders*'],
+                            'reports' => ['admin.reports', 'admin.reports'],
                             'products' => ['admin.products', 'admin.products*'],
                             'categories' => ['admin.categories', 'admin.categories'],
                             'store' => ['admin.store.products', 'admin.store.*'],

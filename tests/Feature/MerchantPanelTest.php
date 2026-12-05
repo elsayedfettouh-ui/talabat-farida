@@ -113,7 +113,7 @@ class MerchantPanelTest extends TestCase
     {
         $this->app->forgetScopedInstances();
 
-        return $this->get($url);
+        return $this->followingRedirects()->get($url);
     }
 
     private function pdf(string $name = 'doc.pdf'): UploadedFile

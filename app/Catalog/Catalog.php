@@ -17,7 +17,11 @@ interface Catalog
     /** @return list<Product> */
     public function products(?Filters $filters = null): array;
 
+    /** The product set on the variant with this SKU. */
     public function find(string $sku): ?Product;
+
+    /** The product by its id, set on its cheapest variant in stock. */
+    public function findById(int $id): ?Product;
 
     /** @return list<Product> */
     public function search(string $query, ?Filters $filters = null): array;

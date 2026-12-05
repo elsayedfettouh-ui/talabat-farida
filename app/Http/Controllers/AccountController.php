@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Account\Customer;
-use App\Orders\OrderStore;
+use App\Orders\BuyerOrders;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -16,7 +16,8 @@ class AccountController extends Controller
         return $customer->check() ? redirect()->route('account') : view('pages.account.login');
     }
 
-    public function index(Customer $customer, OrderStore $orders): View|RedirectResponse
+    /** Orders by account or by the same phone, guest ones included (D-135). */
+    public function index(Customer $customer, BuyerOrders $orders): View|RedirectResponse
     {
         if (! $customer->check()) {
             return redirect()->guest(route('login'));
@@ -24,18 +25,17 @@ class AccountController extends Controller
 
         return view('pages.account.index', [
             'phone' => $customer->phone(),
-            'orders' => $orders->forPhone($customer->phone()),
+            'orders' => $orders->mine(),
         ]);
     }
 
-    public function order(Customer $customer, OrderStore $orders, string $no): View|RedirectResponse|Response
+    public function order(Customer $customer, BuyerOrders $orders, string $no): View|RedirectResponse|Response
     {
         if (! $customer->check()) {
             return redirect()->guest(route('login'));
         }
-
-        $order = $orders->find($no, $customer->phone());
-        if (! $order) {
+        $order = $orders->open((int) $no);
+        if (! $order || ! $orders->owns($order)) {
             return response()->view('pages.account.missing', status: 404);
         }
 

@@ -1,5 +1,5 @@
 @props(['product'])
-@php($url = url('/products/'.$product->sku))
+@php($url = $product->url())
 <article @class(['card', 'off' => ! $product->inStock()])>
     <a class="pic" href="{{ $url }}" tabindex="-1" aria-hidden="true">
         {{-- The first real image, or the line drawing (docs/08-admin.md, part 7). --}}
@@ -13,10 +13,13 @@
         @endunless
     </a>
     <h3><a href="{{ $url }}">{{ $product->name }}</a></h3>
-    <x-price :amount="$product->price" />
-    @if ($product->inStock())
-        <livewire:add-to-cart :sku="$product->sku" :key="'add-'.$product->sku" />
-    @else
+    {{-- The cheapest variant in stock; "from" when the variants differ in price (D-138). --}}
+    <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" /></p>
+    @if (! $product->inStock())
         <button class="btn" type="button" disabled aria-label="{{ __('store.card.out_label', ['name' => $product->name]) }}">{{ __('store.card.out') }}</button>
+    @elseif ($product->hasChoices())
+        <a class="btn" href="{{ $url }}" aria-label="{{ __('store.card.choose_label', ['name' => $product->name]) }}">{{ __('store.card.choose') }}</a>
+    @else
+        <livewire:add-to-cart :sku="$product->sku" :key="'add-'.$product->sku" />
     @endif
 </article>

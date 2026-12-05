@@ -30,7 +30,7 @@
                                 @if ($field === 'note')
                                     <textarea class="input" id="c-note" wire:model="note" maxlength="300" aria-describedby="e-note" @error('note') aria-invalid="true" @enderror></textarea>
                                 @else
-                                    <input class="input" id="c-{{ $field }}" wire:model="{{ $field }}" maxlength="120" required
+                                    <input class="input" id="c-{{ $field }}" wire:model="{{ $field }}" maxlength="{{ $field === 'address' ? 120 : 100 }}" required
                                         autocomplete="{{ $attrs['autocomplete'] }}"
                                         @if ($field === 'phone') type="tel" inputmode="tel" dir="ltr" style="text-align:right" @endif
                                         aria-describedby="e-{{ $field }}" @error($field) aria-invalid="true" @enderror>
@@ -48,10 +48,12 @@
                 <form id="coform" wire:submit="next">
                     <fieldset class="opts">
                         <legend tabindex="-1">{{ __('store.checkout.payment') }}</legend>
-                        @foreach (\App\Orders\Order::PAYMENTS as $method)
-                            <label class="opt">
-                                <input type="radio" name="pay" value="{{ $method }}" wire:model="pay">
-                                <span><strong>{{ __('store.pay.'.$method.'.name') }}</strong><small>{{ __('store.pay.'.$method.'.text') }}</small></span>
+                        {{-- Card and bank transfer come in section 07 (D-131). --}}
+                        @foreach (\App\Enums\PaymentMethod::cases() as $method)
+                            <label @class(['opt', 'soon' => ! $method->enabled()])>
+                                <input type="radio" name="pay" value="{{ $method->value }}" wire:model="pay" @disabled(! $method->enabled())>
+                                <span><strong>{{ $method->label() }}</strong>
+                                    <small>{{ $method->enabled() ? __('store.pay.'.$method->value.'.text') : __('store.pay.soon') }}</small></span>
                             </label>
                         @endforeach
                     </fieldset>
@@ -87,14 +89,17 @@
         <aside class="sumbox">
             <details class="sd" wire:ignore.self>
                 <summary>{{ __('store.cart.summary') }}</summary>
-                @foreach ($review->lines as $line)
-                    <x-mini-line :name="$line->product->name" :art="$line->product->art" :qty="$line->qty" :total="\App\Support\Money::format($line->totalMinor())" />
+                {{-- One block per shipment, without the merchant's name (D-126). --}}
+                @foreach ($review->shipments() as $n => $lines)
+                    @if (count($review->shipments()) > 1)
+                        <p class="small muted shiphead">{{ __('orders.shipment', ['n' => $n + 1]) }} · {{ __('store.cart.shipping') }} <bdi class="num">{{ \App\Support\Money::format($lines[0]->product->shippingMinor) }}</bdi></p>
+                    @endif
+                    @foreach ($lines as $line)
+                        <x-mini-line :name="$line->product->name" :label="$line->product->variantLabel" :images="$line->product->images" :art="$line->product->art" :qty="$line->qty" :total="\App\Support\Money::format($line->totalMinor())" />
+                    @endforeach
                 @endforeach
             </details>
-            <dl>
-                <dt>{{ __('store.cart.total') }}</dt><dd><x-price :amount="\App\Support\Money::format($review->totalMinor)" /></dd>
-                <dt>{{ __('store.cart.shipping') }}</dt><dd>{{ __('store.cart.shipping_later') }}</dd>
-            </dl>
+            <x-cart-sums :review="$review" />
         </aside>
     </div>
 </div>

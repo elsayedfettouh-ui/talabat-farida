@@ -37,7 +37,7 @@
                         <td>{{ $m->contact_name }}</td>
                         <td><bdi class="num">{{ $m->phone }}</bdi></td>
                         <td>{{ $m->city }}</td>
-                        <td class="num">{{ $m->created_at->format('Y-m-d') }}</td>
+                        <td class="num">{{ $m->created_at->display()->format('Y-m-d') }}</td>
                         <td><span class="pbadge {{ $m->status->value }}">{{ __('admin.merchant_status.'.$m->status->value) }}</span></td>
                     </tr>
                 @empty

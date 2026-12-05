@@ -2,15 +2,16 @@
 
 namespace App\Livewire;
 
-use App\Catalog\Catalog;
-use App\Orders\OrderStore;
+use App\Orders\BuyerOrders;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 
 /**
  * Guest tracking by order number + the phone used at checkout (D-014).
  * One message when they don't match, without saying which one is wrong.
+ * At most 10 tries a minute from one address (docs/06-orders.md, part 12).
  */
 class TrackOrder extends Component
 {
@@ -23,7 +24,7 @@ class TrackOrder extends Component
         $this->no = (string) $no;
     }
 
-    public function track(OrderStore $orders, Catalog $catalog)
+    public function track(BuyerOrders $orders)
     {
         $this->no = Digits::western(trim($this->no));
         $this->phone = Digits::phone($this->phone);
@@ -37,23 +38,25 @@ class TrackOrder extends Component
             $this->addError('phone', __('store.track.errors.phone'));
         }
         if ($this->getErrorBag()->isNotEmpty()) {
-            return;
+            return null;
         }
 
-        if (app()->isLocal()) {
-            $orders->addDemoOrders($catalog, OrderStore::DEMO_PHONE);
-        }
+        $key = 'track:'.request()->ip();
+        if (RateLimiter::tooManyAttempts($key, 10)) {
+            $this->addError('track', __('store.track.errors.too_many'));
 
-        $order = $orders->find($this->no, $this->phone);
+            return null;
+        }
+        RateLimiter::hit($key, 60);
+
+        $order = $orders->find((int) $this->no, $this->phone);
         if (! $order) {
             $this->addError('track', __('store.track.errors.not_found'));
 
-            return;
+            return null;
         }
 
-        $orders->allowTracking($order);
-
-        return $this->redirect(route('track', $order->no));
+        return $this->redirect(route('track', $order->number));
     }
 
     public function render(): View

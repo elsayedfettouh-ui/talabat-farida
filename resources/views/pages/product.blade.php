@@ -5,11 +5,25 @@
 
 @section('content')
     @php($categoryUrl = $category ? url('/c/'.$category->slug) : null)
+    @php($variants = $product->variants ? array_map(fn ($v) => ['sku' => $v->sku, 'label' => $v->label, 'price' => $v->price, 'qty' => $v->qty, 'values' => $v->values], $product->variants) : [['sku' => $product->sku, 'label' => null, 'price' => $product->price, 'qty' => $product->qty, 'values' => []]])
+    @php($chosenValues = collect($product->variants)->firstWhere('sku', $product->sku)?->values ?? [])
     <main class="wrap">
         <x-breadcrumb :items="array_values(array_filter([$category ? [$category->name, $categoryUrl] : null, [$product->name, null]]))" />
 
-        <div @class(['pd', 'off' => ! $product->inStock()])>
-            {{-- All real images with small ones to switch, or the line drawing (docs/08-admin.md, part 7). --}}
+        {{-- The variant is picked on the page and kept in ?sku= (docs/06-orders.md, part 8, D-132). --}}
+        <div @class(['pd', 'off' => ! $product->inStock()])
+            x-data="{
+                variants: @js($variants),
+                chosen: @js($chosenValues),
+                get sel() { return this.variants.find(v => v.values.length === this.chosen.length && v.values.every((id, i) => id === this.chosen[i])) ?? null },
+                pick(i, id) {
+                    this.chosen[i] = id;
+                    if (this.sel) { const u = new URL(location.href); u.searchParams.set('sku', this.sel.sku); history.replaceState(null, '', u); }
+                },
+                stocked(i, id) {
+                    return this.variants.some(v => v.qty > 0 && v.values[i] === id && v.values.every((other, j) => j === i || other === this.chosen[j]));
+                },
+            }">
             @if ($product->images)
                 <div class="gallery" x-data="{ i: 0 }">
                     <div class="pic">
@@ -30,8 +44,27 @@
             @endif
             <div>
                 <h1>{{ $product->name }}</h1>
-                <p><x-price :amount="$product->price" /></p>
-                <p @class(['stock', 'no' => ! $product->inStock()])>{{ $product->inStock() ? __('store.product.in_stock') : __('store.product.out_of_stock') }}</p>
+                <p>
+                    <span class="price num"><span x-text="sel ? sel.price : '—'">{{ $product->price }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span>
+                    <small class="from">{{ __('store.product.tax_included') }}</small>
+                </p>
+
+                @if ($product->hasChoices())
+                    @foreach ($product->options as $i => $option)
+                        <fieldset class="vpick">
+                            <legend>{{ $option['name'] }}</legend>
+                            @foreach ($option['values'] as $value)
+                                <button type="button" class="chip" x-on:click="pick({{ $i }}, {{ $value['id'] }})"
+                                    x-bind:aria-pressed="chosen[{{ $i }}] === {{ $value['id'] }}"
+                                    x-bind:class="{ dim: ! stocked({{ $i }}, {{ $value['id'] }}) }" x-bind:disabled="! stocked({{ $i }}, {{ $value['id'] }})"
+                                    aria-pressed="{{ ($chosenValues[$i] ?? null) === $value['id'] ? 'true' : 'false' }}">{{ $value['value'] }}</button>
+                            @endforeach
+                        </fieldset>
+                    @endforeach
+                @endif
+
+                <p @class(['stock', 'no' => ! $product->inStock()]) x-bind:class="{ no: ! sel || sel.qty < 1 }"
+                    x-text="sel && sel.qty > 0 ? @js(__('store.product.in_stock')) : @js(__('store.product.out_of_stock'))">{{ $product->inStock() ? __('store.product.in_stock') : __('store.product.out_of_stock') }}</p>
                 <p class="desc">{{ $product->description }}</p>
 
                 @if ($product->inStock())
@@ -41,7 +74,7 @@
                 @endif
 
                 <dl class="spec">
-                    <div><dt>{{ __('store.product.sku') }}</dt><dd><bdi>{{ $product->sku }}</bdi></dd></div>
+                    <div><dt>{{ __('store.product.sku') }}</dt><dd><bdi x-text="sel ? sel.sku : '—'">{{ $product->sku }}</bdi></dd></div>
                     @if ($category)
                         <div><dt>{{ __('store.product.category') }}</dt><dd><a class="link" href="{{ $categoryUrl }}">{{ $category->name }}</a></dd></div>
                     @endif

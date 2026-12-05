@@ -7,24 +7,19 @@
     <main class="wrap done" style="padding-block-start:32px">
         <div class="banner">
             <h1 tabindex="-1" autofocus>{{ __('store.done.title') }}</h1>
-            <p>{{ __('store.done.number') }} <bdi class="num">{{ $order->no }}</bdi>. {{ __('store.done.keep') }}</p>
-            @if (app()->isLocal())
-                <p>{{ __('store.done.preview') }}</p>
-            @endif
+            <p>{{ __('store.done.number') }} <bdi class="num">{{ $order->number }}</bdi>. {{ __('store.done.keep') }}</p>
         </div>
-        <div class="rev"><div><h3>{{ __('store.checkout.delivery') }}</h3>{{ $order->customer['name'] }}<br>{{ $order->address() }}</div></div>
-        <div class="rev"><div><h3>{{ __('store.checkout.payment') }}</h3>{{ __('store.pay.'.$order->pay.'.name') }}</div></div>
-        @foreach ($order->lines as $line)
-            <x-mini-line :name="$line['name']" :art="$line['art']" :qty="$line['qty']" :total="\App\Orders\Order::lineTotal($line)" />
-        @endforeach
+        <div class="rev"><div><h3>{{ __('store.checkout.delivery') }}</h3>{{ $order->name }}<br>{{ $order->address() }}</div></div>
+        <div class="rev"><div><h3>{{ __('store.checkout.payment') }}</h3>{{ $order->payment_method->label() }}</div></div>
+        @include('partials.order-shipments', ['timeline' => false])
         <div class="sumbox" style="margin-top:20px">
-            <dl style="margin:0"><dt>{{ __('store.cart.total') }}</dt><dd><x-price :amount="$order->total()" /></dd></dl>
+            @include('partials.order-sums')
         </div>
         <div class="co-acts">
             <x-button :href="url('/products')">{{ __('store.done.continue') }}</x-button>
-            <x-button :href="url('/track/'.$order->no)" variant="line">{{ __('store.done.track') }}</x-button>
-            @if (app(\App\Account\Customer::class)->owns($order->customer['phone']))
-                <x-button :href="route('account.order', $order->no)" variant="line">{{ __('store.done.view') }}</x-button>
+            <x-button :href="route('track', $order->number)" variant="line">{{ __('store.done.track') }}</x-button>
+            @if ($mine)
+                <x-button :href="route('account.order', $order->number)" variant="line">{{ __('store.done.view') }}</x-button>
             @endif
         </div>
     </main>

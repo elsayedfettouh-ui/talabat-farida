@@ -44,7 +44,7 @@
                     <div class="txt">
                         <h2>{{ $home['featured']['title'] }}</h2>
                         <p>{{ $home['featured']['text'] }}</p>
-                        <x-button :href="url('/products/'.$featured->sku)" variant="sun">{{ __('store.home.see_details') }}</x-button>
+                        <x-button :href="$featured->url()" variant="sun">{{ __('store.home.see_details') }}</x-button>
                     </div>
                     <div class="side"><x-art :name="$featured->art" on-gold /></div>
                 </div>

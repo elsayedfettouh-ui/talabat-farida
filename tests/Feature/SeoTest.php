@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ProductVariant;
 use Tests\TestCase;
 
 /** sitemap.xml and robots.txt (docs/05-storefront.md, part 8). */
@@ -20,7 +21,9 @@ class SeoTest extends TestCase
 
         // Home, all products, 5 categories, 12 products, 5 static pages.
         $this->assertCount(24, $locs);
-        foreach (['/', '/products', '/c/cook', '/products/TF-001', '/products/TF-008', '/about', '/privacy'] as $path) {
+        // Product pages are listed by id (docs/06-orders.md, part 8).
+        $id = fn (string $sku) => ProductVariant::query()->where('sku', $sku)->value('product_id');
+        foreach (['/', '/products', '/c/cook', '/products/'.$id('TF-001'), '/products/'.$id('TF-008'), '/about', '/privacy'] as $path) {
             $this->assertContains(url($path), $locs);
         }
         foreach (['/cart', '/checkout', '/account', '/login', '/track', '/search'] as $path) {

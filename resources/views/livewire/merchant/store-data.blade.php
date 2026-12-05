@@ -38,7 +38,7 @@
         <p class="muted small">{{ __('merchant.store.reviewed_hint') }}</p>
 
         @if ($pending)
-            <p class="note">{{ __('merchant.changes.waiting', ['date' => $pending->updated_at->format('Y-m-d')]) }}</p>
+            <p class="note">{{ __('merchant.changes.waiting', ['date' => $pending->updated_at->display()->format('Y-m-d')]) }}</p>
             @include('livewire.merchant.partials.change-rows', ['request' => $pending, 'merchant' => $merchant])
             <div class="pactions">
                 <button class="btn line" type="button" wire:click="withdraw" wire:confirm="{{ __('merchant.changes.withdraw_confirm') }}">{{ __('merchant.changes.withdraw') }}</button>

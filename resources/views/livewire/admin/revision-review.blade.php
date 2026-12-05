@@ -8,7 +8,7 @@
         <p class="note">{{ __('admin.revision.none') }}</p>
         <a class="link" href="{{ route('admin.products.show', $product) }}">{{ __('admin.back') }}</a>
     @else
-        <p class="muted">{{ __('admin.revision.by', ['name' => $revision->merchantUser?->name ?? '—', 'date' => $revision->updated_at->format('Y-m-d H:i')]) }}</p>
+        <p class="muted">{{ __('admin.revision.by', ['name' => $revision->merchantUser?->name ?? '—', 'date' => $revision->updated_at->display()->format('Y-m-d H:i')]) }}</p>
 
         <section class="pbox">
             @if ($diff)

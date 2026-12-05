@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
         // Demo merchants for the admin panel, on local only (docs/08-admin.md, part 8).
         if (app()->environment('local')) {
             $this->call(DemoMerchantsSeeder::class);
+            // Demo orders in every state (docs/06-orders.md, part 13).
+            $this->call(DemoOrdersSeeder::class);
         }
     }
 }

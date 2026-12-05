@@ -29,14 +29,15 @@ class LogList extends Component
 
     public function render(): View
     {
-        $date = fn (string $value) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? Carbon::parse($value) : null;
+        // Days are Saudi days (D-136).
+        $date = fn (string $value) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? Carbon::parse($value, config('app.display_timezone')) : null;
 
         $logs = AdminLog::query()
             ->with('admin')
             ->when($this->admin !== '', fn ($q) => $q->where('admin_id', (int) $this->admin))
             ->when(array_key_exists($this->group, __('admin.logs.groups')), fn ($q) => $q->where('action', 'like', $this->group.'.%'))
-            ->when($date($this->from), fn ($q, $d) => $q->where('created_at', '>=', $d->startOfDay()))
-            ->when($date($this->to), fn ($q, $d) => $q->where('created_at', '<=', $d->endOfDay()))
+            ->when($date($this->from), fn ($q, $d) => $q->where('created_at', '>=', $d->startOfDay()->utc()))
+            ->when($date($this->to), fn ($q, $d) => $q->where('created_at', '<=', $d->endOfDay()->utc()))
             ->latest('id')
             ->paginate(self::PER_PAGE);
 

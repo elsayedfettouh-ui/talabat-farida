@@ -42,11 +42,12 @@
                             'product' => str_starts_with($log->action, 'store_product.') ? route('admin.store.products') : route('admin.products.show', $log->subject_id),
                             'category' => route('admin.categories'),
                             'setting' => route('admin.settings'),
+                            'order' => route('admin.orders.show', $log->subject_id),
                             default => null,
                         };
                     @endphp
                     <tr wire:key="l-{{ $log->id }}">
-                        <td class="num nowrap">{{ $log->created_at->format('Y-m-d H:i') }}</td>
+                        <td class="num nowrap">{{ $log->created_at->display()->format('Y-m-d H:i') }}</td>
                         <td>{{ $log->admin->name }}</td>
                         <td>{{ __('admin.logs.actions')[$log->action] ?? $log->action }}</td>
                         <td class="nowrap">

@@ -10,7 +10,7 @@ use Livewire\Component;
 
 /**
  * "Add to cart" button for in-stock products: one item from a card, or the
- * chosen quantity on the product page (docs/05-storefront.md, part 5).
+ * chosen quantity and variant on the product page (docs/05-storefront.md, part 5; D-132).
  */
 class AddToCart extends Component
 {
@@ -21,9 +21,13 @@ class AddToCart extends Component
     #[Locked]
     public bool $stepper = false;
 
-    public function add(Catalog $catalog, Cart $cart, int $qty = 1): void
+    /** @param  ?string  $variant  Another variant of the same product, picked on the product page. */
+    public function add(Catalog $catalog, Cart $cart, int $qty = 1, ?string $variant = null): void
     {
         $product = $catalog->find($this->sku);
+        if ($product && $variant !== null && $variant !== $this->sku) {
+            $product = $product->hasVariant($variant) ? $product->withVariant($variant) : null;
+        }
         if (! $product || ! $product->inStock()) {
             $this->dispatch('toast', message: __('store.cart.out', ['name' => $product?->name ?? $this->sku]));
 

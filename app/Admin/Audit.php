@@ -5,6 +5,7 @@ namespace App\Admin;
 use App\Models\AdminLog;
 use App\Models\Category;
 use App\Models\Merchant;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,7 @@ use LogicException;
  */
 final class Audit
 {
-    public const SUBJECTS = [Merchant::class => 'merchant', Product::class => 'product', Category::class => 'category'];
+    public const SUBJECTS = [Merchant::class => 'merchant', Product::class => 'product', Category::class => 'category', Order::class => 'order'];
 
     /**
      * @param  Model|string|null  $subject  A merchant, product or category, or "setting".
@@ -29,7 +30,8 @@ final class Audit
         $log = new AdminLog([
             'action' => $action,
             'subject_type' => $subject instanceof Model ? self::SUBJECTS[$subject::class] : $subject,
-            'subject_id' => $subject instanceof Model ? $subject->getKey() : null,
+            // An order is kept by its number, as the panel shows and links it (docs/06-orders.md, part 9).
+            'subject_id' => $subject instanceof Order ? $subject->number : ($subject instanceof Model ? $subject->getKey() : null),
             'changes' => $changes ?: null,
             'reason' => $reason,
         ]);

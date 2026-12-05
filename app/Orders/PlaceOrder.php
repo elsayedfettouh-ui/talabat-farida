@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Orders;
+
+use App\Cart\CartReview;
+use App\Enums\MerchantStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\ProductStatus;
+use App\Models\Merchant;
+use App\Models\MerchantOrder;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Setting;
+use App\Support\Amount;
+use App\Support\Currency;
+use App\Support\Money;
+use Illuminate\Contracts\Session\Session;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Turns a checked cart into an order (docs/06-orders.md, part 5). In one transaction:
+ * lock the variants, check each line again, take the next number, write the order with
+ * one part per merchant and copied lines (D-064), and take the stock (D-123).
+ */
+final class PlaceOrder
+{
+    /** Orders this browser placed or unlocked by number and phone (D-014). */
+    public const SEEN = 'orders.seen';
+
+    public const LAST = 'orders.last';
+
+    public function __construct(private readonly Session $session, private readonly Notify $notify) {}
+
+    /**
+     * @param  array{name: string, phone: string, city: string, area: string, address: string, note: string}  $details
+     *
+     * @throws CartChanged when a price, the stock or a product changed since the cart was checked.
+     */
+    public function place(CartReview $review, array $details, PaymentMethod $pay, ?int $customerId): Order
+    {
+        if (! $pay->enabled() || $review->isEmpty() || $review->blocked) {
+            throw new CartChanged;
+        }
+
+        // SKU => [quantity, price shown with tax, in minor units]
+        $wanted = [];
+        foreach ($review->lines as $line) {
+            $wanted[$line->product->sku] = [$line->qty, $line->product->priceMinor()];
+        }
+
+        $order = DB::transaction(function () use ($wanted, $details, $pay, $customerId) {
+            $variants = ProductVariant::query()
+                ->whereIn('sku', array_keys($wanted))
+                ->with(['product.merchant', 'product.category', 'optionValue1', 'optionValue2'])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('sku');
+
+            $rate = (string) Setting::read('tax_rate', '0.00');
+            $groups = [];
+            foreach ($wanted as $sku => [$qty, $shown]) {
+                $variant = $variants->get($sku);
+                $product = $variant?->product;
+                $merchant = $product?->merchant;
+                if (! $variant || ! $product || $product->status !== ProductStatus::Approved || ! $product->category
+                    || ! $merchant || $merchant->status !== MerchantStatus::Approved || $variant->qty < $qty) {
+                    throw new CartChanged;
+                }
+                $taxRate = $merchant->tax_enabled ? $rate : '0';
+                $unit = Money::toMinor(Money::fromStored($variant->price));
+                $tax = Pricing::tax($unit, $taxRate);
+                if ($unit + $tax !== $shown) {
+                    throw new CartChanged;
+                }
+                $groups[$merchant->id]['merchant'] = $merchant;
+                $groups[$merchant->id]['rate'] = $taxRate;
+                $groups[$merchant->id]['lines'][] = compact('variant', 'product', 'qty', 'unit', 'tax');
+            }
+
+            $order = new Order($details + [
+                'number' => $this->nextNumber(),
+                'payment_method' => $pay,
+                'currency' => Currency::code(),
+                'subtotal' => '0', 'shipping_total' => '0', 'tax_total' => '0', 'total' => '0',
+            ]);
+            $order->customer_id = $customerId;
+            $order->save();
+
+            $sums = ['subtotal' => 0, 'shipping_total' => 0, 'tax_total' => 0];
+            foreach ($groups as $group) {
+                $part = $this->part($order, $group['merchant'], $group['rate'], $group['lines']);
+                $sums['subtotal'] += Amount::milli($part->subtotal);
+                $sums['shipping_total'] += Amount::milli($part->shipping_fee);
+                $sums['tax_total'] += Amount::milli($part->tax_total);
+            }
+            $order->forceFill([
+                'subtotal' => Amount::stored($sums['subtotal']),
+                'shipping_total' => Amount::stored($sums['shipping_total']),
+                'tax_total' => Amount::stored($sums['tax_total']),
+                'total' => Amount::stored(array_sum($sums)),
+            ])->save();
+
+            return $order;
+        });
+
+        $order->load('merchantOrders.merchant');
+        $this->notify->placed($order);
+        $this->session->put(self::LAST, $order->id);
+        self::remember($this->session, $order);
+
+        return $order;
+    }
+
+    /** Lets this browser open the order later without signing in (guest tracking). */
+    public static function remember(Session $session, Order $order): void
+    {
+        $seen = $session->get(self::SEEN, []);
+        $seen[] = $order->id;
+        $session->put(self::SEEN, array_values(array_unique($seen)));
+    }
+
+    /** @param  list<array{variant: ProductVariant, product: Product, qty: int, unit: int, tax: int}>  $lines */
+    private function part(Order $order, Merchant $merchant, string $rate, array $lines): MerchantOrder
+    {
+        $shipping = Money::toMinor(Money::fromStored($merchant->shipping_fee));
+        $shippingTax = Pricing::tax($shipping, $rate);
+
+        $part = new MerchantOrder;
+        $part->order()->associate($order);
+        $part->merchant()->associate($merchant);
+        $part->fill(['subtotal' => '0', 'shipping_fee' => $merchant->shipping_fee, 'shipping_tax' => $this->stored($shippingTax), 'tax_total' => '0', 'total' => '0']);
+        $part->save();
+
+        $subtotal = $tax = $commission = 0;
+        foreach ($lines as ['variant' => $variant, 'product' => $product, 'qty' => $qty, 'unit' => $unit, 'tax' => $unitTax]) {
+            // The owner's products carry no commission (D-074).
+            $type = $merchant->is_owner ? null : $product->commission_type;
+            $value = $merchant->is_owner ? null : $product->commission_value;
+            $lineCommission = Pricing::commission($unit, $qty, $type, $value);
+
+            $item = new OrderItem([
+                'product_id' => $product->id,
+                'product_variant_id' => $variant->id,
+                'product_name' => $product->name,
+                'variant_name' => $variant->label(),
+                'sku' => $variant->sku,
+                'unit_price' => $variant->price,
+                'qty' => $qty,
+                'tax_rate' => $rate === '0' ? '0.00' : $rate,
+                'tax_amount' => $this->stored($unitTax * $qty),
+                'commission_type' => $type,
+                'commission_value' => $value,
+                'commission_amount' => $this->stored($lineCommission),
+                'line_total' => $this->stored(($unit + $unitTax) * $qty),
+            ]);
+            $part->items()->save($item);
+
+            $variant->decrement('qty', $qty);
+            $subtotal += $unit * $qty;
+            $tax += $unitTax * $qty;
+            $commission += $lineCommission;
+        }
+
+        $part->forceFill([
+            'subtotal' => $this->stored($subtotal),
+            'tax_total' => $this->stored($tax + $shippingTax),
+            'commission_total' => $this->stored($commission),
+            'total' => $this->stored($subtotal + $shipping + $tax + $shippingTax),
+        ])->save();
+
+        return $part;
+    }
+
+    /** The next order number, under a lock on its settings row (D-127). */
+    private function nextNumber(): int
+    {
+        $row = Setting::query()->whereKey('order_number')->lockForUpdate()->first();
+        if (! $row) {
+            $row = Setting::query()->create(['key' => 'order_number', 'value' => (string) max(1000, (int) Order::query()->max('number'))]);
+        }
+        $next = (int) $row->value + 1;
+        $row->forceFill(['value' => (string) $next])->save();
+
+        return $next;
+    }
+
+    private function stored(int $minor): string
+    {
+        return Amount::stored(Amount::fromMinor($minor));
+    }
+}

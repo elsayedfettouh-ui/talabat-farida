@@ -1,0 +1,408 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Admin\StaleState;
+use App\Cart\Cart;
+use App\Catalog\Catalog;
+use App\Enums\MerchantOrderStatus as S;
+use App\Enums\PaymentMethod;
+use App\Livewire\Admin\OrderList;
+use App\Livewire\Admin\OrderShow;
+use App\Livewire\Admin\SalesReport;
+use App\Livewire\CancelOrder;
+use App\Livewire\Merchant\OrderShow as MerchantOrderShow;
+use App\Models\Admin;
+use App\Models\AdminLog;
+use App\Models\Customer;
+use App\Models\Merchant;
+use App\Models\MerchantOrder;
+use App\Models\MerchantUser;
+use App\Models\Order;
+use App\Models\ProductVariant;
+use App\Orders\CartChanged;
+use App\Orders\PlaceOrder;
+use App\Orders\SalesReport as Report;
+use App\Orders\Transitions;
+use Database\Seeders\DemoMerchantsSeeder;
+use Database\Seeders\DemoOrdersSeeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\Concerns\MakesOrders;
+use Tests\TestCase;
+
+/** Orders from checkout to delivery, cancel and return, in the store and both panels (docs/06-orders.md). */
+class OrdersTest extends TestCase
+{
+    use MakesOrders;
+
+    private function admin(): Admin
+    {
+        $admin = Admin::query()->firstOrCreate(['email' => 'boss@example.test'], ['name' => 'المدير', 'password' => 'secret123']);
+        $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
+
+        return $admin;
+    }
+
+    private function asMerchant(MerchantUser $user): void
+    {
+        $this->flushSession();
+        $this->actingAs($user, 'merchant');
+    }
+
+    private function staff(Merchant $merchant, array $permissions, string $phone = '0559999999'): MerchantUser
+    {
+        $staff = $merchant->users()->create(['name' => 'فهد', 'email' => $phone.'@example.test', 'phone' => $phone, 'password' => 'secret123', 'permissions' => $permissions]);
+        $staff->forceFill(['is_primary' => false])->save();
+
+        return $staff;
+    }
+
+    /** A move as the page would send it; the admin's moves need an admin signed in for the log. */
+    private function move(MerchantOrder $part, S $to, string $who = Transitions::ADMIN, ?string $reason = null): MerchantOrder
+    {
+        if ($who === Transitions::ADMIN && ! Auth::guard('admin')->check()) {
+            $this->admin();
+        }
+
+        return app(Transitions::class)->move($part->fresh(), $part->fresh()->status, $to, $who, $reason);
+    }
+
+    public function test_the_calculation_example(): void
+    {
+        $this->taxedMerchant();
+        $this->get('/products/TF-POT')->assertRedirect();
+        $this->followingRedirects()->get('/products/TF-POT')->assertSee('171.35')->assertSee('شامل الضريبة');
+
+        $order = $this->placeOrder(['TF-POT' => 2]);
+        $part = $order->merchantOrders->sole();
+        $item = $part->items->sole();
+
+        $this->assertSame(['149.000', '44.700', '342.700', '29.800'], [$item->unit_price, $item->tax_amount, $item->line_total, $item->commission_amount]);
+        $this->assertSame(['298.000', '25.000', '3.750', '48.450', '29.800', '371.450'],
+            [$part->subtotal, $part->shipping_fee, $part->shipping_tax, $part->tax_total, $part->commission_total, $part->total]);
+        $this->assertSame('341.650', $part->net());
+        $this->assertSame(['298.000', '25.000', '48.450', '371.450'], [$order->subtotal, $order->shipping_total, $order->tax_total, $order->total]);
+        $this->assertSame('28.750', $order->shippingShown());
+    }
+
+    public function test_two_merchants_make_two_shipments_and_prices_stay_as_ordered(): void
+    {
+        $sms = $this->fakeSms();
+        $this->taxedMerchant();
+        $order = $this->placeOrder(['TF-001' => 1, 'TF-POT' => 1]);
+
+        $this->assertSame(1001, $order->number);
+        $this->assertCount(2, $order->merchantOrders);
+        $this->assertSame(11, ProductVariant::query()->where('sku', 'TF-001')->value('qty'));
+        $this->assertSame(9, ProductVariant::query()->where('sku', 'TF-POT')->value('qty'));
+        // The buyer and each merchant get a message (part 7).
+        $this->assertCount(3, $sms->sent);
+        $this->assertStringContainsString('1001', $sms->sent[0][1]);
+
+        ProductVariant::query()->where('sku', 'TF-001')->update(['price' => '200.00']);
+        $this->assertSame('149.000', $order->fresh()->merchantOrders->first()->items->first()->unit_price);
+
+        // The buyer sees two shipments without any merchant name (D-126, D-036).
+        $this->get('/track/1001')->assertOk()->assertSee('شحنة 1')->assertSee('شحنة 2')->assertDontSee('بيت القدور');
+        $this->get('/orders/1001/print')->assertOk()->assertSee('قدر كبير')->assertDontSee('بيت القدور')->assertDontSee('فاتورة ضريبية');
+        $this->assertSame(1002, $this->placeOrder(['TF-006' => 1])->number);
+    }
+
+    public function test_the_last_piece_goes_to_one_buyer(): void
+    {
+        $this->taxedMerchant(qty: 1);
+        $cart = app(Cart::class);
+        $cart->set('TF-POT', 1);
+        $late = $cart->review(app(Catalog::class)); // The second buyer checked the cart before the first one paid.
+        $cart->clear();
+
+        $this->placeOrder(['TF-POT' => 1]);
+
+        $this->expectException(CartChanged::class);
+        try {
+            app(PlaceOrder::class)->place($late, ['name' => 'ثاني', 'phone' => '0500000009', 'city' => 'جدة', 'area' => 'حي', 'address' => 'شارع 1', 'note' => ''], PaymentMethod::Cod, null);
+        } finally {
+            $this->assertSame(1, Order::query()->count());
+            $this->assertSame(0, ProductVariant::query()->where('sku', 'TF-POT')->value('qty'));
+        }
+    }
+
+    public function test_moves_follow_the_table(): void
+    {
+        $part = $this->placeOrder(['TF-001' => 1])->merchantOrders->sole();
+
+        foreach ([[S::Delivered, Transitions::MERCHANT], [S::Returned, Transitions::ADMIN], [S::New, Transitions::ADMIN]] as [$to, $who]) {
+            try {
+                $this->move($part, $to, $who);
+                $this->fail('Moved to '.$to->value.' by '.$who);
+            } catch (StaleState) {
+                $this->assertSame(S::New, $part->fresh()->status);
+            }
+        }
+
+        $this->move($part, S::Shipped, Transitions::MERCHANT);
+        $this->assertNotNull($part->fresh()->shipped_at);
+
+        // A page that still shows "new" is refused, and nothing changes.
+        try {
+            app(Transitions::class)->move($part->fresh(), S::New, S::Shipped, Transitions::ADMIN);
+            $this->fail('Moved from a stale page');
+        } catch (StaleState $e) {
+            $this->assertSame(__('orders.changed'), $e->getMessage());
+        }
+
+        // Only the admin steps back, and the date goes with it.
+        $this->assertSame([S::Delivered], Transitions::next($part->fresh(), Transitions::MERCHANT));
+        $this->assertSame([S::Delivered, S::Cancelled, S::New], Transitions::next($part->fresh(), Transitions::ADMIN));
+        $this->move($part, S::New);
+        $this->assertNull($part->fresh()->shipped_at);
+    }
+
+    public function test_admin_cancels_with_a_reason_and_the_stock_comes_back(): void
+    {
+        $sms = $this->fakeSms();
+        $this->taxedMerchant();
+        $order = $this->placeOrder(['TF-001' => 2, 'TF-POT' => 1], forget: true);
+        [$own, $pot] = $order->merchantOrders->all();
+        $this->move($pot, S::Shipped);
+        $this->admin();
+
+        Livewire::test(OrderShow::class, ['order' => $order])
+            ->call('move', $pot->id, 'shipped', 'cancelled')
+            ->assertSet('askPart', $pot->id)
+            ->call('confirmReason')
+            ->assertHasErrors('reason')
+            ->set('reason', str_repeat('أ', 256))
+            ->call('confirmReason')
+            ->assertSee(__('orders.reason_max'))
+            ->set('reason', 'الكمية تالفة')
+            ->call('confirmReason')
+            ->assertHasNoErrors()
+            ->assertSet('askPart', null);
+
+        $pot->refresh();
+        $this->assertSame([S::Cancelled, 'admin', 'الكمية تالفة'], [$pot->status, $pot->cancelled_by, $pot->cancel_reason]);
+        $this->assertSame(10, ProductVariant::query()->where('sku', 'TF-POT')->value('qty'));
+        $this->assertSame(10, ProductVariant::query()->where('sku', 'TF-001')->value('qty'), 'the other shipment is untouched');
+        $this->assertSame(S::New, $own->fresh()->status);
+        $log = AdminLog::query()->where('action', 'order.cancel')->sole();
+        $this->assertSame([$order->number, 'order', 'الكمية تالفة'], [(int) $log->subject_id, $log->subject_type, $log->reason]);
+        $this->assertStringContainsString('الكمية تالفة', end($sms->sent)[1]);
+
+        // The buyer sees the reason under the shipment, and pays the rest.
+        session()->put(PlaceOrder::SEEN, [$order->id]);
+        $this->get('/orders/1001/print')->assertSee(__('store.orders.due'))->assertSee('298.00');
+        $this->get('/track/1001')->assertSee('سبب الإلغاء: الكمية تالفة')->assertDontSee('بيت القدور');
+    }
+
+    public function test_buyer_cancels_only_while_nothing_has_shipped(): void
+    {
+        $sms = $this->fakeSms();
+        $this->taxedMerchant();
+        $order = $this->placeOrder(['TF-001' => 1, 'TF-POT' => 1]);
+        [, $pot] = $order->merchantOrders->all();
+
+        $this->move($pot, S::Shipped);
+        Livewire::test(CancelOrder::class, ['number' => 1001])->call('cancel')->assertHasErrors('cancel');
+        $this->move($pot, S::New);
+
+        $sms->sent = [];
+        Livewire::test(CancelOrder::class, ['number' => 1001])->call('cancel')->assertHasNoErrors();
+        $this->assertSame([S::Cancelled, S::Cancelled], $order->fresh()->merchantOrders->pluck('status')->all());
+        $this->assertSame(['customer', null], [$pot->fresh()->cancelled_by, $pot->fresh()->cancel_reason]);
+        $this->assertSame(12, ProductVariant::query()->where('sku', 'TF-001')->value('qty'));
+        $this->assertCount(3, $sms->sent, 'buyer and both merchants');
+        $this->get('/track/1001')->assertSee('انلغى بطلب المشتري.');
+
+        // Someone else's order is not theirs to cancel.
+        $this->placeOrder(['TF-006' => 1], '0500000002', forget: true);
+        Livewire::test(CancelOrder::class, ['number' => 1002])->call('cancel')->assertNotFound();
+    }
+
+    public function test_returns_are_open_for_seven_days_and_keep_the_stock(): void
+    {
+        $part = $this->placeOrder(['TF-001' => 1])->merchantOrders->sole();
+        $this->move($part, S::Shipped);
+        $this->move($part, S::Delivered);
+
+        $this->travel(6)->days();
+        $this->assertContains(S::Returned, Transitions::next($part->fresh(), Transitions::ADMIN));
+        $this->admin();
+        $this->move($part, S::Returned, reason: 'المشتري رجعها');
+        $this->assertSame([S::Returned, 'المشتري رجعها'], [$part->fresh()->status, $part->fresh()->return_reason]);
+        $this->assertSame(11, ProductVariant::query()->where('sku', 'TF-001')->value('qty'), 'no restock on return (D-125)');
+
+        $late = $this->placeOrder(['TF-001' => 1])->merchantOrders->sole();
+        $this->move($late, S::Shipped);
+        $this->move($late, S::Delivered);
+        $this->travel(8)->days();
+        $this->assertNotContains(S::Returned, Transitions::next($late->fresh(), Transitions::ADMIN));
+        $this->expectExceptionMessage(__('orders.return_late'));
+        $this->move($late, S::Returned, reason: 'متأخر');
+    }
+
+    public function test_report_counts_deliveries_by_saudi_day(): void
+    {
+        $this->taxedMerchant();
+        $this->travelTo(Carbon::parse('2026-12-31 20:00:00', 'UTC'));
+        $order = $this->placeOrder(['TF-001' => 1, 'TF-POT' => 2]);
+        foreach ($order->merchantOrders as $part) {
+            $this->move($part, S::Shipped);
+        }
+        // 22:00 in UTC is already 1 January in Riyadh.
+        $this->travelTo(Carbon::parse('2026-12-31 22:00:00', 'UTC'));
+        foreach ($order->merchantOrders as $part) {
+            $this->move($part, S::Delivered);
+        }
+
+        $day = fn (string $d) => Report::day($d);
+        $this->assertSame([], Report::build($day('2026-12-31'), $day('2026-12-31'))['rows']);
+        $report = Report::build($day('2027-01-01'), $day('2027-01-31'));
+        $this->assertCount(2, $report['rows']);
+        $this->assertSame('طلبات فريدة', $report['rows'][0]['merchant']->trade_name, 'the store comes first');
+        $pots = $report['rows'][1];
+        $this->assertSame([1, '298.000', '48.450', '25.000', '29.800', '341.650'],
+            [$pots['count'], $pots['subtotal'], $pots['tax_total'], $pots['shipping_fee'], $pots['commission_total'], $pots['net']]);
+        $this->assertSame([2, '447.000', '490.650'], [$report['sum']['count'], $report['sum']['subtotal'], $report['sum']['net']]);
+
+        // A return leaves the report.
+        $this->admin();
+        $this->move($order->merchantOrders->first(), S::Returned, reason: 'رجعت');
+        $this->assertCount(1, Report::build($day('2027-01-01'), $day('2027-01-31'))['rows']);
+
+        Livewire::test(SalesReport::class)->assertSet('from', '2027-01-01')->assertSet('to', '2027-01-01')->assertSee('341.65');
+        Livewire::test(SalesReport::class)->set('from', '2027-02-01')->set('to', '2027-01-01')->assertSee(__('panel.report.bad_range'));
+    }
+
+    public function test_times_show_in_saudi_time(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-05 22:30:00', 'UTC'));
+        $order = $this->placeOrder(['TF-001' => 1]);
+        $this->assertSame('2026-12-05 22:30:00', $order->getRawOriginal('created_at'), 'stored in UTC');
+
+        $this->get('/track/1001')->assertSee('2026/12/06');
+        $this->admin();
+        $this->get('/admin/orders')->assertSee('2026-12-06 01:30');
+    }
+
+    public function test_admin_list_tabs_search_and_merchant_filter(): void
+    {
+        $pots = $this->taxedMerchant();
+        $a = $this->placeOrder(['TF-001' => 1], '0511111111');
+        $b = $this->placeOrder(['TF-POT' => 1], '0522222222');
+        $this->move($b->merchantOrders->sole(), S::Shipped);
+        $c = $this->placeOrder(['TF-006' => 1], '0533333344');
+        $this->move($c->merchantOrders->sole(), S::Cancelled, reason: 'بطلب الإدارة');
+        $this->admin();
+
+        $numbers = fn ($test) => $test->viewData('orders')->pluck('number')->all();
+        $this->assertSame([1003, 1002, 1001], $numbers(Livewire::test(OrderList::class)));
+        $this->assertSame([1001], $numbers(Livewire::test(OrderList::class)->set('tab', 'new')));
+        $this->assertSame([1002], $numbers(Livewire::test(OrderList::class)->set('tab', 'shipped')));
+        $this->assertSame([1003], $numbers(Livewire::test(OrderList::class)->set('tab', 'cancelled')));
+        $this->assertSame([1002], $numbers(Livewire::test(OrderList::class)->set('q', '٠٥٢٢')));
+        $this->assertSame([1001], $numbers(Livewire::test(OrderList::class)->set('q', '1001')));
+        $this->assertSame([1002], $numbers(Livewire::test(OrderList::class)->set('merchant', (string) $pots->id)));
+    }
+
+    public function test_admin_order_pages_and_delivery_details(): void
+    {
+        $this->taxedMerchant();
+        $order = $this->placeOrder(['TF-001' => 1, 'TF-POT' => 1]);
+        $customer = Customer::create(['phone' => '0551234567']);
+        $this->admin();
+
+        $this->get('/admin/orders')->assertOk()->assertSee('1001');
+        $this->get('/admin/orders/1001')->assertOk()->assertSee('بيت القدور')->assertSee('صافي التاجر')->assertSee('185.20');
+        $this->get('/admin/orders/1001/print')->assertOk()->assertDontSee('بيت القدور');
+        $this->get('/admin/orders/9999')->assertNotFound();
+        $this->get('/admin/reports')->assertOk();
+        $this->get('/admin/customers/'.$customer->id)->assertOk()->assertSee('/admin/orders/1001');
+
+        Livewire::test(OrderShow::class, ['order' => $order])
+            ->call('edit')
+            ->assertSet('details.city', 'جدة')
+            ->set('details.city', 'م')
+            ->call('saveDetails')
+            ->assertHasErrors('details.city')
+            ->set('details.city', 'مكة')
+            ->set('details.phone', '٠٥٥ ٠٠٠ ٠٠٠٠')
+            ->call('saveDetails')
+            ->assertHasNoErrors()
+            ->assertSet('editing', false);
+
+        $this->assertSame(['مكة', '0550000000'], [$order->fresh()->city, $order->fresh()->phone]);
+        $log = AdminLog::query()->where('action', 'order.details')->sole();
+        $this->assertSame(['الجوال' => ['0551234567', '0550000000'], 'المدينة' => ['جدة', 'مكة']], $log->changes);
+        $this->get('/admin/logs')->assertSee('/admin/orders/1001');
+    }
+
+    public function test_merchant_sees_only_their_shipment(): void
+    {
+        $pots = $this->taxedMerchant();
+        $this->placeOrder(['TF-001' => 1, 'TF-POT' => 2]);
+        $this->placeOrder(['TF-006' => 1]); // 1002 has nothing from this merchant.
+        $this->asMerchant($pots->users()->sole());
+
+        $this->get('/merchant')->assertOk()->assertSee('طلبات جديدة');
+        $this->get('/merchant/orders')->assertOk()->assertSee('1001')->assertDontSee('1002');
+        $this->get('/merchant/orders/1001')->assertOk()
+            ->assertSee('سارة أحمد')->assertSee('0551234567')->assertSee('قدر كبير')->assertSee('341.65')
+            ->assertDontSee('قدر طبخ بغطاء')->assertDontSee('520.45');
+        $this->get('/merchant/orders/1001/print')->assertOk()->assertSee('قدر كبير')->assertDontSee('قدر طبخ بغطاء');
+        $this->get('/merchant/orders/1002')->assertNotFound();
+        $this->get('/merchant/orders/1002/print')->assertNotFound();
+        $this->get('/merchant/reports')->assertOk();
+    }
+
+    public function test_merchant_buttons_need_the_order_status_permission(): void
+    {
+        $pots = $this->taxedMerchant();
+        $part = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
+
+        $viewer = $this->staff($pots, ['orders']);
+        $this->asMerchant($viewer);
+        $this->get('/merchant/orders/1001')->assertOk()->assertDontSee(__('orders.moves.ship'));
+        Livewire::test(MerchantOrderShow::class, ['part' => $part])->call('move', $part->id, 'new', 'shipped')->assertForbidden();
+        $this->get('/merchant/reports')->assertForbidden();
+
+        $viewer->forceFill(['permissions' => ['orders', 'order_status']])->save();
+        $this->asMerchant($viewer->fresh());
+        Livewire::test(MerchantOrderShow::class, ['part' => $part])
+            ->assertSee(__('orders.moves.ship'))
+            ->call('move', $part->id, 'new', 'cancelled')
+            ->set('reason', 'نفدت الكمية عندنا')
+            ->call('confirmReason')
+            ->assertHasNoErrors();
+        $this->assertSame([S::Cancelled, 'merchant'], [$part->fresh()->status, $part->fresh()->cancelled_by]);
+        $this->assertSame(0, AdminLog::query()->count(), 'merchant moves are not in the admin log');
+
+        $this->asMerchant($this->staff($pots, [], '0558888888'));
+        $this->get('/merchant/orders')->assertForbidden();
+    }
+
+    public function test_demo_orders_cover_every_state(): void
+    {
+        Storage::fake('local');
+        $this->seed([DemoMerchantsSeeder::class, DemoOrdersSeeder::class]);
+
+        $orders = Order::query()->with('merchantOrders')->orderBy('number')->get();
+        $this->assertSame([1001, 1002, 1003, 1004], $orders->pluck('number')->all());
+        $this->assertSame([[S::Returned], [S::Cancelled], [S::Delivered], [S::Shipped, S::New]],
+            $orders->map(fn (Order $o) => $o->merchantOrders->pluck('status')->all())->all());
+        $this->assertSame('نفدت الكمية عندنا', $orders[1]->merchantOrders->sole()->cancel_reason);
+        $this->assertTrue($orders->every(fn (Order $o) => $o->phone === DemoOrdersSeeder::PHONE));
+    }
+
+    public function test_product_by_sku_moves_to_its_id(): void
+    {
+        $id = ProductVariant::query()->where('sku', 'TF-001')->value('product_id');
+        $this->get('/products/TF-001')->assertStatus(301)->assertRedirect('/products/'.$id.'?sku=TF-001');
+        $this->get('/products/'.$id)->assertOk()->assertSee('قدر طبخ بغطاء');
+        $this->get('/products/'.$id.'?sku=TF-001')->assertOk();
+        $this->get('/products/NOPE-1')->assertNotFound();
+    }
+}

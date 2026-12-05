@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Times are stored in UTC and shown in Saudi time (docs/06-orders.md, D-136).
+    'display_timezone' => 'Asia/Riyadh',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

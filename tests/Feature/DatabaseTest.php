@@ -81,7 +81,7 @@ class DatabaseTest extends TestCase
 
         $merchant->forceFill(['status' => MerchantStatus::Approved])->save();
         $this->assertContains('TF-0013', $visible());
-        $this->get('/products/TF-0013')->assertOk()->assertSee('منتج تاجر');
+        $this->followingRedirects()->get('/products/TF-0013')->assertOk()->assertSee('منتج تاجر');
 
         $merchant->forceFill(['status' => MerchantStatus::Suspended])->save();
         $this->assertNotContains('TF-0013', $visible(), 'suspended merchant');

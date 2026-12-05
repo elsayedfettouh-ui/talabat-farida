@@ -13,7 +13,7 @@
     @endif
 
     @if ($product->pendingRevision)
-        <p class="note">{{ __('merchant.products.edit_waiting', ['date' => $product->pendingRevision->updated_at->format('Y-m-d')]) }}</p>
+        <p class="note">{{ __('merchant.products.edit_waiting', ['date' => $product->pendingRevision->updated_at->display()->format('Y-m-d')]) }}</p>
     @elseif ($lastRejected)
         <p class="preason"><strong>{{ __('merchant.products.edit_rejected') }}:</strong> {{ $lastRejected->rejection_reason }}</p>
     @endif
@@ -34,7 +34,7 @@
     <section class="pbox">
         <dl class="pdl">
             <div><dt>{{ __('admin.commission') }}</dt><dd>{{ $product->commission_type ? \App\Admin\Commission::text($product->commission_type, $product->commission_value) : '—' }}</dd></div>
-            <div><dt>{{ __('admin.date') }}</dt><dd class="num">{{ $product->created_at->format('Y-m-d') }}</dd></div>
+            <div><dt>{{ __('admin.date') }}</dt><dd class="num">{{ $product->created_at->display()->format('Y-m-d') }}</dd></div>
         </dl>
     </section>
 

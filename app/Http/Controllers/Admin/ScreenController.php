@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductRevision;
 use Illuminate\Contracts\View\View;
@@ -31,6 +32,27 @@ class ScreenController extends Controller
             'edits' => ProductRevision::query()->where('status', ReviewStatus::Pending)->whereHas('product')->count(),
             'changes' => MerchantChangeRequest::query()->where('status', ReviewStatus::Pending)->whereHas('merchant')->count(),
         ]);
+    }
+
+    public function orders(): View
+    {
+        return $this->screen('admin.orders.title', 'admin.order-list');
+    }
+
+    public function order(Order $order): View
+    {
+        return $this->screen('admin.orders.title', 'admin.order-show', ['order' => $order], __('admin.orders.order_no').' '.$order->number);
+    }
+
+    /** The same print page the buyer has, without merchant names (docs/06-orders.md, part 9). */
+    public function orderPrint(Order $order): View
+    {
+        return view('pages.order-print', ['order' => $order->load('merchantOrders.items')]);
+    }
+
+    public function reports(): View
+    {
+        return $this->screen('admin.reports.title', 'admin.sales-report');
     }
 
     public function merchants(): View
@@ -127,7 +149,10 @@ class ScreenController extends Controller
 
     public function customer(Customer $customer): View
     {
-        return view('panel.admin.customer', ['customer' => $customer->load('addresses')]);
+        // The buyer's orders: by account, or as a guest with the same phone (D-105, D-135).
+        $orders = Order::query()->ofCustomer($customer)->with('merchantOrders:id,order_id,status')->latest('id')->get();
+
+        return view('panel.admin.customer', ['customer' => $customer->load('addresses'), 'orders' => $orders]);
     }
 
     public function logs(): View

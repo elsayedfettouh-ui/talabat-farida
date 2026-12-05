@@ -78,7 +78,7 @@ class AdminPanelTest extends TestCase
     {
         $this->app->forgetScopedInstances();
 
-        return $this->get($url);
+        return $this->followingRedirects()->get($url);
     }
 
     private function jpg(string $name = 'a.jpg'): UploadedFile
@@ -355,7 +355,7 @@ class AdminPanelTest extends TestCase
     public function test_settings_change_currency_and_owner_store(): void
     {
         $this->signIn();
-        $this->page('/products/TF-001')->assertSee('149.00 <small class="cur">ر.س</small>', false);
+        $this->page('/products/TF-001')->assertSee('149.00</span> <small class="cur">ر.س</small>', false);
 
         Livewire::test(Settings::class)
             ->assertSet('currency', 'SAR')->assertSet('tax_rate', '15.00')
@@ -370,7 +370,8 @@ class AdminPanelTest extends TestCase
         $owner = Merchant::where('is_owner', true)->sole();
         $this->assertTrue($owner->tax_enabled);
         $this->assertSame('1.255', $owner->shipping_fee);
-        $this->page('/products/TF-001')->assertSee('149.000 <small class="cur">د.ك</small>', false);
+        // Prices now show with the 5% tax (D-130): 149.000 + 7.450.
+        $this->page('/products/TF-001')->assertSee('156.450</span> <small class="cur">د.ك</small>', false);
         $this->assertSame(['SAR', 'KWD'], AdminLog::where('action', 'settings.update')->sole()->changes['العملة']);
 
         // Back to a two-decimal currency is refused while an amount needs the third decimal.

@@ -13,9 +13,6 @@
             <span class="error" id="e-tphone">@error('phone'){{ $message }}@enderror</span>
         </div>
         <p class="error" role="alert">@error('track'){{ $message }}@enderror</p>
-        @if (app()->isLocal())
-            <p class="note">{{ __('store.track.preview_hint_1') }} <bdi class="num">1000</bdi> {{ __('store.track.preview_hint_2') }} <bdi class="num">{{ \App\Orders\OrderStore::DEMO_PHONE }}</bdi>.</p>
-        @endif
         <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('store.track.submit') }}</button>
     </form>
     @unless (app(\App\Account\Customer::class)->check())

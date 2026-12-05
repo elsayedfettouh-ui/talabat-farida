@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Merchant;
 
+use App\Enums\MerchantOrderStatus;
+use App\Enums\MerchantPermission;
 use App\Enums\ProductStatus;
 use App\Http\Controllers\Controller;
 use App\Merchant\Decisions;
+use App\Models\MerchantOrder;
 use App\Models\MerchantUser;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
@@ -28,6 +31,9 @@ class ScreenController extends Controller
             'counts' => (clone $products)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
             'edits' => (clone $products)->whereHas('pendingRevision')->count(),
             'decisions' => Decisions::latest($user),
+            'newOrders' => $user->allows(MerchantPermission::Orders)
+                ? MerchantOrder::query()->where('merchant_id', $user->merchant_id)->where('status', MerchantOrderStatus::New)->count()
+                : null,
         ]);
     }
 
@@ -57,6 +63,41 @@ class ScreenController extends Controller
         }
 
         return $this->screen('admin.product.edit_title', 'admin.product-form', ['product' => $product, 'forMerchant' => true], $product->name);
+    }
+
+    public function orders(): View
+    {
+        return $this->screen('merchant.orders.title', 'merchant.order-list');
+    }
+
+    public function order(Request $request, string $number): View
+    {
+        $part = $this->part($request, $number);
+
+        return $this->screen('merchant.orders.title', 'merchant.order-show', ['part' => $part], __('admin.orders.order_no').' '.$number);
+    }
+
+    /** Shipping details and the merchant's own lines, to stick on the parcel (part 10). */
+    public function orderPrint(Request $request, string $number): View
+    {
+        $part = $this->part($request, $number)->load('items');
+
+        return view('pages.order-print', ['order' => $part->order, 'only' => $part]);
+    }
+
+    public function reports(): View
+    {
+        return $this->screen('merchant.reports.title', 'merchant.sales-report');
+    }
+
+    /** This merchant's shipment in an order; 404 when they have none in it (part 10). */
+    private function part(Request $request, string $number): MerchantOrder
+    {
+        return MerchantOrder::query()
+            ->where('merchant_id', $request->user('merchant')->merchant_id)
+            ->whereHas('order', fn ($q) => $q->where('number', (int) $number))
+            ->with('order')
+            ->firstOrFail();
     }
 
     public function store(): View

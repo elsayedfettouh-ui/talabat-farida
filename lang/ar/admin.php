@@ -6,6 +6,8 @@ return [
         'label' => 'أقسام اللوحة',
         'menu' => 'القائمة',
         'home' => 'الرئيسية',
+        'orders' => 'الطلبات',
+        'reports' => 'التقارير',
         'merchants' => 'التجار',
         'products' => 'المنتجات',
         'categories' => 'التصنيفات',
@@ -229,7 +231,32 @@ return [
         'registered' => 'تاريخ التسجيل',
         'addresses' => 'العناوين',
         'no_addresses' => 'ما عنده عناوين محفوظة.',
-        'orders_later' => 'الطلبات تنضاف هنا في القسم 06.',
+        'orders' => 'الطلبات',
+        'no_orders' => 'ما عنده طلبات.',
+    ],
+
+    'orders' => [
+        'title' => 'الطلبات',
+        'order_no' => 'طلب رقم',
+        'tabs' => ['all' => 'الكل', 'new' => 'فيه جديد', 'shipped' => 'فيه مشحون', 'delivered' => 'موصل', 'cancelled' => 'ملغي', 'returned' => 'فيه مرتجع'],
+        'search' => 'رقم الطلب أو الجوال أو الاسم',
+        'merchant' => 'التاجر',
+        'all_merchants' => 'كل التجار',
+        'number' => 'الرقم',
+        'buyer' => 'المشتري',
+        'phone' => 'الجوال',
+        'shipments' => 'الشحنات',
+        'total' => 'مجموع الطلب',
+        'totals' => 'المجاميع',
+        'address' => 'العنوان',
+        'account' => 'حساب المشتري',
+        'guest' => 'ضيف',
+        'edit_details' => 'تعديل بيانات التوصيل',
+        'fields' => ['name' => 'الاسم', 'phone' => 'الجوال', 'city' => 'المدينة', 'area' => 'الحي', 'address' => 'العنوان'],
+    ],
+
+    'reports' => [
+        'title' => 'التقارير',
     ],
 
     'logs' => [
@@ -243,7 +270,7 @@ return [
         'all_actions' => 'كل العمليات',
         'from' => 'من',
         'to' => 'إلى',
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات'],
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات'],
         'actions' => [
             'merchant.approve' => 'موافقة على تاجر',
             'merchant.reject' => 'رفض تاجر',
@@ -266,8 +293,14 @@ return [
             'category.update' => 'تعديل تصنيف',
             'category.delete' => 'حذف تصنيف',
             'settings.update' => 'تعديل الإعدادات',
+            'order.ship' => 'شحن طلب',
+            'order.deliver' => 'توصيل طلب',
+            'order.cancel' => 'إلغاء طلب',
+            'order.return' => 'إرجاع طلب',
+            'order.back' => 'إرجاع حالة طلب خطوة',
+            'order.details' => 'تعديل بيانات توصيل طلب',
         ],
-        'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'setting' => 'الإعدادات'],
+        'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'setting' => 'الإعدادات', 'order' => 'طلب'],
     ],
 
     'settings' => [

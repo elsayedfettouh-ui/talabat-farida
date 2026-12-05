@@ -19,15 +19,15 @@
         <section id="orders">
             <div class="head">
                 <h2>{{ __('store.account.orders') }}</h2>
-                <span class="muted">{{ __('store.account.count', ['count' => count($orders)]) }}</span>
+                <span class="muted">{{ __('store.account.count', ['count' => $orders->count()]) }}</span>
             </div>
-            @if ($orders)
+            @if ($orders->isNotEmpty())
                 <div class="olist">
                     @foreach ($orders as $order)
-                        <a class="orow" href="{{ route('account.order', $order->no) }}">
-                            <span><strong>{{ __('store.account.order_no') }} <bdi class="num">{{ $order->no }}</bdi></strong><span class="small muted">{{ $order->dateText() }}</span></span>
-                            <x-status-badge :status="$order->status" />
-                            <x-price :amount="$order->total()" />
+                        <a class="orow" href="{{ route('account.order', $order->number) }}">
+                            <span><strong>{{ __('store.account.order_no') }} <bdi class="num">{{ $order->number }}</bdi></strong><span class="small muted num">{{ $order->created_at->display()->format('Y/m/d') }}</span></span>
+                            <x-status-badge :status="$order->status()->value" />
+                            <x-amount :stored="$order->liveTotal()" />
                             <span class="link">{{ __('store.account.details') }}</span>
                         </a>
                     @endforeach

@@ -34,7 +34,7 @@
     @if ($change)
         <section class="pbox pchange">
             <h2>{{ __('admin.changes.title') }}</h2>
-            <p class="muted">{{ __('admin.changes.by', ['name' => $change->merchantUser?->name ?? '—', 'date' => $change->updated_at->format('Y-m-d H:i')]) }}</p>
+            <p class="muted">{{ __('admin.changes.by', ['name' => $change->merchantUser?->name ?? '—', 'date' => $change->updated_at->display()->format('Y-m-d H:i')]) }}</p>
             @include('livewire.merchant.partials.change-rows', ['request' => $change, 'merchant' => $merchant])
             @if ($change->documents)
                 <ul class="plist">
@@ -71,9 +71,9 @@
             @endif
             <div><dt>{{ __('admin.merchants.city') }}</dt><dd>{{ $merchant->city }}</dd></div>
             <div><dt>{{ __('admin.merchants.shipping_fee') }}</dt><dd><x-price :amount="\App\Support\Money::fromStored($merchant->shipping_fee)" /></dd></div>
-            <div><dt>{{ __('admin.merchants.registered') }}</dt><dd class="num">{{ $merchant->created_at->format('Y-m-d') }}</dd></div>
+            <div><dt>{{ __('admin.merchants.registered') }}</dt><dd class="num">{{ $merchant->created_at->display()->format('Y-m-d') }}</dd></div>
             @if ($merchant->approved_at)
-                <div><dt>{{ __('admin.merchants.approved_at') }}</dt><dd class="num">{{ $merchant->approved_at->format('Y-m-d') }}</dd></div>
+                <div><dt>{{ __('admin.merchants.approved_at') }}</dt><dd class="num">{{ $merchant->approved_at->display()->format('Y-m-d') }}</dd></div>
             @endif
         </dl>
     </section>

@@ -86,7 +86,7 @@
                             @endif
                         </td>
                         <td class="num">{{ $p->variants->sum('qty') }}</td>
-                        <td class="num">{{ $p->updated_at->format('Y-m-d') }}</td>
+                        <td class="num">{{ $p->updated_at->display()->format('Y-m-d') }}</td>
                         @if ($store)
                             <td><button class="btn line small" type="button" wire:click="delete({{ $p->id }})" wire:confirm="{{ __('admin.store.delete_confirm', ['name' => $p->name]) }}">{{ __('admin.store.delete') }}</button></td>
                         @endif

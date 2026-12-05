@@ -18,7 +18,7 @@ class SeoController extends Controller
             $urls[] = route('category', $category->slug);
         }
         foreach ($catalog->products() as $product) {
-            $urls[] = route('product', $product->sku);
+            $urls[] = $product->url();
         }
         foreach (InfoController::PAGES as $page) {
             $urls[] = route('info.'.$page);

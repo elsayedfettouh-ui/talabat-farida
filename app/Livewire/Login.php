@@ -6,9 +6,7 @@ use App\Account\Customer;
 use App\Auth\CodeResult;
 use App\Auth\PhoneCodes;
 use App\Auth\Throttle;
-use App\Catalog\Catalog;
 use App\Enums\CodeGuard;
-use App\Orders\OrderStore;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -90,7 +88,7 @@ class Login extends Component
         $this->dispatch('step-changed');
     }
 
-    public function verify(Customer $customer, OrderStore $orders, Catalog $catalog, PhoneCodes $codes)
+    public function verify(Customer $customer, PhoneCodes $codes)
     {
         $this->code = Digits::western(trim($this->code));
         $this->dispatch('form-checked');
@@ -119,9 +117,6 @@ class Login extends Component
         Throttle::clear($key);
 
         $customer->login($this->sentTo);
-        if (app()->isLocal()) {
-            $orders->addDemoOrders($catalog, $this->sentTo);
-        }
         session()->flash('toast', __('store.login.done'));
 
         return $this->redirect(session()->pull('url.intended', url('/account')));

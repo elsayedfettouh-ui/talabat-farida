@@ -1,0 +1,79 @@
+@php($many = $order->merchantOrders->count() > 1)
+<div>
+    <p class="crumbs"><a class="link" href="{{ route('admin.orders') }}">{{ __('admin.orders.title') }}</a></p>
+    <div class="phead">
+        <h1 tabindex="-1">{{ __('admin.orders.order_no') }} <bdi class="num">{{ $order->number }}</bdi></h1>
+        <x-order-badge :status="$order->status()" />
+        <a class="btn line" href="{{ route('admin.orders.print', $order->number) }}" target="_blank" rel="noopener">{{ __('panel.orders.print') }}</a>
+    </div>
+
+    @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror
+
+    {{-- The order, delivery and payment (part 9). --}}
+    <section class="pbox">
+        <h2>{{ __('panel.orders.delivery') }}</h2>
+        @if ($editing)
+            <form wire:submit="saveDetails" novalidate>
+                <div class="pgrid">
+                    @foreach (\App\Livewire\Admin\OrderShow::DETAILS as $field)
+                        <div>
+                            <label for="d-{{ $field }}">{{ __('admin.orders.fields.'.$field) }}</label>
+                            <input class="input" id="d-{{ $field }}" type="{{ $field === 'phone' ? 'tel' : 'text' }}" @if ($field === 'phone') dir="ltr" @endif wire:model="details.{{ $field }}" aria-describedby="e-{{ $field }}" @error('details.'.$field) aria-invalid="true" @enderror>
+                            <span class="error" id="e-{{ $field }}">@error('details.'.$field){{ $message }}@enderror</span>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="pactions">
+                    <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+                    <button class="btn line" type="button" wire:click="closeEdit">{{ __('admin.cancel') }}</button>
+                </div>
+            </form>
+        @else
+            <dl class="pdl">
+                <div><dt>{{ __('admin.date') }}</dt><dd class="num">{{ $order->created_at->display()->format('Y-m-d H:i') }}</dd></div>
+                <div><dt>{{ __('panel.orders.payment') }}</dt><dd>{{ $order->payment_method->label() }}</dd></div>
+                <div><dt>{{ __('admin.orders.fields.name') }}</dt><dd>{{ $order->name }}</dd></div>
+                <div><dt>{{ __('admin.orders.fields.phone') }}</dt><dd><bdi class="num">{{ $order->phone }}</bdi></dd></div>
+                <div class="full"><dt>{{ __('admin.orders.address') }}</dt><dd>{{ $order->address() }}</dd></div>
+                @if ($order->note)
+                    <div class="full"><dt>{{ __('panel.orders.note') }}</dt><dd class="pre">{{ $order->note }}</dd></div>
+                @endif
+                <div><dt>{{ __('admin.orders.account') }}</dt><dd>
+                    @if ($order->customer)
+                        <a class="link" href="{{ route('admin.customers.show', $order->customer) }}"><bdi class="num">{{ $order->customer->phone }}</bdi></a>
+                    @else
+                        {{ __('admin.orders.guest') }}
+                    @endif
+                </dd></div>
+            </dl>
+            <div class="pactions">
+                <button class="btn line" type="button" wire:click="edit">{{ __('admin.orders.edit_details') }}</button>
+            </div>
+        @endif
+    </section>
+
+    <section class="pbox">
+        <h2>{{ __('admin.orders.totals') }}</h2>
+        <dl class="psums">
+            <dt>{{ __('panel.orders.subtotal') }}</dt><dd><x-amount :stored="$order->subtotal" /></dd>
+            <dt>{{ __('panel.orders.shipping') }}</dt><dd><x-amount :stored="$order->shipping_total" /></dd>
+            <dt>{{ __('panel.orders.tax') }}</dt><dd><x-amount :stored="$order->tax_total" /></dd>
+            <dt><strong>{{ __('admin.orders.total') }}</strong></dt><dd><strong><x-amount :stored="$order->total" /></strong></dd>
+            @if ($order->liveTotal() !== $order->total)
+                <dt>{{ __('store.orders.due') }}</dt><dd><x-amount :stored="$order->liveTotal()" /></dd>
+            @endif
+        </dl>
+    </section>
+
+    {{-- Each shipment with its merchant, commission, net and buttons (parts 3 and 9). --}}
+    @foreach ($order->merchantOrders as $n => $part)
+        <section class="pbox" wire:key="part-{{ $part->id }}">
+            <div class="phead">
+                <h2>{{ $many ? __('orders.shipment', ['n' => $n + 1]).' — ' : '' }}{{ $part->merchant->trade_name }}</h2>
+                <x-order-badge :status="$part->status" />
+            </div>
+            @include('partials.panel-shipment', ['admin' => true])
+            @include('livewire.partials.shipment-actions', ['who' => \App\Orders\Transitions::ADMIN])
+        </section>
+    @endforeach
+</div>

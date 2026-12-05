@@ -23,7 +23,7 @@
                         <td><bdi>{{ $s->email }}</bdi></td>
                         <td><bdi class="num">{{ $s->phone }}</bdi></td>
                         <td>{{ collect($s->permissions ?? [])->map(fn ($p) => __('admin.permissions.'.$p))->implode('، ') }}</td>
-                        <td class="num">{{ $s->created_at->format('Y-m-d') }}</td>
+                        <td class="num">{{ $s->created_at->display()->format('Y-m-d') }}</td>
                         <td><button class="btn line small" type="button" wire:click="delete({{ $s->id }})" wire:confirm="{{ __('merchant.staff.delete_confirm', ['name' => $s->name]) }}">{{ __('merchant.staff.delete') }}</button></td>
                     </tr>
                 @empty

@@ -18,9 +18,10 @@
                 @foreach ($review->lines as $line)
                     @php($p = $line->product)
                     <div class="line-item" wire:key="line-{{ $p->sku }}">
-                        <a class="pic" href="{{ url('/products/'.$p->sku) }}" tabindex="-1" aria-hidden="true"><x-art :name="$p->art" /></a>
+                        <a class="pic" href="{{ $p->url() }}?sku={{ urlencode($p->sku) }}" tabindex="-1" aria-hidden="true"><x-store-thumb :images="$p->images" :art="$p->art" /></a>
                         <div>
-                            <h3 style="font-size:16px"><a href="{{ url('/products/'.$p->sku) }}">{{ $p->name }}</a></h3>
+                            <h3 style="font-size:16px"><a href="{{ $p->url() }}?sku={{ urlencode($p->sku) }}">{{ $p->name }}</a></h3>
+                            @if ($p->variantLabel)<p class="small muted">{{ $p->variantLabel }}</p>@endif
                             @unless ($line->available())
                                 <p class="stock no">{{ __('store.card.out') }}</p>
                             @endunless
@@ -42,10 +43,7 @@
             </div>
             <aside class="sumbox">
                 <h2 style="font-size:20px">{{ __('store.cart.summary') }}</h2>
-                <dl>
-                    <dt>{{ __('store.cart.total') }}</dt><dd><x-price :amount="\App\Support\Money::format($review->totalMinor)" /></dd>
-                    <dt>{{ __('store.cart.shipping') }}</dt><dd>{{ __('store.cart.shipping_later') }}</dd>
-                </dl>
+                <x-cart-sums :review="$review" />
                 @if ($review->blocked)
                     <button class="btn hot" type="button" disabled>{{ __('store.cart.checkout') }}</button>
                     <p class="small muted" style="margin-block-start:8px">{{ __('store.cart.blocked') }}</p>

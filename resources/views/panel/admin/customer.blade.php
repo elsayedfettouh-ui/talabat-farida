@@ -9,7 +9,7 @@
     <section class="pbox">
         <dl class="pdl">
             <div><dt>{{ __('admin.customers.name') }}</dt><dd>{{ $customer->name ?? '—' }}</dd></div>
-            <div><dt>{{ __('admin.customers.registered') }}</dt><dd class="num">{{ $customer->created_at->format('Y-m-d') }}</dd></div>
+            <div><dt>{{ __('admin.customers.registered') }}</dt><dd class="num">{{ $customer->created_at->display()->format('Y-m-d') }}</dd></div>
         </dl>
     </section>
     <section class="pbox">
@@ -24,5 +24,21 @@
             </ul>
         @endif
     </section>
-    <p class="note">{{ __('admin.customers.orders_later') }}</p>
+    <section class="pbox">
+        <h2>{{ __('admin.customers.orders') }} <span class="num">({{ $orders->count() }})</span></h2>
+        @if ($orders->isEmpty())
+            <p class="muted">{{ __('admin.customers.no_orders') }}</p>
+        @else
+            <ul class="plist">
+                @foreach ($orders as $o)
+                    <li>
+                        <a class="link" href="{{ route('admin.orders.show', $o->number) }}">{{ __('admin.orders.order_no') }} <bdi class="num">{{ $o->number }}</bdi></a>
+                        <span class="num">{{ $o->created_at->display()->format('Y-m-d') }}</span>
+                        <x-amount :stored="$o->total" />
+                        <x-order-badge :status="$o->status()" />
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
 @endsection

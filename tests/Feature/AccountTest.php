@@ -6,13 +6,15 @@ use App\Account\Customer;
 use App\Cart\Cart;
 use App\Livewire\Checkout;
 use App\Livewire\Login;
-use App\Orders\OrderStore;
 use Livewire\Livewire;
+use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** Mock sign-in, account and order pages (docs/05-storefront.md, parts 4 and 7). */
+/** Sign-in, account and order pages (docs/05-storefront.md, parts 4 and 7, docs/06-orders.md, part 8). */
 class AccountTest extends TestCase
 {
+    use MakesOrders;
+
     private function asLocal(): void
     {
         $this->app['env'] = 'local';
@@ -71,37 +73,36 @@ class AccountTest extends TestCase
         $this->assertFalse(app(Customer::class)->check());
     }
 
-    public function test_sign_in_shows_account_with_demo_orders(): void
+    public function test_sign_in_shows_orders_placed_with_the_same_phone(): void
     {
+        // Placed as a guest before the account existed (D-135).
+        $this->placeOrder(['TF-003' => 1, 'TF-006' => 2], '0512345678', forget: true);
+
         $this->signIn()->assertRedirect('/account');
 
         $this->assertSame('0512345678', app(Customer::class)->phone());
         $this->get('/account')
             ->assertOk()
             ->assertSee('0512345678')
-            ->assertSee('عدد الطلبات: 2')
-            ->assertSeeInOrder(['1000', 'تم الشحن', '187.00', '999', 'تم التوصيل', '254.00']);
+            ->assertSee('عدد الطلبات: 1')
+            ->assertSeeInOrder(['1001', 'تم استلام الطلب', '187.00']);
 
-        $this->get('/account/orders/1000')
+        $this->get('/account/orders/1001')
             ->assertOk()
             ->assertSee('غلاية كهربائية')
-            ->assertSee('بطاقة بنكية')
+            ->assertSee('الدفع عند الاستلام')
             ->assertSee('187.00')
-            ->assertSee('/track/1000');
+            ->assertSee('/orders/1001/print');
     }
 
     public function test_other_peoples_orders_are_not_shown(): void
     {
-        // Order 1001 placed by someone else with another phone.
-        $cart = app(Cart::class);
-        $cart->set('TF-006', 1);
-        app(OrderStore::class)->place($cart->review(app(\App\Catalog\Catalog::class)), [
-            'name' => 'آخر', 'phone' => '0500000002', 'city' => 'جدة', 'area' => 'الحي', 'address' => 'شارع 1', 'note' => '',
-        ], 'cod');
+        $this->placeOrder(['TF-006' => 1], '0500000002', forget: true);
+        $this->placeOrder(['TF-006' => 1], '0500000001', forget: true);
 
         $this->signIn('0500000001');
         $this->get('/account/orders/1001')->assertNotFound()->assertSee('ما لقينا هذا الطلب');
-        $this->get('/account/orders/1000')->assertOk();
+        $this->get('/account/orders/1002')->assertOk();
         $this->get('/account/orders/5555')->assertNotFound();
     }
 
@@ -131,6 +132,6 @@ class AccountTest extends TestCase
             ->assertRedirect('/checkout/done');
 
         $this->get('/checkout/done')->assertSee('1001')->assertSee('عرض الطلب')->assertSee('/account/orders/1001');
-        $this->get('/account')->assertSee('عدد الطلبات: 3');
+        $this->get('/account')->assertSee('عدد الطلبات: 1');
     }
 }

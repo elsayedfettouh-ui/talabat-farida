@@ -4,12 +4,16 @@ namespace App\Catalog;
 
 use App\Models\Category as CategoryModel;
 use App\Models\Product as ProductModel;
+use App\Models\ProductVariant;
+use App\Models\Setting;
+use App\Orders\Pricing;
 use App\Support\Money;
 use App\Support\ProductPicture;
 
 /**
  * Catalog read from the store tables (docs/03-database.md, D-079).
- * Until section 06 adds variant choice, each product shows its first variant.
+ * Each product carries its variants; lists show the cheapest one in stock (docs/06-orders.md, part 8).
+ * Prices and shipping include tax when the merchant has it on (D-130, D-137).
  * Real uploads become image URLs; demo paths stay line drawings (docs/08-admin.md, part 7).
  */
 final class DbCatalog extends ListCatalog
@@ -17,33 +21,67 @@ final class DbCatalog extends ListCatalog
     protected function load(): array
     {
         $categories = CategoryModel::query()->orderBy('sort_order')->orderBy('id')->get();
+        $rate = (string) Setting::read('tax_rate', '0.00');
 
         $products = ProductModel::query()
             ->visible()
-            ->with(['category', 'variants', 'images'])
+            ->with(['category', 'merchant', 'images', 'options.values', 'variants.optionValue1', 'variants.optionValue2'])
             ->latest()
             ->orderByDesc('id')
             ->get()
             ->filter(fn (ProductModel $p) => $p->variants->isNotEmpty())
-            ->map(function (ProductModel $p) {
-                $variant = $p->variants->first();
-                $paths = $p->images->pluck('path');
-
-                return new Product(
-                    sku: $variant->sku,
-                    name: $p->name,
-                    description: $p->description,
-                    price: Money::fromStored($variant->price),
-                    qty: $variant->qty,
-                    category: $p->category->slug,
-                    images: $paths->map(fn ($path) => ProductPicture::url($path))->filter()->values()->all(),
-                    art: ProductPicture::art($paths->first()) ?? $p->category->art ?? 'basket',
-                );
-            });
+            ->map(fn (ProductModel $p) => $this->product($p, $p->merchant->tax_enabled ? $rate : '0'));
 
         return [
             'categories' => $categories->map(fn (CategoryModel $c) => new Category($c->slug, $c->name, $c->art))->all(),
             'products' => $products->values()->all(),
         ];
+    }
+
+    private function product(ProductModel $p, string $rate): Product
+    {
+        $variants = $p->variants->map(function (ProductVariant $v) use ($rate) {
+            $base = Money::toMinor(Money::fromStored($v->price));
+
+            return new Variant(
+                sku: $v->sku,
+                label: $v->label(),
+                price: Money::format($base + Pricing::tax($base, $rate)),
+                basePrice: Money::format($base),
+                qty: $v->qty,
+                values: array_values(array_filter([$v->option_value1_id, $v->option_value2_id])),
+            );
+        })->all();
+
+        // The cheapest variant in stock, or the first one when none is.
+        $inStock = array_filter($variants, fn (Variant $v) => $v->qty > 0);
+        usort($inStock, fn (Variant $a, Variant $b) => Money::toMinor($a->price) <=> Money::toMinor($b->price));
+        $default = $inStock[0] ?? $variants[0];
+
+        $shipping = Money::toMinor(Money::fromStored($p->merchant->shipping_fee));
+        $shippingTax = Pricing::tax($shipping, $rate);
+        $paths = $p->images->pluck('path');
+
+        $product = new Product(
+            sku: $default->sku,
+            name: $p->name,
+            description: $p->description,
+            price: $default->price,
+            qty: $default->qty,
+            category: $p->category->slug,
+            images: $paths->map(fn ($path) => ProductPicture::url($path))->filter()->values()->all(),
+            art: ProductPicture::art($paths->first()) ?? $p->category->art ?? 'basket',
+            id: $p->id,
+            variants: $variants,
+            options: $p->options->map(fn ($o) => [
+                'name' => $o->name,
+                'values' => $o->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value])->all(),
+            ])->all(),
+            merchantId: $p->merchant_id,
+            shippingMinor: $shipping + $shippingTax,
+            shippingTaxMinor: $shippingTax,
+        );
+
+        return $product->withVariant($default->sku);
     }
 }

@@ -2,11 +2,13 @@
 
 namespace App\Livewire;
 
+use App\Account\Customer;
 use App\Cart\Cart;
 use App\Cart\CartReview;
 use App\Catalog\Catalog;
-use App\Orders\Order;
-use App\Orders\OrderStore;
+use App\Enums\PaymentMethod;
+use App\Orders\CartChanged;
+use App\Orders\PlaceOrder;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -15,7 +17,8 @@ use Livewire\Component;
 
 /**
  * Checkout in three steps: details, payment, review (docs/05-storefront.md, part 6).
- * Payment is a placeholder: no card or bank data is ever asked for.
+ * Payment is cash on delivery until section 07 (D-131): no card or bank data is ever asked for.
+ * Confirming writes the order (docs/06-orders.md, part 5).
  */
 class Checkout extends Component
 {
@@ -51,12 +54,18 @@ class Checkout extends Component
         if ($this->step === 1) {
             $this->validateDetails();
         } elseif ($this->step === 2) {
-            $this->validate(['pay' => ['required', Rule::in(Order::PAYMENTS)]]);
+            $this->validate(['pay' => ['required', Rule::in(self::payments())]]);
         } else {
             return;
         }
 
         $this->goTo($this->step + 1, force: true);
+    }
+
+    /** @return list<string> Methods that work now (D-131). */
+    private static function payments(): array
+    {
+        return array_map(fn (PaymentMethod $m) => $m->value, array_filter(PaymentMethod::cases(), fn (PaymentMethod $m) => $m->enabled()));
     }
 
     public function back(): void
@@ -74,14 +83,14 @@ class Checkout extends Component
         $this->dispatch('step-changed');
     }
 
-    public function confirm(Catalog $catalog, Cart $cart, OrderStore $orders)
+    public function confirm(Catalog $catalog, Cart $cart, PlaceOrder $orders, Customer $buyer)
     {
         if ($this->step !== 3) {
             return;
         }
         $this->notices = [];
         $customer = $this->validateDetails();
-        if (! in_array($this->pay, Order::PAYMENTS, true)) {
+        if (! in_array($this->pay, self::payments(), true)) {
             return $this->goTo(2);
         }
 
@@ -96,7 +105,14 @@ class Checkout extends Component
             return;
         }
 
-        $orders->place($review, $customer, $this->pay);
+        try {
+            $orders->place($review, $customer, PaymentMethod::from($this->pay), $buyer->user()?->id);
+        } catch (CartChanged) {
+            // Someone took the stock or a price changed in the meantime (docs/06-orders.md, part 5).
+            session()->flash('toast', __('store.checkout.changed'));
+
+            return $this->redirect(url('/cart'));
+        }
         $cart->clear();
 
         return $this->redirect(url('/checkout/done'));
@@ -127,10 +143,10 @@ class Checkout extends Component
         $this->dispatch('form-checked');
 
         return $this->validate([
-            'name' => ['required', 'string', 'min:3', 'max:120'],
+            'name' => ['required', 'string', 'min:3', 'max:100'],
             'phone' => ['required', 'regex:'.Digits::PHONE_PATTERN],
-            'city' => ['required', 'string', 'min:2', 'max:120'],
-            'area' => ['required', 'string', 'min:2', 'max:120'],
+            'city' => ['required', 'string', 'min:2', 'max:100'],
+            'area' => ['required', 'string', 'min:2', 'max:100'],
             'address' => ['required', 'string', 'min:5', 'max:120'],
             'note' => ['nullable', 'string', 'max:300'],
         ], [

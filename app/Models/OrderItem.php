@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CommissionType;
+use App\Support\Amount;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -26,6 +27,12 @@ class OrderItem extends Model
             'commission_amount' => 'decimal:3',
             'line_total' => 'decimal:3',
         ];
+    }
+
+    /** The line as the buyer saw it: price with tax (D-130). */
+    public function unitShown(): string
+    {
+        return Amount::stored(intdiv(Amount::milli($this->line_total), max(1, $this->qty)));
     }
 
     public function merchantOrder(): BelongsTo

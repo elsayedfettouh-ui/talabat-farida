@@ -39,10 +39,22 @@ abstract class ListCatalog implements Catalog
         return $this->apply($this->data()['products'], $filters);
     }
 
+    /** The product set on the variant with this SKU (D-132). */
     public function find(string $sku): ?Product
     {
         foreach ($this->data()['products'] as $product) {
-            if ($product->sku === $sku) {
+            if ($found = $product->withVariant($sku)) {
+                return $found;
+            }
+        }
+
+        return null;
+    }
+
+    public function findById(int $id): ?Product
+    {
+        foreach ($this->data()['products'] as $product) {
+            if ($id > 0 && $product->id === $id) {
                 return $product;
             }
         }

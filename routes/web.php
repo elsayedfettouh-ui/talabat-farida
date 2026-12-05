@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/products', [ListingController::class, 'all'])->name('products');
-Route::get('/products/{sku}', ProductController::class)->name('product');
+Route::get('/products/{key}', ProductController::class)->name('product');
 Route::get('/search', SearchController::class)->name('search');
 Route::view('/cart', 'pages.cart')->name('cart');
 Route::get('/checkout', CheckoutController::class)->name('checkout');
@@ -31,6 +31,7 @@ Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
 Route::get('/account', [AccountController::class, 'index'])->name('account');
 Route::get('/account/orders/{no}', [AccountController::class, 'order'])->where('no', '[0-9]{1,12}')->name('account.order');
 Route::get('/track/{no?}', TrackController::class)->where('no', '[0-9]{1,12}')->name('track');
+Route::get('/orders/{no}/print', [TrackController::class, 'print'])->where('no', '[0-9]{1,12}')->name('order.print');
 foreach (InfoController::PAGES as $page) {
     Route::get('/'.$page, InfoController::class)->defaults('page', $page)->name('info.'.$page);
 }
@@ -60,6 +61,13 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
             Route::get('/products/{product}', [MerchantScreens::class, 'product'])->whereNumber('product')->name('products.show');
             Route::get('/products/{product}/edit', [MerchantScreens::class, 'productEdit'])->whereNumber('product')->name('products.edit');
         });
+        // Orders and the report (docs/06-orders.md, part 10).
+        Route::middleware(MerchantCan::class.':orders')->group(function () {
+            Route::get('/orders', [MerchantScreens::class, 'orders'])->name('orders');
+            Route::get('/orders/{number}', [MerchantScreens::class, 'order'])->whereNumber('number')->name('orders.show');
+            Route::get('/orders/{number}/print', [MerchantScreens::class, 'orderPrint'])->whereNumber('number')->name('orders.print');
+        });
+        Route::get('/reports', [MerchantScreens::class, 'reports'])->middleware(MerchantCan::class.':reports')->name('reports');
         Route::middleware(MerchantCan::class.':store')->group(function () {
             Route::get('/store', [MerchantScreens::class, 'store'])->name('store');
             Route::get('/store/changes', [MerchantScreens::class, 'storeChanges'])->name('store.changes');
@@ -84,6 +92,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Panel screens (docs/08-admin.md, part 2).
     Route::middleware(['auth:admin', AdminIdleTimeout::class])->group(function () {
         Route::get('/', [ScreenController::class, 'home'])->name('home');
+        Route::get('/orders', [ScreenController::class, 'orders'])->name('orders');
+        Route::get('/orders/{order:number}', [ScreenController::class, 'order'])->whereNumber('order')->name('orders.show');
+        Route::get('/orders/{order:number}/print', [ScreenController::class, 'orderPrint'])->whereNumber('order')->name('orders.print');
+        Route::get('/reports', [ScreenController::class, 'reports'])->name('reports');
         Route::get('/merchants', [ScreenController::class, 'merchants'])->name('merchants');
         Route::get('/merchants/{merchant}', [ScreenController::class, 'merchant'])->name('merchants.show');
         Route::get('/merchants/{merchant}/documents/{type}', [ScreenController::class, 'document'])->name('merchants.document');

@@ -65,7 +65,7 @@
                         </td>
                         <td class="num">{{ $p->variants->sum('qty') }}</td>
                         <td class="nowrap">{{ $p->commission_type ? \App\Admin\Commission::text($p->commission_type, $p->commission_value) : '—' }}</td>
-                        <td class="num">{{ $p->updated_at->format('Y-m-d') }}</td>
+                        <td class="num">{{ $p->updated_at->display()->format('Y-m-d') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="muted">{{ __('admin.none') }}</td></tr>

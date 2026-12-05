@@ -3,15 +3,19 @@
 namespace Tests\Feature;
 
 use App\Account\Customer;
-use App\Catalog\Catalog;
+use App\Enums\MerchantOrderStatus as S;
 use App\Livewire\TrackOrder;
-use App\Orders\OrderStore;
+use App\Orders\Transitions;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
+use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** Order tracking (D-014, docs/05-storefront.md part 4). */
+/** Order tracking (D-014, docs/05-storefront.md part 4, docs/06-orders.md part 8). */
 class TrackTest extends TestCase
 {
+    use MakesOrders;
+
     public function test_form_shows_and_number_is_prefilled(): void
     {
         $this->get('/track')->assertOk()->assertSee('تتبع الطلب')->assertSee('noindex', false);
@@ -32,53 +36,58 @@ class TrackTest extends TestCase
 
     public function test_wrong_pair_gets_one_message(): void
     {
-        $this->app['env'] = 'local';
+        $this->placeOrder(['TF-001' => 1], '0512345678', forget: true);
+
         Livewire::test(TrackOrder::class)
-            ->set('no', '1000')
+            ->set('no', '1001')
             ->set('phone', '0599999999')
             ->call('track')
             ->assertHasErrors('track')
             ->assertSee('ما لقينا طلب بهذا الرقم والجوال.')
             ->assertNoRedirect();
 
-        $this->get('/track/1000')->assertDontSee('تم الشحن');
+        $this->get('/track/1001')->assertDontSee('قدر طبخ بغطاء');
     }
 
-    public function test_demo_order_can_be_tracked_on_local(): void
+    public function test_guest_tracks_with_number_and_phone(): void
     {
-        $this->app['env'] = 'local';
+        $order = $this->placeOrder(['TF-001' => 1], '0512345678', forget: true);
+        $this->travelTo(now()->addDay());
+        app(Transitions::class)->move($order->merchantOrders->first(), S::New, S::Shipped, Transitions::MERCHANT);
+
         Livewire::test(TrackOrder::class)
-            ->set('no', '١٠٠٠')
+            ->set('no', '١٠٠١')
             ->set('phone', '051 234 5678')
             ->call('track')
-            ->assertRedirect('/track/1000');
+            ->assertRedirect('/track/1001');
 
-        $this->get('/track/1000')
+        $placed = $order->created_at->display()->format('Y/m/d');
+        $this->get('/track/1001')
             ->assertOk()
-            ->assertSeeInOrder(['تم استلام الطلب', '2026/11/28', 'تم الشحن', '2026/11/30', 'تم التوصيل', 'لم يتم بعد'])
-            ->assertDontSee('/account/orders/1000')
+            ->assertSeeInOrder(['تم استلام الطلب', $placed, 'تم الشحن', now()->display()->format('Y/m/d'), 'تم التوصيل', 'لم يتم بعد'])
+            ->assertSee('قدر طبخ بغطاء')
+            ->assertDontSee('/account/orders/1001')
             ->assertSee('تتبع طلب ثاني');
     }
 
-    public function test_demo_order_is_not_there_outside_local(): void
+    public function test_tries_are_limited(): void
     {
-        Livewire::test(TrackOrder::class)
-            ->set('no', '1000')
-            ->set('phone', '0512345678')
-            ->call('track')
-            ->assertHasErrors('track');
+        RateLimiter::clear('track:127.0.0.1');
+        $test = Livewire::test(TrackOrder::class)->set('no', '1001')->set('phone', '0599999999');
+        for ($i = 0; $i < 10; $i++) {
+            $test->call('track')->assertSee('ما لقينا طلب');
+        }
+        $test->call('track')->assertSee('محاولات كثيرة');
     }
 
     public function test_owner_tracks_directly(): void
     {
-        $this->app['env'] = 'local';
-        app(OrderStore::class)->addDemoOrders(app(Catalog::class), '0500000001');
+        $this->placeOrder(['TF-001' => 1], '0500000001', forget: true);
         app(Customer::class)->login('0500000001');
 
-        $this->get('/track/999')
+        $this->get('/track/1001')
             ->assertOk()
-            ->assertSee('تم التوصيل')
-            ->assertSee('2026/11/16')
-            ->assertSee('/account/orders/999');
+            ->assertSee('تم استلام الطلب')
+            ->assertSee('/account/orders/1001');
     }
 }

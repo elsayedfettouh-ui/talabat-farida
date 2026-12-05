@@ -3,23 +3,20 @@
 namespace Tests\Feature;
 
 use App\Cart\Cart;
-use App\Catalog\Catalog;
-use App\Catalog\MockCatalog;
 use App\Livewire\Checkout;
-use App\Orders\OrderStore;
+use App\Models\Order;
+use App\Models\ProductVariant;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Checkout rules from docs/05-storefront.md, part 6. */
+/** Checkout rules (docs/05-storefront.md, part 6) placing real orders (docs/06-orders.md, part 5). */
 class CheckoutTest extends TestCase
 {
-    private function catalog(array $changes = []): void
+    /** Change a demo variant in the database, as the merchant or admin would. */
+    private function variant(string $sku, array $changes): void
     {
-        $data = require resource_path('mock/catalog.php');
-        $data['products'] = array_map(fn ($p) => array_merge($p, $changes[$p['sku']] ?? []), $data['products']);
-        $path = tempnam(sys_get_temp_dir(), 'catalog').'.php';
-        file_put_contents($path, '<?php return '.var_export($data, true).';');
-        $this->app->instance(Catalog::class, new MockCatalog($path));
+        ProductVariant::query()->where('sku', $sku)->update($changes);
+        $this->app->forgetScopedInstances();
     }
 
     private function fill($test)
@@ -35,7 +32,7 @@ class CheckoutTest extends TestCase
     {
         $this->get('/checkout')->assertRedirect('/cart');
 
-        $this->catalog(['TF-001' => ['qty' => 0]]);
+        $this->variant('TF-001', ['qty' => 0]);
         app(Cart::class)->set('TF-001', 1);
         $this->get('/checkout')->assertRedirect('/cart');
     }
@@ -47,7 +44,6 @@ class CheckoutTest extends TestCase
 
     public function test_details_are_checked_on_the_server(): void
     {
-        $this->catalog();
         app(Cart::class)->set('TF-001', 1);
 
         Livewire::test(Checkout::class)
@@ -64,7 +60,6 @@ class CheckoutTest extends TestCase
 
     public function test_full_checkout_places_order_and_empties_cart(): void
     {
-        $this->catalog();
         $cart = app(Cart::class);
         $cart->set('TF-001', 2);
         $cart->set('TF-011', 1);
@@ -74,62 +69,64 @@ class CheckoutTest extends TestCase
             ->assertHasNoErrors()
             ->assertSet('phone', '0551234567')
             ->assertSet('step', 2)
-            ->set('pay', 'bank')
             ->call('next')
             ->assertSet('step', 3)
-            ->assertSee('تحويل بنكي')
+            ->assertSee('الدفع عند الاستلام')
             ->call('confirm')
             ->assertRedirect('/checkout/done');
 
         $this->assertSame([], $cart->lines());
-        $order = app(OrderStore::class)->last();
-        $this->assertSame('1001', $order->no);
-        $this->assertSame('317.00', $order->total());
-        $this->assertSame('قدر طبخ بغطاء', $order->lines[0]['name']);
-        $this->assertSame('149.00', $order->lines[0]['price']);
-        $this->assertSame('شارع 12، مبنى 4', $order->customer['address']);
+        $order = Order::query()->with('merchantOrders.items')->sole();
+        $this->assertSame(1001, $order->number);
+        $this->assertSame('317.000', $order->total);
+        $this->assertSame('cod', $order->payment_method->value);
+        $this->assertSame('شارع 12، مبنى 4', $order->address);
+        $item = $order->merchantOrders->first()->items->first();
+        $this->assertSame('قدر طبخ بغطاء', $item->product_name);
+        $this->assertSame('149.000', $item->unit_price);
+        // The stock is taken when the order is placed (D-123).
+        $this->assertSame(10, ProductVariant::query()->where('sku', 'TF-001')->value('qty'));
 
         $this->get('/checkout/done')->assertOk()->assertSee('وصلنا طلبك')->assertSee('1001')->assertSee('317.00');
     }
 
-    public function test_unknown_payment_is_refused(): void
+    public function test_card_and_bank_are_refused_until_section_07(): void
     {
-        $this->catalog();
         app(Cart::class)->set('TF-001', 1);
 
-        $this->fill(Livewire::test(Checkout::class))
-            ->call('next')
-            ->set('pay', 'crypto')
-            ->call('next')
-            ->assertHasErrors('pay')
-            ->assertSet('step', 2);
+        foreach (['bank', 'card', 'crypto'] as $pay) {
+            $this->fill(Livewire::test(Checkout::class))
+                ->call('next')
+                ->set('pay', $pay)
+                ->call('next')
+                ->assertHasErrors('pay')
+                ->assertSet('step', 2);
+        }
     }
 
     public function test_price_change_at_confirm_asks_again(): void
     {
-        $this->catalog();
         $cart = app(Cart::class);
         $cart->set('TF-001', 1);
         $cart->seen('TF-001', '149.00');
 
         $test = $this->fill(Livewire::test(Checkout::class))->call('next')->call('next');
 
-        $this->catalog(['TF-001' => ['price' => '159.00']]);
+        $this->variant('TF-001', ['price' => '159.00']);
         $test->call('confirm')->assertNoRedirect()->assertSee('تغير سعر: قدر طبخ بغطاء')->assertSee('159.00');
-        $this->assertNull(app(OrderStore::class)->last());
+        $this->assertSame(0, Order::query()->count());
 
         $test->call('confirm')->assertRedirect('/checkout/done');
-        $this->assertSame('159.00', app(OrderStore::class)->last()->total());
+        $this->assertSame('159.000', Order::query()->sole()->total);
     }
 
     public function test_stock_gone_at_confirm_goes_back_to_cart(): void
     {
-        $this->catalog();
         app(Cart::class)->set('TF-001', 1);
         $test = $this->fill(Livewire::test(Checkout::class))->call('next')->call('next');
 
-        $this->catalog(['TF-001' => ['qty' => 0]]);
+        $this->variant('TF-001', ['qty' => 0]);
         $test->call('confirm')->assertRedirect('/cart');
-        $this->assertNull(app(OrderStore::class)->last());
+        $this->assertSame(0, Order::query()->count());
     }
 }

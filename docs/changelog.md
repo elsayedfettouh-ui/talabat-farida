@@ -90,3 +90,15 @@
   - الملفات: `app/Merchant/`، `app/Admin/`، `app/Livewire/Merchant/`، `app/Livewire/Admin/`، `app/Http/`، `app/Models/`، `app/Providers/AppServiceProvider.php`، `database/migrations/2026_12_05_000003_create_merchant_change_requests_table.php`، `database/seeders/DemoMerchantsSeeder.php`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/Feature/MerchantPanelTest.php`، `docs/`.
 - بداية القسم 06 بحالة "أسئلة" وتسجيل أسئلته Q-89 إلى Q-102، مع Q-78 (المنطقة الزمنية): `docs/06-orders.md`، `docs/open-questions.md`، `docs/00-index.md`.
 - اعتماد توصيات أسئلة القسم 06 وتسجيل D-122 إلى D-136، وإغلاق Q-89 إلى Q-102 و Q-78. مسودة توثيق القسم 06: الحالات والانتقالات، والحساب، وتأكيد الطلب، والإلغاء والإرجاع، والإشعارات، والمتجر، وشاشات اللوحتين، وأعمدة `merchant_orders` الجديدة، وسؤال جديد Q-103 (الضريبة على الشحن): `docs/06-orders.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
+- اعتماد توصيف القسم 06 مع الضريبة على الشحن (D-137) وتسجيل الاعتماد (D-138): `docs/06-orders.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
+- تنفيذ القسم 06 وإقفاله (منجز):
+  - الطلب الحقيقي: إنشاء الطلب بشحنة لكل تاجر، والحساب شامل الضريبة، وأخذ المخزون وقت الطلب، ورقم الطلب من 1001.
+  - صفحة المنتج بالمتغيرات والسعر شامل الضريبة، والرابط القديم بالـ SKU يرجع 301.
+  - الانتقالات من جدول واحد، والإلغاء والإرجاع بسبب، والإشعارات للسجل لين القسم 07.
+  - التتبع وحسابي والطباعة بشحنات بدون اسم التاجر، وإلغاء المشتري قبل الشحن.
+  - لوحة الإدارة: الطلبات وصفحة الطلب وتعديل بيانات التوصيل والطباعة والتقرير، وطلبات المشتري في صفحته.
+  - لوحة التاجر: طلباته وصفحة شحنته وطباعتها وتقريره وكرت "طلبات جديدة"، وصلاحيات الطلبات وحالة الطلب والتقرير تشتغل.
+  - الأوقات تنعرض بتوقيت السعودية.
+  - الطلبات الوهمية القديمة انحذفت، والبيانات التجريبية فيها أربع طلبات بحالات مختلفة.
+  - 97 اختبار ناجحة.
+  - الملفات: `app/Orders/`، `app/Support/Amount.php`، `app/Catalog/`، `app/Cart/`، `app/Enums/`، `app/Models/`، `app/Livewire/`، `app/Http/Controllers/`، `app/Admin/Audit.php`، `app/Providers/AppServiceProvider.php`، `config/app.php`، `database/migrations/2026_12_05_000004_add_lifecycle_to_merchant_orders_table.php`، `database/seeders/`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `docs/`.

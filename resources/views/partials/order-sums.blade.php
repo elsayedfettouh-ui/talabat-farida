@@ -1,0 +1,12 @@
+{{-- An order's totals for the buyer, everything tax included (D-130, D-137). --}}
+<dl>
+    <dt>{{ __('store.cart.products') }}</dt><dd><x-amount :stored="$order->itemsShown()" /></dd>
+    <dt>{{ __('store.cart.shipping') }}</dt><dd><x-amount :stored="$order->shippingShown()" /></dd>
+    <dt><strong>{{ __('store.cart.total') }}</strong></dt><dd><x-amount :stored="$order->total" /></dd>
+    @if (\App\Support\Amount::milli($order->tax_total) > 0)
+        <dt class="small muted">{{ __('store.cart.tax_inside') }}</dt><dd class="small muted num">{{ \App\Support\Money::fromStored($order->tax_total) }}</dd>
+    @endif
+    @if ($order->liveTotal() !== $order->total)
+        <dt>{{ __('store.orders.due') }}</dt><dd><x-amount :stored="$order->liveTotal()" /></dd>
+    @endif
+</dl>
