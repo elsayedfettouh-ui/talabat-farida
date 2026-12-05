@@ -88,3 +88,4 @@
   - الـ SKU في التعديل اللي ينتظر محجوز، وفحص العملة يحسب أسعار التعديلات.
   - 82 اختبار ناجحة.
   - الملفات: `app/Merchant/`، `app/Admin/`، `app/Livewire/Merchant/`، `app/Livewire/Admin/`، `app/Http/`، `app/Models/`، `app/Providers/AppServiceProvider.php`، `database/migrations/2026_12_05_000003_create_merchant_change_requests_table.php`، `database/seeders/DemoMerchantsSeeder.php`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/Feature/MerchantPanelTest.php`، `docs/`.
+- بداية القسم 06 بحالة "أسئلة" وتسجيل أسئلته Q-89 إلى Q-102، مع Q-78 (المنطقة الزمنية): `docs/06-orders.md`، `docs/open-questions.md`، `docs/00-index.md`.
