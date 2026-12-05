@@ -18,6 +18,9 @@
             @endif
             <span class="logo">{{ __('store.name') }}</span>
             <span class="parea">{{ $area }}</span>
+            @if (($nav ?? false) === 'merchant' && ($me = auth('merchant')->user()))
+                <span class="pwho">{{ $me->merchant->trade_name }} — {{ $me->name }}</span>
+            @endif
             @if ($logout ?? null)
                 <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit">{{ __('panel.logout') }}</button></form>
             @endif
@@ -27,18 +30,33 @@
         <div class="wrap pshell">
             <nav class="pside" id="pside" aria-label="{{ __('admin.nav.label') }}">
                 <ul>
-                    @foreach ([
-                        'home' => ['admin.home', 'admin.home'],
-                        'merchants' => ['admin.merchants', 'admin.merchants*'],
-                        'products' => ['admin.products', 'admin.products*'],
-                        'categories' => ['admin.categories', 'admin.categories'],
-                        'store' => ['admin.store.products', 'admin.store.*'],
-                        'customers' => ['admin.customers', 'admin.customers*'],
-                        'logs' => ['admin.logs', 'admin.logs'],
-                        'settings' => ['admin.settings', 'admin.settings'],
-                    ] as $key => [$name, $pattern])
-                        <li><a href="{{ route($name) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ __('admin.nav.'.$key) }}</a></li>
-                    @endforeach
+                    @if ($nav === 'merchant')
+                        {{-- Only what this account may open (docs/13-merchant.md, part 3.9, D-120). --}}
+                        @foreach ([
+                            'home' => ['merchant.home', 'merchant.home', null],
+                            'products' => ['merchant.products', 'merchant.products*', 'products'],
+                            'store' => ['merchant.store', 'merchant.store*', 'store'],
+                            'staff' => ['merchant.staff', 'merchant.staff*', 'primary'],
+                            'account' => ['merchant.account', 'merchant.account', null],
+                        ] as $key => [$name, $pattern, $need])
+                            @if (! $need || \App\Http\Middleware\MerchantCan::allows(auth('merchant')->user(), $need))
+                                <li><a href="{{ route($name) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ __('merchant.nav.'.$key) }}</a></li>
+                            @endif
+                        @endforeach
+                    @else
+                        @foreach ([
+                            'home' => ['admin.home', 'admin.home'],
+                            'merchants' => ['admin.merchants', 'admin.merchants*'],
+                            'products' => ['admin.products', 'admin.products*'],
+                            'categories' => ['admin.categories', 'admin.categories'],
+                            'store' => ['admin.store.products', 'admin.store.*'],
+                            'customers' => ['admin.customers', 'admin.customers*'],
+                            'logs' => ['admin.logs', 'admin.logs'],
+                            'settings' => ['admin.settings', 'admin.settings'],
+                        ] as $key => [$name, $pattern])
+                            <li><a href="{{ route($name) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ __('admin.nav.'.$key) }}</a></li>
+                        @endforeach
+                    @endif
                 </ul>
             </nav>
             <main class="pbody">

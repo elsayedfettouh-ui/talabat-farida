@@ -6,12 +6,17 @@ use App\Admin\Commission;
 use App\Admin\ProductData;
 use App\Admin\ProductEditor;
 use App\Admin\StaleState;
+use App\Enums\MerchantStatus;
+use App\Http\Middleware\MerchantCan;
+use App\Merchant\ProductSubmit;
 use App\Models\Category;
+use App\Models\MerchantUser;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\Currency;
 use App\Support\Money;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use Livewire\Attributes\Locked;
@@ -35,8 +40,13 @@ class ProductForm extends Component
     #[Locked]
     public ?int $productId = null;
 
+    /** A super admin edit of a merchant product (part 2.8), with the commission. */
     #[Locked]
     public bool $merchantProduct = false;
+
+    /** The merchant's own form (docs/13-merchant.md, part 3.4): no commission, saved for review. */
+    #[Locked]
+    public bool $forMerchant = false;
 
     public string $name = '';
 
@@ -67,8 +77,9 @@ class ProductForm extends Component
 
     public string $commission_value = '';
 
-    public function mount(?Product $product = null): void
+    public function mount(?Product $product = null, bool $forMerchant = false): void
     {
+        $this->forMerchant = $forMerchant;
         if (! $product?->exists) {
             $this->variants = [$this->blankVariant([], [])];
 
@@ -76,8 +87,9 @@ class ProductForm extends Component
         }
 
         $this->productId = $product->id;
-        $this->merchantProduct = ! $product->merchant->is_owner;
-        $data = ProductData::from($product);
+        $this->merchantProduct = ! $forMerchant && ! $product->merchant->is_owner;
+        // The merchant goes on from the edit that waits for review, if any (docs/13-merchant.md, part 3.4).
+        $data = $forMerchant ? ($product->pendingRevision()->first()?->data ?? ProductData::from($product)) : ProductData::from($product);
 
         $this->name = $data['name'];
         $this->description = $data['description'];
@@ -216,6 +228,9 @@ class ProductForm extends Component
 
     public function save()
     {
+        if ($this->forMerchant) {
+            $this->merchantUser();
+        }
         $this->rebuildVariants();
         $money = 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/';
 
@@ -264,6 +279,9 @@ class ProductForm extends Component
         $images = array_map(fn ($i) => ['id' => $i['id'], 'path' => $i['path'], 'file' => $i['photo'] === null ? null : $this->photos[$i['photo']]], $this->images);
 
         $product = $this->productId ? Product::query()->findOrFail($this->productId) : null;
+        if ($this->forMerchant) {
+            return $this->saveForMerchant($product, $data, $images);
+        }
         try {
             $product = $this->merchantProduct
                 ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value))
@@ -277,6 +295,35 @@ class ProductForm extends Component
         session()->flash('toast', __('admin.product.saved'));
 
         return $this->redirect($this->merchantProduct ? route('admin.products.show', $product) : route('admin.store.products'));
+    }
+
+    private function saveForMerchant(?Product $product, array $data, array $images)
+    {
+        try {
+            [$product, $result] = ProductSubmit::save($this->merchantUser(), $product, $data, $images);
+        } catch (StaleState $e) {
+            $this->addError('state', $e->getMessage());
+
+            return null;
+        }
+        if ($result === ProductSubmit::UNCHANGED) {
+            $this->addError('state', __('merchant.products.unchanged'));
+
+            return null;
+        }
+
+        session()->flash('toast', __('merchant.products.saved.'.$result));
+
+        return $this->redirect(route('merchant.products.show', $product));
+    }
+
+    /** The signed-in merchant account, still allowed to manage products (docs/13-merchant.md, part 6). */
+    private function merchantUser(): MerchantUser
+    {
+        $user = Auth::guard('merchant')->user();
+        abort_unless($user && $user->merchant->status === MerchantStatus::Approved && MerchantCan::allows($user, 'products'), 403);
+
+        return $user;
     }
 
     private function extraChecks(Validator $v): void
@@ -295,10 +342,13 @@ class ProductForm extends Component
 
         $skus = array_map(fn ($row) => strtoupper($row['sku']), $this->variants);
         $ownIds = array_filter(array_column($this->variants, 'id'));
+        // SKUs in edits that wait for review are taken too (docs/13-merchant.md, part 3.4).
+        $waiting = array_map('strtoupper', ProductData::revisionSkus($this->productId));
         foreach ($this->variants as $i => $row) {
             if (array_count_values($skus)[strtoupper($row['sku'])] > 1) {
                 $v->errors()->add("variants.$i.sku", __('admin.product.errors.sku_twice'));
-            } elseif (ProductVariant::withTrashed()->where('sku', $row['sku'])->whereNotIn('id', $ownIds ?: [0])->exists()) {
+            } elseif (in_array(strtoupper($row['sku']), $waiting, true)
+                || ProductVariant::withTrashed()->where('sku', $row['sku'])->whereNotIn('id', $ownIds ?: [0])->exists()) {
                 $v->errors()->add("variants.$i.sku", __('admin.product.errors.sku_taken'));
             }
             if ($row['compare_at_price'] !== '' && ! $v->errors()->has("variants.$i.price") && ! $v->errors()->has("variants.$i.compare_at_price")
@@ -331,6 +381,7 @@ class ProductForm extends Component
         return view('livewire.admin.product-form', [
             'categories' => Category::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name']),
             'title' => $this->productId ? __('admin.product.edit_title') : __('admin.product.create_title'),
+            'status' => $this->forMerchant && $this->productId ? Product::query()->whereKey($this->productId)->first()?->status : null,
         ]);
     }
 }

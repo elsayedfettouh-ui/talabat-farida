@@ -244,6 +244,10 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
 .ptop { background: #fff; border-block-end: 1px solid var(--line); }
 .ptop .wrap { display: flex; align-items: center; gap: var(--s4); min-height: 64px; flex-wrap: wrap; }
 .ptop .parea { color: var(--muted); font-weight: 600; } .ptop form { margin-inline-start: auto; }
+.ptop .pwho { color: var(--muted); font-size: 14px; }
+.pfeed { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.pfeed li { background: #fff; border: 1px solid var(--line); border-radius: var(--r1); padding: 10px 14px; }
+.pfeed time { color: var(--muted); font-size: 13px; margin-inline-end: var(--s2); }
 .pmain { padding-block: 40px; } .auth.wide { max-width: 720px; }
 .ptabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-block-start: var(--s4); border: 1px solid var(--line); border-radius: var(--r1); padding: 4px; }
 .ptabs button { min-height: 42px; border-radius: 6px; font-weight: 600; color: var(--c1); }
@@ -252,6 +256,8 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
 .psteps [aria-current="step"] { color: var(--c1); font-weight: 700; }
 .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); } .pgrid .full { grid-column: 1 / -1; }
 .check { display: flex; gap: var(--s2); align-items: center; } .check input { width: 20px; height: 20px; }
+.pchecks { border: 0; padding: 0; margin: var(--s4) 0 0; display: grid; gap: 2px; } .pchecks legend { font-weight: 700; margin-block-end: var(--s2); }
+.label { display: block; font-weight: 600; }
 .pfile small { display: block; color: var(--muted); font-size: 13px; }
 .pcodes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); font: 700 18px var(--display); direction: ltr; text-align: center; }
 .pcodes li { list-style: none; background: var(--ground); border-radius: 6px; padding: 8px; }

@@ -2,8 +2,10 @@
 
 namespace App\Admin;
 
+use App\Enums\ReviewStatus;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Support\Money;
 
@@ -164,10 +166,26 @@ final class ProductData
     /** Next free automatic SKU, e.g. "TF-0013" (D-067). Deleted variants keep theirs. */
     public static function nextSku(array $taken = []): string
     {
-        $numbers = ProductVariant::withTrashed()->where('sku', 'like', 'TF-%')->pluck('sku')->merge($taken)
+        $numbers = ProductVariant::withTrashed()->where('sku', 'like', 'TF-%')->pluck('sku')->merge($taken)->merge(self::revisionSkus())
             ->map(fn ($sku) => preg_match('/^TF-(\d+)$/', (string) $sku, $m) ? (int) $m[1] : 0);
 
         return 'TF-'.str_pad((string) ($numbers->max() + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * SKUs held by edits that wait for review, except the given product's own edit
+     * (docs/13-merchant.md, part 3.4). They are not variants yet, so the unique index does not see them.
+     *
+     * @return list<string>
+     */
+    public static function revisionSkus(?int $exceptProductId = null): array
+    {
+        return ProductRevision::query()->where('status', ReviewStatus::Pending)
+            ->when($exceptProductId, fn ($q) => $q->where('product_id', '!=', $exceptProductId))
+            ->whereHas('product')
+            ->pluck('data')
+            ->flatMap(fn ($data) => array_column($data['variants'] ?? [], 'sku'))
+            ->values()->all();
     }
 
     private static function categoryName(?int $id): ?string

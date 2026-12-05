@@ -26,6 +26,9 @@ class Password extends Component
         $user->must_change_password = false;
         $user->save();
         session()->regenerate();
+        // Keep this session; other sessions of the account end at their next request (auth.session).
+        $guard = Auth::guard('merchant');
+        session()->put('password_hash_merchant', $guard->hashPasswordForCookie($user->getAuthPassword()));
 
         session()->flash('toast', __('panel.merchant.password_saved'));
 

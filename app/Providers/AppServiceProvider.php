@@ -6,8 +6,10 @@ use App\Auth\LogSmsSender;
 use App\Auth\SmsSender;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Livewire requests re-run the page's session check too, so a staff account whose
+        // password was reset is signed out there as well (docs/13-merchant.md, part 6).
+        Livewire::addPersistentMiddleware([AuthenticateSession::class]);
+
         // Local testing only: point Vite at another hot file to use the built assets
         // while `composer run dev` is running (e.g. VITE_HOT_FILE=storage/framework/no-hot).
         if ($this->app->isLocal() && $hot = env('VITE_HOT_FILE')) {

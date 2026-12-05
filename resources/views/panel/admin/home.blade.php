@@ -10,8 +10,9 @@
         <li><a href="{{ route('admin.merchants', ['status' => 'pending']) }}"><b class="num">{{ $merchants }}</b> {{ trans_choice('admin.home.merchants', $merchants) }}</a></li>
         <li><a href="{{ route('admin.products', ['tab' => 'new']) }}"><b class="num">{{ $products }}</b> {{ trans_choice('admin.home.products', $products) }}</a></li>
         <li><a href="{{ route('admin.products', ['tab' => 'edits']) }}"><b class="num">{{ $edits }}</b> {{ trans_choice('admin.home.edits', $edits) }}</a></li>
+        <li><a href="{{ route('admin.merchants', ['status' => 'changes']) }}"><b class="num">{{ $changes }}</b> {{ trans_choice('admin.home.changes', $changes) }}</a></li>
     </ul>
-    @if ($merchants + $products + $edits === 0)
+    @if ($merchants + $products + $edits + $changes === 0)
         <p class="note">{{ __('admin.home.clear') }}</p>
     @endif
 @endsection

@@ -12,11 +12,6 @@ use Illuminate\Support\Facades\Auth;
 /** Merchant pages around sign-in (docs/12-accounts.md, parts 2, 4 and 5). */
 class MerchantController extends Controller
 {
-    public function home(): View
-    {
-        return view('panel.merchant.home');
-    }
-
     public function status(Request $request): View|RedirectResponse
     {
         $merchant = $request->user('merchant')->merchant;

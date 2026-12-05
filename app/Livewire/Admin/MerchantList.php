@@ -22,13 +22,15 @@ class MerchantList extends Component
 
     public function render(): View
     {
-        $status = MerchantStatus::tryFrom($this->status) ?? MerchantStatus::Pending;
+        // "changes": merchants with a data change request waiting (docs/13-merchant.md, part 4).
+        $status = $this->status === 'changes' ? 'changes' : (MerchantStatus::tryFrom($this->status) ?? MerchantStatus::Pending);
         $base = Merchant::query()->where('is_owner', false);
 
         $counts = (clone $base)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+        $counts['changes'] = (clone $base)->whereHas('pendingChange')->count();
 
         $merchants = (clone $base)
-            ->where('status', $status)
+            ->when($status === 'changes', fn ($q) => $q->whereHas('pendingChange'), fn ($q) => $q->where('status', $status))
             ->when(trim($this->q) !== '', function ($query) {
                 $term = '%'.trim($this->q).'%';
                 $query->where(fn ($q) => $q->where('trade_name', 'like', $term)->orWhere('phone', 'like', $term)->orWhere('email', 'like', $term));

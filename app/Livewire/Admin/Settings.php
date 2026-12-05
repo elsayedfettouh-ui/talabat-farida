@@ -6,7 +6,9 @@ use App\Admin\Audit;
 use App\Admin\Commission;
 use App\Admin\OwnerStore;
 use App\Enums\CommissionType;
+use App\Enums\ReviewStatus;
 use App\Models\Merchant;
+use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Support\Currency;
@@ -147,9 +149,15 @@ class Settings extends Component
     /** Products with a price or compare price that needs a third decimal. */
     private function productsNotFitting(int $decimals): int
     {
-        $products = ProductVariant::query()->get(['product_id', 'price', 'compare_at_price'])
-            ->filter(fn ($v) => ! Money::fits($v->price, $decimals) || ($v->compare_at_price !== null && ! Money::fits($v->compare_at_price, $decimals)))
-            ->pluck('product_id')->unique()->count();
+        $fits = fn ($price, $compare) => Money::fits($price, $decimals) && ($compare === null || Money::fits($compare, $decimals));
+        $variants = ProductVariant::query()->get(['product_id', 'price', 'compare_at_price'])
+            ->reject(fn ($v) => $fits($v->price, $v->compare_at_price))
+            ->pluck('product_id');
+        // Edits waiting for review count too, or they would be approved with a third decimal (docs/13-merchant.md, part 8).
+        $edits = ProductRevision::query()->where('status', ReviewStatus::Pending)->get(['product_id', 'data'])
+            ->reject(fn ($r) => collect($r->data['variants'] ?? [])->every(fn ($v) => $fits($v['price'], $v['compare_at_price'] ?? null)))
+            ->pluck('product_id');
+        $products = $variants->merge($edits)->unique()->count();
         $fees = Merchant::query()->where('is_owner', false)->get(['shipping_fee'])->filter(fn ($m) => ! Money::fits($m->shipping_fee, $decimals))->count();
         // The owner fee is checked as typed in this form, since it is saved with the currency.
         $owner = Money::fits(Money::toStored($this->shipping_fee), $decimals) ? 0 : 1;

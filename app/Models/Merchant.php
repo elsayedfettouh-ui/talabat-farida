@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\MerchantStatus;
+use App\Enums\ReviewStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -47,6 +49,17 @@ class Merchant extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function changeRequests(): HasMany
+    {
+        return $this->hasMany(MerchantChangeRequest::class);
+    }
+
+    /** The one data change waiting for the super admin, if any (D-116). */
+    public function pendingChange(): HasOne
+    {
+        return $this->hasOne(MerchantChangeRequest::class)->where('status', ReviewStatus::Pending);
     }
 
     public function merchantOrders(): HasMany

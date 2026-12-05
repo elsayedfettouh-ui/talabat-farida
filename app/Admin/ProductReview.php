@@ -6,6 +6,7 @@ use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
 use App\Models\Product;
 use App\Models\ProductRevision;
+use App\Models\ProductVariant;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -61,11 +62,10 @@ final class ProductReview
     public static function approveRevision(ProductRevision $revision, Commission $commission): void
     {
         $removed = DB::transaction(function () use ($revision, $commission) {
-            $fresh = ProductRevision::query()->whereKey($revision->id)->lockForUpdate()->first();
-            if (! $fresh || $fresh->status !== ReviewStatus::Pending) {
-                throw new StaleState;
-            }
-            $product = self::lock($fresh->product);
+            // The product first, then the edit: the same order as the merchant's save (docs/13-merchant.md, part 3.4).
+            $product = self::lock($revision->product ?? throw new StaleState);
+            $fresh = self::lockRevision($revision);
+            self::checkSkus($product, $fresh->data);
 
             $diff = ProductData::diff(ProductData::from($product), $fresh->data);
             $changes = ProductData::logChanges($diff) + self::commissionChange($product, $commission);
@@ -85,10 +85,8 @@ final class ProductReview
     public static function rejectRevision(ProductRevision $revision, string $reason): void
     {
         $unused = DB::transaction(function () use ($revision, $reason) {
-            $fresh = ProductRevision::query()->whereKey($revision->id)->lockForUpdate()->first();
-            if (! $fresh || $fresh->status !== ReviewStatus::Pending) {
-                throw new StaleState;
-            }
+            self::lock($revision->product ?? throw new StaleState);
+            $fresh = self::lockRevision($revision);
             $fresh->forceFill([
                 'status' => ReviewStatus::Rejected,
                 'rejection_reason' => $reason,
@@ -123,6 +121,28 @@ final class ProductReview
             Audit::record($action, $fresh, [__('admin.status') => [__('admin.product_status.'.$from->value), __('admin.product_status.'.$to->value)]] + ($changes ?? []), $reason);
             $product->setRawAttributes($fresh->getAttributes(), true);
         });
+    }
+
+    private static function lockRevision(ProductRevision $revision): ProductRevision
+    {
+        $fresh = ProductRevision::query()->whereKey($revision->id)->lockForUpdate()->first();
+        if (! $fresh || $fresh->status !== ReviewStatus::Pending) {
+            throw new StaleState;
+        }
+
+        return $fresh;
+    }
+
+    /** A SKU in the edit that another variant took in the meantime blocks the approval (docs/13-merchant.md, part 3.4). */
+    private static function checkSkus(Product $product, array $data): void
+    {
+        $kept = collect($data['variants'])->pluck('id')->filter()->all();
+        foreach ($data['variants'] as $variant) {
+            $taken = ProductVariant::withTrashed()->where('sku', $variant['sku'])->whereNotIn('id', $kept ?: [0])->exists();
+            if ($taken) {
+                throw new StaleState(__('admin.revision.sku_taken', ['sku' => $variant['sku']]));
+            }
+        }
     }
 
     private static function lock(Product $product): Product

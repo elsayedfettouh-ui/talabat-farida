@@ -5,18 +5,21 @@ namespace Database\Seeders;
 use App\Admin\ProductData;
 use App\Enums\CommissionType;
 use App\Enums\DocumentType;
+use App\Enums\MerchantPermission;
 use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
 use App\Models\Category;
 use App\Models\Merchant;
+use App\Models\MerchantChangeRequest;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Demo merchants to try the admin panel on local (docs/08-admin.md, part 8):
- * one waiting with PDF files, and one approved with a new product and a waiting edit.
+ * Demo merchants to try both panels on local (docs/08-admin.md, part 8; docs/13-merchant.md, part 8):
+ * one waiting with PDF files, and one approved with a new product, a waiting edit, a rejected
+ * product, a staff member and a waiting data change request.
  * Their passwords are random; sign in by phone code if needed. Tests build their own data.
  */
 class DemoMerchantsSeeder extends Seeder
@@ -43,6 +46,27 @@ class DemoMerchantsSeeder extends Seeder
         $data['variants'][0]['price'] = '79.000';
         $data['variants'][0]['qty'] = 25;
         $kettle->revisions()->create(['data' => $data])->forceFill(['merchant_user_id' => $approved->users()->value('id')])->save();
+
+        // Section 13 (docs/13-merchant.md, part 8): a rejected product with its reason,
+        $pan = $this->product($approved, $category, 'مقلاة جرانيت 28 سم', 'pan', '65.000', 8, ProductStatus::Rejected);
+        $pan->forceFill(['rejection_reason' => 'الصور غير واضحة، ارفع صور أوضح للمنتج.'])->save();
+
+        // a staff member who may manage products (first sign-in by phone code, then a new password),
+        $staff = $approved->users()->create([
+            'name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '0551110003', 'password' => Str::random(40), 'permissions' => [MerchantPermission::Products->value],
+        ]);
+        $staff->forceFill(['is_primary' => false, 'must_change_password' => true])->save();
+
+        // and a waiting request to change the IBAN, with its new file.
+        $path = 'merchant-documents/'.$approved->id.'/iban-change-demo.pdf';
+        Storage::disk('local')->put($path, $this->pdf());
+        $change = new MerchantChangeRequest([
+            'data' => ['iban' => 'SA4420000001234567891234'],
+            'documents' => [['type' => DocumentType::Iban->value, 'path' => $path, 'original_name' => 'iban-new.pdf', 'size' => strlen($this->pdf())]],
+        ]);
+        $change->merchant()->associate($approved);
+        $change->merchant_user_id = $approved->users()->where('is_primary', true)->value('id');
+        $change->save();
     }
 
     private function merchant(string $name, string $contact, string $phone, string $email, MerchantStatus $status): Merchant

@@ -8,6 +8,9 @@
                     {{ __('admin.merchant_status.'.$s->value) }} <span class="num">({{ $counts[$s->value] ?? 0 }})</span>
                 </button>
             @endforeach
+            <button type="button" role="tab" aria-selected="{{ $current === 'changes' ? 'true' : 'false' }}" wire:click="$set('status', 'changes')">
+                {{ __('admin.changes.tab') }} <span class="num">({{ $counts['changes'] ?? 0 }})</span>
+            </button>
         </div>
         <label class="psearch">
             <span class="sr">{{ __('admin.search') }}</span>

@@ -9,12 +9,14 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\Merchant\MerchantController;
+use App\Http\Controllers\Merchant\ScreenController as MerchantScreens;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TrackController;
 use App\Http\Middleware\AdminIdleTimeout;
 use App\Http\Middleware\EnsureMerchantReady;
+use App\Http\Middleware\MerchantCan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -43,11 +45,30 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
         Route::view('/register', 'panel.merchant.page', ['title' => 'panel.merchant.register_title', 'component' => 'merchant.register'])->name('register');
     });
 
-    Route::middleware(['auth:merchant', EnsureMerchantReady::class])->group(function () {
-        Route::get('/', [MerchantController::class, 'home'])->name('home');
+    // auth.session signs staff out when their password is reset (docs/13-merchant.md, part 6).
+    Route::middleware(['auth:merchant', 'auth.session', EnsureMerchantReady::class])->group(function () {
         Route::get('/status', [MerchantController::class, 'status'])->name('status');
         Route::get('/status/edit', [MerchantController::class, 'edit'])->name('status.edit');
         Route::view('/password', 'panel.merchant.page', ['title' => 'panel.merchant.password_title', 'component' => 'merchant.password'])->name('password');
+
+        // The merchant panel (docs/13-merchant.md, part 2).
+        Route::get('/', [MerchantScreens::class, 'home'])->name('home');
+        Route::get('/account', [MerchantScreens::class, 'account'])->name('account');
+        Route::middleware(MerchantCan::class.':products')->group(function () {
+            Route::get('/products', [MerchantScreens::class, 'products'])->name('products');
+            Route::get('/products/create', [MerchantScreens::class, 'productCreate'])->name('products.create');
+            Route::get('/products/{product}', [MerchantScreens::class, 'product'])->whereNumber('product')->name('products.show');
+            Route::get('/products/{product}/edit', [MerchantScreens::class, 'productEdit'])->whereNumber('product')->name('products.edit');
+        });
+        Route::middleware(MerchantCan::class.':store')->group(function () {
+            Route::get('/store', [MerchantScreens::class, 'store'])->name('store');
+            Route::get('/store/changes', [MerchantScreens::class, 'storeChanges'])->name('store.changes');
+        });
+        Route::middleware(MerchantCan::class.':primary')->group(function () {
+            Route::get('/staff', [MerchantScreens::class, 'staff'])->name('staff');
+            Route::get('/staff/create', [MerchantScreens::class, 'staffCreate'])->name('staff.create');
+            Route::get('/staff/{staff}/edit', [MerchantScreens::class, 'staffEdit'])->whereNumber('staff')->name('staff.edit');
+        });
     });
     Route::post('/logout', [MerchantController::class, 'logout'])->middleware('auth:merchant')->name('logout');
 });
@@ -66,6 +87,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/merchants', [ScreenController::class, 'merchants'])->name('merchants');
         Route::get('/merchants/{merchant}', [ScreenController::class, 'merchant'])->name('merchants.show');
         Route::get('/merchants/{merchant}/documents/{type}', [ScreenController::class, 'document'])->name('merchants.document');
+        Route::get('/merchants/{merchant}/changes/{change}/{type}', [ScreenController::class, 'changeDocument'])->whereNumber('change')->name('merchants.change-document');
         Route::get('/products', [ScreenController::class, 'products'])->name('products');
         Route::get('/products/{product}', [ScreenController::class, 'product'])->name('products.show');
         Route::get('/products/{product}/revision', [ScreenController::class, 'revision'])->name('products.revision');

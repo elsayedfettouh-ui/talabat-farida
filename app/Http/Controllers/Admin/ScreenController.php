@@ -9,6 +9,7 @@ use App\Enums\ReviewStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Merchant;
+use App\Models\MerchantChangeRequest;
 use App\Models\Product;
 use App\Models\ProductRevision;
 use Illuminate\Contracts\View\View;
@@ -28,6 +29,7 @@ class ScreenController extends Controller
             'merchants' => Merchant::query()->where('is_owner', false)->where('status', MerchantStatus::Pending)->count(),
             'products' => Product::query()->where('status', ProductStatus::Pending)->whereHas('merchant', fn ($q) => $q->where('is_owner', false))->count(),
             'edits' => ProductRevision::query()->where('status', ReviewStatus::Pending)->whereHas('product')->count(),
+            'changes' => MerchantChangeRequest::query()->where('status', ReviewStatus::Pending)->whereHas('merchant')->count(),
         ]);
     }
 
@@ -49,6 +51,18 @@ class ScreenController extends Controller
         $document = $merchant->documents()->where('type', DocumentType::tryFrom($type))->firstOrFail();
 
         return Storage::disk('local')->response($document->path, $document->original_name, [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+        ], 'inline');
+    }
+
+    /** A new file in a data change request, opened like the sign-up files (docs/13-merchant.md, part 4). */
+    public function changeDocument(Merchant $merchant, MerchantChangeRequest $change, string $type): StreamedResponse
+    {
+        abort_if($change->merchant_id !== $merchant->id, 404);
+        $document = $change->document($type) ?? abort(404);
+
+        return Storage::disk('local')->response($document['path'], $document['original_name'], [
             'Content-Type' => 'application/pdf',
             'X-Content-Type-Options' => 'nosniff',
         ], 'inline');

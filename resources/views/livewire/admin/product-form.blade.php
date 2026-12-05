@@ -1,13 +1,20 @@
 <div>
     <p class="crumbs">
-        @if ($merchantProduct)
+        @if ($forMerchant)
+            <a class="link" href="{{ $productId ? route('merchant.products.show', $productId) : route('merchant.products') }}">{{ $productId ? __('admin.back') : __('merchant.products.title') }}</a>
+        @elseif ($merchantProduct)
             <a class="link" href="{{ route('admin.products.show', $productId) }}">{{ __('admin.back') }}</a>
         @else
             <a class="link" href="{{ route('admin.store.products') }}">{{ __('admin.store.title') }}</a>
         @endif
     </p>
     <h1 tabindex="-1">{{ $title }}</h1>
-    <p class="note">{{ $merchantProduct ? __('admin.product.merchant_note') : __('admin.product.live_note') }}</p>
+    @if ($forMerchant)
+        {{-- What saving does for this status (docs/13-merchant.md, part 3.4). --}}
+        <p class="note">{{ $status === \App\Enums\ProductStatus::Approved ? __('merchant.products.form_note_edit') : __('merchant.products.form_note_new') }}</p>
+    @else
+        <p class="note">{{ $merchantProduct ? __('admin.product.merchant_note') : __('admin.product.live_note') }}</p>
+    @endif
 
     @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror
 

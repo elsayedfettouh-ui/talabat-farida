@@ -81,3 +81,10 @@
   - الملفات: `app/Admin/`، `app/Livewire/Admin/`، `app/Http/Controllers/Admin/`، `app/Enums/ProductStatus.php`، `app/Models/`، `app/Support/`، `app/Catalog/DbCatalog.php`، `database/migrations/2026_12_05_000002_create_admin_logs_table.php`، `database/seeders/`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `docs/`.
 - بداية القسم 13 بحالة "أسئلة" وتسجيل أسئلته Q-79 إلى Q-88: `docs/13-merchant.md`، `docs/open-questions.md`، `docs/00-index.md`.
 - اعتماد توصيات أسئلة القسم 13 وتسجيل D-111 إلى D-120، وإغلاق Q-79 إلى Q-88. مسودة توثيق القسم 13: الصفحات وصلاحياتها، والرئيسية، ومنتجات التاجر وتعديلها حسب الحالة، وبيانات المتجر وطلب تعديلها، ومراجعتها في لوحة الإدارة، وجدول `merchant_change_requests`، والموظفين، وحسابي: `docs/13-merchant.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
+- تنفيذ القسم 13 (لوحة التاجر) وإقفاله:
+  - الرئيسية بأعداد المنتجات وآخر القرارات، ومنتجاتي بتبويباتها، وصفحة المنتج، ونموذج المنتج للتاجر (الجديد والمرفوض ينتظرون، والمعتمد طلب تعديل يتسحب)، والحذف الناعم.
+  - بيانات المتجر: المباشرة، وطلب التعديل وسحبه، ومراجعته في صفحة التاجر بلوحة الإدارة مع السجل. جدول جديد `merchant_change_requests`.
+  - الموظفين وصلاحياتهم، وحسابي مع تغيير الجوال بالرمز.
+  - الـ SKU في التعديل اللي ينتظر محجوز، وفحص العملة يحسب أسعار التعديلات.
+  - 82 اختبار ناجحة.
+  - الملفات: `app/Merchant/`، `app/Admin/`، `app/Livewire/Merchant/`، `app/Livewire/Admin/`، `app/Http/`، `app/Models/`، `app/Providers/AppServiceProvider.php`، `database/migrations/2026_12_05_000003_create_merchant_change_requests_table.php`، `database/seeders/DemoMerchantsSeeder.php`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/Feature/MerchantPanelTest.php`، `docs/`.

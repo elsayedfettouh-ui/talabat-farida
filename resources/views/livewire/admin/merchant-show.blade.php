@@ -26,8 +26,34 @@
         <p class="preason"><strong>{{ __('admin.reason') }}:</strong> {{ $merchant->rejection_reason }}</p>
     @endif
 
-    @if ($asking)
+    @if (in_array($asking, ['reject', 'suspend'], true))
         @include('livewire.admin.partials.reason', ['title' => __('admin.merchants.'.$asking.'_title'), 'button' => __('admin.merchants.'.$asking)])
+    @endif
+
+    {{-- A request to change sensitive data (docs/13-merchant.md, part 4, D-116). --}}
+    @if ($change)
+        <section class="pbox pchange">
+            <h2>{{ __('admin.changes.title') }}</h2>
+            <p class="muted">{{ __('admin.changes.by', ['name' => $change->merchantUser?->name ?? '—', 'date' => $change->updated_at->format('Y-m-d H:i')]) }}</p>
+            @include('livewire.merchant.partials.change-rows', ['request' => $change, 'merchant' => $merchant])
+            @if ($change->documents)
+                <ul class="plist">
+                    @foreach ($change->documents as $d)
+                        <li>
+                            <span>{{ __('admin.documents.'.$d['type']) }}: <bdi>{{ $d['original_name'] }}</bdi></span>
+                            <a class="link" href="{{ route('admin.merchants.change-document', [$merchant, $change, $d['type']]) }}" target="_blank" rel="noopener">{{ __('admin.open') }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+            <div class="pactions">
+                <button class="btn" type="button" wire:click="approveChange" wire:loading.attr="disabled">{{ __('admin.changes.approve') }}</button>
+                <button class="btn line" type="button" wire:click="ask('rejectChange')">{{ __('admin.changes.reject') }}</button>
+            </div>
+            @if ($asking === 'rejectChange')
+                @include('livewire.admin.partials.reason', ['title' => __('admin.changes.reject_title'), 'button' => __('admin.changes.reject')])
+            @endif
+        </section>
     @endif
 
     <section class="pbox">
