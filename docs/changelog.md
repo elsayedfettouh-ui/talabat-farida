@@ -69,3 +69,4 @@
   - مكتبتين: `pragmarx/google2fa` و `bacon/bacon-qr-code`.
   - 58 اختبار ناجحة.
   - الملفات: `app/Auth/`، `app/Livewire/Merchant/`، `app/Livewire/Admin/`، `app/Http/`، `app/Console/Commands/`، `app/Account/Customer.php`، `app/Models/`، `config/auth.php`، `bootstrap/app.php`، `database/migrations/2026_12_05_000001_add_account_columns.php`، `lang/ar/`، `resources/`، `routes/web.php`، `tests/`، `composer.json`، `docs/`.
+- بداية القسم 08 بحالة "أسئلة" وتسجيل أسئلته Q-62 إلى Q-77: `docs/08-admin.md`، `docs/open-questions.md`، `docs/00-index.md`.
