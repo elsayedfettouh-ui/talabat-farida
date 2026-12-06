@@ -234,6 +234,16 @@ return [
         'no_addresses' => 'ما عنده عناوين محفوظة.',
         'orders' => 'الطلبات',
         'no_orders' => 'ما عنده طلبات.',
+        // D-160, docs/09-security.md, part 7.
+        'erase' => [
+            'button' => 'مسح البيانات الشخصية',
+            'title' => 'مسح بيانات المشتري',
+            'warning' => 'بيانات المشتري تنمسح ومعها عناوينه، وطلباته تبقى بدون اسمه وجواله وعنوانه. ما يرجع.',
+            'confirm' => 'امسح',
+            'open' => 'عنده طلبات ما خلصت (:numbers). امسح بعد ما تخلص.',
+            'done' => 'انمسحت بيانات المشتري',
+            'value' => 'محذوف',
+        ],
     ],
 
     'orders' => [
@@ -314,7 +324,7 @@ return [
         'all_actions' => 'كل العمليات',
         'from' => 'من',
         'to' => 'إلى',
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات'],
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'customer' => 'المشترين'],
         'actions' => [
             'merchant.approve' => 'موافقة على تاجر',
             'merchant.reject' => 'رفض تاجر',
@@ -348,8 +358,9 @@ return [
             'order.refund_retry' => 'إعادة محاولة استرداد',
             'payout.created' => 'تسجيل حركة مستحقات',
             'payout.deleted' => 'حذف حركة مستحقات',
+            'customer.erased' => 'مسح بيانات مشتري',
         ],
-        'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'setting' => 'الإعدادات', 'order' => 'طلب'],
+        'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'setting' => 'الإعدادات', 'order' => 'طلب', 'customer' => 'مشتري'],
     ],
 
     'settings' => [

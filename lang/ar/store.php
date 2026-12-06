@@ -91,6 +91,7 @@ return [
         'steps' => ['البيانات', 'الدفع', 'المراجعة'],
         'details' => 'بيانات الاستلام',
         'saudi_only' => 'التوصيل داخل السعودية بس.',
+        'too_many' => 'حاولت كثير، جرب بعد شوي.',
         'fields' => [
             'name' => ['label' => 'الاسم الكامل', 'autocomplete' => 'name'],
             'phone' => ['label' => 'رقم الجوال', 'autocomplete' => 'tel'],

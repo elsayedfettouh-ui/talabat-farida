@@ -80,6 +80,7 @@
                         <div><h3>{{ __('store.checkout.payment') }}</h3>{{ __('store.pay.'.$pay.'.name') }}</div>
                         <button type="button" wire:click="goTo(2)" aria-label="{{ __('store.checkout.edit_payment') }}">{{ __('store.checkout.edit') }}</button>
                     </div>
+                    @error('confirm')<p class="error" role="alert">{{ $message }}</p>@enderror
                     <div class="co-acts">
                         <button class="btn hot" type="submit" wire:loading.attr="disabled">{{ __('store.checkout.confirm') }}</button>
                         <button class="btn line" type="button" wire:click="back">{{ __('store.checkout.back') }}</button>

@@ -62,6 +62,12 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // The nightly backup's mysqldump (docs/09-security.md, part 5): no table locks while
+            // the store runs, and the folder of mysqldump when it is not on the PATH.
+            'dump' => [
+                'use_single_transaction' => true,
+                'dump_binary_path' => env('BACKUP_DUMP_PATH', ''),
+            ],
         ],
 
         'mariadb' => [

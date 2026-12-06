@@ -118,3 +118,10 @@
 - بداية القسم 09 بحالة "أسئلة" وتسجيل أسئلته Q-119 إلى Q-127 (جدول النسخ الاحتياطي ومكانه ومحتواه وتشفيره وتنبيه فشله، وتجربة الاستعادة بدون staging، ومدة السجلات، وطلب المشتري حذف بياناته، ومكان حفظ البيانات): `docs/09-security.md`، `docs/open-questions.md`، `docs/00-index.md`.
 - تسجيل أجوبة القسم 09 (القرارات D-153 إلى D-161، وإغلاق Q-119 إلى Q-126، و Q-127 مؤجل للقسم 11)، وكتابة مسودة `docs/09-security.md`: الدخول والجلسات، والمفاتيح، وقائمة فحص من 17 بند، والـ headers الأمنية، والنسخ الاحتياطي اليومي المشفر وخطوات استعادته، والسجلات، ومسح بيانات المشتري: `docs/09-security.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
 - اعتماد توثيق القسم 09 (D-162) وبداية التنفيذ: `docs/09-security.md`، `docs/decisions.md`، `docs/00-index.md`.
+- تنفيذ القسم 09 (الجزء الأول):
+  - فحص الكود على قائمة من 17 بند وكتابة نتيجة كل بند. وإصلاح M-1 إلى M-3: حد 10 طلبات في الساعة لكل IP على تأكيد الطلب، و headers أمنية على كل الصفحات و https للروابط على staging و production، ورسائل `log` على production بدون الرقم والنص.
+  - ملاحظتين جديدتين تنتظر الموافقة (M-4 و M-5، Q-128).
+  - النسخ الاحتياطي بـ `spatie/laravel-backup`: يومي 3 الفجر، مشفر AES-256، آخر 14 نسخة، وفحص الصبح، ورسالة جوال لو فشل. وتجربة استعادة كاملة على local نجحت (28 جدول و 7 ملفات تطابق).
+  - السجلات يومية وآخر 14 يوم. وزر "مسح البيانات الشخصية" للمشتري في لوحة الإدارة.
+  - 119 اختبار ناجحة.
+  - الملفات: `app/Admin/EraseCustomer.php`، `app/Admin/Audit.php`، `app/Auth/LogSmsSender.php`، `app/Backups/AlertOwner.php`، `app/Http/Middleware/SecurityHeaders.php`، `app/Livewire/Admin/EraseCustomer.php`، `app/Livewire/Checkout.php`، `app/Providers/AppServiceProvider.php`، `bootstrap/app.php`، `composer.json`، `composer.lock`، `config/backup.php`، `config/database.php`، `config/filesystems.php`، `config/logging.php`، `.env.example`، `lang/ar/`، `resources/views/`، `routes/console.php`، `tests/Feature/SecurityTest.php`، `docs/`.

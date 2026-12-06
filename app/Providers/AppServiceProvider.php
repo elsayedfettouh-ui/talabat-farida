@@ -5,10 +5,13 @@ namespace App\Providers;
 use App\Auth\LogSmsSender;
 use App\Auth\SmsSender;
 use App\Auth\TaqnyatSmsSender;
+use App\Backups\AlertOwner;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -38,6 +41,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Shown times are in Saudi time, stored ones stay UTC (D-136): $date->display()->format(...).
         Carbon::macro('display', fn () => $this->copy()->setTimezone(config('app.display_timezone')));
+
+        // A text message when the nightly backup fails (D-157).
+        Event::listen(AlertOwner::EVENTS, AlertOwner::class);
+
+        // Links built by Laravel are https on staging and production (docs/09-security.md, item 10).
+        if ($this->app->environment('staging', 'production')) {
+            URL::forceScheme('https');
+        }
 
         // Local testing only: point Vite at another hot file to use the built assets
         // while `composer run dev` is running (e.g. VITE_HOT_FILE=storage/framework/no-hot).

@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Admin;
+
+use App\Enums\CodeGuard;
+use App\Enums\MerchantOrderStatus;
+use App\Enums\PaymentStatus;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\PhoneCode;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+/**
+ * Removes a buyer's personal data on their request (D-160, docs/09-security.md, part 7).
+ * Orders stay with their amounts and lines, without name, phone and address. Cannot be undone.
+ */
+final class EraseCustomer
+{
+    /** What replaces the phone in the buyer's orders; the name and address get admin.customers.erase.value. */
+    public const ERASED_PHONE = 'deleted';
+
+    /**
+     * @return int How many orders were cleared.
+     *
+     * @throws RuntimeException With the open order numbers when one has not finished yet.
+     */
+    public static function run(Customer $customer): int
+    {
+        return DB::transaction(function () use ($customer) {
+            $customer = Customer::query()->lockForUpdate()->findOrFail($customer->id);
+            $orders = Order::query()->ofCustomer($customer)->with('merchantOrders:id,order_id,status')->lockForUpdate()->get();
+
+            $open = $orders->filter(fn (Order $o) => $o->payment_status === PaymentStatus::Pending
+                || $o->merchantOrders->contains(fn ($m) => in_array($m->status, [MerchantOrderStatus::New, MerchantOrderStatus::Shipped], true)));
+            if ($open->isNotEmpty()) {
+                throw new RuntimeException(__('admin.customers.erase.open', ['numbers' => $open->pluck('number')->implode('، ')]));
+            }
+
+            $erased = __('admin.customers.erase.value');
+            Order::query()->whereKey($orders->modelKeys())->update([
+                'name' => $erased,
+                'phone' => self::ERASED_PHONE,
+                'area' => $erased,
+                'address' => $erased,
+                'note' => null,
+            ]);
+
+            $customer->addresses()->delete();
+            PhoneCode::query()->where('guard', CodeGuard::Customer->value)->where('phone', $customer->phone)->delete();
+
+            $customer->forceFill(['name' => null, 'phone' => 'deleted-'.$customer->id])->save();
+            $customer->delete();
+
+            Audit::record('customer.erased', $customer, [__('admin.customers.orders') => [null, $orders->count()]]);
+
+            return $orders->count();
+        });
+    }
+}

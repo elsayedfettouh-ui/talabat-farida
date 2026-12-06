@@ -1,4 +1,4 @@
-{{-- One buyer and saved addresses, to read only (docs/08-admin.md, part 2.10). --}}
+{{-- One buyer and saved addresses (docs/08-admin.md, part 2.10), and removing their data on request (D-160). --}}
 @extends('layouts.panel', ['area' => __('panel.admin.area'), 'logout' => route('admin.logout'), 'nav' => true])
 
 @section('title', $customer->phone.' | '.__('admin.customers.title'))
@@ -41,4 +41,5 @@
             </ul>
         @endif
     </section>
+    <livewire:admin.erase-customer :customer="$customer" />
 @endsection

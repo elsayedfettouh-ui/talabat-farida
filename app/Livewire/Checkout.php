@@ -12,6 +12,7 @@ use App\Orders\CartChanged;
 use App\Orders\PlaceOrder;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -24,6 +25,11 @@ use Livewire\Component;
 class Checkout extends Component
 {
     public const FIELDS = ['name', 'phone', 'city', 'area', 'address', 'note'];
+
+    public const MAX_ORDERS = 10;
+
+    /** Seconds. */
+    public const ORDERS_WINDOW = 3600;
 
     #[Locked]
     public int $step = 1;
@@ -106,8 +112,17 @@ class Checkout extends Component
             return;
         }
 
+        // At most 10 orders an hour from one address (docs/09-security.md, M-1).
+        $key = 'checkout:'.request()->ip();
+        if (RateLimiter::tooManyAttempts($key, self::MAX_ORDERS)) {
+            $this->addError('confirm', __('store.checkout.too_many'));
+
+            return;
+        }
+
         try {
             $order = $orders->place($review, $customer, PaymentMethod::from($this->pay), $buyer->user()?->id);
+            RateLimiter::hit($key, self::ORDERS_WINDOW);
         } catch (CartChanged) {
             // Someone took the stock or a price changed in the meantime (docs/06-orders.md, part 5).
             session()->flash('toast', __('store.checkout.changed'));
