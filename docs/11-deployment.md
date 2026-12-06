@@ -1,5 +1,7 @@
 # القسم 11: النشر
-> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-06
+> الحالة: مؤجل ([D-192](decisions.md)) — آخر تحديث: 2026-12-06
+>
+> الرفع يتقرر بعد ما تخلص الاختبار على جهازك. اللي تحت (الاستضافة و Forge و Oracle و Postmark) ينراجع وقتها ويمكن يتغير.
 
 ## الهدف
 - نجهز staging وننشر عليه تلقائي من GitHub بعد نجاح الاختبارات، ونجرب عليه اللي سويناه: رحلة الشراء عند الاستلام، واللوحتين، والنسخ والاستعادة.
@@ -206,7 +208,7 @@ $FORGE_PHP artisan queue:restart
 | `tests/Feature/` | الإيميل ينرسل مع الجوال، ولو واحد فشل الثاني ينرسل. والـ seeder يحط البيانات على staging وما يحطها على production |
 
 ## القرارات المرتبطة
-[D-030](decisions.md)، [D-154](decisions.md) إلى [D-159](decisions.md)، [D-166](decisions.md)، [D-174](decisions.md) إلى [D-191](decisions.md).
+[D-030](decisions.md)، [D-154](decisions.md) إلى [D-159](decisions.md)، [D-166](decisions.md)، [D-174](decisions.md) إلى [D-192](decisions.md).
 
 ## المهام
 - [x] الأسئلة (D-176 إلى D-190).

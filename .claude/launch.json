@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["preview/server.mjs"],
       "port": 4321
+    },
+    {
+      "name": "store-local",
+      "runtimeExecutable": "C:/Users/h.gamal/.config/herd/bin/php85/php.exe",
+      "runtimeArgs": ["artisan", "serve", "--host=127.0.0.1", "--port=8000"],
+      "port": 8000
     }
   ]
 }
