@@ -25,6 +25,21 @@ class AdminAuthTest extends TestCase
         Livewire::test(Login::class)->set('email', 'boss@example.test')->set('password', 'secret123')->call('login');
     }
 
+    public function test_repeated_wrong_passwords_on_one_page_show_the_wait(): void
+    {
+        // BUG-001 (docs/10-testing.md): the same page kept showing the first message.
+        $this->admin();
+        $page = Livewire::test(Login::class)->set('email', 'boss@example.test');
+        for ($i = 0; $i < 5; $i++) {
+            $page->set('password', 'wrong123')->call('login');
+            $this->assertSame([__('panel.wrong_login')], $page->errors()->get('email'));
+        }
+
+        $page->set('password', 'secret123')->call('login')->assertNoRedirect();
+        $this->assertCount(1, $page->errors()->get('email'));
+        $this->assertStringStartsWith('حاولت كثير', $page->errors()->first('email'));
+    }
+
     public function test_create_command(): void
     {
         $this->artisan('admin:create')

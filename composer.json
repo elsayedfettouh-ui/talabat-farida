@@ -55,7 +55,7 @@
         ],
         "test:mysql": [
             "@php artisan config:clear --ansi @no_additional_args",
-            "@php artisan test --configuration=phpunit.mysql.xml"
+            "@php vendor/bin/phpunit --configuration=phpunit.mysql.xml"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

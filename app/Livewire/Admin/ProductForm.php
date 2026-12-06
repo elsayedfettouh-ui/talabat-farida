@@ -18,6 +18,7 @@ use App\Support\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -115,11 +116,18 @@ class ProductForm extends Component
 
     public function updatedNewPhotos(): void
     {
-        $this->validate(
-            ['newPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048']],
-            [],
-            ['newPhotos.*' => __('admin.product.images')],
-        );
+        // A refused file is dropped, so the next pick is checked on its own (docs/10-testing.md, BUG-005).
+        try {
+            $this->validate(
+                ['newPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048']],
+                ['newPhotos.*.image' => __('admin.product.errors.photo_type'), 'newPhotos.*.mimes' => __('admin.product.errors.photo_type')],
+                ['newPhotos.*' => __('admin.product.images')],
+            );
+        } catch (ValidationException $e) {
+            $this->newPhotos = [];
+
+            throw $e;
+        }
 
         foreach ($this->newPhotos as $file) {
             if (count($this->images) >= self::MAX_IMAGES) {

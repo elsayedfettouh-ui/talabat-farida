@@ -34,6 +34,8 @@ class Login extends Component
 
     public function send(PhoneCodes $codes): void
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $this->phone = Digits::phone($this->phone);
         $this->dispatch('form-checked');
         if (! preg_match(Digits::PHONE_PATTERN, $this->phone)) {
@@ -69,6 +71,8 @@ class Login extends Component
 
     public function resend(PhoneCodes $codes): void
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         if ($this->sentTo === '' || time() - $this->sentAt < self::RESEND_AFTER) {
             return;
         }
@@ -104,6 +108,8 @@ class Login extends Component
 
     public function verify(Customer $customer, PhoneCodes $codes)
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $this->code = Digits::western(trim($this->code));
         $this->dispatch('form-checked');
         if ($this->sentTo === '' || ! $codes->available()) {

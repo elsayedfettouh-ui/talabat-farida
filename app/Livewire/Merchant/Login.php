@@ -45,6 +45,8 @@ class Login extends Component
 
     public function loginWithPassword()
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $this->email = mb_strtolower(trim($this->email));
         $key = Throttle::key('merchant-password', $this->email);
         if ($wait = Throttle::wait($key)) {
@@ -67,6 +69,8 @@ class Login extends Component
 
     public function send(PhoneCodes $codes): void
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $this->phone = Digits::phone($this->phone);
         if (! preg_match(Digits::PHONE_PATTERN, $this->phone)) {
             $this->addError('phone', __('store.login.errors.phone'));
@@ -102,6 +106,8 @@ class Login extends Component
 
     public function verify(PhoneCodes $codes)
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $this->code = Digits::western(trim($this->code));
         if ($this->sentTo === '' || ! preg_match('/^\d{4}$/', $this->code)) {
             $this->addError('code', __('store.login.errors.code'));

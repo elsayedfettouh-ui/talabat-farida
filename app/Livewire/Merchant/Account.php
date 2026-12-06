@@ -58,6 +58,8 @@ class Account extends Component
 
     public function sendCode(PhoneCodes $codes): void
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-002).
+        $this->resetErrorBag();
         $user = $this->user();
         $this->new_phone = Digits::phone($this->new_phone);
         $this->validate([
@@ -100,6 +102,8 @@ class Account extends Component
 
     public function confirmPhone(PhoneCodes $codes): void
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-002).
+        $this->resetErrorBag();
         $user = $this->user();
         if ($this->pending === '') {
             return;

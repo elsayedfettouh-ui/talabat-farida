@@ -15,7 +15,9 @@ return [
     ],
     'min' => ['string' => ':attribute لازم :min خانات على الأقل.'],
     'file' => ':attribute لازم يكون ملف.',
-    'uploaded' => 'ما قدرنا نرفع :attribute. جرب مرة ثانية.',
+    // A file over the server's limit fails here, before the "max" rule (BUG-004); files and photos are both 2 MB at most.
+    // No :attribute: Livewire's upload check only knows the field as "files.0". The message shows under the field anyway.
+    'uploaded' => 'ما قدرنا نرفع الملف. تأكد إن حجمه أقل من 2 ميجا وجرب مرة ثانية.',
     'password' => [
         'letters' => ':attribute لازم يكون فيها حروف.',
         'mixed' => ':attribute لازم يكون فيها حروف كبيرة وصغيرة.',
@@ -36,10 +38,14 @@ return [
         'city' => 'المدينة',
         'password' => 'كلمة السر',
         'code' => 'الرمز',
-        'files.cr' => 'السجل التجاري',
-        'files.id' => 'الهوية',
-        'files.iban' => 'شهادة الآيبان',
-        'files.vat' => 'شهادة الضريبة',
-        'files.extra' => 'الملف الإضافي',
+        // Nested, not 'files.cr' => ...: labels and Livewire's upload message look them up
+        // as validation.attributes.files.cr, which reads the dot as nesting (BUG-003).
+        'files' => [
+            'cr' => 'السجل التجاري',
+            'id' => 'الهوية',
+            'iban' => 'شهادة الآيبان',
+            'vat' => 'شهادة الضريبة',
+            'extra' => 'الملف الإضافي',
+        ],
     ],
 ];

@@ -107,6 +107,8 @@ class Register extends Component
 
     public function resend(PhoneCodes $codes): void
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         if ($this->step === 'phone' && $this->sendCode($codes)) {
             $this->dispatch('toast', message: __('store.login.resent'));
         }
@@ -114,6 +116,8 @@ class Register extends Component
 
     public function verify(PhoneCodes $codes): void
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $this->code = Digits::western(trim($this->code));
         if (! preg_match('/^\d{4}$/', $this->code)) {
             $this->addError('code', __('store.login.errors.code'));

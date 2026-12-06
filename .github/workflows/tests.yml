@@ -75,4 +75,6 @@ jobs:
           DB_PORT: 3306
           DB_USERNAME: root
           DB_PASSWORD: ''
-        run: php artisan test --configuration=phpunit.mysql.xml
+        # PHPUnit directly: artisan test adds its own --configuration first, and PHPUnit
+        # fails a run whose option is repeated even when every test passes (BUG-008).
+        run: vendor/bin/phpunit --configuration=phpunit.mysql.xml

@@ -177,6 +177,19 @@ class MerchantPanelTest extends TestCase
         $this->page('/products/'.$sku)->assertOk()->assertSee('صحن تقديم');
     }
 
+    public function test_a_wrong_photo_is_refused_and_does_not_block_the_next(): void
+    {
+        // BUG-005 (docs/10-testing.md): the message was "validation.image", and the bad file stayed and failed every later pick.
+        $this->signIn($this->owner);
+        $form = Livewire::test(ProductForm::class, ['forMerchant' => true])
+            ->set('newPhotos', [UploadedFile::fake()->create('photo.pdf', 10, 'application/pdf')])
+            ->assertHasErrors('newPhotos.0')->assertSee('الصورة لازم تكون JPG أو PNG أو WebP.')->assertDontSee('validation.')
+            ->assertSet('newPhotos', []);
+
+        $form->set('newPhotos', [UploadedFile::fake()->image('a.png', 300, 300)])->assertHasNoErrors();
+        $this->assertCount(1, $form->get('images'));
+    }
+
     public function test_a_rejected_product_is_fixed_and_sent_again(): void
     {
         $product = $this->product($this->merchant, ProductStatus::Rejected);
@@ -392,6 +405,14 @@ class MerchantPanelTest extends TestCase
         $account = Livewire::test(Account::class)->set('new_phone', '0558888888')->call('sendCode')->assertHasNoErrors()->assertSet('pending', '0558888888');
         $account->set('code', '1111')->call('confirmPhone')->assertHasErrors('code');
         $this->assertSame('0551234567', $this->owner->fresh()->phone);
+        // BUG-002 (docs/10-testing.md): after the fifth wrong try only "ask for a new code" shows.
+        for ($i = 0; $i < 4; $i++) {
+            $account->set('code', '2222')->call('confirmPhone');
+        }
+        $this->assertSame([__('store.login.errors.renew')], $account->errors()->get('code'));
+        PhoneCodes::generateUsing(fn () => '4821');
+        $this->travel(61)->seconds();
+        $account->call('sendCode')->assertHasNoErrors();
 
         $account->set('code', '4821')->call('confirmPhone')->assertHasNoErrors();
         $this->assertSame('0558888888', $this->owner->fresh()->phone);

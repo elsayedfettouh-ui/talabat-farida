@@ -21,6 +21,8 @@ class TwoFactorSetup extends Component
 
     public function confirm(TwoFactor $twoFactor): void
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $admin = AdminPending::get();
         $secret = session('admin.setup_secret');
         if (! $admin || ! $secret) {

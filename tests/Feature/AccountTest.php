@@ -73,6 +73,31 @@ class AccountTest extends TestCase
         $this->assertFalse(app(Customer::class)->check());
     }
 
+    public function test_repeated_wrong_codes_show_the_newest_message(): void
+    {
+        // BUG-001 (docs/10-testing.md): the same page kept showing the first "wrong code".
+        $this->asLocal();
+        $page = Livewire::test(Login::class)->set('phone', '0512345678')->call('send');
+        $shown = function () use ($page): array {
+            $errors = $page->errors()->get('code');
+            $this->assertCount(1, $errors);
+
+            return $errors;
+        };
+
+        for ($i = 1; $i <= 4; $i++) {
+            $page->set('code', '0000')->call('verify');
+            $this->assertSame([__('store.login.errors.wrong')], $shown());
+        }
+        $page->set('code', '0000')->call('verify');
+        $this->assertSame([__('store.login.errors.renew')], $shown());
+
+        // The sixth try within the minute waits (D-091), even with the right code.
+        $page->set('code', '1234')->call('verify')->assertSee('حاولت كثير، انتظر');
+        $this->assertStringStartsWith('حاولت كثير', $shown()[0]);
+        $this->assertFalse(app(Customer::class)->check());
+    }
+
     public function test_sign_in_shows_orders_placed_with_the_same_phone(): void
     {
         // Placed as a guest before the account existed (D-135).

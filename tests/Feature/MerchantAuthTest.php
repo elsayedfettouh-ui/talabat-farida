@@ -53,6 +53,8 @@ class MerchantAuthTest extends TestCase
         $this->fillData(Livewire::test(Register::class))
             ->call('next')->assertSet('step', 'phone')
             ->set('code', '1234')->call('verify')->assertSet('step', 'files')
+            // BUG-003 (docs/10-testing.md): the file labels showed their translation keys.
+            ->assertSee('شهادة الآيبان')->assertSee('الهوية')->assertDontSee('validation.attributes')
             ->set('files.cr', $this->pdf())->set('files.id', $this->pdf())->set('files.iban', $this->pdf())
             ->call('submit')
             ->assertHasNoErrors()
@@ -184,16 +186,31 @@ class MerchantAuthTest extends TestCase
         $this->assertSame($user->id, Auth::guard('merchant')->id());
     }
 
+    public function test_sign_up_code_shows_only_the_newest_message(): void
+    {
+        // BUG-001 (docs/10-testing.md): wrong codes on one page piled up and the first one stayed.
+        $page = $this->fillData(Livewire::test(Register::class))->call('next')->assertSet('step', 'phone');
+        for ($i = 0; $i < 5; $i++) {
+            $page->set('code', '0000')->call('verify');
+        }
+        $this->assertSame([__('store.login.errors.renew')], $page->errors()->get('code'));
+        $page->set('code', '1234')->call('verify')->assertSet('step', 'phone');
+        $this->assertCount(1, $page->errors()->get('code'));
+        $this->assertStringStartsWith('حاولت كثير', $page->errors()->first('code'));
+    }
+
     public function test_sixth_wrong_password_in_a_minute_waits(): void
     {
         $this->register();
         Auth::guard('merchant')->logout();
 
+        // All tries on one page, as in the browser: only the newest message shows (BUG-001).
+        $page = Livewire::test(Login::class)->set('email', 'shop@example.test');
         for ($i = 0; $i < 5; $i++) {
-            Livewire::test(Login::class)->set('email', 'shop@example.test')->set('password', 'wrong123')->call('loginWithPassword');
+            $page->set('password', 'wrong123')->call('loginWithPassword');
         }
-        Livewire::test(Login::class)->set('email', 'shop@example.test')->set('password', 'secret123')
-            ->call('loginWithPassword')->assertSee('حاولت كثير')->assertNoRedirect();
+        $page->set('password', 'secret123')->call('loginWithPassword')->assertSee('حاولت كثير')->assertNoRedirect();
+        $this->assertCount(1, $page->errors()->get('email'));
 
         $this->travel(61)->seconds();
         Livewire::test(Login::class)->set('email', 'shop@example.test')->set('password', 'secret123')

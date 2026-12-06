@@ -16,6 +16,8 @@ class TwoFactorChallenge extends Component
 
     public function verify(TwoFactor $twoFactor)
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $admin = AdminPending::get();
         if (! $admin || ! $admin->hasTwoFactor()) {
             return $this->redirect(route('admin.login'));

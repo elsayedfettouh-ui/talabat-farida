@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Admin\Audit;
 use App\Admin\ProductData;
 use App\Enums\CommissionType;
 use App\Enums\DocumentType;
@@ -9,6 +10,7 @@ use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
 use App\Livewire\Admin\Categories;
+use App\Livewire\Admin\LogList;
 use App\Livewire\Admin\MerchantShow;
 use App\Livewire\Admin\ProductForm;
 use App\Livewire\Admin\ProductList;
@@ -165,6 +167,23 @@ class AdminPanelTest extends TestCase
         $this->get('/admin/logs')->assertSee('إيقاف تاجر')->assertSee('شكاوى كثيرة من العملاء');
         $this->assertSame(4, AdminLog::count());
         $this->assertSame($product->id, $product->fresh()->id);
+    }
+
+    public function test_every_log_action_has_a_filter_type(): void
+    {
+        // docs/10-testing.md, BUG-007: payout rows had no type to filter by.
+        $groups = __('admin.logs.groups');
+        foreach (array_keys(__('admin.logs.actions')) as $action) {
+            $this->assertArrayHasKey(strtok($action, '.'), $groups, $action);
+        }
+
+        $this->signIn();
+        $merchant = $this->merchant(MerchantStatus::Approved, '0557777777');
+        Audit::record('payout.created', $merchant, ['استلام من التاجر' => [null, '17.80']], 'TRX-1');
+        Audit::record('merchant.approve', $merchant, ['الحالة' => ['ينتظر', 'معتمد']]);
+
+        Livewire::test(LogList::class)->set('group', 'payout')
+            ->assertSee('تسجيل حركة مستحقات')->assertSee('TRX-1')->assertDontSee('موافقة على تاجر');
     }
 
     public function test_product_approve_with_commission_then_suspend(): void

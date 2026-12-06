@@ -18,6 +18,8 @@ class Login extends Component
 
     public function login()
     {
+        // A new try shows only its own message (docs/10-testing.md, BUG-001).
+        $this->resetErrorBag();
         $this->email = mb_strtolower(trim($this->email));
         $key = Throttle::key('admin-password', $this->email);
         if ($wait = Throttle::wait($key)) {

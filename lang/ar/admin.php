@@ -192,6 +192,7 @@ return [
         'blocked' => 'المنتج عليه تعديل من التاجر ينتظر. احسمه أول.',
         'errors' => [
             'images' => 'لازم صورة وحدة على الأقل، و 8 صور بالكثير.',
+            'photo_type' => 'الصورة لازم تكون JPG أو PNG أو WebP.',
             'variants' => 'اكتب قيمة وحدة على الأقل لكل خيار.',
             'sku_taken' => 'الـ SKU مستخدم في منتج ثاني.',
             'sku_twice' => 'الـ SKU مكرر في هذا المنتج.',
@@ -324,7 +325,8 @@ return [
         'all_actions' => 'كل العمليات',
         'from' => 'من',
         'to' => 'إلى',
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'customer' => 'المشترين'],
+        // One group per action prefix: a missing one hides its rows from the filter (BUG-007).
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'customer' => 'المشترين'],
         'actions' => [
             'merchant.approve' => 'موافقة على تاجر',
             'merchant.reject' => 'رفض تاجر',
