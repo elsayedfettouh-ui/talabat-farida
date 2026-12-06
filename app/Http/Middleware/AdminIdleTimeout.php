@@ -20,7 +20,7 @@ class AdminIdleTimeout
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->guest(route('admin.login'))->with('toast', __('panel.admin.expired'));
+            return redirect()->guest(route('login'))->with('toast', __('panel.admin.expired'));
         }
 
         $request->session()->put('admin.seen', now()->getTimestamp());

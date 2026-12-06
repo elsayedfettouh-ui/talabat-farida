@@ -17,11 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
         // nosniff, frame, referrer and HSTS headers everywhere (docs/09-security.md, part 4.1).
         $middleware->append(SecurityHeaders::class);
-        // The admin has its own sign-in page; buyers and merchants share /login (docs/12-accounts.md, part 9).
-        $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
-            $request->is('admin', 'admin/*') => route('admin.login'),
-            default => route('login'),
-        });
+        // Everyone signs in from /login (docs/12-accounts.md, parts 9 and 9.1, D-202).
+        $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn (Request $request) => match (true) {
             $request->is('admin', 'admin/*') => route('admin.home'),
             $request->is('merchant', 'merchant/*') => route('merchant.home'),

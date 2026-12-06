@@ -145,12 +145,13 @@ return [
         // One sign-in for buyers and merchants (docs/12-accounts.md, part 9).
         'tab_phone' => 'الجوال والرمز',
         'tab_email' => 'الإيميل وكلمة السر',
-        'email_intro' => 'للتجار وموظفيهم.',
+        'email_intro' => 'للحسابات اللي لها كلمة سر.',
         'merchant_new' => 'عندك متجر وتبي تبيع معنا؟',
         'choose_title' => 'تدخل كـ؟',
         'choose_intro' => 'رقمك مسجل كتاجر وكمشتري.',
         'as_merchant' => 'لوحة التاجر: :store',
         'as_buyer' => 'حسابي كمشتري',
+        'as_admin' => 'لوحة الإدارة',
         'phone' => 'رقم الجوال',
         'send' => 'أرسل الرمز',
         'code_title' => 'اكتب رمز التحقق',
@@ -173,6 +174,7 @@ return [
             'renew' => 'انتهى الرمز أو كثرت المحاولات. اطلب رمز جديد.',
             'throttled' => 'حاولت كثير، انتظر :s ثانية.',
             'choice_expired' => 'انتهى وقت الاختيار. اطلب رمز جديد.',
+            'choice_expired_email' => 'انتهى وقت الاختيار. اكتب كلمة السر من جديد.',
         ],
     ],
 

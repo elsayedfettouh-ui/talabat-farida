@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\Login;
 use App\Livewire\Admin\TwoFactorChallenge;
 use App\Livewire\Admin\TwoFactorSetup;
+use App\Livewire\Login;
 use App\Models\Admin;
 use App\Models\Customer;
 use Illuminate\Support\Facades\Auth;
@@ -12,7 +12,7 @@ use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
-/** Super admin account, sign-in and second step (docs/12-accounts.md, part 6). */
+/** Super admin account, sign-in on /login and second step (docs/12-accounts.md, parts 6 and 9.1). */
 class AdminAuthTest extends TestCase
 {
     private function admin(): Admin
@@ -22,20 +22,20 @@ class AdminAuthTest extends TestCase
 
     private function passwordStep(): void
     {
-        Livewire::test(Login::class)->set('email', 'boss@example.test')->set('password', 'secret123')->call('login');
+        Livewire::test(Login::class)->call('show', 'email')->set('email', 'boss@example.test')->set('password', 'secret123')->call('loginWithPassword');
     }
 
     public function test_repeated_wrong_passwords_on_one_page_show_the_wait(): void
     {
         // BUG-001 (docs/10-testing.md): the same page kept showing the first message.
         $this->admin();
-        $page = Livewire::test(Login::class)->set('email', 'boss@example.test');
+        $page = Livewire::test(Login::class)->call('show', 'email')->set('email', 'boss@example.test');
         for ($i = 0; $i < 5; $i++) {
-            $page->set('password', 'wrong123')->call('login');
+            $page->set('password', 'wrong123')->call('loginWithPassword');
             $this->assertSame([__('panel.wrong_login')], $page->errors()->get('email'));
         }
 
-        $page->set('password', 'secret123')->call('login')->assertNoRedirect();
+        $page->set('password', 'secret123')->call('loginWithPassword')->assertNoRedirect();
         $this->assertCount(1, $page->errors()->get('email'));
         $this->assertStringStartsWith('حاولت كثير', $page->errors()->first('email'));
     }
@@ -64,8 +64,8 @@ class AdminAuthTest extends TestCase
     {
         $admin = $this->admin();
 
-        Livewire::test(Login::class)->set('email', 'boss@example.test')->set('password', 'wrong123')
-            ->call('login')->assertSee('الإيميل أو كلمة السر غير صحيحة.');
+        Livewire::test(Login::class)->call('show', 'email')->set('email', 'boss@example.test')->set('password', 'wrong123')
+            ->call('loginWithPassword')->assertSee('الإيميل أو كلمة السر غير صحيحة.');
         $this->passwordStep();
         $this->assertFalse(Auth::guard('admin')->check());
 
@@ -90,7 +90,7 @@ class AdminAuthTest extends TestCase
         $secret = app(Google2FA::class)->generateSecretKey(32);
         $admin->forceFill(['two_factor_secret' => $secret, 'two_factor_recovery_codes' => ['AAAA-1111', 'BBBB-2222'], 'two_factor_confirmed_at' => now()])->save();
 
-        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/admin')->assertRedirect('/login');
         $this->passwordStep();
         $this->get('/admin/two-factor')->assertOk();
         Livewire::test(TwoFactorChallenge::class)->set('code', app(Google2FA::class)->getCurrentOtp($secret))
@@ -126,18 +126,18 @@ class AdminAuthTest extends TestCase
         $this->get('/admin')->assertOk();
         $this->travel(2)->hours();
         $this->travel(1)->minutes();
-        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/admin')->assertRedirect('/login');
         $this->assertFalse(Auth::guard('admin')->check());
     }
 
     public function test_merchant_or_customer_cannot_open_admin(): void
     {
-        $this->get('/admin/login')->assertOk()->assertSee('دخول الإدارة');
-        $this->get('/admin/two-factor')->assertRedirect('/admin/login');
+        $this->get('/admin/login')->assertRedirect('/login');
+        $this->get('/admin/two-factor')->assertRedirect('/login');
 
         $customer = Customer::create(['phone' => '0512345678']);
         Auth::guard('customer')->login($customer);
-        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/admin')->assertRedirect('/login');
         $this->get('/merchant')->assertRedirect('/login');
     }
 }

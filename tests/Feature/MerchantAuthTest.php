@@ -244,7 +244,7 @@ class MerchantAuthTest extends TestCase
 
         $this->register();
         $this->get('/merchant/login')->assertRedirect('/merchant');
-        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/admin')->assertRedirect('/login');
         $this->get('/account')->assertRedirect('/login');
 
         $this->app['env'] = 'testing';

@@ -103,7 +103,7 @@ class LockedFieldsTest extends TestCase
     public function test_sign_in_code_phone(): void
     {
         // Skipping the code, or opening the merchant-or-buyer choice without one (docs/12-accounts.md, part 9).
-        $this->assertLocked(Livewire::test(Login::class), ['sentTo' => '0551234567', 'sentAt' => 1, 'choosing' => 'بيت الأواني']);
+        $this->assertLocked(Livewire::test(Login::class), ['sentTo' => '0551234567', 'sentAt' => 1, 'choosing' => 'بيت الأواني', 'choosingBy' => 'email']);
     }
 
     public function test_buyer_cancel_order_number(): void

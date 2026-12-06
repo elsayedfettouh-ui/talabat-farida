@@ -93,7 +93,8 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
 // Super admin sign-in with a second step (docs/12-accounts.md, part 6).
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest:admin')->group(function () {
-        Route::view('/login', 'panel.admin.page', ['title' => 'panel.admin.login_title', 'component' => 'admin.login'])->name('login');
+        // Everyone signs in from /login (docs/12-accounts.md, part 9.1, D-202).
+        Route::redirect('/login', '/login')->name('login');
         Route::get('/two-factor/setup', [AdminController::class, 'setup'])->name('two-factor.setup');
         Route::get('/two-factor', [AdminController::class, 'challenge'])->name('two-factor');
     });

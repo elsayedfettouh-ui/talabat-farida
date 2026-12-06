@@ -20,7 +20,7 @@ class TwoFactorChallenge extends Component
         $this->resetErrorBag();
         $admin = AdminPending::get();
         if (! $admin || ! $admin->hasTwoFactor()) {
-            return $this->redirect(route('admin.login'));
+            return $this->redirect(route('login'));
         }
         $key = Throttle::key('admin-2fa', (string) $admin->id);
         if ($wait = Throttle::wait($key)) {

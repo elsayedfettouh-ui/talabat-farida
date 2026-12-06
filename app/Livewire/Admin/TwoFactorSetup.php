@@ -26,7 +26,7 @@ class TwoFactorSetup extends Component
         $admin = AdminPending::get();
         $secret = session('admin.setup_secret');
         if (! $admin || ! $secret) {
-            $this->redirect(route('admin.login'));
+            $this->redirect(route('login'));
 
             return;
         }

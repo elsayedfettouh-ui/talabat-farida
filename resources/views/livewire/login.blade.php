@@ -1,6 +1,12 @@
-{{-- One sign-in for buyers and merchants (docs/12-accounts.md, part 9, D-193). --}}
+{{-- One sign-in for everyone (docs/12-accounts.md, parts 9 and 9.1, D-193, D-202). --}}
 <div class="auth">
-    @if ($choosing !== '')
+    @if ($choosing !== '' && $choosingBy === 'email')
+        <h1 tabindex="-1">{{ __('store.login.choose_title') }}</h1>
+        <div class="choose">
+            <button class="btn" type="button" wire:click="choose('admin')" wire:loading.attr="disabled">{{ __('store.login.as_admin') }}</button>
+            <button class="btn line" type="button" wire:click="choose('merchant')" wire:loading.attr="disabled">{{ __('store.login.as_merchant', ['store' => $choosing]) }}</button>
+        </div>
+    @elseif ($choosing !== '')
         <h1 tabindex="-1">{{ __('store.login.choose_title') }}</h1>
         <p class="muted">{{ __('store.login.choose_intro') }}</p>
         <div class="choose">

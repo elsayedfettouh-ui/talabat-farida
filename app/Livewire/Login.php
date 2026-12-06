@@ -3,24 +3,27 @@
 namespace App\Livewire;
 
 use App\Account\Customer;
+use App\Auth\AdminPending;
 use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
 use App\Auth\PhoneCodes;
 use App\Auth\Throttle;
 use App\Enums\CodeGuard;
+use App\Models\Admin;
 use App\Models\Customer as CustomerModel;
 use App\Models\MerchantUser;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * One sign-in for buyers, merchants and their staff (docs/12-accounts.md, part 9, D-193):
- * phone and a 4-digit code for everyone, or email and password for merchant accounts.
- * After the code the number decides where it goes; a number that is both a merchant and a
- * buyer picks one (D-196). The admin keeps its own page (D-194).
+ * One sign-in for everyone (docs/12-accounts.md, parts 9 and 9.1, D-193, D-202):
+ * phone and a 4-digit code for buyers and merchants, or email and password for merchant
+ * accounts and the admin. After the code the number decides where it goes, and after the
+ * password the email does; an account of two types picks one (D-196, D-203).
  * Codes go to the log on local and staging (D-080).
  */
 class Login extends Component
@@ -50,9 +53,13 @@ class Login extends Component
     #[Locked]
     public int $sentAt = 0;
 
-    /** The merchant's store name while the number picks merchant or buyer; empty otherwise. */
+    /** The merchant's store name while picking where to go; empty otherwise. */
     #[Locked]
     public string $choosing = '';
+
+    /** What the choice is between: "phone" (merchant or buyer) or "email" (admin or merchant). */
+    #[Locked]
+    public string $choosingBy = '';
 
     public function show(string $tab): void
     {
@@ -130,7 +137,7 @@ class Login extends Component
     public function changeNumber(): void
     {
         session()->forget('login.choice');
-        $this->reset('sentTo', 'sentAt', 'code', 'choosing');
+        $this->reset('sentTo', 'sentAt', 'code', 'choosing', 'choosingBy');
         $this->resetErrorBag();
         $this->dispatch('step-changed');
     }
@@ -176,41 +183,68 @@ class Login extends Component
         }
 
         // Both: the code is confirmed, so the number may now be told it is a merchant (D-196).
-        session()->put('login.choice', ['phone' => $this->sentTo, 'until' => now()->getTimestamp() + self::CHOICE_SECONDS]);
-        $this->choosing = (string) $merchant->merchant?->trade_name;
-        $this->dispatch('step-changed');
+        $this->askWhere('phone', ['phone' => $this->sentTo], (string) $merchant->merchant?->trade_name);
     }
 
-    /** "merchant" or "buyer", after a correct code for a number that is both. */
+    /**
+     * "merchant" or "buyer" after a correct code for a number that is both, or "admin" or
+     * "merchant" after a password that fits both (D-196, D-203). Open 5 minutes, used once.
+     */
     public function choose(string $as, Customer $customer)
     {
         $choice = session()->pull('login.choice');
-        if ($this->choosing === '' || ! is_array($choice) || $choice['phone'] !== $this->sentTo || $choice['until'] < now()->getTimestamp()) {
-            $this->changeNumber();
-            $this->addError('phone', __('store.login.errors.choice_expired'));
+        $by = $this->choosingBy;
+        $fresh = $this->choosing !== '' && is_array($choice) && ($choice['by'] ?? '') === $by
+            && $choice['until'] >= now()->getTimestamp();
+
+        if ($fresh && $by === 'phone' && $choice['phone'] === $this->sentTo) {
+            $merchant = $as === 'merchant' ? MerchantUser::query()->where('phone', $this->sentTo)->first() : null;
+
+            return $merchant ? $this->asMerchant($merchant) : $this->asBuyer($customer, $this->sentTo);
+        }
+        if ($fresh && $by === 'email' && $choice['email'] === $this->email) {
+            if ($as === 'admin' && $admin = Admin::query()->find($choice['admin'])) {
+                return $this->asAdmin($admin);
+            }
+            if ($as === 'merchant' && $merchant = MerchantUser::query()->find($choice['merchant'])) {
+                return $this->asMerchant($merchant);
+            }
+        }
+
+        if ($by === 'email') {
+            $this->reset('choosing', 'choosingBy', 'password');
+            $this->addError('email', __('store.login.errors.choice_expired_email'));
 
             return;
         }
-
-        $merchant = $as === 'merchant' ? MerchantUser::query()->where('phone', $this->sentTo)->first() : null;
-
-        return $merchant ? $this->asMerchant($merchant) : $this->asBuyer($customer, $this->sentTo);
+        $this->changeNumber();
+        $this->addError('phone', __('store.login.errors.choice_expired'));
     }
 
-    /** Email and password, for merchant and staff accounts only (D-195). */
+    /**
+     * Email and password, for merchant and staff accounts and the admin (D-195, D-202).
+     * One count of wrong tries per email, whatever the account type (D-206).
+     */
     public function loginWithPassword()
     {
         // A new try shows only its own message (docs/10-testing.md, BUG-001).
         $this->resetErrorBag();
         $this->email = mb_strtolower(trim($this->email));
-        $key = Throttle::key('merchant-password', $this->email);
+        $key = Throttle::key('password-login', $this->email);
         if ($wait = Throttle::wait($key)) {
             $this->addError('email', __('panel.throttled', ['s' => $wait]));
 
             return;
         }
 
-        if (! Auth::guard('merchant')->attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        $credentials = ['email' => $this->email, 'password' => $this->password];
+        $admin = Admin::query()->where('email', $this->email)->first();
+        $admin = $admin && Hash::check($this->password, $admin->password) ? $admin : null;
+        $merchant = Auth::guard('merchant')->validate($credentials)
+            ? MerchantUser::query()->where('email', $this->email)->first()
+            : null;
+
+        if (! $admin && ! $merchant) {
             Throttle::hit($key);
             $this->password = '';
             $this->addError('email', __('panel.wrong_login'));
@@ -218,9 +252,15 @@ class Login extends Component
             return;
         }
         Throttle::clear($key);
-        session()->regenerate();
+        $this->password = '';
 
-        return $this->redirect($this->intended('merchant'));
+        if ($admin && $merchant) {
+            $this->askWhere('email', ['email' => $this->email, 'admin' => $admin->id, 'merchant' => $merchant->id], (string) $merchant->merchant?->trade_name);
+
+            return;
+        }
+
+        return $admin ? $this->asAdmin($admin) : $this->asMerchant($merchant);
     }
 
     public function render(): View
@@ -236,6 +276,28 @@ class Login extends Component
         session()->flash('toast', __('store.login.done'));
 
         return $this->redirect($this->intended('buyer'));
+    }
+
+    /** Holds the choice in the session; the address only shows it (D-196, D-203). */
+    private function askWhere(string $by, array $choice, string $store): void
+    {
+        session()->put('login.choice', ['by' => $by, 'until' => now()->getTimestamp() + self::CHOICE_SECONDS] + $choice);
+        $this->choosing = $store;
+        $this->choosingBy = $by;
+        $this->dispatch('step-changed');
+    }
+
+    /** The password is right; the second step follows. No "remember me" for the admin (D-204, D-090). */
+    private function asAdmin(Admin $admin)
+    {
+        session()->regenerate();
+        $url = session()->get('url.intended');
+        if (! is_string($url) || self::area($url) !== 'admin') {
+            session()->forget('url.intended');
+        }
+        AdminPending::put($admin);
+
+        return $this->redirect(route($admin->hasTwoFactor() ? 'admin.two-factor' : 'admin.two-factor.setup'));
     }
 
     private function asMerchant(MerchantUser $user)

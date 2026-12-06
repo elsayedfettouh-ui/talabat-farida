@@ -132,7 +132,7 @@ class PermissionsTest extends TestCase
 
                 $response = $this->call($method, $uri);
                 $this->assertSame(302, $response->getStatusCode(), $label);
-                $this->assertSame(route('admin.login'), $response->headers->get('Location'), $label);
+                $this->assertSame(route('login'), $response->headers->get('Location'), $label);
             }
         }
     }

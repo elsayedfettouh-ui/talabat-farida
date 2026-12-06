@@ -97,12 +97,12 @@ class AdminPanelTest extends TestCase
             '/admin/store/products', '/admin/store/products/create', '/admin/categories', '/admin/customers', '/admin/logs', '/admin/settings'];
 
         foreach ($urls as $url) {
-            $this->get($url)->assertRedirect('/admin/login');
+            $this->get($url)->assertRedirect('/login');
         }
         Auth::guard('merchant')->login(MerchantUser::first());
         Auth::guard('customer')->login(Customer::create(['phone' => '0512345678']));
         foreach ($urls as $url) {
-            $this->get($url)->assertRedirect('/admin/login');
+            $this->get($url)->assertRedirect('/login');
         }
 
         $this->signIn();

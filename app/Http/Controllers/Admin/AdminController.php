@@ -16,7 +16,7 @@ class AdminController extends Controller
     {
         $admin = AdminPending::get();
         if (! $admin || $admin->hasTwoFactor()) {
-            return redirect()->route('admin.login');
+            return redirect()->route('login');
         }
 
         return view('panel.admin.page', ['title' => 'panel.admin.setup_title', 'component' => 'admin.two-factor-setup']);
@@ -26,7 +26,7 @@ class AdminController extends Controller
     {
         $admin = AdminPending::get();
         if (! $admin) {
-            return redirect()->route('admin.login');
+            return redirect()->route('login');
         }
         if (! $admin->hasTwoFactor()) {
             return redirect()->route('admin.two-factor.setup');
@@ -41,6 +41,6 @@ class AdminController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login');
+        return redirect()->route('login');
     }
 }
