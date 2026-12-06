@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Auth\SmsSender;
 use App\Backups\AlertOwner;
 use App\Mail\BackupAlert;
+use Database\Seeders\AdminSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoCatalogSeeder;
 use Database\Seeders\DemoMerchantsSeeder;
@@ -88,7 +89,7 @@ class DeploymentTest extends TestCase
     /** The tests share one seeded database, so this checks which demo seeders each environment calls. */
     public function test_demo_data_goes_to_local_and_staging_and_never_production(): void
     {
-        $all = [DemoCatalogSeeder::class, DemoMerchantsSeeder::class, DemoOrdersSeeder::class];
+        $all = [DemoCatalogSeeder::class, DemoMerchantsSeeder::class, DemoOrdersSeeder::class, AdminSeeder::class];
         foreach (['local' => $all, 'staging' => $all, 'testing' => [DemoCatalogSeeder::class], 'production' => []] as $env => $expected) {
             $this->app['env'] = $env;
             $seeder = new class extends DatabaseSeeder

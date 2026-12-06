@@ -59,4 +59,11 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    // A super admin made by AdminSeeder on local and staging (docs/12-accounts.md, part 6).
+    'seed_admin' => [
+        'name' => env('SEED_ADMIN_NAME', 'المدير'),
+        'email' => env('SEED_ADMIN_EMAIL'),
+        'password' => env('SEED_ADMIN_PASSWORD'),
+    ],
+
 ];

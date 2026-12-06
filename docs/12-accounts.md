@@ -83,6 +83,7 @@
 
 ### 6. دخول السوبر أدمن
 - **إنشاء الحساب:** `php artisan admin:create`. يسأل عن الاسم والإيميل وكلمة السر مرتين، وكلمة السر ما تظهر وأنت تكتبها. تشغله مرة لكل حساب.
+- **على local و staging بـ seeder ([D-201](decisions.md)):** تحط `SEED_ADMIN_NAME` و `SEED_ADMIN_EMAIL` و `SEED_ADMIN_PASSWORD` في `.env`، وتشغل `php artisan db:seed --class=AdminSeeder`. نفس قواعد `admin:create`. لو الإيميل موجود ما يتغير شي، ولو القيم فاضية ما ينضاف شي. وعلى production يرفض. ويشتغل كمان مع `php artisan db:seed` على local و staging.
 - **أول دخول:** الإيميل وكلمة السر، ثم `/admin/two-factor/setup`: رمز QR تمسحه بالتطبيق، وتكتب أول رمز للتأكيد. بعدها تنعرض 8 رموز احتياطية مرة وحدة، مثل `7KQ2-9XHM`.
 - **كل دخول بعدها:** الإيميل وكلمة السر، ثم رمز التطبيق أو رمز احتياطي. الرمز الاحتياطي ينشال بعد استخدامه.
 - **لو ضاعت الرموز:** `php artisan admin:reset-2fa you@example.com` يلغي الرمز الثاني، وأول دخول بعده يطلب التفعيل من جديد.
@@ -177,7 +178,7 @@
 **مثال:** "بيت الأواني" جواله 0551110001، واشترى من المتجر قبل بنفس الرقم. يفتح `/login` ← يكتب الجوال ← الرمز ← "تدخل كـ؟" ← "لوحة التاجر: بيت الأواني" ← `/merchant`.
 
 ## القرارات المرتبطة
-[D-013](decisions.md)، [D-037](decisions.md)، [D-038](decisions.md)، [D-040](decisions.md)، [D-041](decisions.md)، [D-044](decisions.md)، [D-045](decisions.md)، [D-053](decisions.md) إلى [D-056](decisions.md)، [D-066](decisions.md)، [D-080](decisions.md) إلى [D-092](decisions.md)، [D-193](decisions.md) إلى [D-200](decisions.md).
+[D-013](decisions.md)، [D-037](decisions.md)، [D-038](decisions.md)، [D-040](decisions.md)، [D-041](decisions.md)، [D-044](decisions.md)، [D-045](decisions.md)، [D-053](decisions.md) إلى [D-056](decisions.md)، [D-066](decisions.md)، [D-080](decisions.md) إلى [D-092](decisions.md)، [D-193](decisions.md) إلى [D-201](decisions.md).
 
 ## المهام
 - [x] الأسئلة، وباقي جزء من [Q-61](open-questions.md) (خانة الموافقة على الشروط).

@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             $this->call(DemoMerchantsSeeder::class);
             // Demo orders in every state (docs/06-orders.md, part 13).
             $this->call(DemoOrdersSeeder::class);
+            // A super admin from .env, when its values are there (docs/12-accounts.md, part 6).
+            $this->call(AdminSeeder::class);
         }
     }
 }
