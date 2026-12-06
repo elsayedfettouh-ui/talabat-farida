@@ -82,7 +82,7 @@
 
     @unless ($resubmit)
         <p class="links" style="margin-block-start:var(--s4)">
-            <span>{{ __('panel.merchant.have_account') }} <a href="{{ route('merchant.login') }}">{{ __('panel.merchant.login_link') }}</a></span>
+            <span>{{ __('panel.merchant.have_account') }} <a href="{{ route('login') }}">{{ __('panel.merchant.login_link') }}</a></span>
         </p>
     @endunless
 </div>

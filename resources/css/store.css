@@ -179,6 +179,7 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
 .auth .btn { width: 100%; } .otp { letter-spacing: 12px; text-align: center; font: 700 24px var(--display); }
 .auth .alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); font-size: 14px; }
 .auth .alt button { color: var(--c1); text-decoration: underline; text-underline-offset: 4px; min-height: 40px; padding: 0; } .auth .alt button:disabled { color: var(--muted); text-decoration: none; }
+.auth .choose { display: grid; gap: var(--s3); margin-block-start: var(--s5); }
 .note { background: var(--ground); border-inline-start: 4px solid var(--c2); border-radius: 6px; padding: var(--s2) var(--s3); font-size: 14px; }
 .acc-head { background: var(--c1); color: #fff; border-radius: var(--r2); padding: var(--s5) var(--s6); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s4); margin-block-end: var(--s6); }
 .acc-head h1 { color: #fff; font-size: clamp(24px, 3vw, 32px); } .acc-head .btn { background: #fff; color: var(--c1); }

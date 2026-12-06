@@ -123,7 +123,7 @@ class MerchantPanelTest extends TestCase
 
     public function test_pages_follow_the_account_and_its_permissions(): void
     {
-        $this->get('/merchant/products')->assertRedirect('/merchant/login');
+        $this->get('/merchant/products')->assertRedirect('/login');
 
         $this->signIn($this->owner);
         foreach (['/merchant', '/merchant/products', '/merchant/products/create', '/merchant/store', '/merchant/store/changes', '/merchant/staff', '/merchant/staff/create', '/merchant/account'] as $url) {
@@ -388,7 +388,7 @@ class MerchantPanelTest extends TestCase
         $this->assertTrue($staff->must_change_password);
         $this->flushSession();
         $this->withSession(['password_hash_merchant' => $hash])->actingAs($staff, 'merchant');
-        $this->get('/merchant/products')->assertRedirect('/merchant/login');
+        $this->get('/merchant/products')->assertRedirect('/login');
 
         // Deleted: the account cannot be loaded or used any more.
         $this->signIn($this->owner);

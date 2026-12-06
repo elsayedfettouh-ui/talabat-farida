@@ -138,6 +138,6 @@ class AdminAuthTest extends TestCase
         $customer = Customer::create(['phone' => '0512345678']);
         Auth::guard('customer')->login($customer);
         $this->get('/admin')->assertRedirect('/admin/login');
-        $this->get('/merchant')->assertRedirect('/merchant/login');
+        $this->get('/merchant')->assertRedirect('/login');
     }
 }

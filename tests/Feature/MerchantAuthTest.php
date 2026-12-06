@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\DocumentType;
 use App\Enums\MerchantStatus;
-use App\Livewire\Merchant\Login;
+use App\Livewire\Login;
 use App\Livewire\Merchant\Password;
 use App\Livewire\Merchant\Register;
 use App\Models\Merchant;
@@ -168,7 +168,7 @@ class MerchantAuthTest extends TestCase
         $user = $this->register();
         Auth::guard('merchant')->logout();
 
-        Livewire::test(Login::class)->set('email', 'shop@example.test')->set('password', 'wrong123')
+        Livewire::test(Login::class)->call('show', 'email')->set('email', 'shop@example.test')->set('password', 'wrong123')
             ->call('loginWithPassword')->assertSee('الإيميل أو كلمة السر غير صحيحة.');
 
         Livewire::test(Login::class)->set('email', 'SHOP@example.test')->set('password', 'secret123')
@@ -176,12 +176,8 @@ class MerchantAuthTest extends TestCase
         $this->assertSame($user->id, Auth::guard('merchant')->id());
         Auth::guard('merchant')->logout();
 
-        // Unknown phone: same steps and the same answer as a wrong code.
-        Livewire::test(Login::class)->call('show', 'phone')->set('phone', '0599999999')->call('send')
-            ->assertSet('sentTo', '0599999999')->set('code', '1234')->call('verify')->assertSee('الرمز غير صحيح.');
-
-        $this->travel(1)->minutes();
-        Livewire::test(Login::class)->call('show', 'phone')->set('phone', '0551234567')->call('send')
+        // The one sign-in page: a merchant's phone that is not a buyer goes straight to the panel (D-193).
+        Livewire::test(Login::class)->set('phone', '0551234567')->call('send')
             ->set('code', '1234')->call('verify')->assertRedirect('/merchant');
         $this->assertSame($user->id, Auth::guard('merchant')->id());
     }
@@ -205,7 +201,7 @@ class MerchantAuthTest extends TestCase
         Auth::guard('merchant')->logout();
 
         // All tries on one page, as in the browser: only the newest message shows (BUG-001).
-        $page = Livewire::test(Login::class)->set('email', 'shop@example.test');
+        $page = Livewire::test(Login::class)->call('show', 'email')->set('email', 'shop@example.test');
         for ($i = 0; $i < 5; $i++) {
             $page->set('password', 'wrong123')->call('loginWithPassword');
         }
@@ -239,9 +235,11 @@ class MerchantAuthTest extends TestCase
 
     public function test_guards_are_kept_apart(): void
     {
-        $this->get('/merchant')->assertRedirect('/merchant/login');
-        $this->get('/merchant/status')->assertRedirect('/merchant/login');
-        $this->get('/merchant/login')->assertOk()->assertSee('دخول التاجر');
+        // Merchants sign in on /login (docs/12-accounts.md, part 9).
+        $this->get('/merchant')->assertRedirect('/login');
+        $this->get('/merchant/status')->assertRedirect('/login');
+        $this->get('/merchant/login')->assertRedirect('/login');
+        $this->get('/login')->assertOk()->assertSee('الإيميل وكلمة السر')->assertSee('سجل متجرك');
         $this->get('/merchant/register')->assertOk()->assertSee('تسجيل تاجر جديد');
 
         $this->register();
@@ -250,7 +248,7 @@ class MerchantAuthTest extends TestCase
         $this->get('/account')->assertRedirect('/login');
 
         $this->app['env'] = 'testing';
-        $this->post('/merchant/logout')->assertRedirect('/merchant/login');
+        $this->post('/merchant/logout')->assertRedirect('/login');
         $this->assertFalse(Auth::guard('merchant')->check());
     }
 }

@@ -49,7 +49,8 @@ Route::get('/c/{slug}', [ListingController::class, 'category'])->name('category'
 // Merchant sign-in, sign-up and status (docs/12-accounts.md, part 2).
 Route::prefix('merchant')->name('merchant.')->group(function () {
     Route::middleware('guest:merchant')->group(function () {
-        Route::view('/login', 'panel.merchant.page', ['title' => 'panel.merchant.login_title', 'component' => 'merchant.login'])->name('login');
+        // Merchants sign in on the one sign-in page (docs/12-accounts.md, part 9, D-193).
+        Route::redirect('/login', '/login')->name('login');
         Route::view('/register', 'panel.merchant.page', ['title' => 'panel.merchant.register_title', 'component' => 'merchant.register'])->name('register');
     });
 

@@ -37,7 +37,7 @@ class SecurityTest extends TestCase
 
     public function test_security_headers_on_store_and_panel_pages(): void
     {
-        foreach (['/', '/products', '/admin/login', '/merchant/login'] as $page) {
+        foreach (['/', '/products', '/admin/login', '/login'] as $page) {
             $response = $this->get($page)->assertOk();
             foreach (SecurityHeaders::HEADERS as $name => $value) {
                 $response->assertHeader($name, $value);

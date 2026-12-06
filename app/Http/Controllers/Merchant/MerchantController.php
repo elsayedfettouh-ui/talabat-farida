@@ -37,6 +37,6 @@ class MerchantController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('merchant.login');
+        return redirect()->route('login');
     }
 }
