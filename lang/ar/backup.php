@@ -1,7 +1,8 @@
 <?php
 
-// Text messages about the nightly backup (D-157, docs/09-security.md, part 5).
+// Alerts about the nightly backup, by text message and email (D-157, D-190, docs/09-security.md, part 5).
 return [
+    'mail_subject' => 'طلبات فريدة: تنبيه النسخ الاحتياطي',
     'alert' => [
         'failed' => 'طلبات فريدة: النسخ الاحتياطي ما تم الليلة. التفاصيل في سجل الخادم.',
         'no_password' => 'طلبات فريدة: النسخ الاحتياطي ما تم الليلة لأن كلمة سر التشفير مو موجودة. التفاصيل في سجل الخادم.',

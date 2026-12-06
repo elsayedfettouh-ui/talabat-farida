@@ -115,4 +115,7 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Where alerts go, such as a failed backup (D-189, D-190, docs/11-deployment.md, part 10).
+    'alert_to' => env('ALERT_MAIL_TO'),
+
 ];

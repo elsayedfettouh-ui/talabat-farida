@@ -13,7 +13,9 @@
         "league/flysystem-aws-s3-v3": "*",
         "livewire/livewire": "^4.4",
         "pragmarx/google2fa": "^9.1",
-        "spatie/laravel-backup": "*"
+        "spatie/laravel-backup": "*",
+        "symfony/http-client": "*",
+        "symfony/postmark-mailer": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

@@ -1,5 +1,5 @@
 # القسم 11: النشر
-> الحالة: مسودة — آخر تحديث: 2026-12-06
+> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-06
 
 ## الهدف
 - نجهز staging وننشر عليه تلقائي من GitHub بعد نجاح الاختبارات، ونجرب عليه اللي سويناه: رحلة الشراء عند الاستلام، واللوحتين، والنسخ والاستعادة.
@@ -122,7 +122,8 @@ $FORGE_PHP artisan queue:restart
 | `deploy-production` | بعد `deploy-staging`، وبيئة GitHub اسمها `production` فيها موافقة منك | `curl -fsS -X POST "$FORGE_PRODUCTION_DEPLOY_URL"` |
 
 - الرابطين من Forge (Deployments ← Deploy hook)، وينحطون في GitHub ← Settings ← Secrets بنفس الأسماء. ما ينكتبون في الكود.
-- لين يتجهز production، رابطه ما ينحط، وشغلة `deploy-production` تتخطى بدون فشل.
+- لين يتجهز production، رابطه ما ينحط، وشغلة `deploy-production` تتخطى بدون فشل. ونفس الشي لـ staging لين ينحط رابطه.
+- الترتيب مهم: أول تسوي بيئة `production` في GitHub (Settings ← Environments) وتحط نفسك في "Required reviewers"، وبعدها تحط `FORGE_PRODUCTION_DEPLOY_URL` كـ secret داخل البيئة نفسها، مو secret عام. كذا الرابط ما يوصله إلا شغل وافقت عليه.
 - النشر على production يحتاج ضغطة "Approve" منك في GitHub كل مرة.
 
 **مثال:** ترفع commit على `main` ← الاختبارات تنجح ← staging ينشر في دقيقتين تقريباً ← GitHub يوقف ينتظر موافقتك على production.
@@ -196,7 +197,8 @@ $FORGE_PHP artisan queue:restart
 |---|---|
 | `database/seeders/DatabaseSeeder.php` | البيانات التجريبية على `staging` كمان ([D-166](decisions.md)). production أبداً |
 | `app/Backups/AlertOwner.php` | إيميل لـ `ALERT_MAIL_TO` جنب الجوال ([D-190](decisions.md)) |
-| `config/backup.php` أو `config/mail.php` | `ALERT_MAIL_TO` |
+| `config/mail.php` | `alert_to` من `ALERT_MAIL_TO` |
+| `app/Mail/BackupAlert.php` | الإيميل: نفس نص رسالة الجوال، بدون السبب التقني |
 | `lang/ar/backup.php` | عنوان الإيميل |
 | `composer.json` | `symfony/postmark-mailer` و `symfony/http-client` |
 | `.github/workflows/tests.yml` | شغلتين النشر (الجزء 4) |
@@ -204,12 +206,12 @@ $FORGE_PHP artisan queue:restart
 | `tests/Feature/` | الإيميل ينرسل مع الجوال، ولو واحد فشل الثاني ينرسل. والـ seeder يحط البيانات على staging وما يحطها على production |
 
 ## القرارات المرتبطة
-[D-030](decisions.md)، [D-154](decisions.md) إلى [D-159](decisions.md)، [D-166](decisions.md)، [D-174](decisions.md) إلى [D-190](decisions.md).
+[D-030](decisions.md)، [D-154](decisions.md) إلى [D-159](decisions.md)، [D-166](decisions.md)، [D-174](decisions.md) إلى [D-191](decisions.md).
 
 ## المهام
 - [x] الأسئلة (D-176 إلى D-190).
-- [ ] اعتماد التوثيق.
-- [ ] تعديلات الكود (الجزء 11) واختباراتها.
+- [x] اعتماد التوثيق ([D-191](decisions.md)).
+- [x] تعديلات الكود (الجزء 11) واختباراتها: `tests/Feature/DeploymentTest.php`.
 - [ ] الحسابات والدومين (أنت، الجزء 9).
 - [ ] تجهيز staging (الجزء 3) وربط النشر (الجزء 4).
 - [ ] تجربة staging (الجزء 5).

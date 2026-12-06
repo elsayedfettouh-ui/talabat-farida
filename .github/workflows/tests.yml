@@ -78,3 +78,33 @@ jobs:
         # PHPUnit directly: artisan test adds its own --configuration first, and PHPUnit
         # fails a run whose option is repeated even when every test passes (BUG-008).
         run: vendor/bin/phpunit --configuration=phpunit.mysql.xml
+
+  # Deploys after the tests pass on main (docs/11-deployment.md, part 4, D-178). Each job calls the
+  # site's Forge deploy hook, kept in GitHub secrets. Until a hook is set, its job is skipped.
+  deploy-staging:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deploy staging
+        env:
+          HOOK: ${{ secrets.FORGE_STAGING_DEPLOY_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "FORGE_STAGING_DEPLOY_URL is not set yet; skipping."; exit 0; fi
+          curl -fsS -X POST "$HOOK"
+
+  # Waits for your approval: the "production" environment in GitHub lists you as its reviewer.
+  deploy-production:
+    needs: deploy-staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: Deploy production
+        env:
+          HOOK: ${{ secrets.FORGE_PRODUCTION_DEPLOY_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "FORGE_PRODUCTION_DEPLOY_URL is not set yet; skipping."; exit 0; fi
+          curl -fsS -X POST "$HOOK"
