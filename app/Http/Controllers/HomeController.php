@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Catalog\Catalog;
+use App\Catalog\Filters;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
@@ -17,7 +18,7 @@ class HomeController extends Controller
             'categories' => $catalog->categories(),
             'newest' => array_slice($products, 0, $home['new_count']),
             'featured' => $catalog->find($home['featured']['sku']),
-            'essentials' => $catalog->products(new \App\Catalog\Filters(categories: [$home['essentials']])),
+            'essentials' => $catalog->products(new Filters(categories: [$home['essentials']])),
             'essentialsCategory' => $catalog->category($home['essentials']),
         ]);
     }

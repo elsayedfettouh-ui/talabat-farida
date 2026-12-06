@@ -90,7 +90,7 @@ final class Cart
 
             if (! $product->inStock()) {
                 $blocked = true;
-                $notices[] = __('store.cart.out_line',['name' => $product->name]);
+                $notices[] = __('store.cart.out_line', ['name' => $product->name]);
             } elseif ($qty > $product->qty) {
                 $qty = $product->qty;
                 $this->set($sku, $qty);
