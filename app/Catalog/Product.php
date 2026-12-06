@@ -20,6 +20,7 @@ final class Product
      * @param  int  $taxMinor  Tax included in one unit's price.
      * @param  int  $shippingMinor  The merchant's shipping per shipment, tax included (D-137).
      * @param  int  $shippingTaxMinor  Tax included in that shipping.
+     * @param  bool  $taxed  The merchant charges tax, so the page says "tax included" (D-173).
      */
     public function __construct(
         public readonly string $sku,
@@ -38,6 +39,7 @@ final class Product
         public readonly int $taxMinor = 0,
         public readonly int $shippingMinor = 0,
         public readonly int $shippingTaxMinor = 0,
+        public readonly bool $taxed = true,
     ) {}
 
     public function inStock(): bool
@@ -90,7 +92,7 @@ final class Product
             category: $this->category, images: $this->images, art: $this->art, id: $this->id, variantLabel: $v->label,
             variants: $this->variants, options: $this->options, merchantId: $this->merchantId,
             taxMinor: Money::toMinor($v->price) - Money::toMinor($v->basePrice),
-            shippingMinor: $this->shippingMinor, shippingTaxMinor: $this->shippingTaxMinor,
+            shippingMinor: $this->shippingMinor, shippingTaxMinor: $this->shippingTaxMinor, taxed: $this->taxed,
         );
     }
 

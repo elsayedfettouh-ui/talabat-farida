@@ -46,7 +46,9 @@
                 <h1>{{ $product->name }}</h1>
                 <p>
                     <span class="price num"><span x-text="sel ? sel.price : '—'">{{ $product->price }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span>
-                    <small class="from">{{ __('store.product.tax_included') }}</small>
+                    @if ($product->taxed)
+                        <small class="from">{{ __('store.product.tax_included') }}</small>
+                    @endif
                 </p>
 
                 @if ($product->hasChoices())

@@ -80,6 +80,8 @@ final class DbCatalog extends ListCatalog
             merchantId: $p->merchant_id,
             shippingMinor: $shipping + $shippingTax,
             shippingTaxMinor: $shippingTax,
+            // Integer check, no float: a rate of 0 adds nothing to 100.00 (D-173).
+            taxed: Pricing::tax(10000, $rate) > 0,
         );
 
         return $product->withVariant($default->sku);

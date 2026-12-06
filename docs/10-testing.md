@@ -36,7 +36,7 @@
 | المزامنة | ما تنطبق ([D-030](decisions.md)) | |
 
 - التوقع بعد الإضافة: حوالي 125 اختبار. `TransitionsTableTest` و `PermissionsTest` يستخدمون data providers، فكل تركيبة تطلع اختبار لحالها في التقرير.
-- **الفعلي:** 348 اختبار في 17 ملف، كلها ناجحة على SQLite و MySQL. الجديد: `PermissionsTest` (116)، و `TransitionsTableTest` (101)، و `LockedFieldsTest` (8)، و 5 اختبارات لإصلاحات الجزء 7. وانشالت ملفات Laravel الافتراضية (2).
+- **الفعلي:** 354 اختبار في 18 ملف، كلها ناجحة على SQLite و MySQL. الجديد: `PermissionsTest` (116)، و `TransitionsTableTest` (101)، و `LockedFieldsTest` (8)، و `ErrorPagesTest` (6)، و 5 اختبارات لإصلاحات الجزء 7. وانشالت ملفات Laravel الافتراضية (2).
 
 ### 3. الاختبارات على MySQL ([D-168](decisions.md))
 - ملف `phpunit.mysql.xml`: نفس `phpunit.xml` بس `DB_CONNECTION=mysql` و `DB_DATABASE=talabat_farida_test`.
@@ -140,7 +140,7 @@
 | TC-043 | التاجر يضيف منتج بصورتين ومتغيرين | "ينتظر الموافقة"، وما يظهر في المتجر | C / ك | نجح بعد [BUG-005](#7-سجل-الأخطاء) |
 | TC-044 | الإدارة توافق على المنتج | يظهر في المتجر، والتاجر يوصله رسالة | C / ك | نجح |
 | TC-045 | التاجر يعدل سعر منتج معتمد | السعر القديم يبقى لين الموافقة | C / ك | نجح: 99 يبقى لين الموافقة، وبعدها 109 |
-| TC-046 | الموظف "فهد" (صلاحية المنتجات) يفتح الطلبات والمتجر | 403 | C / ك | نجح (403). صفحة 403 إنجليزي: [BUG-006](#7-سجل-الأخطاء) |
+| TC-046 | الموظف "فهد" (صلاحية المنتجات) يفتح الطلبات والمتجر | 403 | C / ك | نجح (403). وصفحة 403 صارت عربي بعد [BUG-006](#7-سجل-الأخطاء) |
 | TC-047 | التاجر يغير رقم الطلب في الرابط لطلب ما فيه شحنة له | 404 | C / ك | نجح |
 | TC-048 | طلب تغيير الآيبان بملف جديد ← الإدارة توافق | الآيبان الجديد ينطبق والملف القديم ينمسح | C / ك | نجح |
 | TC-049 | صفحة المستحقات للتاجر | أرقام متجره بس | C / ك | نجح |
@@ -175,13 +175,13 @@
 | BUG-003 | TC-040 | خطوة الملفات في تسجيل التاجر تعرض `validation.attributes.files.cr` بدل "السجل التجاري"، ونفسها في رسائل الخطأ. السبب مفاتيح فيها نقطة (`'files.cr'`) في `lang/ar/validation.php`، و Laravel يقرا النقطة كمستوى | 12 | المفاتيح صارت مصفوفة `'files' => ['cr' => ...]`. والاختبار يتأكد من الأسماء | انحل |
 | BUG-004 | TC-041 | ملف أكبر من حد PHP (2 ميجا) يرفض قبل قاعدة الحجم برسالة "ما قدرنا نرفع files.extra" (مفتاح خام وبدون السبب) | 12 | نص `uploaded` صار "ما قدرنا نرفع الملف. تأكد إن حجمه أقل من 2 ميجا وجرب مرة ثانية." بدون اسم الحقل، لأن Livewire يعرف الملف بـ `files.0` بس | انحل |
 | BUG-005 | TC-043 | ملف مو صورة (PDF) في صور المنتج: رسالة `validation.image` خام، والملف الغلط يعلق ويرفض كل صورة بعده لين تحدث الصفحة | 08 و 13 | `ProductForm::updatedNewPhotos` يفضي الصور الجديدة لو فشل التحقق، ورسالة "الصورة لازم تكون JPG أو PNG أو WebP." في `lang/ar/admin.php`. واختبار `test_a_wrong_photo_is_refused_and_does_not_block_the_next` | انحل |
-| BUG-006 | TC-046 | ما فيه صفحات أخطاء خاصة بالمشروع، فـ 403 و 404 و 500 تطلع صفحات Laravel الإنجليزية ("403 Forbidden" و "Not Found"، `lang="en"`). يخالف "واجهة المتجر عربي RTL" وصفحة "غير مسموح" في [13-merchant.md](13-merchant.md) الجزء 2 | 05 و 08 و 13 | يمس أكثر من قسم، فينتظر موافقتك ([Q-137](open-questions.md)) | ينتظر موافقتك |
+| BUG-006 | TC-046 | ما فيه صفحات أخطاء خاصة بالمشروع، فـ 403 و 404 و 500 تطلع صفحات Laravel الإنجليزية ("403 Forbidden" و "Not Found"، `lang="en"`). يخالف "واجهة المتجر عربي RTL" وصفحة "غير مسموح" في [13-merchant.md](13-merchant.md) الجزء 2 | 05 و 08 و 13 | بعد موافقتك ([D-172](decisions.md)): ملفات `resources/views/errors/` و `app/Support/ErrorPage.php` و `lang/ar/errors.php`. في المتجر بشكل المتجر وزر "الرئيسية"، وفي اللوحتين بإطار اللوحة وقائمتها لو الحساب داخل وزر "رئيسية اللوحة". 403 في لوحة التاجر تقول الصلاحية الناقصة، مثل "ما عندك صلاحية الطلبات". وأخطاء الخادم بإطار بسيط بدون قاعدة البيانات. اختبارات `ErrorPagesTest` | انحل |
 | BUG-007 | TC-057 | فلتر "العملية" في السجل ما فيه "المستحقات"، فسطور `payout.created` و `payout.deleted` ما تنفلتر | 08 | سطر `'payout' => 'المستحقات'` في `admin.logs.groups`، واختبار `test_every_log_action_has_a_filter_type` يتأكد إن كل عملية لها نوع | انحل |
 | BUG-008 | تشغيلة MySQL | `composer test:mysql` وخطوة MySQL في GitHub Actions يرجعون فشل (exit 1) مع إن الـ 348 ناجحة. `artisan test` يضيف `--configuration=phpunit.xml` من عنده قبل خيارنا، و PHPUnit يحذر من تكرار الخيار ويعتبر التشغيلة فاشلة. الاختبارات نفسها كانت تشتغل على MySQL | 10 | الأمرين صاروا `vendor/bin/phpunit --configuration=phpunit.mysql.xml` في `composer.json` و `.github/workflows/tests.yml`. بعدها exit 0 | انحل |
 
 كل إصلاح له اختبار يفشل بدونه وينجح معه.
 
-**خيارات BUG-006 ([Q-137](open-questions.md)):**
+**خيارات BUG-006 ([Q-137](open-questions.md))، واخترت (2) في [D-172](decisions.md):**
 1. **صفحة وحدة بشكل المتجر:** ملفات في `resources/views/errors/` لـ 403 و 404 و 419 و 429 و 500 و 503، بعنوان ونص عربي وزر "الرئيسية". نفس الشكل في المتجر واللوحتين. الأسهل، بس التاجر أو الأدمن يرجعهم الزر لرئيسية المتجر مو لوحتهم.
 2. **حسب المكان (التوصية):** نفس الصفحات، بس تحت `/merchant` و `/admin` تطلع بإطار اللوحة وزرها يرجع لرئيسية اللوحة. مثال: فهد يفتح `/merchant/orders` ← "غير مسموح، ما عندك صلاحية الطلبات" وزر "رئيسية اللوحة". شغل أكثر شوي.
 3. **تتأجل للقسم 11:** تبقى إنجليزي لين النشر.
@@ -199,10 +199,11 @@
 - `phpunit.mysql.xml`، وأمر `test:mysql` في `composer.json`.
 - `.github/workflows/tests.yml`.
 - `tests/Unit/ExampleTest.php` و `tests/Feature/ExampleTest.php` (ملفات Laravel الافتراضية) انشالت، وانشال `Unit` من `phpunit.xml`.
+- [D-172](decisions.md) و [D-173](decisions.md): `app/Support/ErrorPage.php`، و `resources/views/errors/`، و `lang/ar/errors.php`، و `app/Catalog/Product.php` و `DbCatalog.php` (خاصية `taxed`)، و `resources/views/pages/product.blade.php`، واختبارات `tests/Feature/ErrorPagesTest.php`.
 - إصلاحات الجزء 7: `app/Livewire/Login.php`، و `Merchant/Login.php` و `Merchant/Register.php` و `Merchant/Account.php`، و `Admin/Login.php` و `Admin/TwoFactorChallenge.php` و `Admin/TwoFactorSetup.php` و `Admin/ProductForm.php`، و `lang/ar/validation.php` و `lang/ar/admin.php`. واختباراتها في `AccountTest` و `AdminAuthTest` و `MerchantAuthTest` و `MerchantPanelTest` و `AdminPanelTest`.
 
 ## القرارات المرتبطة
-[D-004](decisions.md)، [D-030](decisions.md)، [D-151](decisions.md)، [D-158](decisions.md)، [D-160](decisions.md)، [D-164](decisions.md) إلى [D-171](decisions.md).
+[D-004](decisions.md)، [D-030](decisions.md)، [D-151](decisions.md)، [D-158](decisions.md)، [D-160](decisions.md)، [D-164](decisions.md) إلى [D-173](decisions.md).
 
 ## المهام
 - [x] الأسئلة ([Q-129](open-questions.md) إلى [Q-135](open-questions.md)).
@@ -212,8 +213,8 @@
 - [x] ملف GitHub Actions.
 - [ ] التأكد من نتيجة GitHub Actions: المستودع خاص، والتأكد يحتاج دخولك على GitHub.
 - [x] الاختبار اليدوي على local وتسجيل النتائج: 42 حالة نجحت، و 11 تنتظر (المفاتيح، أو جوالك، أو القسم 11).
-- [x] إصلاح BUG-001 إلى BUG-005 و BUG-007 و BUG-008.
-- [ ] BUG-006 بعد موافقتك ([Q-137](open-questions.md)).
+- [x] إصلاح BUG-001 إلى BUG-008 (BUG-006 بعد موافقتك في [D-172](decisions.md)).
+- [x] "شامل الضريبة" بس للمنتج اللي عليه ضريبة ([D-173](decisions.md)).
 - [ ] حالات الجوال (أنت).
 - [ ] حالات البطاقة بعد المفاتيح ([Q-118](open-questions.md)).
 
@@ -226,8 +227,6 @@
 
 ## أسئلة مفتوحة
 - [Q-118](open-questions.md): مفاتيح Moyasar الاختبارية (لحالات البطاقة).
-- [Q-136](open-questions.md): "شامل الضريبة" تحت سعر منتج تاجر ضريبته مقفلة.
-- [Q-137](open-questions.md): إصلاح BUG-006 (صفحات الأخطاء بالعربي).
 
 ## اقتراحات (غير معتمدة)
 - اختبار حمل بسيط (كم طلب في الدقيقة يتحمل الخادم) بعد ما تتحدد الاستضافة.
