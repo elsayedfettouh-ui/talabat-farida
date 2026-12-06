@@ -66,7 +66,7 @@
 
 **Apple Pay:**
 - يظهر بس في Safari على أجهزة Apple، وعلى رابط https مسجل في Moyasar. يعني ما يظهر على local.
-- Moyasar يطلب اسم المتجر اللي يظهر في نافذة Apple Pay بحروف إنجليزية بس، وهو `MOYASAR_APPLE_PAY_LABEL`. لو فاضي أو فيه حروف عربية: الصفحة تعرض البطاقة بس ([Q-117](open-questions.md)).
+- Moyasar يطلب اسم المتجر اللي يظهر في نافذة Apple Pay بحروف إنجليزية بس، وهو "Talabat Farida" ([D-152](decisions.md))، قيمة افتراضية في `config/services.php` ويتغير بـ `MOYASAR_APPLE_PAY_LABEL`. لو انحط فاضي أو فيه حروف عربية: الصفحة تعرض البطاقة بس.
 - صاحب المتجر ينزّل ملف تحقق النطاق من لوحة Moyasar، ويتحط في `public/.well-known/apple-developer-merchantid-domain-association`.
 - باقي الخطوات نفس البطاقة.
 
@@ -328,7 +328,7 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 | `MOYASAR_PUBLISHABLE_KEY` | المفتاح العام (`pk_test_...` في الاختبار) |
 | `MOYASAR_SECRET_KEY` | المفتاح السري (`sk_test_...` في الاختبار) |
 | `MOYASAR_WEBHOOK_SECRET` | الكلمة اللي تحطها في لوحة Moyasar للـ webhook |
-| `MOYASAR_APPLE_PAY_LABEL` | اسم المتجر بالإنجليزي في نافذة Apple Pay. فاضي = بدون Apple Pay ([Q-117](open-questions.md)) |
+| `MOYASAR_APPLE_PAY_LABEL` | اسم المتجر بالإنجليزي في نافذة Apple Pay. اختياري، الافتراضي "Talabat Farida" ([D-152](decisions.md)) |
 | `SMS_DRIVER` | `log` أو `taqnyat` |
 | `TAQNYAT_TOKEN` | مفتاح تقنيات |
 | `TAQNYAT_SENDER` | اسم المرسل المسجل |
@@ -362,7 +362,7 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 البوابة وتقنيات في الاختبارات وهمية (`Http::fake`)، وما فيه اتصال حقيقي. والتجربة الحقيقية في test mode بعد ما تحط المفاتيح.
 
 ## القرارات المرتبطة
-[D-023](decisions.md)، [D-034](decisions.md)، [D-035](decisions.md)، [D-036](decisions.md)، [D-071](decisions.md)، [D-077](decisions.md)، [D-080](decisions.md)، [D-108](decisions.md)، [D-125](decisions.md)، [D-128](decisions.md)، [D-129](decisions.md)، [D-131](decisions.md)، [D-134](decisions.md)، [D-137](decisions.md)، [D-139](decisions.md) إلى [D-151](decisions.md).
+[D-023](decisions.md)، [D-034](decisions.md)، [D-035](decisions.md)، [D-036](decisions.md)، [D-071](decisions.md)، [D-077](decisions.md)، [D-080](decisions.md)، [D-108](decisions.md)، [D-125](decisions.md)، [D-128](decisions.md)، [D-129](decisions.md)، [D-131](decisions.md)، [D-134](decisions.md)، [D-137](decisions.md)، [D-139](decisions.md) إلى [D-152](decisions.md).
 
 ## المهام
 - [x] الأسئلة ([Q-104](open-questions.md) إلى [Q-115](open-questions.md)).
@@ -399,7 +399,6 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 
 ## أسئلة مفتوحة
 - [Q-115](open-questions.md): الفاتورة الضريبية الرسمية (مؤجل).
-- [Q-117](open-questions.md): اسم المتجر بالإنجليزي لنافذة Apple Pay.
 - [Q-118](open-questions.md): مفاتيح Moyasar الاختبارية للتجربة في test mode.
 
 ## اقتراحات (غير معتمدة)

@@ -114,3 +114,4 @@
   - Apple Pay يظهر بس لما ينحط `MOYASAR_APPLE_PAY_LABEL` (Q-117). والتجربة في test mode تنتظر المفاتيح (Q-118).
   - 113 اختبار ناجحة.
   - الملفات: `app/Payments/`، `app/Enums/PaymentStatus.php`، `app/Enums/PaymentMethod.php`، `app/Models/`، `app/Orders/`، `app/Auth/`، `app/Admin/`، `app/Livewire/`، `app/Http/Controllers/`، `app/Providers/AppServiceProvider.php`، `bootstrap/app.php`، `config/services.php`، `.env.example`، `database/migrations/2026_12_05_000005_add_payment_columns.php`، `database/migrations/2026_12_05_000006_create_payments_tables.php`، `database/seeders/DemoOrdersSeeder.php`، `lang/ar/`، `resources/views/`، `routes/`، `tests/`، `docs/`.
+- اسم المتجر في نافذة Apple Pay "Talabat Farida" (D-152، يغلق Q-117)، قيمة افتراضية لـ `MOYASAR_APPLE_PAY_LABEL`: `config/services.php`، `.env.example`، `docs/07-payments-shipping.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.

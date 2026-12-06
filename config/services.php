@@ -34,7 +34,8 @@ return [
         'secret_key' => env('MOYASAR_SECRET_KEY'),
         'webhook_secret' => env('MOYASAR_WEBHOOK_SECRET'),
         // The store's name on the Apple Pay sheet, English letters only; empty means cards only.
-        'apple_pay_label' => env('MOYASAR_APPLE_PAY_LABEL'),
+        // English letters only (a Moyasar rule), D-152.
+        'apple_pay_label' => env('MOYASAR_APPLE_PAY_LABEL', 'Talabat Farida'),
         'url' => 'https://api.moyasar.com/v1',
     ],
 
