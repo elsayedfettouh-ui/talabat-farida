@@ -18,7 +18,8 @@
             @if ($order->note)
                 <div class="full"><dt>{{ __('panel.orders.note') }}</dt><dd class="pre">{{ $order->note }}</dd></div>
             @endif
-            <div><dt>{{ __('panel.orders.payment') }}</dt><dd>{{ $order->payment_method->label() }}</dd></div>
+            {{-- Paid or cash on delivery only; card details and refunds stay with the super admin (docs/07-payments-shipping.md, part 14). --}}
+            <div><dt>{{ __('panel.orders.payment') }}</dt><dd>{{ $order->payment_method === \App\Enums\PaymentMethod::Cod ? $order->payment_method->label() : __('payments.status.paid') }}</dd></div>
         </dl>
     </section>
 

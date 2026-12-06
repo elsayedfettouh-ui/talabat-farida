@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Merchant;
 
+use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
 use App\Auth\PhoneCodes;
 use App\Auth\Throttle;
@@ -86,7 +87,13 @@ class Login extends Component
         Throttle::hit($key);
 
         if (MerchantUser::where('phone', $this->phone)->exists()) {
-            $codes->send($this->phone, CodeGuard::Merchant);
+            try {
+                $codes->send($this->phone, CodeGuard::Merchant);
+            } catch (CodeNotSent $e) {
+                $this->addError('phone', $e->getMessage());
+
+                return;
+            }
         }
         $this->sentTo = $this->phone;
         $this->code = '';

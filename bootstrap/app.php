@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Moyasar posts here without a CSRF token; its secret token is checked instead (docs/07-payments-shipping.md, part 4).
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
         // Each account type has its own sign-in page (docs/12-accounts.md, part 2).
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
             $request->is('admin', 'admin/*') => route('admin.login'),

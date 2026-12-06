@@ -22,6 +22,7 @@
             @if ($step === 1)
                 <form id="coform" wire:submit="next" novalidate>
                     <h2 tabindex="-1">{{ __('store.checkout.details') }}</h2>
+                    <p class="small muted">{{ __('store.checkout.saudi_only') }}</p>
                     <div class="fields">
                         @foreach (\App\Livewire\Checkout::FIELDS as $field)
                             @php($attrs = __('store.checkout.fields.'.$field))
@@ -48,12 +49,13 @@
                 <form id="coform" wire:submit="next">
                     <fieldset class="opts">
                         <legend tabindex="-1">{{ __('store.checkout.payment') }}</legend>
-                        {{-- Card and bank transfer come in section 07 (D-131). --}}
+                        {{-- Cash on delivery, and card when Moyasar is set up (D-139, docs/07-payments-shipping.md, part 3). --}}
                         @foreach (\App\Enums\PaymentMethod::cases() as $method)
-                            <label @class(['opt', 'soon' => ! $method->enabled()])>
-                                <input type="radio" name="pay" value="{{ $method->value }}" wire:model="pay" @disabled(! $method->enabled())>
+                            @continue(! $method->enabled())
+                            <label class="opt">
+                                <input type="radio" name="pay" value="{{ $method->value }}" wire:model="pay">
                                 <span><strong>{{ $method->label() }}</strong>
-                                    <small>{{ $method->enabled() ? __('store.pay.'.$method->value.'.text') : __('store.pay.soon') }}</small></span>
+                                    <small>{{ __('store.pay.'.$method->value.'.text') }}</small></span>
                             </label>
                         @endforeach
                     </fieldset>

@@ -4,6 +4,7 @@ namespace App\Admin;
 
 use App\Enums\MerchantStatus;
 use App\Models\Merchant;
+use App\Orders\Notify;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -44,6 +45,14 @@ final class MerchantReview
             $fresh->forceFill(['status' => $to, 'rejection_reason' => $reason] + $extra)->save();
             Audit::record($action, $fresh, ['الحالة' => [__('admin.merchant_status.'.$from->value), __('admin.merchant_status.'.$to->value)]], $reason);
             $merchant->setRawAttributes($fresh->getAttributes(), true);
+        });
+
+        // A text to the store's phone; the reason stays on the status page (D-108, D-148).
+        app(Notify::class)->toMerchant($merchant, match ($action) {
+            'merchant.approve' => 'approved',
+            'merchant.reject' => 'rejected',
+            'merchant.suspend' => 'suspended',
+            default => 'reactivated',
         });
     }
 }

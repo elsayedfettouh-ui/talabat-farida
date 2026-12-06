@@ -32,6 +32,15 @@
             </ol>
         @endif
 
+        @if ($part->carrier || $part->tracking_number)
+            {{-- The carrier and number the merchant wrote when shipping (D-145); no link, carriers differ. --}}
+            <p class="small">{{ match (true) {
+                $part->carrier && $part->tracking_number => __('payments.tracking.line', ['carrier' => $part->carrier, 'number' => $part->tracking_number]),
+                (bool) $part->carrier => __('payments.tracking.carrier_only', ['carrier' => $part->carrier]),
+                default => __('payments.tracking.number_only', ['number' => $part->tracking_number]),
+            } }}</p>
+        @endif
+
         @if ($status === \App\Enums\MerchantOrderStatus::Cancelled)
             <p class="note">{{ $part->cancelled_by === 'customer' ? __('orders.cancelled_by_buyer') : __('orders.cancel_reason', ['reason' => $part->cancel_reason]) }}</p>
         @endif

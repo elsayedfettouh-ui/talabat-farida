@@ -1,5 +1,5 @@
 # القسم 07: الدفع والشحن والرسائل
-> الحالة: معتمد — آخر تحديث: 2026-12-05
+> الحالة: منجز — آخر تحديث: 2026-12-06
 
 ## الهدف
 الدفع والرسائل يصيرون حقيقيين بدل المؤقت:
@@ -52,9 +52,9 @@
    - `description`: "طلب رقم 1005".
    - `publishable_api_key`: من `MOYASAR_PUBLISHABLE_KEY`.
    - `callback_url`: `/orders/{number}/paid`.
-   - `methods`: `creditcard` و `applepay`. و `supported_networks`: `mada` و `visa` و `mastercard`.
+   - `methods`: `creditcard`، و `applepay` بس لما يكون `MOYASAR_APPLE_PAY_LABEL` معبّى. و `supported_networks`: `mada` و `visa` و `mastercard`.
    - `metadata`: `order_number`.
-5. قبل ما يروح المشتري لصفحة التحقق من البنك (3DS)، النموذج يرسل رقم الدفعة لـ `POST /orders/{number}/payments` (عن طريق `on_completing`). الخادم يجيب الدفعة من Moyasar ويحفظها في `payments` بحالتها. كذا لو المشتري سكّر الصفحة، الدفعة معروفة.
+5. قبل ما يروح المشتري لصفحة التحقق من البنك (3DS)، النموذج يرسل رقم الدفعة لـ `POST /orders/{number}/payments` (عن طريق `on_completed`، ولازم تكون دالة `async` حسب Moyasar). الخادم يجيب الدفعة من Moyasar ويحفظها في `payments` بحالتها. كذا لو المشتري سكّر الصفحة، الدفعة معروفة.
 6. بعد التحقق، Moyasar يرجع المشتري لـ `callback_url?id=...&status=...&message=...`.
 7. الخادم ما يصدق `status` اللي في الرابط. يجيب الدفعة بـ `GET https://api.moyasar.com/v1/payments/{id}` بالمفتاح السري، ويتأكد إن:
    - حالتها `paid`.
@@ -66,6 +66,7 @@
 
 **Apple Pay:**
 - يظهر بس في Safari على أجهزة Apple، وعلى رابط https مسجل في Moyasar. يعني ما يظهر على local.
+- Moyasar يطلب اسم المتجر اللي يظهر في نافذة Apple Pay بحروف إنجليزية بس، وهو `MOYASAR_APPLE_PAY_LABEL`. لو فاضي أو فيه حروف عربية: الصفحة تعرض البطاقة بس ([Q-117](open-questions.md)).
 - صاحب المتجر ينزّل ملف تحقق النطاق من لوحة Moyasar، ويتحط في `public/.well-known/apple-developer-merchantid-domain-association`.
 - باقي الخطوات نفس البطاقة.
 
@@ -82,7 +83,8 @@ Moyasar يبلغنا بنفسه بكل تغيير في الدفعة، حتى ل�
 |---|---|
 | الرابط | `POST /webhooks/moyasar`، مستثنى من CSRF، وحد 60 طلب في الدقيقة |
 | التسجيل | صاحب المتجر يحط الرابط في لوحة Moyasar، ويحط فيها `secret_token` نفس قيمة `MOYASAR_WEBHOOK_SECRET` |
-| الأحداث | `payment_paid` و `payment_failed` و `payment_refunded`. أي حدث ثاني ينحفظ ويتجاهل |
+| الأحداث | `payment_paid` و `payment_failed` و `payment_refunded` و `payment_voided` و `payment_captured` تجيب الدفعة وتطبقها. أي حدث ثاني ينحفظ ويتجاهل |
+| تأكيد الرابط | لما Moyasar يرسل حدث `webhook_verification`، الخادم يرد عليه تلقائي بـ `POST /webhooks/{id}/verify` ورمز التحقق |
 
 **التحقق:**
 1. `secret_token` اللي في الطلب ينقارن مع `MOYASAR_WEBHOOK_SECRET` بـ `hash_equals`. لو مختلف أو فاضي: رد 401، وما ينحفظ شي، وينكتب تحذير في السجل.
@@ -121,7 +123,7 @@ Moyasar يبلغنا بنفسه بكل تغيير في الدفعة، حتى ل�
 | السوبر أدمن رد مبلغ لشحنة مرتجعة | `partially_refunded` أو `refunded` | ما تتغير | ما فيه |
 
 - `Transitions` ينضاف له فاعل جديد `system` بانتقال واحد: "جديد" ← "ملغي". ما يرسل رسائل.
-- "تثبيت الدفع" (`MarkPaid`): يقفل الطلب، ولو حالته `pending` يحطها `paid` ويحفظ `paid_at`، وبعد العملية يرسل رسائل "تم الطلب" و"طلب جديد".
+- "تثبيت الدفع" (`CardPayments::apply`): يقفل الطلب، ولو حالته `pending` يحطها `paid` ويحفظ `paid_at`، وبعد العملية يرسل رسائل "تم الطلب" و"طلب جديد".
 - التقرير ما يتأثر، لأنه يحسب الشحنات الموصلة بس.
 
 ### 6. انتهاء وقت الدفع
@@ -178,7 +180,7 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 - `POST https://api.taqnyat.sa/v1/messages` بـ `Authorization: Bearer` من `TAQNYAT_TOKEN`.
 - الجسم: `recipients` (الرقم بصيغة `9665XXXXXXXX`، يعني `0512345678` ← `966512345678`)، و `body`، و `sender` من `TAQNYAT_SENDER`.
 - مهلة 10 ثواني. لو فشل: خطأ في السجل، والطلب أو الحركة ما تتأثر.
-- الرسائل تنرسل بعد ما يرجع الرد للمستخدم (`defer`)، عشان الصفحة ما تبطئ. رمز الدخول ينرسل على طول، ولو فشل يظهر "ما قدرنا نرسل الرمز، حاول بعد شوي".
+- الرسائل تنرسل بعد ما تنحفظ الحركة (`DB::afterCommit`)، في نفس الطلب. فشلها ما يرجع الحركة. رمز الدخول ينرسل على طول، ولو فشل يظهر "ما قدرنا نرسل الرمز، حاول بعد شوي".
 
 **الاختيار بين السجل وتقنيات:** `SMS_DRIVER`:
 - `log` (الافتراضي، local والاختبارات): يكتب في السجل مثل الحين.
@@ -293,7 +295,7 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 | `reason` | varchar(255), null | |
 | `status` | varchar(20) | `pending`، `succeeded`، `failed` |
 | `error` | varchar(255), null | |
-| `user_id` | FK `users`, null | فاضي = تلقائي |
+| `admin_id` | FK `admins`, null | فاضي = تلقائي |
 | `created_at`, `updated_at` | timestamp | |
 
 **`webhook_events`:**
@@ -316,7 +318,7 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 | `paid_on` | date | |
 | `reference` | varchar(100), null | |
 | `note` | varchar(255), null | |
-| `user_id` | FK `users` | اللي سجلها |
+| `admin_id` | FK `admins`, null | اللي سجلها |
 | `created_at`, `updated_at` | timestamp | |
 
 ### 16. متغيرات `.env`
@@ -326,6 +328,7 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 | `MOYASAR_PUBLISHABLE_KEY` | المفتاح العام (`pk_test_...` في الاختبار) |
 | `MOYASAR_SECRET_KEY` | المفتاح السري (`sk_test_...` في الاختبار) |
 | `MOYASAR_WEBHOOK_SECRET` | الكلمة اللي تحطها في لوحة Moyasar للـ webhook |
+| `MOYASAR_APPLE_PAY_LABEL` | اسم المتجر بالإنجليزي في نافذة Apple Pay. فاضي = بدون Apple Pay ([Q-117](open-questions.md)) |
 | `SMS_DRIVER` | `log` أو `taqnyat` |
 | `TAQNYAT_TOKEN` | مفتاح تقنيات |
 | `TAQNYAT_SENDER` | اسم المرسل المسجل |
@@ -339,13 +342,13 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 - رابط صفحة الدفع موقّع وله مدة.
 - مفتاح live على غير production يوقف البطاقة (الجزء 3).
 - التاجر ما يشوف تفاصيل البطاقة ولا مستحقات تاجر ثاني. صفحته تقرأ بـ `merchant_id` حقه بس.
-- لو فيه Content-Security-Policy، ينضاف له `cdn.moyasar.com` و `api.moyasar.com`.
+- نموذج Moyasar ينحمّل من `cdn.jsdelivr.net/npm/moyasar-payment-form@2.3.1` (الرابط اللي في توثيق Moyasar)، في صفحة الدفع بس. لو انضاف Content-Security-Policy بعدين، ينضاف له `cdn.jsdelivr.net` و `api.moyasar.com`.
 
 ### 18. التعديلات على الكود
 - `App\Enums\PaymentMethod`: ينشال `Bank`، و `Card` يصير مفعّل حسب الجزء 3.
 - `App\Enums\PaymentStatus`: جديد.
-- `App\Payments\Moyasar`: جلب الدفعة، والاسترداد (عن طريق `Http`).
-- `App\Payments\MarkPaid` و `App\Payments\ExpirePayments` و `App\Payments\Refunder`.
+- `App\Payments\Moyasar`: جلب الدفعة، والاسترداد، وتأكيد رابط الـ webhook (عن طريق `Http`).
+- `App\Payments\CardPayments` (تثبيت الدفع وانتهاء الوقت)، و `App\Payments\Refunder`، و `App\Payments\Payouts` (حساب المستحقات).
 - `App\Orders\PlaceOrder`: حالة الدفع، والإخفاء والرسائل حسب الطريقة، وانتهاء الطلبات القديمة قبل.
 - `App\Orders\Transitions`: الفاعل `system`، والاسترداد بعد الإلغاء، ومسح التتبع لما ترجع "جديد".
 - `App\Orders\Notify`: التتبع والاسترداد في النصوص، ورسائل التاجر الجديدة.
@@ -364,14 +367,20 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 ## المهام
 - [x] الأسئلة ([Q-104](open-questions.md) إلى [Q-115](open-questions.md)).
 - [x] اعتماد التوثيق وجواب Q-116 ([D-151](decisions.md)).
-- [ ] الجداول والأعمدة (الجزء 15).
-- [ ] Moyasar: صفحة الدفع، والرجوع، والـ webhook، وتثبيت الدفع.
-- [ ] انتهاء وقت الدفع.
-- [ ] الاسترداد التلقائي وزر المرتجع.
-- [ ] شركة الشحن ورقم التتبع.
-- [ ] تقنيات ورسائل التاجر.
-- [ ] المستحقات في اللوحتين.
-- [ ] الاختبارات، والتجربة في المتصفح، والتجربة في test mode بعد المفاتيح.
+- [x] الجداول والأعمدة (الجزء 15).
+- [x] Moyasar: صفحة الدفع، والرجوع، والـ webhook، وتثبيت الدفع.
+- [x] انتهاء وقت الدفع.
+- [x] الاسترداد التلقائي وزر المرتجع.
+- [x] شركة الشحن ورقم التتبع.
+- [x] تقنيات ورسائل التاجر.
+- [x] المستحقات في اللوحتين.
+- [x] الاختبارات (113 اختبار ناجحة)، والتجربة في المتصفح.
+- [ ] التجربة في test mode بمفاتيح Moyasar الحقيقية (تنتظر المفاتيح في `.env`، [Q-118](open-questions.md)).
+
+### ملاحظات التنفيذ
+- ما فيه ولا مفتاح في `.env` الحين، فالبطاقة مخفية من صفحة الدفع، ورمز الجوال على `log`. أول ما تنحط المفاتيح تشتغل بدون تعديل كود.
+- على الخادم: cron يشغل `php artisan schedule:run` كل دقيقة (الجزء 6).
+- طلبات العرض: 1005 بطاقة مدفوع وفيه رقم تتبع، و 1006 بطاقة بانتظار الدفع.
 
 ## معيار الإنجاز
 - دفع ناجح: الطلب `paid`، ويظهر للتجار، والرسائل تنرسل مرة وحدة.
@@ -390,6 +399,8 @@ Moyasar: `POST https://api.moyasar.com/v1/payments/{id}/refund` والمبلغ �
 
 ## أسئلة مفتوحة
 - [Q-115](open-questions.md): الفاتورة الضريبية الرسمية (مؤجل).
+- [Q-117](open-questions.md): اسم المتجر بالإنجليزي لنافذة Apple Pay.
+- [Q-118](open-questions.md): مفاتيح Moyasar الاختبارية للتجربة في test mode.
 
 ## اقتراحات (غير معتمدة)
 - STC Pay عن طريق Moyasar بعد الإطلاق.

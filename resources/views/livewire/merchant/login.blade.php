@@ -37,7 +37,7 @@
                 <input class="input otp num" id="m-code" wire:model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" dir="ltr" aria-describedby="e-code" @error('code') aria-invalid="true" @enderror>
                 <span class="error" id="e-code">@error('code'){{ $message }}@enderror</span>
             </div>
-            @if (app()->isLocal())
+            @if (app()->isLocal() && config('services.sms.driver') !== 'taqnyat')
                 <p class="note">{{ __('store.login.preview_hint') }}</p>
             @endif
             <label class="check"><input type="checkbox" wire:model="remember"> {{ __('panel.remember') }}</label>

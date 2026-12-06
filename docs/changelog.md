@@ -105,3 +105,12 @@
 - بداية القسم 07 بحالة "أسئلة" وتسجيل أسئلته Q-104 إلى Q-115 (طرق الدفع والبوابة، والاسترداد، والشحن، ومزود الرسائل، وتحويل فلوس التاجر، والفاتورة الضريبية): `docs/07-payments-shipping.md`، `docs/open-questions.md`، `docs/00-index.md`.
 - تسجيل أجوبة القسم 07 (القرارات D-139 إلى D-150، وإغلاق Q-104 إلى Q-114 و Q-09، و Q-115 مؤجل)، وكتابة مسودة `docs/07-payments-shipping.md`: الدفع عند الاستلام وبالبطاقة عن طريق Moyasar خطوة بخطوة، والـ webhook وتحققه ومنع تكراره، وحالات الدفع، وانتهاء وقت الدفع، والاسترداد، وجدول الشحن والتتبع، ورسائل تقنيات، والمستحقات، والجداول، ومتغيرات `.env`. وسؤال جديد Q-116 عن كاش الاستلام والمستحقات: `docs/07-payments-shipping.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
 - اعتماد توثيق القسم 07 مع الخيار 1 في Q-116 (التاجر يحتفظ بكاش الاستلام وتنخصم عمولته، D-151)، وبداية التنفيذ: `docs/07-payments-shipping.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`.
+- تنفيذ القسم 07 وإقفاله (منجز):
+  - الدفع بالبطاقة عن طريق Moyasar: صفحة دفع موقّعة فيها نموذج Moyasar، والرجوع من البنك، والـ webhook بكلمة سر ومنع التكرار، وتثبيت الدفع بعد ما الخادم يجيب الدفعة ويطابق المبلغ والعملة ورقم الطلب. وانتهاء وقت الدفع بعد 30 دقيقة (أمر `orders:expire-payments` كل دقيقة). والتحويل البنكي انشال.
+  - الاسترداد: تلقائي لما تنلغي شحنة مدفوعة أو ينجح دفع بعد الإلغاء، وزر استرداد للمرتجع في الإدارة، وإعادة المحاولة للفاشل.
+  - شركة الشحن ورقم التتبع في مربع "تم الشحن" وتعديلهم، ويظهرون للمشتري وفي رسالة الشحن.
+  - تقنيات للرسائل (`SMS_DRIVER`)، ورسائل جديدة للتاجر عن قرارات حسابه ومنتجاته وطلبات تغيير بياناته.
+  - المستحقات في اللوحتين، وحساب كاش الاستلام حسب D-151.
+  - Apple Pay يظهر بس لما ينحط `MOYASAR_APPLE_PAY_LABEL` (Q-117). والتجربة في test mode تنتظر المفاتيح (Q-118).
+  - 113 اختبار ناجحة.
+  - الملفات: `app/Payments/`، `app/Enums/PaymentStatus.php`، `app/Enums/PaymentMethod.php`، `app/Models/`، `app/Orders/`، `app/Auth/`، `app/Admin/`، `app/Livewire/`، `app/Http/Controllers/`، `app/Providers/AppServiceProvider.php`، `bootstrap/app.php`، `config/services.php`، `.env.example`، `database/migrations/2026_12_05_000005_add_payment_columns.php`، `database/migrations/2026_12_05_000006_create_payments_tables.php`، `database/seeders/DemoOrdersSeeder.php`، `lang/ar/`، `resources/views/`، `routes/`، `tests/`، `docs/`.

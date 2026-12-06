@@ -28,6 +28,27 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Card payments (docs/07-payments-shipping.md, part 16). Values only in .env (D-141).
+    'moyasar' => [
+        'publishable_key' => env('MOYASAR_PUBLISHABLE_KEY'),
+        'secret_key' => env('MOYASAR_SECRET_KEY'),
+        'webhook_secret' => env('MOYASAR_WEBHOOK_SECRET'),
+        // The store's name on the Apple Pay sheet, English letters only; empty means cards only.
+        'apple_pay_label' => env('MOYASAR_APPLE_PAY_LABEL'),
+        'url' => 'https://api.moyasar.com/v1',
+    ],
+
+    // Text messages: "log" writes them to the log, "taqnyat" sends them (part 9).
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+    ],
+
+    'taqnyat' => [
+        'token' => env('TAQNYAT_TOKEN'),
+        'sender' => env('TAQNYAT_SENDER'),
+        'url' => 'https://api.taqnyat.sa/v1',
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

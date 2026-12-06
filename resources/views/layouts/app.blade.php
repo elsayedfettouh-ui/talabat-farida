@@ -9,6 +9,7 @@
     @unless (View::hasSection('noindex'))<link rel="canonical" href="{{ url()->current() }}">@endunless
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body>
     @if (app()->isLocal())

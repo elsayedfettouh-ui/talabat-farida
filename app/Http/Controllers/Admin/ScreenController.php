@@ -55,6 +55,18 @@ class ScreenController extends Controller
         return $this->screen('admin.reports.title', 'admin.sales-report');
     }
 
+    public function payouts(): View
+    {
+        return $this->screen('admin.payouts.title', 'admin.payouts');
+    }
+
+    public function payout(Merchant $merchant): View
+    {
+        abort_if($merchant->is_owner, 404);
+
+        return $this->screen('admin.payouts.title', 'admin.payout-show', ['merchant' => $merchant], $merchant->trade_name);
+    }
+
     public function merchants(): View
     {
         return $this->screen('admin.merchants.title', 'admin.merchant-list');

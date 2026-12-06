@@ -19,7 +19,7 @@
             <div>
                 @include('partials.order-shipments', ['timeline' => true])
                 <div class="rev" style="margin-top:20px"><div><h3>{{ __('store.checkout.delivery') }}</h3>{{ $order->name }}<br><bdi>{{ $order->phone }}</bdi><br>{{ $order->address() }}@if ($order->note)<br>{{ $order->note }}@endif</div></div>
-                <div class="rev"><div><h3>{{ __('store.checkout.payment') }}</h3>{{ $order->payment_method->label() }}</div></div>
+                @include('partials.order-payment')
             </div>
             <aside class="sumbox">
                 <h2 style="font-size:20px">{{ __('store.account.amount') }}</h2>

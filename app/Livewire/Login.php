@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Account\Customer;
+use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
 use App\Auth\PhoneCodes;
 use App\Auth\Throttle;
@@ -53,7 +54,13 @@ class Login extends Component
         }
         Throttle::hit($key);
 
-        $codes->send($this->phone, CodeGuard::Customer);
+        try {
+            $codes->send($this->phone, CodeGuard::Customer);
+        } catch (CodeNotSent $e) {
+            $this->addError('phone', $e->getMessage());
+
+            return;
+        }
         $this->sentTo = $this->phone;
         $this->sentAt = time();
         $this->code = '';
@@ -73,7 +80,14 @@ class Login extends Component
         }
         Throttle::hit($key);
 
-        if ($codes->send($this->sentTo, CodeGuard::Customer) === 0) {
+        try {
+            $sent = $codes->send($this->sentTo, CodeGuard::Customer) === 0;
+        } catch (CodeNotSent $e) {
+            $this->addError('code', $e->getMessage());
+
+            return;
+        }
+        if ($sent) {
             $this->sentAt = time();
             $this->code = '';
             $this->resetErrorBag();

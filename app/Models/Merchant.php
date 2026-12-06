@@ -62,6 +62,12 @@ class Merchant extends Model
         return $this->hasOne(MerchantChangeRequest::class)->where('status', ReviewStatus::Pending);
     }
 
+    /** Money moved to and from this merchant (D-149). */
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(MerchantPayout::class);
+    }
+
     public function merchantOrders(): HasMany
     {
         return $this->hasMany(MerchantOrder::class);

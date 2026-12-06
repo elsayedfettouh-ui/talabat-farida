@@ -5,6 +5,7 @@ namespace App\Admin;
 use App\Enums\ReviewStatus;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
+use App\Orders\Notify;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -47,6 +48,16 @@ final class MerchantChanges
         });
 
         Storage::disk('local')->delete($old);
+        self::tell($request, 'change_approved');
+    }
+
+    /** A text to the store's phone; the reason stays in the panel (D-108, D-148). */
+    private static function tell(MerchantChangeRequest $request, string $event): void
+    {
+        $merchant = Merchant::query()->find($request->merchant_id);
+        if ($merchant) {
+            app(Notify::class)->toMerchant($merchant, $event);
+        }
     }
 
     /** The current data stays; the request's new files are deleted. */
@@ -66,6 +77,7 @@ final class MerchantChanges
         });
 
         Storage::disk('local')->delete($unused);
+        self::tell($request, 'change_rejected');
     }
 
     /** @return array{0: Merchant, 1: MerchantChangeRequest} */

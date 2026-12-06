@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MerchantOrderStatus;
 use App\Support\Amount;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class MerchantOrder extends Model
 {
-    protected $fillable = ['subtotal', 'shipping_fee', 'shipping_tax', 'tax_total', 'commission_total', 'total'];
+    protected $fillable = ['carrier', 'tracking_number', 'subtotal', 'shipping_fee', 'shipping_tax', 'tax_total', 'commission_total', 'total'];
 
     protected $attributes = ['status' => 'new'];
 
@@ -44,6 +45,17 @@ class MerchantOrder extends Model
     public function merchant(): BelongsTo
     {
         return $this->belongsTo(Merchant::class)->withTrashed();
+    }
+
+    /** Shipments merchants see: not those of card orders waiting for payment or cancelled before it (docs/07-payments-shipping.md, part 14). */
+    public function scopeShownToMerchant(Builder $query): void
+    {
+        $query->whereHas('order', fn (Builder $q) => $q->shownToMerchants());
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class)->orderBy('id');
     }
 
     public function items(): HasMany

@@ -29,7 +29,7 @@ class OrderList extends Component
         $tab = S::tryFrom($this->tab) ?? S::New;
         $number = preg_replace('/\D/', '', Digits::western($this->q));
 
-        $mine = MerchantOrder::query()->where('merchant_id', $user->merchant_id);
+        $mine = MerchantOrder::query()->shownToMerchant()->where('merchant_id', $user->merchant_id);
 
         return view('livewire.merchant.order-list', [
             'current' => $tab,

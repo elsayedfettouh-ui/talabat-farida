@@ -32,7 +32,7 @@ class ScreenController extends Controller
             'edits' => (clone $products)->whereHas('pendingRevision')->count(),
             'decisions' => Decisions::latest($user),
             'newOrders' => $user->allows(MerchantPermission::Orders)
-                ? MerchantOrder::query()->where('merchant_id', $user->merchant_id)->where('status', MerchantOrderStatus::New)->count()
+                ? MerchantOrder::query()->shownToMerchant()->where('merchant_id', $user->merchant_id)->where('status', MerchantOrderStatus::New)->count()
                 : null,
         ]);
     }
@@ -90,10 +90,15 @@ class ScreenController extends Controller
         return $this->screen('merchant.reports.title', 'merchant.sales-report');
     }
 
+    public function payouts(): View
+    {
+        return $this->screen('merchant.payouts.title', 'merchant.payouts');
+    }
+
     /** This merchant's shipment in an order; 404 when they have none in it (part 10). */
     private function part(Request $request, string $number): MerchantOrder
     {
-        return MerchantOrder::query()
+        return MerchantOrder::query()->shownToMerchant()
             ->where('merchant_id', $request->user('merchant')->merchant_id)
             ->whereHas('order', fn ($q) => $q->where('number', (int) $number))
             ->with('order')

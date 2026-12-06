@@ -6,6 +6,8 @@ use App\Enums\CodeGuard;
 use App\Models\PhoneCode;
 use Closure;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * One-time sign-in codes sent by phone (D-081): 4 digits, valid 5 minutes,
@@ -31,10 +33,10 @@ final class PhoneCodes
         self::$generator = $generator;
     }
 
-    /** Codes go to the log on local and staging only, until the SMS provider in section 07 (D-080). */
+    /** Codes are sent by Taqnyat anywhere, or written to the log on local and staging only (D-080, docs/07-payments-shipping.md, part 9). */
     public function available(): bool
     {
-        return app()->environment(['local', 'staging']);
+        return config('services.sms.driver') === 'taqnyat' || app()->environment(['local', 'staging']);
     }
 
     /** Seconds left before another code may be sent; 0 when sent now. */
@@ -54,14 +56,22 @@ final class PhoneCodes
             ? (string) (self::$generator)()
             : str_pad((string) random_int(0, 10 ** self::LENGTH - 1), self::LENGTH, '0', STR_PAD_LEFT);
 
-        PhoneCode::create([
+        $row = PhoneCode::create([
             'phone' => $phone,
             'guard' => $guard,
             'code_hash' => Hash::make($code),
             'expires_at' => now()->addMinutes(self::TTL_MINUTES),
         ]);
 
-        $this->sms->send($phone, __('store.login.sms', ['code' => $code]));
+        try {
+            $this->sms->send($phone, __('store.login.sms', ['code' => $code]));
+        } catch (Throwable $e) {
+            // Nothing reached the phone: forget the code, so "resend" works at once (part 9).
+            $row->delete();
+            Log::error('Sign-in code not sent: '.$e->getMessage());
+
+            throw new CodeNotSent(__('store.login.errors.not_sent'), previous: $e);
+        }
 
         return 0;
     }

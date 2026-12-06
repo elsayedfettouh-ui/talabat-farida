@@ -22,7 +22,7 @@ trait MakesOrders
      * @param  array<string, int>  $lines  SKU => quantity
      * @param  bool  $forget  Leave this browser without access to the order, like another buyer.
      */
-    protected function placeOrder(array $lines, string $phone = '0551234567', ?int $customerId = null, bool $forget = false): Order
+    protected function placeOrder(array $lines, string $phone = '0551234567', ?int $customerId = null, bool $forget = false, PaymentMethod $pay = PaymentMethod::Cod): Order
     {
         $this->app->forgetScopedInstances();
         $cart = app(Cart::class);
@@ -33,7 +33,7 @@ trait MakesOrders
 
         $order = app(PlaceOrder::class)->place($cart->review(app(Catalog::class)), [
             'name' => 'سارة أحمد', 'phone' => $phone, 'city' => 'جدة', 'area' => 'الروضة', 'address' => 'شارع 12، مبنى 4', 'note' => '',
-        ], PaymentMethod::Cod, $customerId);
+        ], $pay, $customerId);
 
         $cart->clear();
         if ($forget) {

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Merchant;
 
+use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
 use App\Auth\PhoneCodes;
 use App\Auth\Throttle;
@@ -80,7 +81,14 @@ class Account extends Component
             return;
         }
         Throttle::hit($key);
-        if ($wait = $codes->send($this->new_phone, CodeGuard::Merchant)) {
+        try {
+            $wait = $codes->send($this->new_phone, CodeGuard::Merchant);
+        } catch (CodeNotSent $e) {
+            $this->addError('new_phone', $e->getMessage());
+
+            return;
+        }
+        if ($wait) {
             $this->addError('new_phone', __('store.login.resend_in', ['s' => $wait]));
 
             return;

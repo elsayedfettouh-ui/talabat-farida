@@ -10,6 +10,8 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\Merchant\MerchantController;
 use App\Http\Controllers\Merchant\ScreenController as MerchantScreens;
+use App\Http\Controllers\MoyasarWebhookController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
@@ -32,6 +34,11 @@ Route::get('/account', [AccountController::class, 'index'])->name('account');
 Route::get('/account/orders/{no}', [AccountController::class, 'order'])->where('no', '[0-9]{1,12}')->name('account.order');
 Route::get('/track/{no?}', TrackController::class)->where('no', '[0-9]{1,12}')->name('track');
 Route::get('/orders/{no}/print', [TrackController::class, 'print'])->where('no', '[0-9]{1,12}')->name('order.print');
+// Card payment through Moyasar (docs/07-payments-shipping.md, parts 3 and 4).
+Route::get('/orders/{no}/pay', [PaymentController::class, 'show'])->where('no', '[0-9]{1,12}')->middleware('signed')->name('order.pay');
+Route::post('/orders/{no}/payments', [PaymentController::class, 'store'])->where('no', '[0-9]{1,12}')->middleware('throttle:20,1')->name('order.payments');
+Route::get('/orders/{no}/paid', [PaymentController::class, 'callback'])->where('no', '[0-9]{1,12}')->middleware('throttle:20,1')->name('order.paid');
+Route::post('/webhooks/moyasar', MoyasarWebhookController::class)->middleware('throttle:60,1')->name('webhooks.moyasar');
 foreach (InfoController::PAGES as $page) {
     Route::get('/'.$page, InfoController::class)->defaults('page', $page)->name('info.'.$page);
 }
@@ -68,6 +75,7 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
             Route::get('/orders/{number}/print', [MerchantScreens::class, 'orderPrint'])->whereNumber('number')->name('orders.print');
         });
         Route::get('/reports', [MerchantScreens::class, 'reports'])->middleware(MerchantCan::class.':reports')->name('reports');
+        Route::get('/payouts', [MerchantScreens::class, 'payouts'])->middleware(MerchantCan::class.':reports')->name('payouts');
         Route::middleware(MerchantCan::class.':store')->group(function () {
             Route::get('/store', [MerchantScreens::class, 'store'])->name('store');
             Route::get('/store/changes', [MerchantScreens::class, 'storeChanges'])->name('store.changes');
@@ -96,6 +104,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders/{order:number}', [ScreenController::class, 'order'])->whereNumber('order')->name('orders.show');
         Route::get('/orders/{order:number}/print', [ScreenController::class, 'orderPrint'])->whereNumber('order')->name('orders.print');
         Route::get('/reports', [ScreenController::class, 'reports'])->name('reports');
+        Route::get('/payouts', [ScreenController::class, 'payouts'])->name('payouts');
+        Route::get('/payouts/{merchant}', [ScreenController::class, 'payout'])->whereNumber('merchant')->name('payouts.show');
         Route::get('/merchants', [ScreenController::class, 'merchants'])->name('merchants');
         Route::get('/merchants/{merchant}', [ScreenController::class, 'merchant'])->name('merchants.show');
         Route::get('/merchants/{merchant}/documents/{type}', [ScreenController::class, 'document'])->name('merchants.document');

@@ -39,7 +39,7 @@ class OrderShow extends Component
         $user = $this->user('order_status');
         abort_unless($id === $this->partId, 404);
 
-        return MerchantOrder::query()->where('merchant_id', $user->merchant_id)->findOrFail($id);
+        return MerchantOrder::query()->shownToMerchant()->where('merchant_id', $user->merchant_id)->findOrFail($id);
     }
 
     protected function shipmentsMoved(): void {}
@@ -47,7 +47,7 @@ class OrderShow extends Component
     public function render(): View
     {
         $user = $this->user('orders');
-        $part = MerchantOrder::query()->where('merchant_id', $user->merchant_id)->with(['order', 'items'])->findOrFail($this->partId);
+        $part = MerchantOrder::query()->shownToMerchant()->where('merchant_id', $user->merchant_id)->with(['order', 'items'])->findOrFail($this->partId);
 
         return view('livewire.merchant.order-show', [
             'part' => $part,

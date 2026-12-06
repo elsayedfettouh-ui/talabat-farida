@@ -46,7 +46,7 @@
                         <td><bdi class="num">{{ $o->phone }}</bdi></td>
                         <td class="num">{{ $o->merchant_orders_count }}</td>
                         <td class="nowrap"><x-amount :stored="$o->total" /></td>
-                        <td><x-order-badge :status="$o->status()" /></td>
+                        <td><x-order-badge :status="$o->status()" />@if ($o->payment_status !== \App\Enums\PaymentStatus::OnDelivery)<br><small class="muted">{{ $o->payment_status->label() }}</small>@endif</td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="muted">{{ __('admin.none') }}</td></tr>

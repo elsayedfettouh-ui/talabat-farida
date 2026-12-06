@@ -7,6 +7,7 @@ use App\Cart\Cart;
 use App\Cart\CartReview;
 use App\Catalog\Catalog;
 use App\Enums\PaymentMethod;
+use App\Http\Controllers\PaymentController;
 use App\Orders\CartChanged;
 use App\Orders\PlaceOrder;
 use App\Support\Digits;
@@ -17,8 +18,8 @@ use Livewire\Component;
 
 /**
  * Checkout in three steps: details, payment, review (docs/05-storefront.md, part 6).
- * Payment is cash on delivery until section 07 (D-131): no card or bank data is ever asked for.
- * Confirming writes the order (docs/06-orders.md, part 5).
+ * Payment is cash on delivery or card (D-139); card details are typed on Moyasar's form only,
+ * never here. Confirming writes the order (docs/06-orders.md, part 5).
  */
 class Checkout extends Component
 {
@@ -106,7 +107,7 @@ class Checkout extends Component
         }
 
         try {
-            $orders->place($review, $customer, PaymentMethod::from($this->pay), $buyer->user()?->id);
+            $order = $orders->place($review, $customer, PaymentMethod::from($this->pay), $buyer->user()?->id);
         } catch (CartChanged) {
             // Someone took the stock or a price changed in the meantime (docs/06-orders.md, part 5).
             session()->flash('toast', __('store.checkout.changed'));
@@ -114,6 +115,11 @@ class Checkout extends Component
             return $this->redirect(url('/cart'));
         }
         $cart->clear();
+
+        // A card order goes on to the payment page; its stock is held 30 minutes (D-142).
+        if ($order->payment_method === PaymentMethod::Card) {
+            return $this->redirect(PaymentController::link($order));
+        }
 
         return $this->redirect(url('/checkout/done'));
     }

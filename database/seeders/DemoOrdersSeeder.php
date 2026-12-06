@@ -6,9 +6,11 @@ use App\Cart\Cart;
 use App\Catalog\Catalog;
 use App\Enums\MerchantOrderStatus as S;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\ProductVariant;
 use App\Orders\PlaceOrder;
 use App\Orders\Transitions;
@@ -50,10 +52,20 @@ class DemoOrdersSeeder extends Seeder
         // 1004: from two merchants; the store's part is shipped, the merchant's part is new.
         $two = $this->place(array_filter(['TF-001' => 1, $kettle => 1]), 3);
         $this->move($two->merchantOrders->first(), S::Shipped, 2);
+
+        // Card orders (docs/07-payments-shipping.md): 1005 paid and shipped with a tracking number,
+        // 1006 still waiting for its payment. Made-up demo payment, no gateway is called.
+        $paid = $this->place(['TF-004' => 1], 1, PaymentMethod::Card);
+        $paid->forceFill(['payment_status' => PaymentStatus::Paid, 'paid_at' => now()->subDay(), 'payment_expires_at' => null])->save();
+        $payment = new Payment(['gateway' => 'moyasar', 'gateway_id' => 'demo_payment_1005', 'method' => 'creditcard', 'card_brand' => 'mada', 'card_last4' => '1010', 'amount' => $paid->total, 'currency' => 'SAR', 'status' => 'paid', 'message' => 'APPROVED']);
+        $payment->order()->associate($paid)->save();
+        $this->travel(0, fn () => app(Transitions::class)->move($paid->merchantOrders->first(), S::New, S::Shipped, Transitions::MERCHANT, null, ['carrier' => 'سمسا', 'tracking_number' => '2384756']));
+
+        $this->place(['TF-002' => 1], 0, PaymentMethod::Card);
     }
 
     /** @param  array<string, int>  $lines  SKU => quantity */
-    private function place(array $lines, int $daysAgo): Order
+    private function place(array $lines, int $daysAgo, PaymentMethod $pay = PaymentMethod::Cod): Order
     {
         app()->forgetScopedInstances();
         $cart = app(Cart::class);
@@ -61,10 +73,22 @@ class DemoOrdersSeeder extends Seeder
         foreach ($lines as $sku => $qty) {
             $cart->set($sku, $qty);
         }
-        $order = app(PlaceOrder::class)->place($cart->review(app(Catalog::class)), [
-            'name' => 'عميل تجريبي', 'phone' => self::PHONE, 'city' => 'الرياض', 'area' => 'النرجس', 'address' => 'شارع 10، فيلا 3', 'note' => '',
-        ], PaymentMethod::Cod, null);
+        // Card needs Moyasar keys to be offered; demo orders are placed without asking the gateway.
+        $keys = config('services.moyasar');
+        if ($pay === PaymentMethod::Card) {
+            config(['services.moyasar.publishable_key' => 'pk_test_demo', 'services.moyasar.secret_key' => 'sk_test_demo']);
+        }
+        try {
+            $order = app(PlaceOrder::class)->place($cart->review(app(Catalog::class)), [
+                'name' => 'عميل تجريبي', 'phone' => self::PHONE, 'city' => 'الرياض', 'area' => 'النرجس', 'address' => 'شارع 10، فيلا 3', 'note' => '',
+            ], $pay, null);
+        } finally {
+            config(['services.moyasar' => $keys]);
+        }
         $cart->clear();
+        if ($daysAgo === 0) {
+            return $order->load('merchantOrders');
+        }
 
         $at = now()->subDays($daysAgo);
         $order->forceFill(['created_at' => $at, 'updated_at' => $at])->save();

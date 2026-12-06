@@ -10,7 +10,7 @@
             <p>{{ __('store.done.number') }} <bdi class="num">{{ $order->number }}</bdi>. {{ __('store.done.keep') }}</p>
         </div>
         <div class="rev"><div><h3>{{ __('store.checkout.delivery') }}</h3>{{ $order->name }}<br>{{ $order->address() }}</div></div>
-        <div class="rev"><div><h3>{{ __('store.checkout.payment') }}</h3>{{ $order->payment_method->label() }}</div></div>
+        @include('partials.order-payment')
         @include('partials.order-shipments', ['timeline' => false])
         <div class="sumbox" style="margin-top:20px">
             @include('partials.order-sums')

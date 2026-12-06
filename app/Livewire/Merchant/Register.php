@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Merchant;
 
+use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
 use App\Auth\PhoneCodes;
 use App\Auth\Throttle;
@@ -257,7 +258,13 @@ class Register extends Component
         }
         Throttle::hit($key);
 
-        $wait = $codes->send($this->phone, CodeGuard::Merchant);
+        try {
+            $wait = $codes->send($this->phone, CodeGuard::Merchant);
+        } catch (CodeNotSent $e) {
+            $this->addError($this->step === 'phone' ? 'code' : 'phone', $e->getMessage());
+
+            return false;
+        }
         if ($wait > 0 && $this->step === 'phone') {
             $this->addError('code', __('store.login.resend_in', ['s' => $wait]));
 

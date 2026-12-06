@@ -5,6 +5,7 @@ namespace App\Orders;
 use App\Cart\CartReview;
 use App\Enums\MerchantStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
@@ -13,6 +14,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
+use App\Payments\CardPayments;
 use App\Support\Amount;
 use App\Support\Currency;
 use App\Support\Money;
@@ -31,7 +33,7 @@ final class PlaceOrder
 
     public const LAST = 'orders.last';
 
-    public function __construct(private readonly Session $session, private readonly Notify $notify) {}
+    public function __construct(private readonly Session $session, private readonly Notify $notify, private readonly CardPayments $cards) {}
 
     /**
      * @param  array{name: string, phone: string, city: string, area: string, address: string, note: string}  $details
@@ -43,6 +45,8 @@ final class PlaceOrder
         if (! $pay->enabled() || $review->isEmpty() || $review->blocked) {
             throw new CartChanged;
         }
+        // Stock held by card orders whose time ran out comes back first (docs/07-payments-shipping.md, part 6).
+        $this->cards->expireDue();
 
         // SKU => [quantity, price shown with tax, in minor units]
         $wanted = [];
@@ -83,6 +87,9 @@ final class PlaceOrder
             $order = new Order($details + [
                 'number' => $this->nextNumber(),
                 'payment_method' => $pay,
+                // A card order waits for its payment, hidden from merchants (D-142).
+                'payment_status' => $pay === PaymentMethod::Card ? PaymentStatus::Pending : PaymentStatus::OnDelivery,
+                'payment_expires_at' => $pay === PaymentMethod::Card ? now()->addMinutes(CardPayments::HOLD_MINUTES) : null,
                 'currency' => Currency::code(),
                 'subtotal' => '0', 'shipping_total' => '0', 'tax_total' => '0', 'total' => '0',
             ]);
@@ -107,7 +114,9 @@ final class PlaceOrder
         });
 
         $order->load('merchantOrders.merchant');
-        $this->notify->placed($order);
+        if ($pay === PaymentMethod::Cod) {
+            $this->notify->placed($order); // Card orders hear it once paid.
+        }
         $this->session->put(self::LAST, $order->id);
         self::remember($this->session, $order);
 

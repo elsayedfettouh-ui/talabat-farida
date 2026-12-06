@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\MerchantOrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Support\Amount;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * The buyer's order (docs/03-database.md, table 15). Orders are never deleted (D-065).
@@ -17,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $fillable = [
-        'number', 'name', 'phone', 'city', 'area', 'address', 'note', 'payment_method',
+        'number', 'name', 'phone', 'city', 'area', 'address', 'note', 'payment_method', 'payment_status', 'payment_expires_at',
         'currency', 'subtotal', 'shipping_total', 'tax_total', 'total',
     ];
 
@@ -26,6 +28,9 @@ class Order extends Model
         return [
             'number' => 'integer',
             'payment_method' => PaymentMethod::class,
+            'payment_status' => PaymentStatus::class,
+            'payment_expires_at' => 'datetime',
+            'paid_at' => 'datetime',
             'subtotal' => 'decimal:3',
             'shipping_total' => 'decimal:3',
             'tax_total' => 'decimal:3',
@@ -42,6 +47,30 @@ class Order extends Model
     public function merchantOrders(): HasMany
     {
         return $this->hasMany(MerchantOrder::class)->orderBy('id');
+    }
+
+    /** Card payments tried for this order, oldest first. */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderBy('id');
+    }
+
+    /** The payment that went through, if any. */
+    public function paidPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->where('status', 'paid')->latestOfMany();
+    }
+
+    /** Orders merchants see: not card orders waiting for payment or cancelled before it (docs/07-payments-shipping.md, part 5). */
+    public function scopeShownToMerchants(Builder $query): void
+    {
+        $query->whereIn('payment_status', PaymentStatus::shownValues());
+    }
+
+    /** A card order still waiting for its payment, within its 30 minutes (D-142). */
+    public function awaitingPayment(): bool
+    {
+        return $this->payment_status === PaymentStatus::Pending && (bool) $this->payment_expires_at?->isFuture();
     }
 
     /** The buyer's orders: placed while signed in, or as a guest with the same phone (D-135). */

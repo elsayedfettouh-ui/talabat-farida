@@ -390,9 +390,12 @@ class OrdersTest extends TestCase
         $this->seed([DemoMerchantsSeeder::class, DemoOrdersSeeder::class]);
 
         $orders = Order::query()->with('merchantOrders')->orderBy('number')->get();
-        $this->assertSame([1001, 1002, 1003, 1004], $orders->pluck('number')->all());
-        $this->assertSame([[S::Returned], [S::Cancelled], [S::Delivered], [S::Shipped, S::New]],
+        $this->assertSame([1001, 1002, 1003, 1004, 1005, 1006], $orders->pluck('number')->all());
+        $this->assertSame([[S::Returned], [S::Cancelled], [S::Delivered], [S::Shipped, S::New], [S::Shipped], [S::New]],
             $orders->map(fn (Order $o) => $o->merchantOrders->pluck('status')->all())->all());
+        // Card orders (docs/07-payments-shipping.md): one paid with a tracking number, one waiting.
+        $this->assertSame(['paid', 'pending'], [$orders[4]->payment_status->value, $orders[5]->payment_status->value]);
+        $this->assertSame('2384756', $orders[4]->merchantOrders->sole()->tracking_number);
         $this->assertSame('نفدت الكمية عندنا', $orders[1]->merchantOrders->sole()->cancel_reason);
         $this->assertTrue($orders->every(fn (Order $o) => $o->phone === DemoOrdersSeeder::PHONE));
     }

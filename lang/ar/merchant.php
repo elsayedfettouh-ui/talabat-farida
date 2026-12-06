@@ -7,6 +7,7 @@ return [
         'products' => 'منتجاتي',
         'orders' => 'الطلبات',
         'reports' => 'التقرير',
+        'payouts' => 'المستحقات',
         'store' => 'بيانات المتجر',
         'staff' => 'الموظفين',
         'account' => 'حسابي',
@@ -156,5 +157,11 @@ return [
         'same_phone' => 'هذا جوالك الحالي.',
         'phone_saved' => 'تغير جوالك',
         'password' => 'كلمة السر',
+    ],
+
+    // The merchant's own statement (docs/07-payments-shipping.md, part 10).
+    'payouts' => [
+        'title' => 'المستحقات',
+        'directions' => ['to_merchant' => 'تحويل لك', 'from_merchant' => 'تحويل منك'],
     ],
 ];

@@ -7,6 +7,7 @@ use App\Enums\ReviewStatus;
 use App\Models\Product;
 use App\Models\ProductRevision;
 use App\Models\ProductVariant;
+use App\Orders\Notify;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -79,6 +80,7 @@ final class ProductReview
         });
 
         self::deleteFiles($removed);
+        self::tell($revision->product()->first(), 'revision_approved');
     }
 
     /** The approved version stays as it is; images uploaded only for this edit are deleted. */
@@ -99,6 +101,7 @@ final class ProductReview
         });
 
         self::deleteFiles($unused);
+        self::tell($revision->product()->first(), 'revision_rejected');
     }
 
     /** Delete image files that no product row points at any more. Demo drawings are not files. */
@@ -121,6 +124,20 @@ final class ProductReview
             Audit::record($action, $fresh, [__('admin.status') => [__('admin.product_status.'.$from->value), __('admin.product_status.'.$to->value)]] + ($changes ?? []), $reason);
             $product->setRawAttributes($fresh->getAttributes(), true);
         });
+
+        // A text to the merchant for approve, reject and suspend (D-108, D-148).
+        $event = ['product.approve' => 'product_approved', 'product.reject' => 'product_rejected', 'product.suspend' => 'product_suspended'][$action] ?? null;
+        if ($event) {
+            self::tell($product, $event);
+        }
+    }
+
+    private static function tell(Product $product, string $event): void
+    {
+        $merchant = $product->merchant()->first();
+        if ($merchant && ! $merchant->is_owner) {
+            app(Notify::class)->toMerchant($merchant, $event, ['name' => $product->name]);
+        }
     }
 
     private static function lockRevision(ProductRevision $revision): ProductRevision
