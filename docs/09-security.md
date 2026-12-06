@@ -1,5 +1,5 @@
 # القسم 09: الأمان والنسخ الاحتياطي
-> الحالة: مسودة — آخر تحديث: 2026-12-06
+> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-06
 
 ## الهدف
 - مراجعة المشروع كامل على قائمة فحص (الجزء 4)، وتسجيل كل ملاحظة مع حلها، وإصلاحها بعد موافقتك على القائمة.
@@ -230,11 +230,11 @@ middleware جديد `SecurityHeaders` على كل الصفحات:
 - `LogSmsSender` على production ما يكتب الرقم.
 
 ## القرارات المرتبطة
-[D-030](decisions.md)، [D-044](decisions.md)، [D-045](decisions.md)، [D-090](decisions.md)، [D-091](decisions.md)، [D-107](decisions.md)، [D-141](decisions.md)، [D-153](decisions.md) إلى [D-161](decisions.md).
+[D-030](decisions.md)، [D-044](decisions.md)، [D-045](decisions.md)، [D-090](decisions.md)، [D-091](decisions.md)، [D-107](decisions.md)، [D-141](decisions.md)، [D-153](decisions.md) إلى [D-162](decisions.md).
 
 ## المهام
 - [x] الأسئلة ([Q-119](open-questions.md) إلى [Q-127](open-questions.md)).
-- [ ] اعتماد التوثيق.
+- [x] اعتماد التوثيق ([D-162](decisions.md)).
 - [ ] فحص الكود على القائمة (الجزء 4)، وتعبئة الملاحظات (الجزء 8)، وعرضها عليك.
 - [ ] إصلاح الملاحظات بعد موافقتك.
 - [ ] النسخ الاحتياطي والتنبيه.
