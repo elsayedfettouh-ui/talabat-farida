@@ -1,5 +1,5 @@
 # القسم 10: الاختبار
-> الحالة: مسودة — آخر تحديث: 2026-12-06
+> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-06
 
 ## الهدف
 - اختبارات آلية للأجزاء الحساسة تشتغل على SQLite و MySQL، وتشتغل تلقائي على GitHub مع كل رفع.
@@ -181,11 +181,11 @@
 - `tests/Unit/ExampleTest.php` و `tests/Feature/ExampleTest.php` (ملفات Laravel الافتراضية) ينشالون لو ما يختبرون شي حقيقي.
 
 ## القرارات المرتبطة
-[D-004](decisions.md)، [D-030](decisions.md)، [D-151](decisions.md)، [D-158](decisions.md)، [D-160](decisions.md)، [D-164](decisions.md) إلى [D-170](decisions.md).
+[D-004](decisions.md)، [D-030](decisions.md)، [D-151](decisions.md)، [D-158](decisions.md)، [D-160](decisions.md)، [D-164](decisions.md) إلى [D-171](decisions.md).
 
 ## المهام
 - [x] الأسئلة ([Q-129](open-questions.md) إلى [Q-135](open-questions.md)).
-- [ ] اعتماد التوثيق.
+- [x] اعتماد التوثيق ([D-171](decisions.md)).
 - [ ] الاختبارات الآلية الجديدة.
 - [ ] التشغيل على MySQL.
 - [ ] GitHub Actions.
