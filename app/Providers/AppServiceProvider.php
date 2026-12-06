@@ -8,6 +8,7 @@ use App\Auth\TaqnyatSmsSender;
 use App\Backups\AlertOwner;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
@@ -28,6 +29,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Text messages: Taqnyat with SMS_DRIVER=taqnyat, the log otherwise (docs/07-payments-shipping.md, part 9).
         $this->app->bind(SmsSender::class, fn () => config('services.sms.driver') === 'taqnyat' ? new TaqnyatSmsSender : new LogSmsSender);
+
+        // `php artisan serve` drops TEMP and TMP, so on Windows PHP had no folder for uploads
+        // and every file reached the forms empty (docs/10-testing.md, BUG-009, D-208).
+        ServeCommand::$passthroughVariables = array_values(array_unique([...ServeCommand::$passthroughVariables, 'TEMP', 'TMP']));
     }
 
     /**

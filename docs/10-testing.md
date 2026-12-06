@@ -178,6 +178,7 @@
 | BUG-006 | TC-046 | ما فيه صفحات أخطاء خاصة بالمشروع، فـ 403 و 404 و 500 تطلع صفحات Laravel الإنجليزية ("403 Forbidden" و "Not Found"، `lang="en"`). يخالف "واجهة المتجر عربي RTL" وصفحة "غير مسموح" في [13-merchant.md](13-merchant.md) الجزء 2 | 05 و 08 و 13 | بعد موافقتك ([D-172](decisions.md)): ملفات `resources/views/errors/` و `app/Support/ErrorPage.php` و `lang/ar/errors.php`. في المتجر بشكل المتجر وزر "الرئيسية"، وفي اللوحتين بإطار اللوحة وقائمتها لو الحساب داخل وزر "رئيسية اللوحة". 403 في لوحة التاجر تقول الصلاحية الناقصة، مثل "ما عندك صلاحية الطلبات". وأخطاء الخادم بإطار بسيط بدون قاعدة البيانات. اختبارات `ErrorPagesTest` | انحل |
 | BUG-007 | TC-057 | فلتر "العملية" في السجل ما فيه "المستحقات"، فسطور `payout.created` و `payout.deleted` ما تنفلتر | 08 | سطر `'payout' => 'المستحقات'` في `admin.logs.groups`، واختبار `test_every_log_action_has_a_filter_type` يتأكد إن كل عملية لها نوع | انحل |
 | BUG-008 | تشغيلة MySQL | `composer test:mysql` وخطوة MySQL في GitHub Actions يرجعون فشل (exit 1) مع إن الـ 348 ناجحة. `artisan test` يضيف `--configuration=phpunit.xml` من عنده قبل خيارنا، و PHPUnit يحذر من تكرار الخيار ويعتبر التشغيلة فاشلة. الاختبارات نفسها كانت تشتغل على MySQL | 10 | الأمرين صاروا `vendor/bin/phpunit --configuration=phpunit.mysql.xml` في `composer.json` و `.github/workflows/tests.yml`. بعدها exit 0 | انحل |
+| BUG-009 | اختبار يدوي على local (2026-12-06) | ملفات تسجيل التاجر (أقل من 2 ميجا) ترجع "اكتب السجل التجاري." وكأنها ما اختيرت. السيرفر يكتب `File upload error - unable to create a temporary file`. السبب إن `php artisan serve` يشغل PHP بدون `TEMP` و `TMP`، فـ PHP على ويندوز ما يلقى مجلد مؤقت للرفع. ما يصير مع Herd ولا السيرفر الحقيقي | 12 | بعد اختيارك ([D-208](decisions.md)): سطر في `app/Providers/AppServiceProvider.php` يضيف `TEMP` و `TMP` للمتغيرات اللي يمررها `artisan serve`، واختبار `tests/Feature/LocalServerTest.php`. بعده نفس الرفع ما طلع له تحذير. يحتاج إعادة تشغيل السيرفر | انحل |
 
 كل إصلاح له اختبار يفشل بدونه وينجح معه.
 
@@ -213,7 +214,7 @@
 - [x] ملف GitHub Actions.
 - [x] التأكد من نتيجة GitHub Actions: مؤجل ([D-175](decisions.md)). يحتاج دخولك على GitHub، أو يبان مع أول نشر على staging.
 - [x] الاختبار اليدوي على local وتسجيل النتائج: 42 حالة نجحت، و 11 مؤجلة ([D-175](decisions.md)).
-- [x] إصلاح BUG-001 إلى BUG-008 (BUG-006 بعد موافقتك في [D-172](decisions.md)).
+- [x] إصلاح BUG-001 إلى BUG-009 (BUG-006 بعد موافقتك في [D-172](decisions.md)، و BUG-009 في [D-208](decisions.md)).
 - [x] "شامل الضريبة" بس للمنتج اللي عليه ضريبة ([D-173](decisions.md)).
 - [x] حالات الجوال: مؤجلة ([D-175](decisions.md)).
 - [x] حالات البطاقة: مؤجلة لأن البطاقة موقوفة ([D-174](decisions.md)).
