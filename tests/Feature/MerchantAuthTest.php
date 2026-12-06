@@ -23,7 +23,7 @@ class MerchantAuthTest extends TestCase
         parent::setUp();
         $this->app['env'] = 'local';
         Storage::fake('local');
-        // Livewire keeps uploads on the default disk (public in .env) until the form is saved.
+        // Uploads wait on the private disk until the form is saved (docs/09-security.md, M-5).
         Storage::fake('public');
     }
 
@@ -63,7 +63,14 @@ class MerchantAuthTest extends TestCase
 
     public function test_sign_up_saves_a_pending_store_with_files(): void
     {
+        $this->startSession();
+        $before = session()->getId();
         $user = $this->register();
+
+        // A new session id after sign-up, and no upload ever on the public disk (docs/09-security.md, M-4 and M-5).
+        $this->assertNotSame($before, session()->getId());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->assertNotEmpty(Storage::disk('local')->files('livewire-tmp'));
 
         $merchant = $user->merchant;
         $this->assertSame(MerchantStatus::Pending, $merchant->status);

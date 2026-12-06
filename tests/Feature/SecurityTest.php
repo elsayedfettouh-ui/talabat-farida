@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Account\Customer as BuyerAccount;
 use App\Auth\LogSmsSender;
 use App\Cart\Cart;
 use App\Http\Middleware\SecurityHeaders;
@@ -64,6 +65,20 @@ class SecurityTest extends TestCase
         app(Cart::class)->set('TF-001', 1);
         $fill()->call('confirm')->assertHasErrors('confirm')->assertSee('حاولت كثير، جرب بعد شوي.')->assertNoRedirect();
         $this->assertSame(1, Order::query()->count());
+    }
+
+    public function test_buyer_sign_in_renews_the_session_and_keeps_the_cart(): void
+    {
+        // M-4 (docs/09-security.md): Laravel's Auth::login gives a new session id; the cart stays.
+        $this->startSession();
+        app(Cart::class)->set('TF-001', 2);
+        $before = session()->getId();
+
+        app(BuyerAccount::class)->login('0551234567');
+
+        $this->assertNotSame($before, session()->getId());
+        $this->app->forgetScopedInstances();
+        $this->assertSame(2, app(Cart::class)->quantity('TF-001'));
     }
 
     public function test_log_sms_sender_keeps_the_number_and_text_out_of_production_logs(): void
