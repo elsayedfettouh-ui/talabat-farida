@@ -1,5 +1,6 @@
 {{-- One sign-in for everyone (docs/12-accounts.md, parts 9 and 9.1, D-193, D-202). --}}
 <div class="auth">
+    <img class="brand" src="{{ asset('brand/logo.png') }}" alt="{{ __('store.name') }}" width="160" height="112">
     @if ($choosing !== '' && $choosingBy === 'email')
         <h1 tabindex="-1">{{ __('store.login.choose_title') }}</h1>
         <div class="choose">

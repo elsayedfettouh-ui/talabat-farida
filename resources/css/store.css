@@ -38,7 +38,7 @@ header { background: var(--surface); position: sticky; inset-block-start: 0; z-i
 .bar { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s6); align-items: center; padding-block: 14px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font: 800 22px/1.2 var(--display); white-space: nowrap; color: var(--c1); }
 .logo b { font-weight: 800; }
-.logo svg { width: 40px; height: 40px; }
+.logo img { width: auto; height: 40px; }
 .searchbox { display: flex; width: 100%; max-width: 560px; justify-self: center; background: #fff; border-radius: var(--r1); border: 2px solid var(--c1); }
 .searchbox:focus-within { outline: 2px solid var(--c1); outline-offset: 2px; }
 .searchbox input { flex: 1; min-width: 0; border: 0; background: none; padding: 9px 14px; min-height: 44px; outline: 0; }
@@ -179,6 +179,7 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
 .auth .btn { width: 100%; } .otp { letter-spacing: 12px; text-align: center; font: 700 24px var(--display); }
 .auth .alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); font-size: 14px; }
 .auth .alt button { color: var(--c1); text-decoration: underline; text-underline-offset: 4px; min-height: 40px; padding: 0; } .auth .alt button:disabled { color: var(--muted); text-decoration: none; }
+.auth .brand { display: block; width: 160px; height: auto; margin-inline: auto; margin-block-end: var(--s4); }
 .auth .choose { display: grid; gap: var(--s3); margin-block-start: var(--s5); }
 .note { background: var(--ground); border-inline-start: 4px solid var(--c2); border-radius: 6px; padding: var(--s2) var(--s3); font-size: 14px; }
 .acc-head { background: var(--c1); color: #fff; border-radius: var(--r2); padding: var(--s5) var(--s6); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s4); margin-block-end: var(--s6); }
@@ -229,7 +230,7 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
   :root { --s8: 48px; --s7: 32px; }
   .bar { grid-template-columns: auto 1fr auto; gap: 6px var(--s2); padding-block: 8px; }
   .menu-btn { display: grid; } .searchbox { grid-column: 1 / -1; grid-row: 2; max-width: none; }
-  .act .lbl { display: none; } .logo { font-size: 18px; } .logo svg { width: 34px; height: 34px; }
+  .act .lbl { display: none; } .logo { font-size: 18px; } .logo img { height: 34px; }
   .cats { display: none; flex-direction: column; gap: 0; padding-block-end: var(--s3); } .cats.open { display: flex; }
   .cats a { border: 0; border-block-start: 1px solid var(--line); }
   .hero-main { grid-template-columns: 1fr; min-height: 0; border-radius: var(--r2); }
@@ -250,7 +251,7 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
 /* Panels: /merchant and /admin sign-in pages (docs/12-accounts.md, D-092) */
 .ptop { background: #fff; border-block-end: 1px solid var(--line); }
 .ptop .wrap { display: flex; align-items: center; gap: var(--s4); min-height: 64px; flex-wrap: wrap; }
-.ptop .parea { color: var(--muted); font-weight: 600; } .ptop form { margin-inline-start: auto; }
+.ptop .logo img { height: 32px; } .ptop .parea { color: var(--muted); font-weight: 600; } .ptop form { margin-inline-start: auto; }
 .ptop .pwho { color: var(--muted); font-size: 14px; }
 .pfeed { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
 .pfeed li { background: #fff; border: 1px solid var(--line); border-radius: var(--r1); padding: 10px 14px; }
@@ -370,7 +371,7 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
 .shipfee { margin-block-start: var(--s2); }
 .print { max-width: 820px; margin: 0 auto; padding: var(--s6) var(--s4); }
 .print header { border-block-end: 2px solid var(--c1); padding-block-end: var(--s3); margin-block-end: var(--s4); }
-.print .brand { font: 700 20px var(--display); color: var(--c1); }
+.print .brand { display: block; width: 120px; height: auto; }
 .print h1 { font-size: 24px; } .print h2 { font-size: 17px; margin-block: var(--s4) var(--s2); }
 .print table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .print th, .print td { text-align: start; padding: 6px 8px; border-block-end: 1px solid var(--line); }

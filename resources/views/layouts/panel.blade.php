@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') | {{ $area }} | {{ __('store.name') }}</title>
     <meta name="robots" content="noindex">
+    <x-icons />
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -16,7 +17,7 @@
             @if ($nav ?? false)
                 <button class="btn line pmenu" type="button" aria-expanded="false" aria-controls="pside" onclick="var s=document.getElementById('pside');var o=s.classList.toggle('open');this.setAttribute('aria-expanded',o)">{{ __('admin.nav.menu') }}</button>
             @endif
-            <span class="logo">{{ __('store.name') }}</span>
+            <span class="logo"><img src="{{ asset('brand/mark.png') }}" alt="" width="55" height="32">{{ __('store.name') }}</span>
             <span class="parea">{{ $area }}</span>
             @if (($nav ?? false) === 'merchant' && ($me = auth('merchant')->user()))
                 <span class="pwho">{{ $me->merchant->trade_name }} — {{ $me->name }}</span>

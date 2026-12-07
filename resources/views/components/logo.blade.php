@@ -1,8 +1,7 @@
 @props(['footer' => false])
-@php($bg = $footer ? '#fff' : 'var(--c1)')
-@php($fg = $footer ? 'var(--c1)' : 'var(--c2)')
+{{-- The logo without words, with the name beside it (docs/05-storefront.md, part 11, D-211);
+     the light copy on the navy footer (D-212). --}}
 <a class="logo" href="{{ route('home') }}" aria-label="{{ __('store.name') }}">
-    {{-- Temporary mark until a logo exists (Q-01): a solid house. --}}
-    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 38 17v19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V17z" fill="{{ $bg }}"/><path d="M15 39V27a5 5 0 0 1 10 0v12z" fill="{{ $fg }}"/></svg>
+    <img src="{{ asset($footer ? 'brand/mark-light.png' : 'brand/mark.png') }}" alt="" width="69" height="40">
     <span>طلبات <b>فريدة</b></span>
 </a>

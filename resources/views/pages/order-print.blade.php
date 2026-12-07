@@ -10,12 +10,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ __('store.account.order_no') }} {{ $order->number }} | {{ __('store.name') }}</title>
+    <x-icons />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="printpage">
     <main class="print">
         <header>
-            <strong class="brand">{{ __('store.name') }}</strong>
+            <img class="brand" src="{{ asset('brand/logo.png') }}" alt="{{ __('store.name') }}" width="120" height="84">
             <h1>{{ __('store.account.order_no') }} <bdi class="num">{{ $order->number }}</bdi></h1>
             <p class="muted">{{ __('store.track.date') }} <bdi class="num">{{ $order->created_at->display()->format('Y/m/d H:i') }}</bdi></p>
         </header>

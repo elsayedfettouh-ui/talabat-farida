@@ -7,6 +7,7 @@
     @hasSection('description')<meta name="description" content="@yield('description')">@endif
     @if (! app()->isProduction() || View::hasSection('noindex'))<meta name="robots" content="noindex">@endif
     @unless (View::hasSection('noindex'))<link rel="canonical" href="{{ url()->current() }}">@endunless
+    <x-icons />
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
