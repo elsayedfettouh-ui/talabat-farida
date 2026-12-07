@@ -130,6 +130,34 @@ class OrdersTest extends TestCase
         }
     }
 
+    /** BUG-010: order 1004 told the buyer "delivered" twice for one shipment after a correction (D-209). */
+    public function test_shipped_and_delivered_go_once_per_shipment_even_after_a_correction(): void
+    {
+        $sms = $this->fakeSms();
+        $this->taxedMerchant();
+        [$first, $second] = $this->placeOrder(['TF-001' => 1, 'TF-POT' => 1])->merchantOrders->all();
+        $sms->sent = [];
+        $texts = fn (string $key) => array_values(array_filter($sms->sent, fn ($m) => $m[1] === __('orders.notify.'.$key, ['number' => 1001])));
+
+        $this->move($first, S::Shipped);
+        $this->move($first, S::New); // correction
+        $this->move($first, S::Shipped);
+        $this->move($first, S::Delivered);
+        $this->move($first, S::Shipped); // correction
+        $this->move($first, S::Delivered);
+        $this->assertCount(1, $texts('shipped_part'));
+        $this->assertCount(1, $texts('delivered_part'));
+        $this->assertNotNull($first->fresh()->buyer_told_shipped_at);
+        $this->assertNotNull($first->fresh()->buyer_told_delivered_at);
+
+        // The other shipment still gets its own messages.
+        $this->move($second, S::Shipped, Transitions::MERCHANT);
+        $this->move($second, S::Delivered, Transitions::MERCHANT);
+        $this->assertCount(2, $texts('shipped_part'));
+        $this->assertCount(2, $texts('delivered_part'));
+        $this->assertCount(4, $sms->sent);
+    }
+
     public function test_moves_follow_the_table(): void
     {
         $part = $this->placeOrder(['TF-001' => 1])->merchantOrders->sole();

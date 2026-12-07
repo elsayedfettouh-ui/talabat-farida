@@ -85,7 +85,7 @@ final class Transitions
      */
     public function move(MerchantOrder $part, S $seen, S $to, string $who, ?string $reason = null, array $tracking = []): MerchantOrder
     {
-        $part = DB::transaction(function () use ($part, $seen, $to, $who, $reason, $tracking) {
+        [$part, $tell] = DB::transaction(function () use ($part, $seen, $to, $who, $reason, $tracking) {
             $locked = MerchantOrder::query()->whereKey($part->id)->lockForUpdate()->firstOrFail();
             $from = $locked->status;
             if ($from !== $seen) {
@@ -101,6 +101,7 @@ final class Transitions
             if ($to === S::Shipped && $from === S::New) {
                 $locked->fill(self::tracking($tracking));
             }
+            $tell = $this->tell($locked, $from, $to);
             $this->apply($locked, $from, $to, $who, $reason);
 
             if ($who === self::ADMIN) {
@@ -109,7 +110,7 @@ final class Transitions
                 ], $reason);
             }
 
-            return $locked;
+            return [$locked, $tell];
         });
 
         // A paid shipment that is cancelled gets its money back (D-143).
@@ -117,15 +118,35 @@ final class Transitions
             $this->refunder->cancelled($part);
         }
 
-        // Messages for moves forward and cancels only; corrections and returns send none (part 7).
-        match (true) {
-            $to === S::Shipped && $seen === S::New => $this->notify->shipped($part),
-            $to === S::Delivered => $this->notify->delivered($part),
-            $to === S::Cancelled => $this->notify->cancelledBySeller($part),
+        match ($tell) {
+            'shipped' => $this->notify->shipped($part),
+            'delivered' => $this->notify->delivered($part),
+            'cancelled' => $this->notify->cancelledBySeller($part),
             default => null,
         };
 
         return $part;
+    }
+
+    /**
+     * The buyer's message for this move, if any. Moves forward and cancels only; corrections
+     * and returns send none. "Shipped" and "delivered" go once per shipment, so moving forward
+     * again after a correction sends nothing (docs/06-orders.md, part 7, BUG-010, D-209).
+     */
+    private function tell(MerchantOrder $part, S $from, S $to): ?string
+    {
+        if ($to === S::Shipped && $from === S::New && ! $part->buyer_told_shipped_at) {
+            $part->buyer_told_shipped_at = now();
+
+            return 'shipped';
+        }
+        if ($to === S::Delivered && ! $part->buyer_told_delivered_at) {
+            $part->buyer_told_delivered_at = now();
+
+            return 'delivered';
+        }
+
+        return $to === S::Cancelled ? 'cancelled' : null;
     }
 
     /**

@@ -26,6 +26,8 @@ class MerchantOrder extends Model
             'status' => MerchantOrderStatus::class,
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'buyer_told_shipped_at' => 'datetime',
+            'buyer_told_delivered_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'returned_at' => 'datetime',
             'subtotal' => 'decimal:3',

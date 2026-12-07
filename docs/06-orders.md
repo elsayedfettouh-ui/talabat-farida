@@ -1,5 +1,5 @@
 # القسم 06: الطلبات والطلب الفرعي لكل تاجر
-> الحالة: منجز — آخر تحديث: 2026-12-05
+> الحالة: منجز — آخر تحديث: 2026-12-07
 
 ## الهدف
 الطلبات تصير حقيقية في القاعدة بدل الطلبات الوهمية اللي في الجلسة. المشتري يطلب من أكثر من تاجر، والطلب ينقسم لطلب فرعي (شحنة) لكل تاجر يشحنه بنفسه. ويشمل القسم:
@@ -149,6 +149,9 @@ stateDiagram-v2
 
 - في لوحة التاجر: كرت "طلبات جديدة" في الرئيسية بعدد طلباته "تم استلام الطلب".
 - الإشعار ما يوقف الطلب: لو فشل، ينكتب الخطأ في السجل والطلب يكمل.
+- **الشحن والتوصيل مرة وحدة لكل شحنة ([D-209](decisions.md)):** التصحيح (رجوع خطوة) ما يرسل شي، والانتقال لقدام بعده ما يرسل مرة ثانية. وقت كل رسالة ينحفظ في `buyer_told_shipped_at` و `buyer_told_delivered_at` (الجزء 11).
+  - مثال: الطلب 1004، الشحنة 1: "تم التوصيل" ← رسالة "توصلت". تصحيح لـ "تم الشحن" ← ما فيه رسالة. "تم التوصيل" مرة ثانية ← ما فيه رسالة.
+  - لو التوصيل الأول كان غلط، المشتري تكون وصلته "توصلت" الغلط، وما توصله ثانية لما تتوصل فعلاً.
 
 ### 8. واجهة المتجر
 | الصفحة | التغيير |
@@ -206,6 +209,15 @@ stateDiagram-v2
 - `status` يقبل `cancelled` و `returned` كمان (enum في الكود).
 - اسم الأدمن اللي ألغى أو أرجع ينحفظ في السجل، مو في الجدول.
 
+**`merchant_orders`: عمودين بعدها ([D-209](decisions.md))، والجدول فيه بيانات:**
+| الحقل | النوع | null | ملاحظة |
+|---|---|---|---|
+| `buyer_told_shipped_at` | timestamp | نعم | وقت رسالة "انشحن" للمشتري. ما يرجع فاضي مع التصحيح |
+| `buyer_told_delivered_at` | timestamp | نعم | وقت رسالة "توصل" للمشتري. ما يرجع فاضي مع التصحيح |
+
+- الشحنات اللي انشحنت أو توصلت قبل التعديل تاخذ `shipped_at` و `delivered_at` فيها، لأن رسالتها انرسلت.
+- الملف: `database/migrations/2026_12_07_000001_add_buyer_told_to_merchant_orders_table.php`.
+
 **`settings`:** سطر `order_number` لآخر رقم طلب (يبدأ 1000).
 
 **`orders`:** بدون تغيير.
@@ -225,7 +237,7 @@ stateDiagram-v2
 - البيانات التجريبية: طلبات بحالات مختلفة، منها طلب من تاجرين، وطلب ملغي بسبب، وطلب مرتجع. والطلبات الوهمية الحالية في التتبع تنشال.
 
 ## القرارات المرتبطة
-[D-014](decisions.md)، [D-023](decisions.md)، [D-034](decisions.md) إلى [D-036](decisions.md)، [D-039](decisions.md)، [D-053](decisions.md)، [D-060](decisions.md)، [D-061](decisions.md)، [D-064](decisions.md)، [D-065](decisions.md)، [D-070](decisions.md) إلى [D-072](decisions.md)، [D-074](decisions.md)، [D-077](decisions.md)، [D-079](decisions.md)، [D-080](decisions.md)، [D-103](decisions.md) إلى [D-105](decisions.md)، [D-111](decisions.md)، [D-122](decisions.md) إلى [D-138](decisions.md).
+[D-014](decisions.md)، [D-023](decisions.md)، [D-034](decisions.md) إلى [D-036](decisions.md)، [D-039](decisions.md)، [D-053](decisions.md)، [D-060](decisions.md)، [D-061](decisions.md)، [D-064](decisions.md)، [D-065](decisions.md)، [D-070](decisions.md) إلى [D-072](decisions.md)، [D-074](decisions.md)، [D-077](decisions.md)، [D-079](decisions.md)، [D-080](decisions.md)، [D-103](decisions.md) إلى [D-105](decisions.md)، [D-111](decisions.md)، [D-122](decisions.md) إلى [D-138](decisions.md)، [D-209](decisions.md).
 
 ## المهام
 - [x] الأسئلة ([Q-89](open-questions.md) إلى [Q-102](open-questions.md)، و [Q-78](open-questions.md)).

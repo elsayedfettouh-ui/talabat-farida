@@ -285,6 +285,7 @@
 | `status` | varchar(20) | لا | `new` | `new` تم استلام الطلب، `shipped` تم الشحن، `delivered` تم التوصيل. index |
 | `shipped_at` | timestamp | نعم | null | |
 | `delivered_at` | timestamp | نعم | null | |
+| `buyer_told_shipped_at`، `buyer_told_delivered_at` | timestamp | نعم | null | وقت رسالتي الشحن والتوصيل للمشتري ([06-orders.md](06-orders.md) الجزء 11، [D-209](decisions.md)) |
 | `subtotal` | decimal(12,3) | لا | | |
 | `shipping_fee` | decimal(12,3) | لا | | منسوخ من التاجر وقت الطلب |
 | `tax_total` | decimal(12,3) | لا | | |

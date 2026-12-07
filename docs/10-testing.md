@@ -179,6 +179,7 @@
 | BUG-007 | TC-057 | فلتر "العملية" في السجل ما فيه "المستحقات"، فسطور `payout.created` و `payout.deleted` ما تنفلتر | 08 | سطر `'payout' => 'المستحقات'` في `admin.logs.groups`، واختبار `test_every_log_action_has_a_filter_type` يتأكد إن كل عملية لها نوع | انحل |
 | BUG-008 | تشغيلة MySQL | `composer test:mysql` وخطوة MySQL في GitHub Actions يرجعون فشل (exit 1) مع إن الـ 348 ناجحة. `artisan test` يضيف `--configuration=phpunit.xml` من عنده قبل خيارنا، و PHPUnit يحذر من تكرار الخيار ويعتبر التشغيلة فاشلة. الاختبارات نفسها كانت تشتغل على MySQL | 10 | الأمرين صاروا `vendor/bin/phpunit --configuration=phpunit.mysql.xml` في `composer.json` و `.github/workflows/tests.yml`. بعدها exit 0 | انحل |
 | BUG-009 | اختبار يدوي على local (2026-12-06) | ملفات تسجيل التاجر (أقل من 2 ميجا) ترجع "اكتب السجل التجاري." وكأنها ما اختيرت. السيرفر يكتب `File upload error - unable to create a temporary file`. السبب إن `php artisan serve` يشغل PHP بدون `TEMP` و `TMP`، فـ PHP على ويندوز ما يلقى مجلد مؤقت للرفع. ما يصير مع Herd ولا السيرفر الحقيقي | 12 | بعد اختيارك ([D-208](decisions.md)): سطر في `app/Providers/AppServiceProvider.php` يضيف `TEMP` و `TMP` للمتغيرات اللي يمررها `artisan serve`، واختبار `tests/Feature/LocalServerTest.php`. بعده نفس الرفع ما طلع له تحذير. يحتاج إعادة تشغيل السيرفر | انحل |
+| BUG-010 | اختبار يدوي على local (2026-12-06) | المشتري وصله "شحنة من طلبك رقم 1004 توصلت" ثلاث مرات، والطلب فيه شحنتين. السجل يبين إن السوبر أدمن سلّم الشحنة 1 (14:39:20)، ورجعها "تم الشحن" تصحيح (14:39:37)، وسلّمها مرة ثانية (14:41:39)، فانرسلت رسالة التوصيل مرتين لنفس الشحنة. ونفسها في الشحن: "تم الشحن" ثم تصحيح لـ "تم استلام الطلب" ثم "تم الشحن" يرسل "انشحنت" مرة ثانية. الكود يرسل مع كل انتقال لقدام (`app/Orders/Transitions.php`)، و [06-orders.md](06-orders.md) الجزء 7 ما يقول وش يصير بعد التصحيح | 06 و 07 | بعد اختيارك ([D-209](decisions.md)): عمودين `buyer_told_shipped_at` و `buyer_told_delivered_at` في `merchant_orders`، و `Transitions::move` يرسل "انشحن" و "توصل" مرة وحدة لكل شحنة. واختبار `test_shipped_and_delivered_go_once_per_shipment_even_after_a_correction` | انحل |
 
 كل إصلاح له اختبار يفشل بدونه وينجح معه.
 
@@ -214,7 +215,7 @@
 - [x] ملف GitHub Actions.
 - [x] التأكد من نتيجة GitHub Actions: مؤجل ([D-175](decisions.md)). يحتاج دخولك على GitHub، أو يبان مع أول نشر على staging.
 - [x] الاختبار اليدوي على local وتسجيل النتائج: 42 حالة نجحت، و 11 مؤجلة ([D-175](decisions.md)).
-- [x] إصلاح BUG-001 إلى BUG-009 (BUG-006 بعد موافقتك في [D-172](decisions.md)، و BUG-009 في [D-208](decisions.md)).
+- [x] إصلاح BUG-001 إلى BUG-010 (BUG-006 بعد موافقتك في [D-172](decisions.md)، و BUG-009 في [D-208](decisions.md)، و BUG-010 في [D-209](decisions.md)).
 - [x] "شامل الضريبة" بس للمنتج اللي عليه ضريبة ([D-173](decisions.md)).
 - [x] حالات الجوال: مؤجلة ([D-175](decisions.md)).
 - [x] حالات البطاقة: مؤجلة لأن البطاقة موقوفة ([D-174](decisions.md)).
