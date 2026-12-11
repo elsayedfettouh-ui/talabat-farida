@@ -16,7 +16,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class MerchantOrder extends Model
 {
-    protected $fillable = ['carrier', 'tracking_number', 'subtotal', 'shipping_fee', 'shipping_tax', 'tax_total', 'commission_total', 'total'];
+    protected $fillable = ['subtotal', 'shipping_fee', 'shipping_tax', 'shipping_fee_to', 'tax_total', 'commission_total', 'total'];
+
+    /** Who keeps the shipping fee, saved with each shipment when ordered (D-232). */
+    public const SHIPPING_TO_MERCHANT = 'merchant';
+
+    public const SHIPPING_TO_STORE = 'store';
 
     protected $attributes = ['status' => 'new'];
 
@@ -55,11 +60,6 @@ class MerchantOrder extends Model
         $query->whereHas('order', fn (Builder $q) => $q->shownToMerchants());
     }
 
-    public function refunds(): HasMany
-    {
-        return $this->hasMany(Refund::class)->orderBy('id');
-    }
-
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class)->orderBy('id');
@@ -68,7 +68,13 @@ class MerchantOrder extends Model
     /** What the merchant keeps: the sub-order total less the commission (docs/06-orders.md, part 4). */
     public function net(): string
     {
-        return Amount::sub($this->total, $this->commission_total);
+        return Amount::sub(Amount::sub($this->total, $this->commission_total), $this->storeShipping());
+    }
+
+    /** The shipping the store keeps, tax included: all of it when the super admin chose the store (D-232), else zero. */
+    public function storeShipping(): string
+    {
+        return $this->shipping_fee_to === self::SHIPPING_TO_STORE ? $this->shippingShown() : '0.000';
     }
 
     /** Shipping as the buyer sees it, tax included (D-137). */

@@ -37,7 +37,7 @@ class AdminAuthTest extends TestCase
 
         $page->set('password', 'secret123')->call('loginWithPassword')->assertNoRedirect();
         $this->assertCount(1, $page->errors()->get('email'));
-        $this->assertStringStartsWith('حاولت كثير', $page->errors()->first('email'));
+        $this->assertStringStartsWith('حاولت كتير', $page->errors()->first('email'));
     }
 
     public function test_create_command(): void
@@ -65,7 +65,7 @@ class AdminAuthTest extends TestCase
         $admin = $this->admin();
 
         Livewire::test(Login::class)->call('show', 'email')->set('email', 'boss@example.test')->set('password', 'wrong123')
-            ->call('loginWithPassword')->assertSee('الإيميل أو كلمة السر غير صحيحة.');
+            ->call('loginWithPassword')->assertSee('الإيميل أو كلمة السر غلط.');
         $this->passwordStep();
         $this->assertFalse(Auth::guard('admin')->check());
 
@@ -73,7 +73,7 @@ class AdminAuthTest extends TestCase
         $this->get('/admin/two-factor/setup')->assertOk()->assertSee('<svg', false)->assertSee('Google Authenticator');
         $secret = session('admin.setup_secret');
 
-        Livewire::test(TwoFactorSetup::class)->set('code', '000000')->call('confirm')->assertSee('الرمز غير صحيح.');
+        Livewire::test(TwoFactorSetup::class)->set('code', '000000')->call('confirm')->assertSee('الرمز غلط.');
         $component = Livewire::test(TwoFactorSetup::class)
             ->set('code', app(Google2FA::class)->getCurrentOtp($secret))->call('confirm')
             ->assertSee('الرموز الاحتياطية');
@@ -103,7 +103,7 @@ class AdminAuthTest extends TestCase
         Auth::guard('admin')->logout();
 
         $this->passwordStep();
-        Livewire::test(TwoFactorChallenge::class)->set('code', 'AAAA-1111')->call('verify')->assertSee('الرمز غير صحيح.');
+        Livewire::test(TwoFactorChallenge::class)->set('code', 'AAAA-1111')->call('verify')->assertSee('الرمز غلط.');
         $this->assertFalse(Auth::guard('admin')->check());
     }
 
@@ -135,7 +135,7 @@ class AdminAuthTest extends TestCase
         $this->get('/admin/login')->assertRedirect('/login');
         $this->get('/admin/two-factor')->assertRedirect('/login');
 
-        $customer = Customer::create(['phone' => '0512345678']);
+        $customer = Customer::create(['phone' => '01012345678']);
         Auth::guard('customer')->login($customer);
         $this->get('/admin')->assertRedirect('/login');
         $this->get('/merchant')->assertRedirect('/login');

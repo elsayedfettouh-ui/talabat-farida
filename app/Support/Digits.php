@@ -5,7 +5,8 @@ namespace App\Support;
 /** Customer input helpers: Arabic digits to Western digits, phone clean-up. */
 final class Digits
 {
-    public const PHONE_PATTERN = '/^\+?\d{8,15}$/';
+    /** An Egyptian mobile number: 11 digits starting with 01 (D-230). */
+    public const PHONE_PATTERN = '/^01\d{9}$/';
 
     public static function western(string $value): string
     {
@@ -15,9 +16,14 @@ final class Digits
         ]);
     }
 
-    /** Western digits without spaces, dashes or brackets, e.g. "٠٥٥ ١٢٣-٤٥٦٧" → "0551234567". */
+    /**
+     * Western digits without spaces, dashes or brackets, and the country code turned back
+     * into the leading 0: "٠١٠ ١٢٣-٤٥٦٧٨" and "+20 10 1234 5678" both become "01012345678".
+     */
     public static function phone(string $value): string
     {
-        return preg_replace('/[\s()\-]/u', '', self::western(trim($value)));
+        $digits = preg_replace('/[\s()\-]/u', '', self::western(trim($value)));
+
+        return preg_replace('/^(?:\+|00)20(?=1\d{9}$)/', '0', $digits);
     }
 }

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A request to change the merchant's sensitive data (docs/13-merchant.md, part 5, D-116).
  *
- * data: only the changed fields, e.g. {"iban":"SA44...","tax_enabled":true,"vat_number":"3101..."}.
+ * data: only the changed fields, e.g. {"iban":"EG80...","tax_enabled":true,"vat_number":"123456789"}.
  * documents: the new files, e.g. [{"type":"iban","path":"merchant-documents/3/x.pdf","original_name":"iban.pdf","size":184320}].
  * Status, reason and reviewer are set by the review code only.
  */
@@ -49,7 +49,7 @@ class MerchantChangeRequest extends Model
 
     /**
      * What the request changes, against the merchant's current data, for both panels:
-     * e.g. ['label' => 'الآيبان', 'old' => 'SA03...', 'new' => 'SA44...'].
+     * e.g. ['label' => 'الآيبان', 'old' => 'EG38...', 'new' => 'EG80...'].
      *
      * @return list<array{label: string, old: ?string, new: ?string}>
      */

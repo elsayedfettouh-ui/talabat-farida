@@ -2,18 +2,17 @@
 
 namespace App\Admin;
 
-use App\Enums\CodeGuard;
 use App\Enums\MerchantOrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Order;
-use App\Models\PhoneCode;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
  * Removes a buyer's personal data on their request (D-160, docs/09-security.md, part 7).
- * Orders stay with their amounts and lines, without name, phone and address. Cannot be undone.
+ * Orders stay with their amounts and lines, without name, phone, email and address; the account
+ * loses its email and Google link (docs/14-egypt.md, part 2). Cannot be undone.
  */
 final class EraseCustomer
 {
@@ -41,15 +40,14 @@ final class EraseCustomer
             Order::query()->whereKey($orders->modelKeys())->update([
                 'name' => $erased,
                 'phone' => self::ERASED_PHONE,
+                'email' => null,
                 'area' => $erased,
                 'address' => $erased,
                 'note' => null,
             ]);
 
             $customer->addresses()->delete();
-            PhoneCode::query()->where('guard', CodeGuard::Customer->value)->where('phone', $customer->phone)->delete();
-
-            $customer->forceFill(['name' => null, 'phone' => 'deleted-'.$customer->id])->save();
+            $customer->forceFill(['name' => null, 'phone' => null, 'email' => null, 'google_id' => null])->save();
             $customer->delete();
 
             Audit::record('customer.erased', $customer, [__('admin.customers.orders') => [null, $orders->count()]]);

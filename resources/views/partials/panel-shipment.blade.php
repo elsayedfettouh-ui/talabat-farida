@@ -8,12 +8,6 @@
     @if ($part->shipped_at)
         <div><dt>{{ __('orders.status.shipped') }}</dt><dd class="num">{{ $part->shipped_at->display()->format('Y-m-d H:i') }}</dd></div>
     @endif
-    @if ($part->carrier)
-        <div><dt>{{ __('payments.tracking.carrier') }}</dt><dd>{{ $part->carrier }}</dd></div>
-    @endif
-    @if ($part->tracking_number)
-        <div><dt>{{ __('payments.tracking.number') }}</dt><dd><bdi>{{ $part->tracking_number }}</bdi></dd></div>
-    @endif
     @if ($part->delivered_at)
         <div><dt>{{ __('orders.status.delivered') }}</dt><dd class="num">{{ $part->delivered_at->display()->format('Y-m-d H:i') }}</dd></div>
     @endif

@@ -21,7 +21,7 @@ class OrderList extends Component
 {
     use PanelTable;
 
-    public const TABS = ['all', 'pending', 'new', 'shipped', 'delivered', 'cancelled', 'returned'];
+    public const TABS = ['all', 'new', 'shipped', 'delivered', 'cancelled', 'returned'];
 
     #[Url(except: 'all')]
     public string $tab = 'all';
@@ -42,8 +42,6 @@ class OrderList extends Component
         $orders = Order::query()
             ->with('merchantOrders:id,order_id,status')
             ->withCount('merchantOrders')
-            // Card orders waiting for payment have their own tab; "new" is what merchants see (docs/07-payments-shipping.md, part 13).
-            ->when($tab === 'pending', fn ($q) => $q->where('payment_status', 'pending'))
             ->when($tab === 'new', fn ($q) => $has($q->shownToMerchants(), S::New))
             ->when($tab === 'shipped', fn ($q) => $has($q, S::Shipped))
             ->when($tab === 'delivered', fn ($q) => $lacks($has($q, S::Delivered), S::New, S::Shipped))
@@ -55,7 +53,7 @@ class OrderList extends Component
                     if (preg_match('/^\d{1,12}$/', $digits)) {
                         $w->where('number', (int) $digits)->orWhere('phone', 'like', '%'.$digits.'%');
                     }
-                    $w->orWhere('name', 'like', '%'.$term.'%');
+                    $w->orWhere('name', 'like', '%'.$term.'%')->orWhere('email', 'like', '%'.mb_strtolower($term).'%');
                 });
             })
             ->when(ctype_digit($this->merchant), fn ($q) => $q->whereHas('merchantOrders', fn ($m) => $m->where('merchant_id', (int) $this->merchant)))

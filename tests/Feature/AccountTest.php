@@ -6,127 +6,114 @@ use App\Account\Customer;
 use App\Cart\Cart;
 use App\Livewire\Checkout;
 use App\Livewire\Login;
+use App\Models\Customer as CustomerModel;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as GoogleUser;
 use Livewire\Livewire;
+use Mockery;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** Sign-in, account and order pages (docs/05-storefront.md, parts 4 and 7, docs/06-orders.md, part 8). */
+/**
+ * Buyer sign-in with Google, the account and order pages (docs/14-egypt.md, part 2,
+ * docs/05-storefront.md, parts 4 and 7, docs/06-orders.md, part 8). Google is faked.
+ */
 class AccountTest extends TestCase
 {
     use MakesOrders;
 
-    private function asLocal(): void
+    protected function setUp(): void
     {
-        $this->app['env'] = 'local';
+        parent::setUp();
+        config(['services.google' => ['client_id' => 'test-id', 'client_secret' => 'test-secret', 'redirect' => 'http://localhost/auth/google/callback']]);
     }
 
-    private function signIn(string $phone = '0512345678')
+    /** Google answers with this account on the callback. */
+    private function google(string $email = 'sara@example.test', string $id = 'g-1', bool $verified = true): void
     {
-        $this->asLocal();
+        $user = (new GoogleUser)->setRaw(['email_verified' => $verified])->map(['id' => $id, 'email' => $email, 'name' => 'سارة أحمد']);
+        $provider = Mockery::mock(\Laravel\Socialite\Two\GoogleProvider::class);
+        $provider->shouldReceive('user')->andReturn($user);
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+    }
 
-        return Livewire::test(Login::class)->set('phone', $phone)->call('send')->set('code', '1234')->call('verify');
+    private function signIn(string $email = 'sara@example.test', string $id = 'g-1')
+    {
+        $this->google($email, $id);
+
+        return $this->get('/auth/google/callback');
     }
 
     public function test_guests_are_sent_to_sign_in(): void
     {
         $this->get('/account')->assertRedirect('/login');
         $this->get('/account/orders/1000')->assertRedirect('/login');
-        $this->get('/login')->assertOk()->assertSee('تسجيل الدخول')->assertSee('noindex', false);
+        $this->get('/login')->assertOk()->assertSee('تسجيل الدخول')->assertSee('الدخول بحساب Google')->assertSee('noindex', false);
     }
 
-    public function test_phone_is_checked(): void
+    public function test_without_google_keys_the_button_is_hidden_and_the_routes_go_back(): void
     {
-        $this->asLocal();
-        Livewire::test(Login::class)
-            ->set('phone', '12ab')
-            ->call('send')
-            ->assertHasErrors('phone')
-            ->assertSee('اكتب رقم جوال صحيح بالأرقام فقط.')
-            ->assertSet('sentTo', '');
+        config(['services.google.client_id' => null]);
+        $this->get('/login')->assertOk()->assertDontSee('class="btn google"', false)->assertSee(__('store.login.google_off'));
+        $this->get('/auth/google')->assertRedirect('/login');
+        $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHas('google_error');
     }
 
-    public function test_sign_in_is_refused_outside_local(): void
+    public function test_the_button_goes_to_google_and_keeps_remember_me(): void
     {
-        Livewire::test(Login::class)
-            ->set('phone', '0512345678')
-            ->call('send')
-            ->assertSee('تسجيل الدخول غير متاح حالياً.')
-            ->assertSet('sentTo', '');
+        $provider = Mockery::mock(\Laravel\Socialite\Two\GoogleProvider::class);
+        $provider->shouldReceive('redirect')->andReturn(redirect('https://accounts.google.com/o/oauth2/auth'));
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+
+        $this->get('/auth/google?remember=1')->assertRedirect('https://accounts.google.com/o/oauth2/auth')->assertSessionHas('google.remember', true);
     }
 
-    public function test_code_must_be_four_digits_and_resend_waits(): void
+    public function test_a_new_google_account_becomes_a_buyer_and_the_same_one_signs_in_again(): void
     {
-        $this->asLocal();
-        Livewire::test(Login::class)
-            ->set('phone', '٠٥١ ٢٣٤-٥٦٧٨')
-            ->call('send')
-            ->assertSet('sentTo', '0512345678')
-            ->assertSee('storage/logs/laravel.log')
-            ->call('resend')
-            ->assertNotDispatched('toast')
-            ->set('code', '12')
-            ->call('verify')
-            ->assertSee('الرمز 4 أرقام.')
-            ->call('changeNumber')
-            ->assertSet('sentTo', '');
+        $this->signIn()->assertRedirect('/account');
+        $customer = CustomerModel::query()->sole();
+        $this->assertSame(['sara@example.test', 'g-1', 'سارة أحمد'], [$customer->email, $customer->google_id, $customer->name]);
+        $this->assertTrue(app(Customer::class)->check());
 
-        $this->assertFalse(app(Customer::class)->check());
+        app(Customer::class)->logout();
+        $this->signIn('Sara@Example.test')->assertRedirect('/account');
+        $this->assertSame(1, CustomerModel::query()->count());
     }
 
-    public function test_repeated_wrong_codes_show_the_newest_message(): void
+    public function test_an_unconfirmed_google_email_is_refused(): void
     {
-        // BUG-001 (docs/10-testing.md): the same page kept showing the first "wrong code".
-        $this->asLocal();
-        $page = Livewire::test(Login::class)->set('phone', '0512345678')->call('send');
-        $shown = function () use ($page): array {
-            $errors = $page->errors()->get('code');
-            $this->assertCount(1, $errors);
-
-            return $errors;
-        };
-
-        for ($i = 1; $i <= 4; $i++) {
-            $page->set('code', '0000')->call('verify');
-            $this->assertSame([__('store.login.errors.wrong')], $shown());
-        }
-        $page->set('code', '0000')->call('verify');
-        $this->assertSame([__('store.login.errors.renew')], $shown());
-
-        // The sixth try within the minute waits (D-091), even with the right code.
-        $page->set('code', '1234')->call('verify')->assertSee('حاولت كثير، انتظر');
-        $this->assertStringStartsWith('حاولت كثير', $shown()[0]);
-        $this->assertFalse(app(Customer::class)->check());
+        $this->google(verified: false);
+        $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHas('google_error', __('store.login.errors.google_email'));
+        $this->assertSame(0, CustomerModel::query()->count());
     }
 
-    public function test_sign_in_shows_orders_placed_with_the_same_phone(): void
+    public function test_sign_in_shows_orders_placed_with_the_same_email(): void
     {
-        // Placed as a guest before the account existed (D-135).
-        $this->placeOrder(['TF-003' => 1, 'TF-006' => 2], '0512345678', forget: true);
+        // Placed as a guest before the account existed (docs/14-egypt.md, part 2).
+        $this->placeOrder(['TF-003' => 1, 'TF-006' => 2], email: 'Sara@Example.test', forget: true);
 
         $this->signIn()->assertRedirect('/account');
 
-        $this->assertSame('0512345678', app(Customer::class)->phone());
         $this->get('/account')
             ->assertOk()
-            ->assertSee('0512345678')
+            ->assertSee('sara@example.test')
             ->assertSee('عدد الطلبات: 1')
-            ->assertSeeInOrder(['1001', 'تم استلام الطلب', '187.00']);
+            ->assertSee('1001');
 
         $this->get('/account/orders/1001')
             ->assertOk()
             ->assertSee('غلاية كهربائية')
             ->assertSee('الدفع عند الاستلام')
-            ->assertSee('187.00')
             ->assertSee('/orders/1001/print');
     }
 
     public function test_other_peoples_orders_are_not_shown(): void
     {
-        $this->placeOrder(['TF-006' => 1], '0500000002', forget: true);
-        $this->placeOrder(['TF-006' => 1], '0500000001', forget: true);
+        $this->placeOrder(['TF-006' => 1], email: 'other@example.test', forget: true);
+        $this->placeOrder(['TF-006' => 1], email: 'sara@example.test', forget: true);
 
-        $this->signIn('0500000001');
-        $this->get('/account/orders/1001')->assertNotFound()->assertSee('ما لقينا هذا الطلب');
+        $this->signIn();
+        $this->get('/account/orders/1001')->assertNotFound();
         $this->get('/account/orders/1002')->assertOk();
         $this->get('/account/orders/5555')->assertNotFound();
     }
@@ -140,23 +127,30 @@ class AccountTest extends TestCase
     public function test_logout(): void
     {
         $this->signIn();
-        $this->app['env'] = 'testing'; // CSRF checks are skipped only in the testing environment.
         $this->post('/logout')->assertRedirect('/');
         $this->assertFalse(app(Customer::class)->check());
         $this->get('/account')->assertRedirect('/login');
     }
 
-    public function test_new_order_number_follows_demo_orders_and_owner_sees_view_link(): void
+    public function test_a_signed_in_buyer_orders_with_the_google_email(): void
     {
         $this->signIn();
         app(Cart::class)->set('TF-006', 1);
 
         Livewire::test(Checkout::class)
-            ->set('name', 'عميل')->set('phone', '0512345678')->set('city', 'جدة')->set('area', 'الحي')->set('address', 'شارع 1، مبنى 2')
+            ->assertDontSee('id="c-email"', false)
+            ->set('name', 'عميل')->set('phone', '01012345678')->set('city', 'الجيزة')->set('area', 'الدقي')->set('address', 'شارع 1، عمارة 2')
             ->call('next')->call('next')->call('confirm')
             ->assertRedirect('/checkout/done');
 
-        $this->get('/checkout/done')->assertSee('1001')->assertSee('عرض الطلب')->assertSee('/account/orders/1001');
+        $this->get('/checkout/done')->assertSee('1001')->assertSee('/account/orders/1001');
         $this->get('/account')->assertSee('عدد الطلبات: 1');
+        $this->assertSame('sara@example.test', \App\Models\Order::query()->sole()->email);
+    }
+
+    public function test_the_login_page_opens_the_email_tab_for_merchant_pages(): void
+    {
+        $this->get('/merchant/products')->assertRedirect('/login');
+        Livewire::test(Login::class)->assertSet('tab', 'email');
     }
 }

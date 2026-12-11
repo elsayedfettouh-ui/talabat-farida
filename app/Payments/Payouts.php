@@ -14,8 +14,9 @@ use Illuminate\Support\Collection;
 /**
  * What the store owes each merchant (D-149, D-151, docs/07-payments-shipping.md, parts 10 and 11).
  * A delivered shipment counts once its 7-day return window is over:
- *   - paid by card: the merchant is owed its net (sub-order total less commission);
- *   - cash on delivery: the merchant kept the cash, so it owes the commission.
+ *   - paid online: the merchant is owed its net (sub-order total less commission and the store's shipping);
+ *   - cash on delivery: the merchant kept the cash, so it owes the commission, and the shipping
+ *     when the super admin gives shipping to the store (D-232).
  * Balance = those amounts − money sent to the merchant + money received from it.
  * The store's own shipments are never here.
  */
@@ -86,6 +87,6 @@ final class Payouts
     {
         return $part->order->payment_method === PaymentMethod::Card
             ? Amount::milli($part->net())
-            : -Amount::milli((string) $part->commission_total);
+            : -(Amount::milli((string) $part->commission_total) + Amount::milli($part->storeShipping()));
     }
 }

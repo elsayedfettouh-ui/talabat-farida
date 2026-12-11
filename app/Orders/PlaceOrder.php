@@ -7,6 +7,7 @@ use App\Enums\MerchantStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
+use App\Models\Governorate;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
 use App\Models\Order;
@@ -14,7 +15,6 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
-use App\Payments\CardPayments;
 use App\Support\Amount;
 use App\Support\Currency;
 use App\Support\Money;
@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\DB;
  * Turns a checked cart into an order (docs/06-orders.md, part 5). In one transaction:
  * lock the variants, check each line again, take the next number, write the order with
  * one part per merchant and copied lines (D-064), and take the stock (D-123).
+ * Each part pays the governorate's shipping once (docs/14-egypt.md, part 5, D-226).
  */
 final class PlaceOrder
 {
@@ -33,20 +34,19 @@ final class PlaceOrder
 
     public const LAST = 'orders.last';
 
-    public function __construct(private readonly Session $session, private readonly Notify $notify, private readonly CardPayments $cards) {}
+    public function __construct(private readonly Session $session, private readonly Notify $notify) {}
 
     /**
-     * @param  array{name: string, phone: string, city: string, area: string, address: string, note: string}  $details
+     * @param  array{name: string, phone: string, email: string, city: string, area: string, address: string, note: string}  $details
+     *     city holds the governorate's name.
      *
      * @throws CartChanged when a price, the stock or a product changed since the cart was checked.
      */
-    public function place(CartReview $review, array $details, PaymentMethod $pay, ?int $customerId): Order
+    public function place(CartReview $review, array $details, PaymentMethod $pay, ?int $customerId, Governorate $governorate): Order
     {
         if (! $pay->enabled() || $review->isEmpty() || $review->blocked) {
             throw new CartChanged;
         }
-        // Stock held by card orders whose time ran out comes back first (docs/07-payments-shipping.md, part 6).
-        $this->cards->expireDue();
 
         // SKU => [quantity, price shown with tax, in minor units]
         $wanted = [];
@@ -54,7 +54,11 @@ final class PlaceOrder
             $wanted[$line->product->sku] = [$line->qty, $line->product->priceMinor()];
         }
 
-        $order = DB::transaction(function () use ($wanted, $details, $pay, $customerId) {
+        $order = DB::transaction(function () use ($wanted, $details, $pay, $customerId, $governorate) {
+            // The price as it is now, read again inside the transaction.
+            $governorate = Governorate::query()->open()->whereKey($governorate->id)->first() ?? throw new CartChanged;
+            $shippingTo = Setting::read('shipping_fee_to', MerchantOrder::SHIPPING_TO_MERCHANT) === MerchantOrder::SHIPPING_TO_STORE
+                ? MerchantOrder::SHIPPING_TO_STORE : MerchantOrder::SHIPPING_TO_MERCHANT;
             $variants = ProductVariant::query()
                 ->whereIn('sku', array_keys($wanted))
                 ->with(['product.merchant', 'product.category', 'optionValue1', 'optionValue2'])
@@ -84,12 +88,10 @@ final class PlaceOrder
                 $groups[$merchant->id]['lines'][] = compact('variant', 'product', 'qty', 'unit', 'tax');
             }
 
-            $order = new Order($details + [
+            $order = new Order(['city' => $governorate->name, 'email' => mb_strtolower($details['email'])] + $details + [
                 'number' => $this->nextNumber(),
                 'payment_method' => $pay,
-                // A card order waits for its payment, hidden from merchants (D-142).
-                'payment_status' => $pay === PaymentMethod::Card ? PaymentStatus::Pending : PaymentStatus::OnDelivery,
-                'payment_expires_at' => $pay === PaymentMethod::Card ? now()->addMinutes(CardPayments::HOLD_MINUTES) : null,
+                'payment_status' => PaymentStatus::OnDelivery,
                 'currency' => Currency::code(),
                 'subtotal' => '0', 'shipping_total' => '0', 'tax_total' => '0', 'total' => '0',
             ]);
@@ -98,7 +100,7 @@ final class PlaceOrder
 
             $sums = ['subtotal' => 0, 'shipping_total' => 0, 'tax_total' => 0];
             foreach ($groups as $group) {
-                $part = $this->part($order, $group['merchant'], $group['rate'], $group['lines']);
+                $part = $this->part($order, $group['merchant'], $group['rate'], $group['lines'], (string) $governorate->shipping_fee, $shippingTo);
                 $sums['subtotal'] += Amount::milli($part->subtotal);
                 $sums['shipping_total'] += Amount::milli($part->shipping_fee);
                 $sums['tax_total'] += Amount::milli($part->tax_total);
@@ -114,9 +116,7 @@ final class PlaceOrder
         });
 
         $order->load('merchantOrders.merchant');
-        if ($pay === PaymentMethod::Cod) {
-            $this->notify->placed($order); // Card orders hear it once paid.
-        }
+        $this->notify->placed($order);
         $this->session->put(self::LAST, $order->id);
         self::remember($this->session, $order);
 
@@ -132,15 +132,15 @@ final class PlaceOrder
     }
 
     /** @param  list<array{variant: ProductVariant, product: Product, qty: int, unit: int, tax: int}>  $lines */
-    private function part(Order $order, Merchant $merchant, string $rate, array $lines): MerchantOrder
+    private function part(Order $order, Merchant $merchant, string $rate, array $lines, string $fee, string $shippingTo): MerchantOrder
     {
-        $shipping = Money::toMinor(Money::fromStored($merchant->shipping_fee));
+        $shipping = Money::toMinor(Money::fromStored($fee));
         $shippingTax = Pricing::tax($shipping, $rate);
 
         $part = new MerchantOrder;
         $part->order()->associate($order);
         $part->merchant()->associate($merchant);
-        $part->fill(['subtotal' => '0', 'shipping_fee' => $merchant->shipping_fee, 'shipping_tax' => $this->stored($shippingTax), 'tax_total' => '0', 'total' => '0']);
+        $part->fill(['subtotal' => '0', 'shipping_fee' => $fee, 'shipping_tax' => $this->stored($shippingTax), 'shipping_fee_to' => $shippingTo, 'tax_total' => '0', 'total' => '0']);
         $part->save();
 
         $subtotal = $tax = $commission = 0;

@@ -4,9 +4,8 @@ namespace App\Livewire\Merchant;
 
 use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
-use App\Auth\PhoneCodes;
+use App\Auth\EmailCodes;
 use App\Auth\Throttle;
-use App\Enums\CodeGuard;
 use App\Livewire\Merchant\Concerns\MerchantScreen;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
@@ -15,9 +14,10 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * The signed-in account's own name, email and phone (docs/13-merchant.md, part 3.8, D-118).
- * A new phone changes only after the code sent to it. The store's contact phone and
- * email are separate and do not change here.
+ * The signed-in account's own name, phone and email (docs/13-merchant.md, part 3.8, D-118).
+ * The email signs in, so a new one changes only after the code sent to it; the name and
+ * phone change at once (docs/14-egypt.md, part 3). The store's contact phone and email are
+ * separate and do not change here.
  */
 class Account extends Component
 {
@@ -25,13 +25,13 @@ class Account extends Component
 
     public string $name = '';
 
-    public string $email = '';
+    public string $phone = '';
 
-    public string $new_phone = '';
+    public string $new_email = '';
 
     public string $code = '';
 
-    /** The new phone a code was sent to. */
+    /** The new email a code was sent to. */
     #[Locked]
     public string $pending = '';
 
@@ -39,68 +39,63 @@ class Account extends Component
     {
         $user = $this->user();
         $this->name = $user->name;
-        $this->email = $user->email;
+        $this->phone = (string) $user->phone;
     }
 
     public function save(): void
     {
         $user = $this->user();
         $this->name = trim($this->name);
-        $this->email = mb_strtolower(trim($this->email));
+        $this->phone = Digits::phone($this->phone);
         $this->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:191', Rule::unique('merchant_users', 'email')->ignore($user->id)],
-        ], [], ['name' => __('merchant.staff.name'), 'email' => __('merchant.staff.email')]);
+            'phone' => ['required', 'regex:'.Digits::PHONE_PATTERN, Rule::unique('merchant_users', 'phone')->ignore($user->id)],
+        ], [], ['name' => __('merchant.staff.name'), 'phone' => __('merchant.staff.phone')]);
 
-        $user->fill(['name' => $this->name, 'email' => $this->email])->save();
+        $user->fill(['name' => $this->name, 'phone' => $this->phone])->save();
         $this->dispatch('toast', message: __('admin.saved'));
     }
 
-    public function sendCode(PhoneCodes $codes): void
+    public function sendCode(EmailCodes $codes): void
     {
         // A new try shows only its own message (docs/10-testing.md, BUG-002).
         $this->resetErrorBag();
         $user = $this->user();
-        $this->new_phone = Digits::phone($this->new_phone);
+        $this->new_email = mb_strtolower(trim($this->new_email));
         $this->validate([
-            'new_phone' => ['required', 'regex:'.Digits::PHONE_PATTERN, Rule::unique('merchant_users', 'phone')->ignore($user->id)],
-        ], [], ['new_phone' => __('merchant.account.new_phone')]);
-        if ($this->new_phone === $user->phone) {
-            $this->addError('new_phone', __('merchant.account.same_phone'));
-
-            return;
-        }
-        if (! $codes->available()) {
-            $this->addError('new_phone', __('store.login.errors.unavailable'));
+            'new_email' => ['required', 'email:rfc', 'max:191', Rule::unique('merchant_users', 'email')->ignore($user->id)],
+        ], [], ['new_email' => __('merchant.account.new_email')]);
+        if ($this->new_email === $user->email) {
+            $this->addError('new_email', __('merchant.account.same_email'));
 
             return;
         }
 
-        $key = Throttle::key('merchant-send', $this->new_phone);
+        $key = Throttle::key('merchant-send', $this->new_email);
         if ($wait = Throttle::wait($key)) {
-            $this->addError('new_phone', __('panel.throttled', ['s' => $wait]));
+            $this->addError('new_email', __('panel.throttled', ['s' => $wait]));
 
             return;
         }
         Throttle::hit($key);
         try {
-            $wait = $codes->send($this->new_phone, CodeGuard::Merchant);
+            $wait = $codes->send($this->new_email, EmailCodes::EMAIL_CHANGE);
         } catch (CodeNotSent $e) {
-            $this->addError('new_phone', $e->getMessage());
+            $this->addError('new_email', $e->getMessage());
 
             return;
         }
         if ($wait) {
-            $this->addError('new_phone', __('store.login.resend_in', ['s' => $wait]));
+            $this->addError('new_email', __('merchant.code.resend_in', ['s' => $wait]));
 
             return;
         }
-        $this->pending = $this->new_phone;
+        $this->pending = $this->new_email;
         $this->code = '';
         $this->dispatch('toast', message: __('merchant.account.code_sent'));
     }
 
-    public function confirmPhone(PhoneCodes $codes): void
+    public function confirmEmail(EmailCodes $codes): void
     {
         // A new try shows only its own message (docs/10-testing.md, BUG-002).
         $this->resetErrorBag();
@@ -115,24 +110,24 @@ class Account extends Component
 
             return;
         }
-        $result = preg_match('/^\d{4}$/', $this->code) ? $codes->verify($this->pending, CodeGuard::Merchant, $this->code) : CodeResult::Wrong;
+        $result = preg_match('/^\d{4}$/', $this->code) ? $codes->verify($this->pending, EmailCodes::EMAIL_CHANGE, $this->code) : CodeResult::Wrong;
         if ($result !== CodeResult::Ok) {
             Throttle::hit($key);
-            $this->addError('code', __($result === CodeResult::Renew ? 'store.login.errors.renew' : 'store.login.errors.wrong'));
+            $this->addError('code', __($result === CodeResult::Renew ? 'merchant.code.errors.renew' : 'merchant.code.errors.wrong'));
 
             return;
         }
         Throttle::clear($key);
 
-        $this->validate(['pending' => [Rule::unique('merchant_users', 'phone')->ignore($user->id)]], [], ['pending' => __('merchant.account.new_phone')]);
-        $user->forceFill(['phone' => $this->pending])->save();
+        $this->validate(['pending' => [Rule::unique('merchant_users', 'email')->ignore($user->id)]], [], ['pending' => __('merchant.account.new_email')]);
+        $user->fill(['email' => $this->pending])->save();
         $this->pending = '';
-        $this->new_phone = '';
+        $this->new_email = '';
         $this->code = '';
-        $this->dispatch('toast', message: __('merchant.account.phone_saved'));
+        $this->dispatch('toast', message: __('merchant.account.email_saved'));
     }
 
-    public function cancelPhone(): void
+    public function cancelEmail(): void
     {
         $this->pending = '';
         $this->code = '';

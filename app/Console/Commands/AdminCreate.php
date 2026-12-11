@@ -42,7 +42,7 @@ class AdminCreate extends Command
         }
 
         Admin::create(['name' => $name, 'email' => $email, 'password' => $password]);
-        $this->info("انشأ الحساب {$email}. أول دخول من /login يطلب تفعيل الرمز الثاني.");
+        $this->info("الحساب {$email} اتعمل. أول دخول من /login هيطلب تفعيل الرمز التاني.");
 
         return self::SUCCESS;
     }

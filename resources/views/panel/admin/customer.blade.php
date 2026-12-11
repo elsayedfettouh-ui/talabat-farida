@@ -1,14 +1,15 @@
 {{-- One buyer and saved addresses (docs/08-admin.md, part 2.10), and removing their data on request (D-160). --}}
 @extends('layouts.panel', ['area' => __('panel.admin.area'), 'logout' => route('admin.logout'), 'nav' => true])
 
-@section('title', $customer->phone.' | '.__('admin.customers.title'))
+@section('title', ($customer->email ?? $customer->phone).' | '.__('admin.customers.title'))
 
 @section('content')
     <p class="crumbs"><a class="link" href="{{ route('admin.customers') }}">{{ __('admin.customers.title') }}</a></p>
-    <h1 tabindex="-1"><bdi class="num">{{ $customer->phone }}</bdi></h1>
+    <h1 tabindex="-1"><bdi>{{ $customer->email ?? $customer->phone }}</bdi></h1>
     <section class="pbox">
         <dl class="pdl">
             <div><dt>{{ __('admin.customers.name') }}</dt><dd>{{ $customer->name ?? '—' }}</dd></div>
+            <div><dt>{{ __('admin.customers.phone') }}</dt><dd><bdi class="num">{{ $customer->phone ?? '—' }}</bdi></dd></div>
             <div><dt>{{ __('admin.customers.registered') }}</dt><dd class="num">{{ $customer->created_at->display()->format('Y-m-d') }}</dd></div>
         </dl>
     </section>

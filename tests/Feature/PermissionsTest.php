@@ -75,13 +75,13 @@ class PermissionsTest extends TestCase
         $merchant = $this->taxedMerchant();
         $order = $this->placeOrder(['TF-POT' => 1]);
         $product = $merchant->products()->sole();
-        $other = $merchant->users()->create(['name' => 'موظف ثاني', 'email' => 'other@example.test', 'phone' => '0558888888', 'password' => 'secret123', 'permissions' => ['products']]);
+        $other = $merchant->users()->create(['name' => 'موظف ثاني', 'email' => 'other@example.test', 'phone' => '01058888888', 'password' => 'secret123', 'permissions' => ['products']]);
         $other->forceFill(['is_primary' => false])->save();
 
         if ($account === 'primary') {
             $user = $merchant->users()->where('is_primary', true)->sole();
         } else {
-            $user = $merchant->users()->create(['name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '0559999999', 'password' => 'secret123', 'permissions' => [$account]]);
+            $user = $merchant->users()->create(['name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '01059999999', 'password' => 'secret123', 'permissions' => [$account]]);
             $user->forceFill(['is_primary' => false])->save();
         }
 
@@ -114,7 +114,7 @@ class PermissionsTest extends TestCase
     public function test_admin_pages_send_everyone_but_the_admin_to_the_admin_sign_in(): void
     {
         $merchant = $this->taxedMerchant();
-        $customer = Customer::query()->forceCreate(['phone' => '0551234567', 'name' => 'نورة']);
+        $customer = Customer::query()->forceCreate(['phone' => '01051234567', 'name' => 'نورة']);
         $routes = $this->adminPanel();
         $this->assertGreaterThan(20, count($routes));
 

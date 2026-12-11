@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Governorate;
+use App\Models\Setting;
 use Tests\TestCase;
 
-/** The five static pages (D-015, D-025). */
+/** The five static pages (D-015, D-025), filled for Egypt (docs/14-egypt.md, part 8). */
 class InfoPagesTest extends TestCase
 {
-    public function test_each_page_opens_with_nav_and_draft_note(): void
+    public function test_each_page_opens_with_nav_and_only_about_is_a_draft(): void
     {
         $pages = [
             'about' => 'من نحن',
@@ -18,15 +20,42 @@ class InfoPagesTest extends TestCase
         ];
 
         foreach ($pages as $slug => $title) {
-            $this->get('/'.$slug)
+            $response = $this->get('/'.$slug)
                 ->assertOk()
                 ->assertSee('<title>'.$title.' | طلبات فريدة</title>', false)
                 ->assertSee('<link rel="canonical" href="'.url('/'.$slug).'">', false)
                 ->assertSee('aria-current="page">'.$title.'</a>', false)
-                ->assertSee('class="tbd"', false)
-                ->assertSee('نص مسودة. المظلل يتعبى من صاحب المتجر.')
                 ->assertSee('<meta name="description"', false);
+            // About waits for its text (D-235); the other four have theirs.
+            $slug === 'about'
+                ? $response->assertSee('class="tbd"', false)->assertSee(__('store.info.draft'))
+                : $response->assertDontSee('class="tbd"', false)->assertDontSee(__('store.info.draft'));
         }
+    }
+
+    public function test_contact_shows_the_phone_whatsapp_and_the_email_once_set(): void
+    {
+        $this->get('/contact')->assertSee('tel:01011895398', false)->assertSee('https://wa.me/201011895398', false)
+            ->assertSee('24 ساعة، طول أيام الأسبوع')->assertDontSee('mailto:', false);
+
+        Setting::write('contact_email', 'help@example.test');
+        $this->get('/contact')->assertSee('mailto:help@example.test', false);
+    }
+
+    public function test_shipping_lists_open_governorates_and_the_carrier(): void
+    {
+        $this->get('/shipping')->assertSee('القاهرة')->assertSee('50.00')->assertSee('2 لـ 4 أيام')->assertDontSee('الأقصر')
+            ->assertDontSee('شركة الشحن');
+
+        Governorate::query()->where('name', 'الأقصر')->update(['is_active' => true, 'shipping_fee' => '95']);
+        Setting::write('shipping_carrier', 'بوسطة');
+        $this->get('/shipping')->assertSee('الأقصر')->assertSee('95.00')->assertSee('شركة الشحن')->assertSee('بوسطة');
+    }
+
+    public function test_returns_and_privacy_say_the_agreed_terms(): void
+    {
+        $this->get('/returns')->assertSee('خلال 7 أيام من استلام الطلب')->assertSee('تحويل على المحفظة أو تحويل بنكي');
+        $this->get('/privacy')->assertSee('رقم 151 لسنة 2020');
     }
 
     public function test_footer_links_to_all_five(): void

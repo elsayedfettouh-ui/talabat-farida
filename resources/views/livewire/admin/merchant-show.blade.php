@@ -70,7 +70,6 @@
                 <div><dt>{{ __('admin.merchants.vat_number') }}</dt><dd><bdi class="num">{{ $merchant->vat_number }}</bdi></dd></div>
             @endif
             <div><dt>{{ __('admin.merchants.city') }}</dt><dd>{{ $merchant->city }}</dd></div>
-            <div><dt>{{ __('admin.merchants.shipping_fee') }}</dt><dd><x-price :amount="\App\Support\Money::fromStored($merchant->shipping_fee)" /></dd></div>
             <div><dt>{{ __('admin.merchants.registered') }}</dt><dd class="num">{{ $merchant->created_at->display()->format('Y-m-d') }}</dd></div>
             @if ($merchant->approved_at)
                 <div><dt>{{ __('admin.merchants.approved_at') }}</dt><dd class="num">{{ $merchant->approved_at->display()->format('Y-m-d') }}</dd></div>

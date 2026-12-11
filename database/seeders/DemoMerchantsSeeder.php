@@ -26,14 +26,14 @@ class DemoMerchantsSeeder extends Seeder
 {
     public function run(): void
     {
-        $waiting = $this->merchant('بيت الأواني', 'نورة', '0551110001', 'waiting@example.test', MerchantStatus::Pending);
+        $waiting = $this->merchant('بيت الأواني', 'نورة', '01011110001', 'waiting@example.test', MerchantStatus::Pending);
         foreach ([DocumentType::CommercialRegister, DocumentType::Identity, DocumentType::Iban] as $type) {
             $path = 'merchant-documents/'.$waiting->id.'/'.$type->value.'-demo.pdf';
             Storage::disk('local')->put($path, $this->pdf());
             $waiting->documents()->create(['type' => $type, 'path' => $path, 'original_name' => $type->value.'.pdf', 'size' => strlen($this->pdf())]);
         }
 
-        $approved = $this->merchant('عالم المطبخ', 'خالد', '0551110002', 'kitchen@example.test', MerchantStatus::Approved);
+        $approved = $this->merchant('عالم المطبخ', 'خالد', '01011110002', 'kitchen@example.test', MerchantStatus::Approved);
         $category = Category::query()->orderBy('sort_order')->firstOrFail();
 
         // A new product waiting for review.
@@ -53,7 +53,7 @@ class DemoMerchantsSeeder extends Seeder
 
         // a staff member who may manage products (first sign-in by phone code, then a new password),
         $staff = $approved->users()->create([
-            'name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '0551110003', 'password' => Str::random(40), 'permissions' => [MerchantPermission::Products->value],
+            'name' => 'محمود', 'email' => 'staff@example.test', 'phone' => '01011110003', 'password' => Str::random(40), 'permissions' => [MerchantPermission::Products->value],
         ]);
         $staff->forceFill(['is_primary' => false, 'must_change_password' => true])->save();
 
@@ -61,7 +61,7 @@ class DemoMerchantsSeeder extends Seeder
         $path = 'merchant-documents/'.$approved->id.'/iban-change-demo.pdf';
         Storage::disk('local')->put($path, $this->pdf());
         $change = new MerchantChangeRequest([
-            'data' => ['iban' => 'SA4420000001234567891234'],
+            'data' => ['iban' => 'EG800002000156789012345180002'],
             'documents' => [['type' => DocumentType::Iban->value, 'path' => $path, 'original_name' => 'iban-new.pdf', 'size' => strlen($this->pdf())]],
         ]);
         $change->merchant()->associate($approved);
@@ -73,7 +73,7 @@ class DemoMerchantsSeeder extends Seeder
     {
         $merchant = new Merchant([
             'trade_name' => $name, 'contact_name' => $contact, 'phone' => $phone, 'email' => $email,
-            'cr_number' => '10100'.substr($phone, -5), 'iban' => 'SA0380000000608010167519', 'city' => 'الرياض',
+            'cr_number' => '10100'.substr($phone, -5), 'iban' => 'EG380019000500000000263180002', 'city' => 'القاهرة',
         ]);
         $merchant->forceFill(['status' => $status, 'approved_at' => $status === MerchantStatus::Approved ? now() : null])->save();
         $merchant->users()->create(['name' => $contact, 'email' => $email, 'phone' => $phone, 'password' => Str::random(40)])

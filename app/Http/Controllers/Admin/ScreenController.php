@@ -161,7 +161,7 @@ class ScreenController extends Controller
 
     public function customer(Customer $customer): View
     {
-        // The buyer's orders: by account, or as a guest with the same phone (D-105, D-135).
+        // The buyer's orders: by account, or as a guest with the same email (D-105, docs/14-egypt.md, part 2).
         $orders = Order::query()->ofCustomer($customer)->with('merchantOrders:id,order_id,status')->latest('id')->get();
 
         return view('panel.admin.customer', ['customer' => $customer->load('addresses'), 'orders' => $orders]);
@@ -170,6 +170,11 @@ class ScreenController extends Controller
     public function logs(): View
     {
         return $this->screen('admin.logs.title', 'admin.log-list');
+    }
+
+    public function shipping(): View
+    {
+        return $this->screen('admin.shipping.title', 'admin.shipping');
     }
 
     public function settings(): View

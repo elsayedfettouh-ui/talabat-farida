@@ -6,7 +6,7 @@ use App\Admin\Commission;
 use App\Admin\ProductData;
 use App\Admin\ProductReview;
 use App\Admin\StaleState;
-use App\Auth\PhoneCodes;
+use App\Auth\EmailCodes;
 use App\Enums\CommissionType;
 use App\Enums\DocumentType;
 use App\Enums\MerchantStatus;
@@ -49,12 +49,12 @@ class MerchantPanelTest extends TestCase
         $this->app['env'] = 'local';
         Storage::fake('public');
         Storage::fake('local');
-        [$this->merchant, $this->owner] = $this->merchant('0551234567');
+        [$this->merchant, $this->owner] = $this->merchant('01051234567');
     }
 
     protected function tearDown(): void
     {
-        PhoneCodes::generateUsing(null);
+        EmailCodes::generateUsing(fn () => '1234');
         parent::tearDown();
     }
 
@@ -63,7 +63,7 @@ class MerchantPanelTest extends TestCase
     {
         $merchant = new Merchant([
             'trade_name' => 'متجر '.$phone, 'contact_name' => 'سارة', 'phone' => $phone, 'email' => $phone.'@example.test',
-            'cr_number' => '1010123456', 'iban' => 'SA0380000000608010167519', 'city' => 'الرياض',
+            'cr_number' => '1010123456', 'iban' => 'EG380019000500000000263180002', 'city' => 'القاهرة',
         ]);
         $merchant->forceFill(['status' => $status])->save();
         $owner = $merchant->users()->create(['name' => 'سارة', 'email' => $phone.'@example.test', 'phone' => $phone, 'password' => 'secret123']);
@@ -72,7 +72,7 @@ class MerchantPanelTest extends TestCase
         return [$merchant, $owner];
     }
 
-    private function staff(array $permissions, string $phone = '0559999999'): MerchantUser
+    private function staff(array $permissions, string $phone = '01059999999'): MerchantUser
     {
         $staff = $this->merchant->users()->create([
             'name' => 'فهد', 'email' => $phone.'@example.test', 'phone' => $phone, 'password' => 'first123', 'permissions' => $permissions,
@@ -131,9 +131,9 @@ class MerchantPanelTest extends TestCase
         }
 
         // Another merchant's product or staff account is not found (part 2).
-        [$other, $otherOwner] = $this->merchant('0557777777');
+        [$other, $otherOwner] = $this->merchant('01057777777');
         $theirs = $this->product($other);
-        $theirStaff = $other->users()->create(['name' => 'س', 'email' => 's@example.test', 'phone' => '0556666666', 'password' => 'first123']);
+        $theirStaff = $other->users()->create(['name' => 'س', 'email' => 's@example.test', 'phone' => '01056666666', 'password' => 'first123']);
         $this->get('/merchant/products/'.$theirs->id)->assertNotFound();
         $this->get('/merchant/products/'.$theirs->id.'/edit')->assertNotFound();
         $this->get('/merchant/staff/'.$theirStaff->id.'/edit')->assertNotFound();
@@ -196,7 +196,7 @@ class MerchantPanelTest extends TestCase
         $product->forceFill(['rejection_reason' => 'الصور غير واضحة'])->save();
         $this->signIn($this->owner);
 
-        Livewire::test(ProductShow::class, ['product' => $product])->assertSee('الصور غير واضحة')->assertSee('تعديل وإرسال من جديد');
+        Livewire::test(ProductShow::class, ['product' => $product])->assertSee('الصور غير واضحة')->assertSee('عدّل وابعت تاني');
         Livewire::test(ProductForm::class, ['product' => $product, 'forMerchant' => true])
             ->set('description', 'وصف أوضح')->call('save')->assertHasNoErrors();
 
@@ -231,7 +231,7 @@ class MerchantPanelTest extends TestCase
         $this->assertSame(20, $product->pendingRevision()->sole()->data['variants'][0]['qty']);
 
         // Withdraw: the edit is gone, the approved version stays.
-        Livewire::test(ProductShow::class, ['product' => $product])->assertSee('عليه تعديل ينتظر')->call('withdraw')->assertHasNoErrors();
+        Livewire::test(ProductShow::class, ['product' => $product])->assertSee('عليه تعديل مستني')->call('withdraw')->assertHasNoErrors();
         $this->assertSame(0, $product->revisions()->count());
 
         // Sent again and approved: the store price changes, the home page tells the merchant.
@@ -243,7 +243,7 @@ class MerchantPanelTest extends TestCase
 
         Auth::guard('admin')->logout();
         $this->signIn($this->owner);
-        $this->get('/merchant')->assertOk()->assertSee('انعتمد تعديلك على «قدر طبخ 24 سم»')->assertDontSee($admin->name);
+        $this->get('/merchant')->assertOk()->assertSee('تعديلك على «قدر طبخ 24 سم» اتقبل')->assertDontSee($admin->name);
     }
 
     public function test_a_suspended_product_is_not_edited_but_can_be_deleted(): void
@@ -279,7 +279,7 @@ class MerchantPanelTest extends TestCase
 
     public function test_a_sku_in_a_waiting_edit_is_taken(): void
     {
-        [$other] = $this->merchant('0557777777');
+        [$other] = $this->merchant('01057777777');
         $theirs = $this->product($other, ProductStatus::Approved, 'TF-0800');
         $data = ProductData::from($theirs);
         $data['variants'][0]['sku'] = 'NEW-1';
@@ -305,9 +305,9 @@ class MerchantPanelTest extends TestCase
         Storage::disk('local')->put('merchant-documents/1/old.pdf', '%PDF');
         $this->signIn($this->owner);
 
-        Livewire::test(StoreData::class)->set('shipping_fee', '25.5')->set('city', 'جدة')->call('save')->assertHasNoErrors();
-        $this->assertSame('25.500', $this->merchant->fresh()->shipping_fee);
-        $this->assertSame('جدة', $this->merchant->fresh()->city);
+        Livewire::test(StoreData::class)->set('city', 'جدة')->call('save')->assertHasErrors('city');
+        Livewire::test(StoreData::class)->set('city', 'الجيزة')->call('save')->assertHasNoErrors();
+        $this->assertSame('الجيزة', $this->merchant->fresh()->city);
 
         // Nothing changed: nothing is sent.
         Livewire::test(StoreChangesForm::class)->call('submit')->assertHasErrors('state');
@@ -316,20 +316,20 @@ class MerchantPanelTest extends TestCase
         Livewire::test(StoreChangesForm::class)->set('tax_enabled', true)->call('submit')->assertHasErrors(['vat_number', 'files.vat']);
 
         Livewire::test(StoreChangesForm::class)
-            ->set('iban', 'sa44 2000 0001 2345 6789 1234')->set('files.iban', $this->pdf('iban-new.pdf'))
+            ->set('iban', 'eg80 0002 0001 5678 9012 3451 8000 2')->set('files.iban', $this->pdf('iban-new.pdf'))
             ->call('submit')->assertHasNoErrors()->assertRedirect('/merchant/store');
         $request = MerchantChangeRequest::sole();
-        $this->assertSame(['iban' => 'SA4420000001234567891234'], $request->data);
-        $this->assertSame('SA0380000000608010167519', $this->merchant->fresh()->iban);
-        Livewire::test(StoreData::class)->assertSee('SA4420000001234567891234')->assertSee('iban-new.pdf');
+        $this->assertSame(['iban' => 'EG800002000156789012345180002'], $request->data);
+        $this->assertSame('EG380019000500000000263180002', $this->merchant->fresh()->iban);
+        Livewire::test(StoreData::class)->assertSee('EG800002000156789012345180002')->assertSee('iban-new.pdf');
 
         // The super admin approves: the IBAN and the file change, the old file is deleted, the log keeps both.
         $this->admin();
-        Livewire::test(MerchantShow::class, ['merchant' => $this->merchant])->assertSee('طلب تعديل بيانات ينتظر')->call('approveChange')->assertHasNoErrors();
-        $this->assertSame('SA4420000001234567891234', $this->merchant->fresh()->iban);
+        Livewire::test(MerchantShow::class, ['merchant' => $this->merchant])->assertSee('طلب تعديل بيانات مستني')->call('approveChange')->assertHasNoErrors();
+        $this->assertSame('EG800002000156789012345180002', $this->merchant->fresh()->iban);
         $this->assertSame('iban-new.pdf', $this->merchant->documents()->where('type', 'iban')->value('original_name'));
         Storage::disk('local')->assertMissing('merchant-documents/1/old.pdf');
-        $this->assertSame(['SA0380000000608010167519', 'SA4420000001234567891234'], AdminLog::where('action', 'merchant.change_approve')->sole()->changes['الآيبان']);
+        $this->assertSame(['EG380019000500000000263180002', 'EG800002000156789012345180002'], AdminLog::where('action', 'merchant.change_approve')->sole()->changes['الآيبان']);
     }
 
     public function test_a_change_request_is_rejected_or_withdrawn(): void
@@ -346,7 +346,7 @@ class MerchantPanelTest extends TestCase
         $this->signIn($this->owner);
         Livewire::test(StoreChangesForm::class)->set('trade_name', 'اسم أحدث')->call('submit')->assertHasNoErrors();
         $page->call('approveChange')->assertHasErrors('state');
-        $this->assertSame('متجر 0551234567', $this->merchant->fresh()->trade_name);
+        $this->assertSame('متجر 01051234567', $this->merchant->fresh()->trade_name);
 
         Livewire::test(MerchantShow::class, ['merchant' => $this->merchant])
             ->call('ask', 'rejectChange')->set('reason', 'الاسم ما يطابق السجل')->call('rejectChange')->assertHasNoErrors();
@@ -362,9 +362,9 @@ class MerchantPanelTest extends TestCase
     public function test_the_merchant_manages_its_staff(): void
     {
         $this->signIn($this->owner);
-        Livewire::test(StaffForm::class)->set('name', 'فهد')->set('email', 'fahad@example.test')->set('phone', '0559999999')
+        Livewire::test(StaffForm::class)->set('name', 'فهد')->set('email', 'fahad@example.test')->set('phone', '01059999999')
             ->set('password', 'short')->call('save')->assertHasErrors(['password', 'permissions']);
-        Livewire::test(StaffForm::class)->set('name', 'فهد')->set('email', 'fahad@example.test')->set('phone', '0559999999')
+        Livewire::test(StaffForm::class)->set('name', 'فهد')->set('email', 'fahad@example.test')->set('phone', '01059999999')
             ->set('password', 'first123')->set('permissions', ['products'])->call('save')->assertHasNoErrors()->assertRedirect('/merchant/staff');
 
         $staff = MerchantUser::where('email', 'fahad@example.test')->sole();
@@ -397,27 +397,31 @@ class MerchantPanelTest extends TestCase
         $this->assertNull(Auth::guard('merchant')->getProvider()->retrieveById($staff->id));
     }
 
-    public function test_a_new_phone_needs_its_code(): void
+    public function test_a_new_email_needs_its_code_and_the_phone_changes_at_once(): void
     {
-        PhoneCodes::generateUsing(fn () => '4821');
+        EmailCodes::generateUsing(fn () => '4821');
         $this->signIn($this->owner);
+        $contact = $this->merchant->fresh()->email;
 
-        $account = Livewire::test(Account::class)->set('new_phone', '0558888888')->call('sendCode')->assertHasNoErrors()->assertSet('pending', '0558888888');
-        $account->set('code', '1111')->call('confirmPhone')->assertHasErrors('code');
-        $this->assertSame('0551234567', $this->owner->fresh()->phone);
+        // The phone changes at once (docs/14-egypt.md, part 3).
+        Livewire::test(Account::class)->set('phone', '01058888888')->call('save')->assertHasNoErrors();
+        $this->assertSame('01058888888', $this->owner->fresh()->phone);
+
+        $account = Livewire::test(Account::class)->set('new_email', 'New@Example.test')->call('sendCode')->assertHasNoErrors()->assertSet('pending', 'new@example.test');
+        $account->set('code', '1111')->call('confirmEmail')->assertHasErrors('code');
+        $this->assertNotSame('new@example.test', $this->owner->fresh()->email);
         // BUG-002 (docs/10-testing.md): after the fifth wrong try only "ask for a new code" shows.
         for ($i = 0; $i < 4; $i++) {
-            $account->set('code', '2222')->call('confirmPhone');
+            $account->set('code', '2222')->call('confirmEmail');
         }
-        $this->assertSame([__('store.login.errors.renew')], $account->errors()->get('code'));
-        PhoneCodes::generateUsing(fn () => '4821');
+        $this->assertSame([__('merchant.code.errors.renew')], $account->errors()->get('code'));
         $this->travel(61)->seconds();
         $account->call('sendCode')->assertHasNoErrors();
 
-        $account->set('code', '4821')->call('confirmPhone')->assertHasNoErrors();
-        $this->assertSame('0558888888', $this->owner->fresh()->phone);
-        // The store's contact phone is separate (D-118).
-        $this->assertSame('0551234567', $this->merchant->fresh()->phone);
+        $account->set('code', '4821')->call('confirmEmail')->assertHasNoErrors();
+        $this->assertSame('new@example.test', $this->owner->fresh()->email);
+        // The store's contact email is separate (D-118).
+        $this->assertSame($contact, $this->merchant->fresh()->email);
     }
 
     public function test_the_list_shows_commission_and_waiting_edits(): void
@@ -425,11 +429,11 @@ class MerchantPanelTest extends TestCase
         $product = $this->product($this->merchant);
         $product->revisions()->create(['data' => ProductData::from($product)]);
         $this->product($this->merchant, ProductStatus::Pending, 'TF-0701');
-        [$other] = $this->merchant('0557777777');
+        [$other] = $this->merchant('01057777777');
         $this->product($other, ProductStatus::Approved, 'TF-0702')->forceFill(['name' => 'منتج تاجر ثاني'])->save();
         $this->signIn($this->owner);
 
-        Livewire::test(ProductList::class)->assertSee('10%')->assertSee('عليه تعديل ينتظر')->assertDontSee('منتج تاجر ثاني')
+        Livewire::test(ProductList::class)->assertSee('10%')->assertSee('عليه تعديل مستني')->assertDontSee('منتج تاجر ثاني')
             ->set('tab', 'edits')->assertSee('قدر طبخ 24 سم');
     }
 

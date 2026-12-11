@@ -20,10 +20,10 @@ class Merchant extends Model
 
     protected $fillable = [
         'trade_name', 'contact_name', 'phone', 'email', 'cr_number', 'iban',
-        'vat_number', 'city', 'logo_path', 'tax_enabled', 'shipping_fee',
+        'vat_number', 'city', 'logo_path', 'tax_enabled',
     ];
 
-    protected $attributes = ['status' => 'pending', 'tax_enabled' => false, 'shipping_fee' => '0.000', 'is_owner' => false];
+    protected $attributes = ['status' => 'pending', 'tax_enabled' => false, 'is_owner' => false];
 
     protected function casts(): array
     {
@@ -31,7 +31,6 @@ class Merchant extends Model
             'status' => MerchantStatus::class,
             'approved_at' => 'datetime',
             'tax_enabled' => 'boolean',
-            'shipping_fee' => 'decimal:3',
             'is_owner' => 'boolean',
         ];
     }

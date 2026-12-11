@@ -8,8 +8,8 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 use Livewire\Component;
 
 /**
- * Change password (docs/12-accounts.md, part 5). Used after a phone sign-in
- * when the password is forgotten (D-085), and forced for staff on first sign-in (D-089).
+ * Change password (docs/12-accounts.md, part 5), forced for staff on first sign-in (D-089).
+ * A forgotten password is reset by a link by email (ForgotPassword, ResetPassword).
  */
 class Password extends Component
 {

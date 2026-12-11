@@ -2,7 +2,7 @@
 
 namespace Tests;
 
-use App\Auth\PhoneCodes;
+use App\Auth\EmailCodes;
 use App\Support\Currency;
 use Database\Seeders\DemoCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,12 +24,12 @@ abstract class TestCase extends BaseTestCase
     {
         Currency::forget();
         parent::setUp();
-        PhoneCodes::generateUsing(fn () => '1234');
+        EmailCodes::generateUsing(fn () => '1234');
     }
 
     protected function tearDown(): void
     {
-        PhoneCodes::generateUsing(null);
+        EmailCodes::generateUsing(null);
         Currency::forget();
         parent::tearDown();
     }

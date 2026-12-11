@@ -36,14 +36,14 @@ class TrackTest extends TestCase
 
     public function test_wrong_pair_gets_one_message(): void
     {
-        $this->placeOrder(['TF-001' => 1], '0512345678', forget: true);
+        $this->placeOrder(['TF-001' => 1], '01012345678', forget: true);
 
         Livewire::test(TrackOrder::class)
             ->set('no', '1001')
-            ->set('phone', '0599999999')
+            ->set('phone', '01099999999')
             ->call('track')
             ->assertHasErrors('track')
-            ->assertSee('ما لقينا طلب بهذا الرقم والجوال.')
+            ->assertSee('مالقيناش طلب بالرقم والموبايل دول.')
             ->assertNoRedirect();
 
         $this->get('/track/1001')->assertDontSee('قدر طبخ بغطاء');
@@ -51,39 +51,40 @@ class TrackTest extends TestCase
 
     public function test_guest_tracks_with_number_and_phone(): void
     {
-        $order = $this->placeOrder(['TF-001' => 1], '0512345678', forget: true);
+        $order = $this->placeOrder(['TF-001' => 1], '01012345678', forget: true);
         $this->travelTo(now()->addDay());
         app(Transitions::class)->move($order->merchantOrders->first(), S::New, S::Shipped, Transitions::MERCHANT);
 
         Livewire::test(TrackOrder::class)
             ->set('no', '١٠٠١')
-            ->set('phone', '051 234 5678')
+            ->set('phone', '+20 10 1234 5678')
             ->call('track')
             ->assertRedirect('/track/1001');
 
         $placed = $order->created_at->display()->format('Y/m/d');
         $this->get('/track/1001')
             ->assertOk()
-            ->assertSeeInOrder(['تم استلام الطلب', $placed, 'تم الشحن', now()->display()->format('Y/m/d'), 'تم التوصيل', 'لم يتم بعد'])
+            ->assertSeeInOrder(['تم استلام الطلب', $placed, 'تم الشحن', now()->display()->format('Y/m/d'), 'تم التوصيل', 'لسه'])
             ->assertSee('قدر طبخ بغطاء')
             ->assertDontSee('/account/orders/1001')
-            ->assertSee('تتبع طلب ثاني');
+            ->assertSee('تتبع طلب تاني');
     }
 
     public function test_tries_are_limited(): void
     {
         RateLimiter::clear('track:127.0.0.1');
-        $test = Livewire::test(TrackOrder::class)->set('no', '1001')->set('phone', '0599999999');
+        $test = Livewire::test(TrackOrder::class)->set('no', '1001')->set('phone', '01099999999');
         for ($i = 0; $i < 10; $i++) {
-            $test->call('track')->assertSee('ما لقينا طلب');
+            $test->call('track')->assertSee('مالقيناش طلب');
         }
-        $test->call('track')->assertSee('محاولات كثيرة');
+        $test->call('track')->assertSee('محاولات كتير');
     }
 
     public function test_owner_tracks_directly(): void
     {
-        $this->placeOrder(['TF-001' => 1], '0500000001', forget: true);
-        app(Customer::class)->login('0500000001');
+        $this->placeOrder(['TF-001' => 1], '01000000001', forget: true);
+        // Signed in with Google under the email the order was placed with (docs/14-egypt.md, part 2).
+        app(Customer::class)->loginWithGoogle('g-1', 'Sara@example.test', 'سارة', false);
 
         $this->get('/track/1001')
             ->assertOk()

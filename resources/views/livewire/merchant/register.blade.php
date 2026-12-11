@@ -15,9 +15,19 @@
                     @php($locked = $resubmit && in_array($field, ['phone', 'email'], true))
                     <div>
                         <label for="r-{{ $field }}">{{ __('validation.attributes.'.$field) }}</label>
+                        @if ($field === 'city')
+                            <select class="input" id="r-city" wire:model="city" aria-describedby="e-city" @error('city') aria-invalid="true" @enderror>
+                                <option value="">{{ __('store.checkout.choose_governorate') }}</option>
+                                @foreach ($governorates as $g)
+                                    <option value="{{ $g }}">{{ $g }}</option>
+                                @endforeach
+                            </select>
+                        @else
                         <input class="input" id="r-{{ $field }}" type="{{ $type }}" wire:model="{{ $field }}" @if ($locked) disabled @endif
                             @if (in_array($field, ['phone', 'email', 'iban', 'cr_number', 'vat_number'], true)) dir="ltr" style="text-align:right" @endif
+                            @if ($field === 'iban') placeholder="EG380019000500000000263180002" @endif
                             aria-describedby="e-{{ $field }}" @error($field) aria-invalid="true" @enderror>
+                        @endif
                         @if ($field === 'iban')<small class="muted">{{ __('panel.merchant.iban_hint') }}</small>@endif
                         <span class="error" id="e-{{ $field }}">@error($field){{ $message }}@enderror</span>
                     </div>
@@ -43,21 +53,21 @@
             </div>
             <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('panel.merchant.next') }}</button>
         </form>
-    @elseif ($step === 'phone')
+    @elseif ($step === 'email')
         <form id="coform" wire:submit="verify" novalidate>
-            <p class="muted">{{ __('panel.merchant.code_sent') }} <bdi class="num">{{ $phone }}</bdi></p>
+            <p class="muted">{{ __('panel.merchant.code_sent') }} <bdi>{{ $email }}</bdi></p>
             <div>
-                <label for="r-code">{{ __('store.login.code') }}</label>
+                <label for="r-code">{{ __('merchant.code.label') }}</label>
                 <input class="input otp num" id="r-code" wire:model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" dir="ltr" aria-describedby="e-code" @error('code') aria-invalid="true" @enderror>
                 <span class="error" id="e-code">@error('code'){{ $message }}@enderror</span>
             </div>
-            @if (app()->isLocal() && config('services.sms.driver') !== 'taqnyat')
-                <p class="note">{{ __('store.login.preview_hint') }}</p>
+            @if (app()->isLocal() && config('mail.default') === 'log')
+                <p class="note">{{ __('merchant.code.preview_hint') }}</p>
             @endif
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('store.login.verify') }}</button>
+            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('merchant.code.verify') }}</button>
             <div class="alt">
                 <button type="button" wire:click="back">{{ __('panel.merchant.back') }}</button>
-                <button type="button" wire:click="resend">{{ __('store.login.resend') }}</button>
+                <button type="button" wire:click="resend">{{ __('merchant.code.resend') }}</button>
             </div>
         </form>
     @else

@@ -29,7 +29,7 @@ class LogList extends Component
 
     public function render(): View
     {
-        // Days are Saudi days (D-136).
+        // Days are Cairo days (D-136, docs/14-egypt.md).
         $date = fn (string $value) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? Carbon::parse($value, config('app.display_timezone')) : null;
 
         $logs = AdminLog::query()

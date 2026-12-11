@@ -7,7 +7,7 @@ use App\Cart\Cart;
 use App\Cart\CartReview;
 use App\Catalog\Catalog;
 use App\Enums\PaymentMethod;
-use App\Http\Controllers\PaymentController;
+use App\Models\Governorate;
 use App\Orders\CartChanged;
 use App\Orders\PlaceOrder;
 use App\Support\Digits;
@@ -19,12 +19,13 @@ use Livewire\Component;
 
 /**
  * Checkout in three steps: details, payment, review (docs/05-storefront.md, part 6).
- * Payment is cash on delivery or card (D-139); card details are typed on Moyasar's form only,
- * never here. Confirming writes the order (docs/06-orders.md, part 5).
+ * Payment is cash on delivery (D-217). The governorate sets the shipping, once per shipment
+ * (docs/14-egypt.md, part 5); a guest must give an email for the order messages (D-237).
+ * Confirming writes the order (docs/06-orders.md, part 5).
  */
 class Checkout extends Component
 {
-    public const FIELDS = ['name', 'phone', 'city', 'area', 'address', 'note'];
+    public const FIELDS = ['name', 'phone', 'email', 'city', 'area', 'address', 'note'];
 
     public const MAX_ORDERS = 10;
 
@@ -42,6 +43,9 @@ class Checkout extends Component
 
     public string $phone = '';
 
+    public string $email = '';
+
+    /** The governorate's name. */
     public string $city = '';
 
     public string $area = '';
@@ -120,8 +124,13 @@ class Checkout extends Component
             return;
         }
 
+        $governorate = Governorate::openNamed($this->city);
+        if (! $governorate) {
+            return $this->goTo(1);
+        }
+
         try {
-            $order = $orders->place($review, $customer, PaymentMethod::from($this->pay), $buyer->user()?->id);
+            $order = $orders->place($review->to($governorate), $customer, PaymentMethod::from($this->pay), $buyer->user()?->id, $governorate);
             RateLimiter::hit($key, self::ORDERS_WINDOW);
         } catch (CartChanged) {
             // Someone took the stock or a price changed in the meantime (docs/06-orders.md, part 5).
@@ -131,17 +140,16 @@ class Checkout extends Component
         }
         $cart->clear();
 
-        // A card order goes on to the payment page; its stock is held 30 minutes (D-142).
-        if ($order->payment_method === PaymentMethod::Card) {
-            return $this->redirect(PaymentController::link($order));
-        }
-
         return $this->redirect(url('/checkout/done'));
     }
 
-    public function render(Catalog $catalog, Cart $cart): View
+    public function render(Catalog $catalog, Cart $cart, Customer $buyer): View
     {
-        return view('livewire.checkout', ['review' => $cart->review($catalog)]);
+        return view('livewire.checkout', [
+            'review' => $cart->review($catalog)->to(Governorate::openNamed($this->city)),
+            'governorates' => Governorate::forCheckout(),
+            'guest' => ! $buyer->check(),
+        ]);
     }
 
     private function mustGoBack(CartReview $review): bool
@@ -152,7 +160,9 @@ class Checkout extends Component
     /**
      * Arabic digits become Western digits, then every field is checked on the server.
      *
-     * @return array{name: string, phone: string, city: string, area: string, address: string, note: string}
+     * A signed-in buyer's email is the Google one (docs/14-egypt.md, part 2).
+     *
+     * @return array{name: string, phone: string, email: string, city: string, area: string, address: string, note: string}
      */
     private function validateDetails(): array
     {
@@ -160,19 +170,25 @@ class Checkout extends Component
             $this->{$field} = trim(Digits::western($this->{$field}));
         }
         $this->phone = Digits::phone($this->phone);
+        $signedIn = app(Customer::class)->user();
+        if ($signedIn?->email) {
+            $this->email = $signedIn->email;
+        }
 
         $this->dispatch('form-checked');
 
         return $this->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'phone' => ['required', 'regex:'.Digits::PHONE_PATTERN],
-            'city' => ['required', 'string', 'min:2', 'max:100'],
+            'email' => ['required', 'email:rfc', 'max:191'],
+            'city' => ['required', 'string', Rule::in(Governorate::forCheckout()->pluck('name')->all())],
             'area' => ['required', 'string', 'min:2', 'max:100'],
             'address' => ['required', 'string', 'min:5', 'max:120'],
             'note' => ['nullable', 'string', 'max:300'],
         ], [
             'name.*' => __('store.checkout.errors.name'),
             'phone.*' => __('store.checkout.errors.phone'),
+            'email.*' => __('store.checkout.errors.email'),
             'city.*' => __('store.checkout.errors.city'),
             'area.*' => __('store.checkout.errors.area'),
             'address.*' => __('store.checkout.errors.address'),

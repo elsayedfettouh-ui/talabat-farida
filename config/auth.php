@@ -7,8 +7,8 @@ use App\Models\MerchantUser;
 /*
  * Three account types, each with its own guard and table (D-038, D-053):
  * the super admin on /admin, merchants and their staff on /merchant, and
- * buyers in the store. Forgotten passwords are handled by signing in with a
- * phone code (D-085), so no password reset broker is used.
+ * buyers in the store. Merchant accounts reset a forgotten password with a link by
+ * email, valid 60 minutes (docs/14-egypt.md, part 3, D-224).
  */
 return [
 
@@ -51,7 +51,7 @@ return [
     'passwords' => [
         'merchant_users' => [
             'provider' => 'merchant_users',
-            'table' => 'password_reset_tokens',
+            'table' => 'merchant_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],

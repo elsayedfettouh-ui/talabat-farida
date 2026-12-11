@@ -5,13 +5,12 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\ScreenController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CheckoutDoneController;
+use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\Merchant\MerchantController;
 use App\Http\Controllers\Merchant\ScreenController as MerchantScreens;
-use App\Http\Controllers\MoyasarWebhookController;
-use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
@@ -30,15 +29,13 @@ Route::get('/checkout', CheckoutController::class)->name('checkout');
 Route::get('/checkout/done', CheckoutDoneController::class)->name('checkout.done');
 Route::get('/login', [AccountController::class, 'login'])->name('login');
 Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
+// Buyer sign-in with Google (docs/14-egypt.md, part 2).
+Route::get('/auth/google', [GoogleController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
 Route::get('/account', [AccountController::class, 'index'])->name('account');
 Route::get('/account/orders/{no}', [AccountController::class, 'order'])->where('no', '[0-9]{1,12}')->name('account.order');
 Route::get('/track/{no?}', TrackController::class)->where('no', '[0-9]{1,12}')->name('track');
 Route::get('/orders/{no}/print', [TrackController::class, 'print'])->where('no', '[0-9]{1,12}')->name('order.print');
-// Card payment through Moyasar (docs/07-payments-shipping.md, parts 3 and 4).
-Route::get('/orders/{no}/pay', [PaymentController::class, 'show'])->where('no', '[0-9]{1,12}')->middleware('signed')->name('order.pay');
-Route::post('/orders/{no}/payments', [PaymentController::class, 'store'])->where('no', '[0-9]{1,12}')->middleware('throttle:20,1')->name('order.payments');
-Route::get('/orders/{no}/paid', [PaymentController::class, 'callback'])->where('no', '[0-9]{1,12}')->middleware('throttle:20,1')->name('order.paid');
-Route::post('/webhooks/moyasar', MoyasarWebhookController::class)->middleware('throttle:60,1')->name('webhooks.moyasar');
 foreach (InfoController::PAGES as $page) {
     Route::get('/'.$page, InfoController::class)->defaults('page', $page)->name('info.'.$page);
 }
@@ -52,6 +49,9 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
         // Merchants sign in on the one sign-in page (docs/12-accounts.md, part 9, D-193).
         Route::redirect('/login', '/login')->name('login');
         Route::view('/register', 'panel.merchant.page', ['title' => 'panel.merchant.register_title', 'component' => 'merchant.register'])->name('register');
+        // A forgotten password: a link by email, valid 60 minutes (docs/14-egypt.md, part 3).
+        Route::view('/forgot-password', 'panel.merchant.page', ['title' => 'panel.merchant.reset.forgot_title', 'component' => 'merchant.forgot-password'])->name('password.request');
+        Route::get('/reset-password/{token}', [MerchantController::class, 'reset'])->name('password.reset');
     });
 
     // auth.session signs staff out when their password is reset (docs/13-merchant.md, part 6).
@@ -123,6 +123,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/customers', [ScreenController::class, 'customers'])->name('customers');
         Route::get('/customers/{customer}', [ScreenController::class, 'customer'])->name('customers.show');
         Route::get('/logs', [ScreenController::class, 'logs'])->name('logs');
+        Route::get('/shipping', [ScreenController::class, 'shipping'])->name('shipping');
         Route::get('/settings', [ScreenController::class, 'settings'])->name('settings');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
     });

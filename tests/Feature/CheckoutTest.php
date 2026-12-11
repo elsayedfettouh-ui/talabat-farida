@@ -22,8 +22,9 @@ class CheckoutTest extends TestCase
     private function fill($test)
     {
         return $test->set('name', 'سارة أحمد')
-            ->set('phone', '٠٥٥ ١٢٣-٤٥٦٧')
-            ->set('city', 'جدة')
+            ->set('phone', '٠١٠ ٥١٢٣-٤٥٦٧')
+            ->set('email', 'Sara@Example.test')
+            ->set('city', 'الجيزة')
             ->set('area', 'الروضة')
             ->set('address', 'شارع ١٢، مبنى ٤');
     }
@@ -50,9 +51,9 @@ class CheckoutTest extends TestCase
             ->set('name', 'سا')
             ->set('phone', '12ab')
             ->call('next')
-            ->assertHasErrors(['name', 'phone', 'city', 'area', 'address'])
+            ->assertHasErrors(['name', 'phone', 'email', 'city', 'area', 'address'])
             ->assertSee('اكتب اسمك الكامل.')
-            ->assertSee('اكتب رقم جوال صحيح بالأرقام فقط.')
+            ->assertSee(__('store.checkout.errors.phone'))->assertSee(__('store.checkout.errors.email'))
             ->assertSet('step', 1)
             ->call('goTo', 3)
             ->assertSet('step', 1);
@@ -67,7 +68,7 @@ class CheckoutTest extends TestCase
         $this->fill(Livewire::test(Checkout::class))
             ->call('next')
             ->assertHasNoErrors()
-            ->assertSet('phone', '0551234567')
+            ->assertSet('phone', '01051234567')
             ->assertSet('step', 2)
             ->call('next')
             ->assertSet('step', 3)
@@ -78,7 +79,9 @@ class CheckoutTest extends TestCase
         $this->assertSame([], $cart->lines());
         $order = Order::query()->with('merchantOrders.items')->sole();
         $this->assertSame(1001, $order->number);
-        $this->assertSame('317.000', $order->total);
+        // Giza's shipping 50.00 (docs/14-egypt.md, part 5).
+        $this->assertSame('367.000', $order->total);
+        $this->assertSame(['sara@example.test', 'الجيزة'], [$order->email, $order->city]);
         $this->assertSame('cod', $order->payment_method->value);
         $this->assertSame('شارع 12، مبنى 4', $order->address);
         $item = $order->merchantOrders->first()->items->first();
@@ -87,10 +90,25 @@ class CheckoutTest extends TestCase
         // The stock is taken when the order is placed (D-123).
         $this->assertSame(10, ProductVariant::query()->where('sku', 'TF-001')->value('qty'));
 
-        $this->get('/checkout/done')->assertOk()->assertSee('وصلنا طلبك')->assertSee('1001')->assertSee('317.00');
+        $this->get('/checkout/done')->assertOk()->assertSee('طلبك وصلنا')->assertSee('1001')->assertSee('367.00');
     }
 
-    public function test_card_and_bank_are_refused_until_section_07(): void
+    public function test_a_closed_governorate_is_refused(): void
+    {
+        app(Cart::class)->set('TF-001', 1);
+        // Only open governorates are offered (docs/14-egypt.md, part 5); Luxor is closed in the demo data.
+        $this->fill(Livewire::test(Checkout::class))->assertSee('الجيزة')->assertDontSee('الأقصر')
+            ->set('city', 'الأقصر')->call('next')->assertHasErrors('city')->assertSet('step', 1);
+    }
+
+    public function test_shipping_shows_once_a_governorate_is_chosen_and_counts_once_per_merchant(): void
+    {
+        app(Cart::class)->set('TF-001', 1);
+        Livewire::test(Checkout::class)->assertSee(__('store.cart.shipping_later'))
+            ->set('city', 'الإسكندرية')->assertDontSee(__('store.cart.shipping_later'))->assertSee('65.00');
+    }
+
+    public function test_card_is_refused_while_only_cash_on_delivery_is_on(): void
     {
         app(Cart::class)->set('TF-001', 1);
 
@@ -113,11 +131,11 @@ class CheckoutTest extends TestCase
         $test = $this->fill(Livewire::test(Checkout::class))->call('next')->call('next');
 
         $this->variant('TF-001', ['price' => '159.00']);
-        $test->call('confirm')->assertNoRedirect()->assertSee('تغير سعر: قدر طبخ بغطاء')->assertSee('159.00');
+        $test->call('confirm')->assertNoRedirect()->assertSee('السعر اتغير: قدر طبخ بغطاء')->assertSee('159.00');
         $this->assertSame(0, Order::query()->count());
 
         $test->call('confirm')->assertRedirect('/checkout/done');
-        $this->assertSame('159.000', Order::query()->sole()->total);
+        $this->assertSame('209.000', Order::query()->sole()->total);
     }
 
     public function test_stock_gone_at_confirm_goes_back_to_cart(): void

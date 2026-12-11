@@ -2,12 +2,9 @@
 
 namespace App\Enums;
 
-use App\Payments\Moyasar;
-
 /**
- * Payment methods at checkout (D-139): cash on delivery, and card through Moyasar
- * (mada, Visa, Mastercard and Apple Pay on one page). Card shows only when it can work
- * (docs/07-payments-shipping.md, part 3).
+ * Payment methods (docs/14-egypt.md, part 6). At launch only cash on delivery is offered (D-217);
+ * "card" stays as a value for old orders and for the Egyptian gateway that comes later.
  */
 enum PaymentMethod: string
 {
@@ -16,7 +13,7 @@ enum PaymentMethod: string
 
     public function enabled(): bool
     {
-        return $this === self::Cod || Moyasar::available();
+        return $this === self::Cod;
     }
 
     public function label(): string

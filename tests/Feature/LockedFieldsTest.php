@@ -71,14 +71,13 @@ class LockedFieldsTest extends TestCase
         $this->assertLocked(Livewire::test(Checkout::class), ['step' => 3, 'reached' => 3]);
     }
 
-    public function test_admin_order_page_refund_and_move(): void
+    public function test_admin_order_page_move(): void
     {
         $order = $this->placeOrder(['TF-001' => 1]);
         $other = $this->placeOrder(['TF-002' => 1]);
         $this->admin();
 
         $this->assertLocked(Livewire::test(OrderShow::class, ['order' => $order]), [
-            'refundPart' => $other->merchantOrders->sole()->id,
             'askPart' => $other->merchantOrders->sole()->id,
             'askTo' => 'delivered',
             'askSeen' => 'shipped',
@@ -87,29 +86,29 @@ class LockedFieldsTest extends TestCase
 
     public function test_erase_customer_target(): void
     {
-        $customer = Customer::query()->forceCreate(['phone' => '0551234567', 'name' => 'نورة']);
-        $other = Customer::query()->forceCreate(['phone' => '0557654321', 'name' => 'ريم']);
+        $customer = Customer::query()->forceCreate(['phone' => '01051234567', 'name' => 'نورة']);
+        $other = Customer::query()->forceCreate(['phone' => '01057654321', 'name' => 'ريم']);
         $this->admin();
 
         $this->assertLocked(Livewire::test(EraseCustomer::class, ['customer' => $customer]), ['customerId' => $other->id]);
     }
 
-    public function test_merchant_sign_up_step_and_verified_phone(): void
+    public function test_merchant_sign_up_step_and_verified_email(): void
     {
-        // Jumping past the text code, or claiming a phone that was never verified.
-        $this->assertLocked(Livewire::test(Register::class), ['step' => 'code', 'verified' => '0551234567', 'resubmit' => true]);
+        // Jumping past the email code, or claiming an email that was never verified.
+        $this->assertLocked(Livewire::test(Register::class), ['step' => 'files', 'verified' => 'shop@example.test', 'resubmit' => true]);
     }
 
-    public function test_sign_in_code_phone(): void
+    public function test_sign_in_choice(): void
     {
-        // Skipping the code, or opening the merchant-or-buyer choice without one (docs/12-accounts.md, part 9).
-        $this->assertLocked(Livewire::test(Login::class), ['sentTo' => '0551234567', 'sentAt' => 1, 'choosing' => 'بيت الأواني', 'choosingBy' => 'email']);
+        // Opening the admin-or-merchant choice without a right password (docs/12-accounts.md, part 9).
+        $this->assertLocked(Livewire::test(Login::class), ['choosing' => 'بيت الأواني']);
     }
 
     public function test_buyer_cancel_order_number(): void
     {
         $order = $this->placeOrder(['TF-001' => 1]);
-        $other = $this->placeOrder(['TF-002' => 1], '0557654321', forget: true);
+        $other = $this->placeOrder(['TF-002' => 1], '01057654321', forget: true);
 
         $this->assertLocked(Livewire::test(CancelOrder::class, ['number' => $order->number]), ['number' => $other->number]);
     }
@@ -119,7 +118,7 @@ class LockedFieldsTest extends TestCase
         $merchant = $this->taxedMerchant();
         $part = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
         $product = $merchant->products()->sole();
-        $staff = $merchant->users()->create(['name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '0559999999', 'password' => 'secret123', 'permissions' => ['products']]);
+        $staff = $merchant->users()->create(['name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '01059999999', 'password' => 'secret123', 'permissions' => ['products']]);
         $staff->forceFill(['is_primary' => false])->save();
         $this->owner($merchant);
 
@@ -130,16 +129,16 @@ class LockedFieldsTest extends TestCase
         $this->assertLocked(Livewire::test(ProductForm::class, ['product' => $product, 'forMerchant' => true]), [
             'productId' => $product->id + 1, 'forMerchant' => false, 'merchantProduct' => false,
         ]);
-        $this->assertLocked(Livewire::test(Account::class), ['pending' => '0551112222']);
+        $this->assertLocked(Livewire::test(Account::class), ['pending' => 'other@example.test']);
     }
 
     public function test_store_page_cannot_change_iban_or_cr(): void
     {
         $merchant = $this->taxedMerchant();
-        $merchant->forceFill(['cr_number' => '1010123456', 'iban' => 'SA0380000000608010167519'])->save();
+        $merchant->forceFill(['cr_number' => '1010123456', 'iban' => 'EG380019000500000000263180002'])->save();
         $this->owner($merchant);
 
-        foreach (['iban' => 'SA4420000001234567891234', 'cr_number' => '1010999999', 'trade_name' => 'اسم ثاني', 'status' => 'approved'] as $field => $value) {
+        foreach (['iban' => 'EG800002000156789012345180002', 'cr_number' => '1010999999', 'trade_name' => 'اسم ثاني', 'status' => 'approved'] as $field => $value) {
             try {
                 Livewire::test(StoreData::class)->set($field, $value);
                 $this->fail($field.' is a field on the store page');
@@ -149,8 +148,8 @@ class LockedFieldsTest extends TestCase
         }
 
         // Saving the page keeps them as they were.
-        Livewire::test(StoreData::class)->set('city', 'جدة')->call('save')->assertHasNoErrors();
+        Livewire::test(StoreData::class)->set('city', 'الجيزة')->call('save')->assertHasNoErrors();
         $merchant->refresh();
-        $this->assertSame(['جدة', '1010123456', 'SA0380000000608010167519', 'بيت القدور'], [$merchant->city, $merchant->cr_number, $merchant->iban, $merchant->trade_name]);
+        $this->assertSame(['الجيزة', '1010123456', 'EG380019000500000000263180002', 'بيت القدور'], [$merchant->city, $merchant->cr_number, $merchant->iban, $merchant->trade_name]);
     }
 }

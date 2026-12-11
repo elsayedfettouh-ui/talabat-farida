@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The orders a buyer may open (D-014, D-135): their own when signed in (by account or
- * the same phone), or orders this browser placed or unlocked with number and phone.
+ * the same Google email, docs/14-egypt.md, part 2), or orders this browser placed or
+ * unlocked with number and phone.
  */
 final class BuyerOrders
 {
@@ -41,7 +42,8 @@ final class BuyerOrders
     {
         $user = $this->customer->user();
 
-        return $user !== null && ($order->customer_id === $user->id || $order->phone === $user->phone);
+        return $user !== null && ($order->customer_id === $user->id
+            || ($user->email && $order->email && mb_strtolower($order->email) === mb_strtolower($user->email)));
     }
 
     /** Number and phone together, as at checkout; one answer for both being wrong (D-014). */

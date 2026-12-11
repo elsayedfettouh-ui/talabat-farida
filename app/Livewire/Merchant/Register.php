@@ -4,11 +4,11 @@ namespace App\Livewire\Merchant;
 
 use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
-use App\Auth\PhoneCodes;
+use App\Auth\EmailCodes;
 use App\Auth\Throttle;
-use App\Enums\CodeGuard;
 use App\Enums\DocumentType;
 use App\Enums\MerchantStatus;
+use App\Models\Governorate;
 use App\Models\Merchant;
 use App\Models\MerchantUser;
 use App\Support\Digits;
@@ -24,9 +24,9 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 /**
- * New merchant sign-up in three steps (docs/12-accounts.md, part 4): data,
- * phone check with a code (D-087), then PDF files (D-044, D-066). The same
- * form lets a rejected merchant fix and resend (D-086); phone, email and
+ * New merchant sign-up in three steps (docs/12-accounts.md, part 4): data, email check
+ * with a code sent by email (docs/14-egypt.md, part 3, D-224), then PDF files (D-044, D-066).
+ * The same form lets a rejected merchant fix and resend (D-086); phone, email and
  * password are not changed there.
  */
 class Register extends Component
@@ -34,6 +34,8 @@ class Register extends Component
     use WithFileUploads;
 
     public const MAX_KB = 2048;
+
+    public const IBAN_PATTERN = '/^EG\d{27}$/';
 
     public string $trade_name = '';
 
@@ -62,11 +64,11 @@ class Register extends Component
     /** @var array<string, TemporaryUploadedFile|null> */
     public array $files = ['cr' => null, 'id' => null, 'iban' => null, 'vat' => null, 'extra' => null];
 
-    /** "data", "phone" or "files". */
+    /** "data", "email" or "files". */
     #[Locked]
     public string $step = 'data';
 
-    /** The phone that passed the code check. */
+    /** The email that passed the code check. */
     #[Locked]
     public string $verified = '';
 
@@ -85,62 +87,57 @@ class Register extends Component
         }
     }
 
-    public function next(PhoneCodes $codes): void
+    public function next(EmailCodes $codes): void
     {
         $this->normalize();
         $this->validate($this->dataRules());
 
-        if ($this->resubmit || $this->verified === $this->phone) {
+        if ($this->resubmit || $this->verified === $this->email) {
             $this->go('files');
 
             return;
         }
-        if (! $codes->available()) {
-            $this->addError('phone', __('store.login.errors.unavailable'));
-
-            return;
-        }
         if ($this->sendCode($codes)) {
-            $this->go('phone');
+            $this->go('email');
         }
     }
 
-    public function resend(PhoneCodes $codes): void
+    public function resend(EmailCodes $codes): void
     {
         // A new try shows only its own message (docs/10-testing.md, BUG-001).
         $this->resetErrorBag();
-        if ($this->step === 'phone' && $this->sendCode($codes)) {
-            $this->dispatch('toast', message: __('store.login.resent'));
+        if ($this->step === 'email' && $this->sendCode($codes)) {
+            $this->dispatch('toast', message: __('merchant.code.resent'));
         }
     }
 
-    public function verify(PhoneCodes $codes): void
+    public function verify(EmailCodes $codes): void
     {
         // A new try shows only its own message (docs/10-testing.md, BUG-001).
         $this->resetErrorBag();
         $this->code = Digits::western(trim($this->code));
         if (! preg_match('/^\d{4}$/', $this->code)) {
-            $this->addError('code', __('store.login.errors.code'));
+            $this->addError('code', __('merchant.code.errors.code'));
 
             return;
         }
-        $key = Throttle::key('merchant-verify', $this->phone);
+        $key = Throttle::key('merchant-verify', $this->email);
         if ($wait = Throttle::wait($key)) {
             $this->addError('code', __('panel.throttled', ['s' => $wait]));
 
             return;
         }
 
-        $result = $codes->verify($this->phone, CodeGuard::Merchant, $this->code);
+        $result = $codes->verify($this->email, EmailCodes::MERCHANT_REGISTER, $this->code);
         if ($result !== CodeResult::Ok) {
             Throttle::hit($key);
-            $this->addError('code', __($result === CodeResult::Renew ? 'store.login.errors.renew' : 'store.login.errors.wrong'));
+            $this->addError('code', __($result === CodeResult::Renew ? 'merchant.code.errors.renew' : 'merchant.code.errors.wrong'));
 
             return;
         }
         Throttle::clear($key);
 
-        $this->verified = $this->phone;
+        $this->verified = $this->email;
         $this->code = '';
         $this->go('files');
     }
@@ -154,7 +151,7 @@ class Register extends Component
     {
         $this->normalize();
         $this->validate($this->dataRules());
-        if (! $this->resubmit && $this->verified !== $this->phone) {
+        if (! $this->resubmit && $this->verified !== $this->email) {
             $this->go('data');
 
             return;
@@ -168,6 +165,7 @@ class Register extends Component
     {
         return view('livewire.merchant.register', [
             'current' => $this->resubmit ? $this->merchant()->documents->keyBy(fn ($d) => $d->type->value) : collect(),
+            'governorates' => Governorate::query()->orderBy('sort_order')->orderBy('id')->pluck('name'),
         ]);
     }
 
@@ -252,25 +250,25 @@ class Register extends Component
         return $data;
     }
 
-    private function sendCode(PhoneCodes $codes): bool
+    private function sendCode(EmailCodes $codes): bool
     {
-        $key = Throttle::key('merchant-send', $this->phone);
+        $key = Throttle::key('merchant-send', $this->email);
         if ($wait = Throttle::wait($key)) {
-            $this->addError($this->step === 'phone' ? 'code' : 'phone', __('panel.throttled', ['s' => $wait]));
+            $this->addError($this->step === 'email' ? 'code' : 'email', __('panel.throttled', ['s' => $wait]));
 
             return false;
         }
         Throttle::hit($key);
 
         try {
-            $wait = $codes->send($this->phone, CodeGuard::Merchant);
+            $wait = $codes->send($this->email, EmailCodes::MERCHANT_REGISTER);
         } catch (CodeNotSent $e) {
-            $this->addError($this->step === 'phone' ? 'code' : 'phone', $e->getMessage());
+            $this->addError($this->step === 'email' ? 'code' : 'email', $e->getMessage());
 
             return false;
         }
-        if ($wait > 0 && $this->step === 'phone') {
-            $this->addError('code', __('store.login.resend_in', ['s' => $wait]));
+        if ($wait > 0 && $this->step === 'email') {
+            $this->addError('code', __('merchant.code.resend_in', ['s' => $wait]));
 
             return false;
         }
@@ -304,9 +302,11 @@ class Register extends Component
             'trade_name' => ['required', 'string', 'max:150'],
             'contact_name' => ['required', 'string', 'max:100'],
             'cr_number' => ['required', 'string', 'max:30', 'regex:/^\d+$/'],
-            'iban' => ['required', 'string', 'regex:/^[A-Z]{2}[0-9A-Z]{13,32}$/'],
-            'vat_number' => ['required_if:tax_enabled,true', 'nullable', 'string', 'max:20', 'regex:/^\d+$/'],
-            'city' => ['required', 'string', 'max:100'],
+            // Egyptian IBAN: EG and 27 digits, e.g. EG380019000500000000263180002 (docs/14-egypt.md, part 7).
+            'iban' => ['required', 'string', 'regex:'.self::IBAN_PATTERN],
+            // The tax registration number: 9 digits.
+            'vat_number' => ['required_if:tax_enabled,true', 'nullable', 'string', 'regex:/^\d{9}$/'],
+            'city' => ['required', Rule::in(Governorate::query()->pluck('name')->all())],
         ];
         if (! $this->resubmit) {
             $rules += [

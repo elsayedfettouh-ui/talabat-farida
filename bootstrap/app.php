@@ -13,8 +13,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Moyasar posts here without a CSRF token; its secret token is checked instead (docs/07-payments-shipping.md, part 4).
-        $middleware->validateCsrfTokens(except: ['webhooks/*']);
         // nosniff, frame, referrer and HSTS headers everywhere (docs/09-security.md, part 4.1).
         $middleware->append(SecurityHeaders::class);
         // Everyone signs in from /login (docs/12-accounts.md, parts 9 and 9.1, D-202).

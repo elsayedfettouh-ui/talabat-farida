@@ -2,9 +2,6 @@
 
 namespace App\Providers;
 
-use App\Auth\LogSmsSender;
-use App\Auth\SmsSender;
-use App\Auth\TaqnyatSmsSender;
 use App\Backups\AlertOwner;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
@@ -27,9 +24,6 @@ class AppServiceProvider extends ServiceProvider
         // Products and categories from the store tables (docs/03-database.md, D-079).
         $this->app->scoped(Catalog::class, DbCatalog::class);
 
-        // Text messages: Taqnyat with SMS_DRIVER=taqnyat, the log otherwise (docs/07-payments-shipping.md, part 9).
-        $this->app->bind(SmsSender::class, fn () => config('services.sms.driver') === 'taqnyat' ? new TaqnyatSmsSender : new LogSmsSender);
-
         // `php artisan serve` drops TEMP and TMP, so on Windows PHP had no folder for uploads
         // and every file reached the forms empty (docs/10-testing.md, BUG-009, D-208).
         ServeCommand::$passthroughVariables = array_values(array_unique([...ServeCommand::$passthroughVariables, 'TEMP', 'TMP']));
@@ -44,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         // password was reset is signed out there as well (docs/13-merchant.md, part 6).
         Livewire::addPersistentMiddleware([AuthenticateSession::class]);
 
-        // Shown times are in Saudi time, stored ones stay UTC (D-136): $date->display()->format(...).
+        // Shown times are in Cairo time, stored ones stay UTC (D-136): $date->display()->format(...).
         Carbon::macro('display', fn () => $this->copy()->setTimezone(config('app.display_timezone')));
 
         // A text message when the nightly backup fails (D-157).

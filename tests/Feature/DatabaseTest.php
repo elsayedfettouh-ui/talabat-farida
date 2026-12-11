@@ -25,7 +25,7 @@ class DatabaseTest extends TestCase
     {
         $tables = [
             'admins', 'merchants', 'merchant_documents', 'merchant_users', 'customers', 'customer_addresses',
-            'phone_codes', 'categories', 'products', 'product_options', 'product_option_values', 'product_variants',
+            'email_codes', 'governorates', 'categories', 'products', 'product_options', 'product_option_values', 'product_variants',
             'product_images', 'product_revisions', 'orders', 'merchant_orders', 'order_items', 'settings',
         ];
         foreach ($tables as $table) {
@@ -52,13 +52,13 @@ class DatabaseTest extends TestCase
         $owner = Merchant::where('is_owner', true)->sole();
         $this->assertSame('طلبات فريدة', $owner->trade_name);
         $this->assertSame(12, $owner->products()->count());
-        $this->assertSame('SAR', Setting::read('currency'));
+        $this->assertSame('EGP', Setting::read('currency'));
         $this->assertSame('149.000', ProductVariant::where('sku', 'TF-001')->value('price'));
     }
 
     public function test_buyer_sees_only_approved_products_of_approved_merchants(): void
     {
-        $merchant = new Merchant(['trade_name' => 'تاجر', 'contact_name' => 'م', 'phone' => '0511111111', 'email' => 'm@example.test']);
+        $merchant = new Merchant(['trade_name' => 'تاجر', 'contact_name' => 'م', 'phone' => '01011111111', 'email' => 'm@example.test']);
         $merchant->save();
         $this->assertSame(MerchantStatus::Pending, $merchant->fresh()->status);
 
@@ -103,7 +103,7 @@ class DatabaseTest extends TestCase
     {
         $owner = Merchant::where('is_owner', true)->sole();
         $staff = $owner->users()->create([
-            'name' => 'موظف', 'email' => 's@example.test', 'phone' => '0522222222',
+            'name' => 'موظف', 'email' => 's@example.test', 'phone' => '01022222222',
             'password' => 'not-a-real-secret', 'permissions' => ['products', 'orders'],
         ]);
 

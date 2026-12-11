@@ -6,16 +6,17 @@ use App\Admin\StaleState;
 use App\Enums\ReviewStatus;
 use App\Livewire\Merchant\Concerns\MerchantScreen;
 use App\Merchant\StoreChanges;
+use App\Models\Governorate;
 use App\Models\Merchant;
-use App\Support\Currency;
 use App\Support\Digits;
-use App\Support\Money;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 /**
- * Store data (docs/13-merchant.md, part 3.6, D-116): contact data and the shipping fee
- * change at once; the sensitive data is shown here and changed by a request.
+ * Store data (docs/13-merchant.md, part 3.6, D-116): contact data changes at once; the
+ * sensitive data is shown here and changed by a request. Shipping is priced per governorate
+ * by the super admin (docs/14-egypt.md, part 5), and the city is a governorate.
  */
 class StoreData extends Component
 {
@@ -29,8 +30,6 @@ class StoreData extends Component
 
     public string $email = '';
 
-    public string $shipping_fee = '';
-
     public function mount(): void
     {
         $this->fillFrom($this->user('store')->merchant);
@@ -42,7 +41,6 @@ class StoreData extends Component
         $this->city = (string) $merchant->city;
         $this->phone = $merchant->phone;
         $this->email = $merchant->email;
-        $this->shipping_fee = Money::fromStored($merchant->shipping_fee);
     }
 
     public function save(): void
@@ -53,20 +51,17 @@ class StoreData extends Component
         $this->city = trim($this->city);
         $this->phone = Digits::phone($this->phone);
         $this->email = mb_strtolower(trim($this->email));
-        $this->shipping_fee = Digits::western(trim($this->shipping_fee));
 
         $this->validate([
             'contact_name' => ['required', 'string', 'max:100'],
-            'city' => ['required', 'string', 'max:100'],
+            'city' => ['required', Rule::in(Governorate::query()->pluck('name')->all())],
             'phone' => ['required', 'regex:'.Digits::PHONE_PATTERN],
             'email' => ['required', 'email', 'max:191'],
-            'shipping_fee' => ['required', 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/'],
         ], [], [
             'contact_name' => __('admin.merchants.contact_name'),
             'city' => __('admin.merchants.city'),
             'phone' => __('merchant.store.phone'),
             'email' => __('merchant.store.email'),
-            'shipping_fee' => __('admin.merchants.shipping_fee'),
         ]);
 
         $merchant->fill([
@@ -74,7 +69,6 @@ class StoreData extends Component
             'city' => $this->city,
             'phone' => $this->phone,
             'email' => $this->email,
-            'shipping_fee' => Money::toStored($this->shipping_fee),
         ])->save();
 
         $this->fillFrom($merchant);
@@ -100,6 +94,7 @@ class StoreData extends Component
 
         return view('livewire.merchant.store-data', [
             'merchant' => $merchant,
+            'governorates' => Governorate::query()->orderBy('sort_order')->orderBy('id')->pluck('name'),
             'documents' => $merchant->documents()->orderBy('id')->get(),
             'pending' => $last?->status === ReviewStatus::Pending ? $last : null,
             'rejected' => $last?->status === ReviewStatus::Rejected ? $last : null,

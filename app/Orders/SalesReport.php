@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * The sales report for both panels (docs/06-orders.md, parts 9 and 10): shipments delivered
- * between two Saudi days, by delivery date. Cancelled and returned shipments are left out,
+ * between two Cairo days, by delivery date. Cancelled and returned shipments are left out,
  * so a return taken in a later month drops out of the month it was delivered in.
  * Sums are added in thousandths, never as floats.
  */
@@ -18,7 +18,7 @@ final class SalesReport
 {
     public const COLUMNS = ['subtotal', 'tax_total', 'shipping_fee', 'commission_total', 'net'];
 
-    /** The current month in Saudi days: [first day, today]. @return array{string, string} */
+    /** The current month in Cairo days: [first day, today]. @return array{string, string} */
     public static function defaultRange(): array
     {
         $now = now()->display();
@@ -26,7 +26,7 @@ final class SalesReport
         return [$now->copy()->startOfMonth()->toDateString(), $now->toDateString()];
     }
 
-    /** A Y-m-d Saudi day, or null when it is not one. */
+    /** A Y-m-d Cairo day, or null when it is not one. */
     public static function day(string $value): ?Carbon
     {
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {

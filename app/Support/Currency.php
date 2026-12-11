@@ -22,7 +22,7 @@ final class Currency
         'USD' => ['الدولار الأمريكي', '$', 2],
     ];
 
-    public const DEFAULT = 'SAR';
+    public const DEFAULT = 'EGP';
 
     private static ?string $current = null;
 

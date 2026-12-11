@@ -67,8 +67,8 @@ return [
 
     'timezone' => 'UTC',
 
-    // Times are stored in UTC and shown in Saudi time (docs/06-orders.md, D-136).
-    'display_timezone' => 'Asia/Riyadh',
+    // Times are stored in UTC and shown in Cairo time (docs/14-egypt.md, part 7, D-216).
+    'display_timezone' => 'Africa/Cairo',
 
     /*
     |--------------------------------------------------------------------------

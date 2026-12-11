@@ -65,8 +65,8 @@ class StoreChangesForm extends Component
         $rules = [
             'trade_name' => ['required', 'string', 'max:150'],
             'cr_number' => ['required', 'string', 'max:30', 'regex:/^\d+$/'],
-            'iban' => ['required', 'string', 'regex:/^[A-Z]{2}[0-9A-Z]{13,32}$/'],
-            'vat_number' => ['required_if:tax_enabled,true', 'nullable', 'string', 'max:20', 'regex:/^\d+$/'],
+            'iban' => ['required', 'string', 'regex:'.Register::IBAN_PATTERN],
+            'vat_number' => ['required_if:tax_enabled,true', 'nullable', 'string', 'regex:/^\d{9}$/'],
         ];
         foreach (DocumentType::cases() as $type) {
             $required = $type === DocumentType::Vat && $this->tax_enabled && ! $hasVat;

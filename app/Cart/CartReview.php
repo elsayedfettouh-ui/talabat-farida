@@ -2,13 +2,21 @@
 
 namespace App\Cart;
 
+use App\Models\Governorate;
+use App\Models\Setting;
+use App\Orders\Pricing;
+use App\Support\Money;
+
 /**
  * The cart checked against the catalog, ready to show or to check out.
  * Products are grouped into shipments, one per merchant, without names (D-126);
- * every amount includes tax (D-130, D-137).
+ * every amount includes tax (D-130, D-137). Shipping is the chosen governorate's price,
+ * once per shipment (docs/14-egypt.md, part 5); before a governorate is chosen it is unknown.
  */
 final class CartReview
 {
+    private ?Governorate $governorate = null;
+
     /**
      * @param  list<CartLine>  $lines
      * @param  list<string>  $notices  Messages about price or stock changes.
@@ -40,10 +48,43 @@ final class CartReview
         return array_values($groups);
     }
 
-    /** Shipping of every shipment, tax included. */
+    /** The same cart priced for one governorate, or with shipping unknown when null. */
+    public function to(?Governorate $governorate): self
+    {
+        $copy = clone $this;
+        $copy->governorate = $governorate;
+
+        return $copy;
+    }
+
+    /** True once a governorate is chosen, so shipping can be shown. */
+    public function shippingKnown(): bool
+    {
+        return $this->governorate !== null;
+    }
+
+    /** One shipment's shipping before tax, in minor units. */
+    public function feeMinor(): int
+    {
+        return $this->governorate ? Money::toMinor(Money::fromStored($this->governorate->shipping_fee)) : 0;
+    }
+
+    /** Tax on one shipment's shipping: only for merchants who charge tax (D-173). */
+    public function shipmentTaxMinor(array $lines): int
+    {
+        return $lines[0]->product->taxed ? Pricing::tax($this->feeMinor(), (string) Setting::read('tax_rate', '0.00')) : 0;
+    }
+
+    /** One shipment's shipping, tax included. */
+    public function shipmentMinor(array $lines): int
+    {
+        return $this->feeMinor() + $this->shipmentTaxMinor($lines);
+    }
+
+    /** Shipping of every shipment, tax included; zero until a governorate is chosen. */
     public function shippingMinor(): int
     {
-        return array_sum(array_map(fn (array $lines) => $lines[0]->product->shippingMinor, $this->shipments()));
+        return array_sum(array_map(fn (array $lines) => $this->shipmentMinor($lines), $this->shipments()));
     }
 
     /** The tax inside the grand total: products and shipping. */
@@ -51,7 +92,7 @@ final class CartReview
     {
         $tax = 0;
         foreach ($this->shipments() as $lines) {
-            $tax += $lines[0]->product->shippingTaxMinor;
+            $tax += $this->shipmentTaxMinor($lines);
             foreach ($lines as $line) {
                 $tax += $line->product->taxMinor * $line->qty;
             }

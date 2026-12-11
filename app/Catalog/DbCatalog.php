@@ -58,8 +58,6 @@ final class DbCatalog extends ListCatalog
         usort($inStock, fn (Variant $a, Variant $b) => Money::toMinor($a->price) <=> Money::toMinor($b->price));
         $default = $inStock[0] ?? $variants[0];
 
-        $shipping = Money::toMinor(Money::fromStored($p->merchant->shipping_fee));
-        $shippingTax = Pricing::tax($shipping, $rate);
         $paths = $p->images->pluck('path');
 
         $product = new Product(
@@ -78,8 +76,6 @@ final class DbCatalog extends ListCatalog
                 'values' => $o->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value])->all(),
             ])->all(),
             merchantId: $p->merchant_id,
-            shippingMinor: $shipping + $shippingTax,
-            shippingTaxMinor: $shippingTax,
             // Integer check, no float: a rate of 0 adds nothing to 100.00 (D-173).
             taxed: Pricing::tax(10000, $rate) > 0,
         );

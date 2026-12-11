@@ -22,18 +22,28 @@
             @if ($step === 1)
                 <form id="coform" wire:submit="next" novalidate>
                     <h2 tabindex="-1">{{ __('store.checkout.details') }}</h2>
-                    <p class="small muted">{{ __('store.checkout.saudi_only') }}</p>
+                    <p class="small muted">{{ __('store.checkout.areas') }}</p>
                     <div class="fields">
                         @foreach (\App\Livewire\Checkout::FIELDS as $field)
+                            @continue($field === 'email' && ! $guest)
                             @php($attrs = __('store.checkout.fields.'.$field))
                             <div @class(['full' => in_array($field, ['address', 'note'])])>
                                 <label for="c-{{ $field }}">{{ $attrs['label'] }}</label>
                                 @if ($field === 'note')
                                     <textarea class="input" id="c-note" wire:model="note" maxlength="300" aria-describedby="e-note" @error('note') aria-invalid="true" @enderror></textarea>
+                                @elseif ($field === 'city')
+                                    {{-- Open governorates only, with their shipping price (docs/14-egypt.md, part 5). --}}
+                                    <select class="input" id="c-city" wire:model.live="city" required aria-describedby="e-city" @error('city') aria-invalid="true" @enderror>
+                                        <option value="">{{ __('store.checkout.choose_governorate') }}</option>
+                                        @foreach ($governorates as $g)
+                                            <option value="{{ $g->name }}">{{ $g->name }}</option>
+                                        @endforeach
+                                    </select>
                                 @else
                                     <input class="input" id="c-{{ $field }}" wire:model="{{ $field }}" maxlength="{{ $field === 'address' ? 120 : 100 }}" required
                                         autocomplete="{{ $attrs['autocomplete'] }}"
                                         @if ($field === 'phone') type="tel" inputmode="tel" dir="ltr" style="text-align:right" @endif
+                                        @if ($field === 'email') type="email" inputmode="email" dir="ltr" style="text-align:right" @endif
                                         aria-describedby="e-{{ $field }}" @error($field) aria-invalid="true" @enderror>
                                 @endif
                                 <span class="error" id="e-{{ $field }}">@error($field){{ $message }}@enderror</span>
@@ -49,7 +59,7 @@
                 <form id="coform" wire:submit="next">
                     <fieldset class="opts">
                         <legend tabindex="-1">{{ __('store.checkout.payment') }}</legend>
-                        {{-- Cash on delivery, and card when Moyasar is set up (D-139, docs/07-payments-shipping.md, part 3). --}}
+                        {{-- Cash on delivery at launch (D-217). --}}
                         @foreach (\App\Enums\PaymentMethod::cases() as $method)
                             @continue(! $method->enabled())
                             <label class="opt">
@@ -71,7 +81,7 @@
                     <div class="rev">
                         <div>
                             <h3>{{ __('store.checkout.delivery') }}</h3>
-                            {{ $name }}<br><bdi>{{ $phone }}</bdi><br>{{ implode('، ', [$city, $area, $address]) }}
+                            {{ $name }}<br><bdi>{{ $phone }}</bdi><br><bdi>{{ $email }}</bdi><br>{{ implode('، ', [$city, $area, $address]) }}
                             @if ($note !== '')<br>{{ $note }}@endif
                         </div>
                         <button type="button" wire:click="goTo(1)" aria-label="{{ __('store.checkout.edit_delivery') }}">{{ __('store.checkout.edit') }}</button>
@@ -95,7 +105,7 @@
                 {{-- One block per shipment, without the merchant's name (D-126). --}}
                 @foreach ($review->shipments() as $n => $lines)
                     @if (count($review->shipments()) > 1)
-                        <p class="small muted shiphead">{{ __('orders.shipment', ['n' => $n + 1]) }} · {{ __('store.cart.shipping') }} <bdi class="num">{{ \App\Support\Money::format($lines[0]->product->shippingMinor) }}</bdi></p>
+                        <p class="small muted shiphead">{{ __('orders.shipment', ['n' => $n + 1]) }}@if ($review->shippingKnown()) · {{ __('store.cart.shipping') }} <bdi class="num">{{ \App\Support\Money::format($review->shipmentMinor($lines)) }}</bdi>@endif</p>
                     @endif
                     @foreach ($lines as $line)
                         <x-mini-line :name="$line->product->name" :label="$line->product->variantLabel" :images="$line->product->images" :art="$line->product->art" :qty="$line->qty" :total="\App\Support\Money::format($line->totalMinor())" />

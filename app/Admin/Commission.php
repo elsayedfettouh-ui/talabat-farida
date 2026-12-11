@@ -24,7 +24,7 @@ final class Commission
         return new self(CommissionType::from($type), Money::toStored($value));
     }
 
-    /** Text for screens and the log, e.g. "10%" or "5.00 ر.س". */
+    /** Text for screens and the log, e.g. "10%" or "5.00 ج.م". */
     public static function text(?CommissionType $type, ?string $value): string
     {
         if (! $type || $value === null) {

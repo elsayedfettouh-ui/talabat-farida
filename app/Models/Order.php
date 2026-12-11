@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * The buyer's order (docs/03-database.md, table 15). Orders are never deleted (D-065).
@@ -19,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Order extends Model
 {
     protected $fillable = [
-        'number', 'name', 'phone', 'city', 'area', 'address', 'note', 'payment_method', 'payment_status', 'payment_expires_at',
+        'number', 'name', 'phone', 'email', 'city', 'area', 'address', 'note', 'payment_method', 'payment_status', 'payment_expires_at',
         'currency', 'subtotal', 'shipping_total', 'tax_total', 'total',
     ];
 
@@ -49,34 +48,21 @@ class Order extends Model
         return $this->hasMany(MerchantOrder::class)->orderBy('id');
     }
 
-    /** Card payments tried for this order, oldest first. */
-    public function payments(): HasMany
-    {
-        return $this->hasMany(Payment::class)->orderBy('id');
-    }
-
-    /** The payment that went through, if any. */
-    public function paidPayment(): HasOne
-    {
-        return $this->hasOne(Payment::class)->where('status', 'paid')->latestOfMany();
-    }
-
-    /** Orders merchants see: not card orders waiting for payment or cancelled before it (docs/07-payments-shipping.md, part 5). */
+    /** Orders merchants see: not orders waiting for an online payment (docs/07-payments-shipping.md, part 5). */
     public function scopeShownToMerchants(Builder $query): void
     {
         $query->whereIn('payment_status', PaymentStatus::shownValues());
     }
 
-    /** A card order still waiting for its payment, within its 30 minutes (D-142). */
-    public function awaitingPayment(): bool
-    {
-        return $this->payment_status === PaymentStatus::Pending && (bool) $this->payment_expires_at?->isFuture();
-    }
-
-    /** The buyer's orders: placed while signed in, or as a guest with the same phone (D-135). */
+    /** The buyer's orders: placed while signed in, or as a guest with the same Google email (docs/14-egypt.md, part 2). */
     public function scopeOfCustomer(Builder $query, Customer $customer): void
     {
-        $query->where(fn (Builder $q) => $q->where('customer_id', $customer->id)->orWhere('phone', $customer->phone));
+        $query->where(function (Builder $q) use ($customer) {
+            $q->where('customer_id', $customer->id);
+            if ($customer->email) {
+                $q->orWhere('email', mb_strtolower($customer->email));
+            }
+        });
     }
 
     /**

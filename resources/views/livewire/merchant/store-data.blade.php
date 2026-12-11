@@ -12,18 +12,25 @@
                 'city' => [__('admin.merchants.city'), 'text', null],
                 'phone' => [__('merchant.store.phone'), 'tel', 'ltr'],
                 'email' => [__('merchant.store.email'), 'email', 'ltr'],
-                'shipping_fee' => [__('admin.merchants.shipping_fee'), 'text', 'ltr'],
             ] as $field => [$label, $type, $dir])
                 <div>
                     <label for="s-{{ $field }}">{{ $label }}</label>
+                    @if ($field === 'city')
+                        <select class="input" id="s-city" wire:model="city" @error('city') aria-invalid="true" @enderror aria-describedby="e-city">
+                            <option value="">{{ __('store.checkout.choose_governorate') }}</option>
+                            @foreach ($governorates as $g)
+                                <option value="{{ $g }}">{{ $g }}</option>
+                            @endforeach
+                        </select>
+                    @else
                     <input class="input @if ($dir) num @endif" id="s-{{ $field }}" type="{{ $type }}" @if ($dir) dir="ltr" @endif
-                        @if ($field === 'shipping_fee') inputmode="decimal" @endif
                         wire:model="{{ $field }}" @error($field) aria-invalid="true" @enderror aria-describedby="e-{{ $field }}">
+                    @endif
                     <span class="error" id="e-{{ $field }}">@error($field){{ $message }}@enderror</span>
                 </div>
             @endforeach
         </div>
-        <p class="muted small">{{ __('merchant.store.contact_hint') }} {{ __('merchant.store.shipping_hint') }}</p>
+        <p class="muted small">{{ __('merchant.store.contact_hint') }}</p>
         <div class="pactions">
             <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
         </div>

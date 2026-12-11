@@ -7,7 +7,8 @@ use App\Admin\Commission;
 use App\Admin\OwnerStore;
 use App\Enums\CommissionType;
 use App\Enums\ReviewStatus;
-use App\Models\Merchant;
+use App\Models\Governorate;
+use App\Models\MerchantOrder;
 use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Models\Setting;
@@ -20,7 +21,9 @@ use Livewire\Component;
 
 /**
  * Store settings (docs/08-admin.md, part 2.12): currency (D-096), tax rate (D-072),
- * default commission (D-099), and the owner store's shipping fee and tax (D-095).
+ * default commission (D-099), the owner store's tax (D-095), who keeps the shipping
+ * (D-232), the shipping company shown on the shipping page (D-233) and the contact email
+ * (D-227). Prices per governorate are on the shipping page (docs/14-egypt.md, part 5).
  */
 class Settings extends Component
 {
@@ -32,11 +35,15 @@ class Settings extends Component
 
     public string $commission_value = '';
 
-    public string $shipping_fee = '';
-
     public bool $tax_enabled = false;
 
     public string $vat_number = '';
+
+    public string $shipping_fee_to = MerchantOrder::SHIPPING_TO_MERCHANT;
+
+    public string $shipping_carrier = '';
+
+    public string $contact_email = '';
 
     public function mount(): void
     {
@@ -54,39 +61,38 @@ class Settings extends Component
             'tax_rate' => (string) Setting::read('tax_rate', '0.00'),
             'commission_type' => $type,
             'commission_value' => $value,
-            'shipping_fee' => Money::fromStored($owner->shipping_fee),
             'tax_enabled' => $owner->tax_enabled,
             'vat_number' => (string) $owner->vat_number,
+            'shipping_fee_to' => (string) Setting::read('shipping_fee_to', MerchantOrder::SHIPPING_TO_MERCHANT),
+            'shipping_carrier' => (string) Setting::read('shipping_carrier', ''),
+            'contact_email' => (string) Setting::read('contact_email', ''),
         ];
     }
 
     public function save(): void
     {
         $this->vat_number = trim($this->vat_number);
+        $this->shipping_carrier = trim($this->shipping_carrier);
+        $this->contact_email = mb_strtolower(trim($this->contact_email));
         $decimals = isset(Currency::LIST[$this->currency]) ? Currency::decimals($this->currency) : 2;
         $rules = [
             'currency' => ['required', Rule::in(array_keys(Currency::LIST))],
             'tax_rate' => ['required', 'regex:/^\d{1,3}(\.\d{1,2})?$/', 'numeric', 'max:100'],
             'commission_type' => ['nullable', 'in:percent,fixed'],
-            // Up to three decimals; whether they fit the currency is checked below.
-            'shipping_fee' => ['required', 'regex:/^\d{1,9}(\.\d{1,3})?$/'],
             'tax_enabled' => ['boolean'],
-            'vat_number' => [Rule::requiredIf($this->tax_enabled), 'nullable', 'regex:/^\d{15}$/'],
+            // The Egyptian tax registration number: 9 digits (docs/14-egypt.md, part 7).
+            'vat_number' => [Rule::requiredIf($this->tax_enabled), 'nullable', 'regex:/^\d{9}$/'],
+            'shipping_fee_to' => ['required', Rule::in([MerchantOrder::SHIPPING_TO_MERCHANT, MerchantOrder::SHIPPING_TO_STORE])],
+            'shipping_carrier' => ['nullable', 'string', 'max:100'],
+            'contact_email' => ['nullable', 'email:rfc', 'max:191'],
         ];
         if ($this->commission_type !== '') {
             $rules['commission_value'] = Commission::rules($this->commission_type)['commission_value'];
         }
-        $this->validate($rules, [], [
-            'currency' => __('admin.settings.currency'),
-            'tax_rate' => __('admin.settings.tax_rate'),
-            'commission_type' => __('admin.commission_type'),
-            'commission_value' => __('admin.commission_value'),
-            'shipping_fee' => __('admin.settings.owner_shipping'),
-            'vat_number' => __('admin.settings.owner_vat'),
-        ]);
+        $this->validate($rules, [], self::labels());
 
         // A two-decimal currency cannot show amounts saved with a third decimal (D-110).
-        if ($decimals < 3 && ($count = $this->productsNotFitting($decimals)) > 0) {
+        if ($decimals < 3 && ($count = $this->amountsNotFitting($decimals)) > 0) {
             $this->addError('currency', trans_choice('admin.settings.currency_blocked', $count, ['count' => $count]));
 
             return;
@@ -103,28 +109,20 @@ class Settings extends Component
                 Setting::write('default_commission_type', $this->commission_type);
                 Setting::write('default_commission_value', Money::toStored($this->commission_value));
             }
+            Setting::write('shipping_fee_to', $this->shipping_fee_to);
+            Setting::write('shipping_carrier', $this->shipping_carrier === '' ? null : $this->shipping_carrier);
+            Setting::write('contact_email', $this->contact_email === '' ? null : $this->contact_email);
 
-            $owner = OwnerStore::get();
-            $owner->forceFill([
-                'shipping_fee' => Money::toStored($this->shipping_fee),
+            OwnerStore::get()->forceFill([
                 'tax_enabled' => $this->tax_enabled,
                 'vat_number' => $this->vat_number === '' ? null : $this->vat_number,
             ])->save();
 
             $after = $this->current();
-            $labels = [
-                'currency' => __('admin.settings.currency'),
-                'tax_rate' => __('admin.settings.tax_rate'),
-                'commission_type' => __('admin.commission_type'),
-                'commission_value' => __('admin.commission_value'),
-                'shipping_fee' => __('admin.settings.owner_shipping'),
-                'tax_enabled' => __('admin.settings.owner_tax'),
-                'vat_number' => __('admin.settings.owner_vat'),
-            ];
             $changes = [];
-            foreach ($labels as $key => $label) {
-                $old = is_bool($before[$key]) ? ($before[$key] ? 'نعم' : 'لا') : $before[$key];
-                $new = is_bool($after[$key]) ? ($after[$key] ? 'نعم' : 'لا') : $after[$key];
+            foreach (self::labels() as $key => $label) {
+                $old = $this->shown($key, $before[$key]);
+                $new = $this->shown($key, $after[$key]);
                 if ((string) $old !== (string) $new) {
                     $changes[$label] = [$old === '' ? null : $old, $new === '' ? null : $new];
                 }
@@ -138,6 +136,32 @@ class Settings extends Component
         $this->dispatch('toast', message: __('admin.saved'));
     }
 
+    /** @return array<string, string> */
+    private static function labels(): array
+    {
+        return [
+            'currency' => __('admin.settings.currency'),
+            'tax_rate' => __('admin.settings.tax_rate'),
+            'commission_type' => __('admin.commission_type'),
+            'commission_value' => __('admin.commission_value'),
+            'tax_enabled' => __('admin.settings.owner_tax'),
+            'vat_number' => __('admin.settings.owner_vat'),
+            'shipping_fee_to' => __('admin.settings.shipping_fee_to'),
+            'shipping_carrier' => __('admin.settings.shipping_carrier'),
+            'contact_email' => __('admin.settings.contact_email'),
+        ];
+    }
+
+    /** A value as the log shows it. */
+    private function shown(string $key, mixed $value): string
+    {
+        return match (true) {
+            is_bool($value) => $value ? __('admin.yes') : __('admin.no'),
+            $key === 'shipping_fee_to' => __('admin.settings.shipping_to.'.$value),
+            default => (string) $value,
+        };
+    }
+
     /** "15" to "15.00". */
     private function rate(string $value): string
     {
@@ -146,8 +170,8 @@ class Settings extends Component
         return ((int) $whole).'.'.str_pad($part, 2, '0');
     }
 
-    /** Products with a price or compare price that needs a third decimal. */
-    private function productsNotFitting(int $decimals): int
+    /** Products, edits waiting and governorate prices that need a third decimal. */
+    private function amountsNotFitting(int $decimals): int
     {
         $fits = fn ($price, $compare) => Money::fits($price, $decimals) && ($compare === null || Money::fits($compare, $decimals));
         $variants = ProductVariant::query()->get(['product_id', 'price', 'compare_at_price'])
@@ -158,11 +182,9 @@ class Settings extends Component
             ->reject(fn ($r) => collect($r->data['variants'] ?? [])->every(fn ($v) => $fits($v['price'], $v['compare_at_price'] ?? null)))
             ->pluck('product_id');
         $products = $variants->merge($edits)->unique()->count();
-        $fees = Merchant::query()->where('is_owner', false)->get(['shipping_fee'])->filter(fn ($m) => ! Money::fits($m->shipping_fee, $decimals))->count();
-        // The owner fee is checked as typed in this form, since it is saved with the currency.
-        $owner = Money::fits(Money::toStored($this->shipping_fee), $decimals) ? 0 : 1;
+        $fees = Governorate::query()->get(['shipping_fee'])->filter(fn ($g) => ! Money::fits($g->shipping_fee, $decimals))->count();
 
-        return $products + $fees + $owner;
+        return $products + $fees;
     }
 
     public function render(): View

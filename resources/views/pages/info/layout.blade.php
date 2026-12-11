@@ -15,7 +15,7 @@
             <article class="doc">
                 <h1 tabindex="-1">{{ $title }}</h1>
                 @yield('body')
-                <p class="note">{{ __('store.info.draft') }}</p>
+                @if ($page === 'about')<p class="note">{{ __('store.info.draft') }}</p>@endif
             </article>
         </div>
     </main>

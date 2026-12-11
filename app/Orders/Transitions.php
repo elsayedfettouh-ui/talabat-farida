@@ -5,11 +5,9 @@ namespace App\Orders;
 use App\Admin\Audit;
 use App\Admin\StaleState;
 use App\Enums\MerchantOrderStatus as S;
-use App\Enums\PaymentStatus;
 use App\Models\MerchantOrder;
 use App\Models\Order;
 use App\Models\ProductVariant;
-use App\Payments\Refunder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,13 +23,10 @@ final class Transitions
 
     public const ADMIN = 'admin';
 
-    /** Cancels a card order whose payment never came (docs/07-payments-shipping.md, part 6). */
-    public const SYSTEM = 'system';
-
     /** The return window after delivery (D-125). */
     public const RETURN_DAYS = 7;
 
-    /** [from, to, who] — the table in docs/06-orders.md, part 3, and the system cancel (07, part 5). */
+    /** [from, to, who] — the table in docs/06-orders.md, part 3. */
     public const TABLE = [
         [S::New, S::Shipped, self::MERCHANT], [S::New, S::Shipped, self::ADMIN],
         [S::Shipped, S::Delivered, self::MERCHANT], [S::Shipped, S::Delivered, self::ADMIN],
@@ -39,10 +34,9 @@ final class Transitions
         [S::New, S::Cancelled, self::ADMIN], [S::Shipped, S::Cancelled, self::ADMIN],
         [S::Delivered, S::Returned, self::ADMIN],
         [S::Shipped, S::New, self::ADMIN], [S::Delivered, S::Shipped, self::ADMIN],
-        [S::New, S::Cancelled, self::SYSTEM],
     ];
 
-    public function __construct(private readonly Notify $notify, private readonly Refunder $refunder) {}
+    public function __construct(private readonly Notify $notify) {}
 
     public static function allowed(S $from, S $to, string $who): bool
     {
@@ -60,7 +54,7 @@ final class Transitions
     {
         $moves = [];
         foreach (self::TABLE as [$f, $t, $w]) {
-            if ($f === $part->status && $w === $who && ! in_array($who, [self::CUSTOMER, self::SYSTEM], true)
+            if ($f === $part->status && $w === $who && $who !== self::CUSTOMER
                 && ($t !== S::Returned || self::inReturnWindow($part))) {
                 $moves[] = $t;
             }
@@ -79,13 +73,12 @@ final class Transitions
      *
      * @param  S  $seen  The status the page showed; anything else means someone moved it first.
      * @param  ?string  $reason  Needed to cancel (shown to the buyer) and to return.
-     * @param  array{carrier?: ?string, tracking_number?: ?string}  $tracking  Optional, when shipping (D-145).
      *
      * @throws StaleState
      */
-    public function move(MerchantOrder $part, S $seen, S $to, string $who, ?string $reason = null, array $tracking = []): MerchantOrder
+    public function move(MerchantOrder $part, S $seen, S $to, string $who, ?string $reason = null): MerchantOrder
     {
-        [$part, $tell] = DB::transaction(function () use ($part, $seen, $to, $who, $reason, $tracking) {
+        [$part, $tell] = DB::transaction(function () use ($part, $seen, $to, $who, $reason) {
             $locked = MerchantOrder::query()->whereKey($part->id)->lockForUpdate()->firstOrFail();
             $from = $locked->status;
             if ($from !== $seen) {
@@ -98,9 +91,6 @@ final class Transitions
                 throw new StaleState(__('orders.return_late'));
             }
 
-            if ($to === S::Shipped && $from === S::New) {
-                $locked->fill(self::tracking($tracking));
-            }
             $tell = $this->tell($locked, $from, $to);
             $this->apply($locked, $from, $to, $who, $reason);
 
@@ -112,11 +102,6 @@ final class Transitions
 
             return [$locked, $tell];
         });
-
-        // A paid shipment that is cancelled gets its money back (D-143).
-        if ($to === S::Cancelled && $part->order->payment_status->isPaid()) {
-            $this->refunder->cancelled($part);
-        }
 
         match ($tell) {
             'shipped' => $this->notify->shipped($part),
@@ -149,47 +134,9 @@ final class Transitions
         return $to === S::Cancelled ? 'cancelled' : null;
     }
 
-    /**
-     * The carrier and tracking number, changed while the shipment is on its way (D-145).
-     *
-     * @param  array{carrier?: ?string, tracking_number?: ?string}  $tracking
-     *
-     * @throws StaleState
-     */
-    public function track(MerchantOrder $part, array $tracking, string $who): MerchantOrder
-    {
-        return DB::transaction(function () use ($part, $tracking, $who) {
-            $locked = MerchantOrder::query()->whereKey($part->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== S::Shipped) {
-                throw new StaleState(__('orders.changed'));
-            }
-            $before = $locked->only(['carrier', 'tracking_number']);
-            $locked->fill(self::tracking($tracking))->save();
-
-            if ($who === self::ADMIN && $before !== $locked->only(['carrier', 'tracking_number'])) {
-                Audit::record('order.tracking', $locked->order, [
-                    __('orders.shipment', ['n' => $this->position($locked)]).' — '.$locked->merchant->trade_name => [
-                        trim(implode(' ', array_filter($before))), trim(implode(' ', array_filter($locked->only(['carrier', 'tracking_number'])))),
-                    ],
-                ]);
-            }
-
-            return $locked;
-        });
-    }
-
     /** The buyer cancels the whole order while nothing has shipped (D-124). @throws StaleState */
     public function cancelByBuyer(Order $order): void
     {
-        // Before payment nothing was sent and nothing was paid: just let the stock go (part 5).
-        if ($order->payment_status === PaymentStatus::Pending) {
-            if (! $this->voidUnpaid($order, self::CUSTOMER, null)) {
-                throw new StaleState(__('orders.not_allowed'));
-            }
-
-            return;
-        }
-
         DB::transaction(function () use ($order) {
             $parts = MerchantOrder::query()->where('order_id', $order->id)->orderBy('id')->lockForUpdate()->get();
             if ($parts->isEmpty() || $parts->contains(fn (MerchantOrder $p) => $p->status !== S::New)) {
@@ -200,44 +147,7 @@ final class Transitions
             }
         });
 
-        $order = $order->fresh('merchantOrders.merchant');
-        if ($order->payment_status->isPaid()) {
-            foreach ($order->merchantOrders as $part) {
-                $this->refunder->cancelled($part);
-            }
-        }
-        $this->notify->cancelledByBuyer($order);
-    }
-
-    /**
-     * Cancels a card order that was never paid, by the buyer or when its time ran out.
-     * No messages: nobody was told about it yet (docs/07-payments-shipping.md, parts 5 and 6).
-     */
-    public function voidUnpaid(Order $order, string $who, ?string $reason): bool
-    {
-        return DB::transaction(function () use ($order, $who, $reason) {
-            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();
-            if ($locked->payment_status !== PaymentStatus::Pending) {
-                return false;
-            }
-            $parts = MerchantOrder::query()->where('order_id', $locked->id)->orderBy('id')->lockForUpdate()->get();
-            foreach ($parts as $part) {
-                if ($part->status === S::New) {
-                    $this->apply($part, S::New, S::Cancelled, $who, $reason);
-                }
-            }
-            $locked->forceFill(['payment_status' => PaymentStatus::Void, 'payment_expires_at' => null])->save();
-
-            return true;
-        });
-    }
-
-    /** @param  array{carrier?: ?string, tracking_number?: ?string}  $tracking */
-    private static function tracking(array $tracking): array
-    {
-        $clean = fn (?string $v) => ($v = trim((string) $v)) === '' ? null : mb_substr($v, 0, 50);
-
-        return ['carrier' => $clean($tracking['carrier'] ?? null), 'tracking_number' => $clean($tracking['tracking_number'] ?? null)];
+        $this->notify->cancelledByBuyer($order->fresh('merchantOrders.merchant'));
     }
 
     private function apply(MerchantOrder $part, S $from, S $to, string $who, ?string $reason): void
@@ -246,15 +156,12 @@ final class Transitions
         match (true) {
             $to === S::Shipped && $from === S::New => $part->shipped_at = now(),
             $to === S::Delivered => $part->delivered_at = now(),
-            $to === S::New => $part->forceFill(['shipped_at' => null, 'carrier' => null, 'tracking_number' => null]),
+            $to === S::New => $part->shipped_at = null,
             $to === S::Shipped && $from === S::Delivered => $part->delivered_at = null,
             default => null,
         };
         if ($to === S::Cancelled) {
             $part->forceFill(['cancelled_at' => now(), 'cancelled_by' => $who, 'cancel_reason' => $who === self::CUSTOMER ? null : $reason]);
-            if ($from === S::Shipped) {
-                $part->forceFill(['carrier' => null, 'tracking_number' => null]);
-            }
             $this->restock($part);
         }
         if ($to === S::Returned) {

@@ -16,7 +16,7 @@ class AccountController extends Controller
         return $customer->check() ? redirect()->route('account') : view('pages.account.login');
     }
 
-    /** Orders by account or by the same phone, guest ones included (D-135). */
+    /** Orders by account or by the same Google email, guest ones included (docs/14-egypt.md, part 2). */
     public function index(Customer $customer, BuyerOrders $orders): View|RedirectResponse
     {
         if (! $customer->check()) {
@@ -24,7 +24,7 @@ class AccountController extends Controller
         }
 
         return view('pages.account.index', [
-            'phone' => $customer->phone(),
+            'email' => $customer->email(),
             'orders' => $orders->mine(),
         ]);
     }

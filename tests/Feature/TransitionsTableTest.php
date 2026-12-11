@@ -12,9 +12,9 @@ use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
 /**
- * Every (from, to, who) of 5 statuses × 5 statuses × 4 actors (docs/10-testing.md, part 2).
- * The moves in docs/06-orders.md, part 3, and the system cancel in docs/07-payments-shipping.md,
- * part 5, go through; anything else is refused and nothing changes.
+ * Every (from, to, who) of 5 statuses × 5 statuses × 3 actors (docs/10-testing.md, part 2).
+ * The moves in docs/06-orders.md, part 3, go through; anything else is refused and nothing
+ * changes. The system cancel of unpaid card orders went with Moyasar (D-229).
  */
 class TransitionsTableTest extends TestCase
 {
@@ -27,10 +27,9 @@ class TransitionsTableTest extends TestCase
         'new>cancelled>customer', 'new>cancelled>merchant', 'new>cancelled>admin', 'shipped>cancelled>admin',
         'delivered>returned>admin',
         'shipped>new>admin', 'delivered>shipped>admin',
-        'new>cancelled>system',
     ];
 
-    private const ACTORS = [Transitions::CUSTOMER, Transitions::MERCHANT, Transitions::ADMIN, Transitions::SYSTEM];
+    private const ACTORS = [Transitions::CUSTOMER, Transitions::MERCHANT, Transitions::ADMIN];
 
     /** @return iterable<string, array{S, S, string, bool}> */
     public static function moves(): iterable
@@ -58,7 +57,7 @@ class TransitionsTableTest extends TestCase
     #[DataProvider('moves')]
     public function test_move(S $from, S $to, string $who, bool $allowed): void
     {
-        $this->fakeSms();
+        $this->fakeMail();
         $part = $this->placeOrder(['TF-001' => 2])->merchantOrders->sole();
         // Put the part where the move starts; a delivered one is inside the return window.
         $part->forceFill([

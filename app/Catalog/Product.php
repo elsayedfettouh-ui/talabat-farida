@@ -18,8 +18,6 @@ final class Product
      * @param  list<array{name: string, values: list<array{id: int, value: string}>}>  $options
      * @param  ?int  $merchantId  Groups cart lines into shipments; never shown to the buyer (D-036).
      * @param  int  $taxMinor  Tax included in one unit's price.
-     * @param  int  $shippingMinor  The merchant's shipping per shipment, tax included (D-137).
-     * @param  int  $shippingTaxMinor  Tax included in that shipping.
      * @param  bool  $taxed  The merchant charges tax, so the page says "tax included" (D-173).
      */
     public function __construct(
@@ -37,8 +35,6 @@ final class Product
         public readonly array $options = [],
         public readonly ?int $merchantId = null,
         public readonly int $taxMinor = 0,
-        public readonly int $shippingMinor = 0,
-        public readonly int $shippingTaxMinor = 0,
         public readonly bool $taxed = true,
     ) {}
 
@@ -92,7 +88,7 @@ final class Product
             category: $this->category, images: $this->images, art: $this->art, id: $this->id, variantLabel: $v->label,
             variants: $this->variants, options: $this->options, merchantId: $this->merchantId,
             taxMinor: Money::toMinor($v->price) - Money::toMinor($v->basePrice),
-            shippingMinor: $this->shippingMinor, shippingTaxMinor: $this->shippingTaxMinor, taxed: $this->taxed,
+            taxed: $this->taxed,
         );
     }
 

@@ -3,19 +3,19 @@
 namespace Tests\Feature;
 
 use App\Account\Customer as BuyerAccount;
-use App\Auth\LogSmsSender;
 use App\Cart\Cart;
 use App\Http\Middleware\SecurityHeaders;
 use App\Livewire\Admin\EraseCustomer;
 use App\Livewire\Checkout;
+use App\Mail\BackupAlert;
 use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Customer;
 use App\Models\MerchantOrder;
 use App\Models\Order;
-use App\Models\PhoneCode;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 use Spatie\Backup\Events\BackupHasFailed;
@@ -51,7 +51,7 @@ class SecurityTest extends TestCase
     {
         $key = 'checkout:127.0.0.1';
         $fill = fn () => Livewire::test(Checkout::class)
-            ->set('name', 'سارة أحمد')->set('phone', '0551234567')->set('city', 'جدة')->set('area', 'الروضة')->set('address', 'شارع 12، مبنى 4')
+            ->set('name', 'سارة أحمد')->set('phone', '01051234567')->set('email', 'sara@example.test')->set('city', 'الجيزة')->set('area', 'الروضة')->set('address', 'شارع 12، مبنى 4')
             ->call('next')->call('next');
 
         app(Cart::class)->set('TF-001', 1);
@@ -63,7 +63,7 @@ class SecurityTest extends TestCase
         }
         $this->app->forgetScopedInstances();
         app(Cart::class)->set('TF-001', 1);
-        $fill()->call('confirm')->assertHasErrors('confirm')->assertSee('حاولت كثير، جرب بعد شوي.')->assertNoRedirect();
+        $fill()->call('confirm')->assertHasErrors('confirm')->assertSee('حاولت كتير، جرب كمان شوية.')->assertNoRedirect();
         $this->assertSame(1, Order::query()->count());
     }
 
@@ -74,60 +74,48 @@ class SecurityTest extends TestCase
         app(Cart::class)->set('TF-001', 2);
         $before = session()->getId();
 
-        app(BuyerAccount::class)->login('0551234567');
+        app(BuyerAccount::class)->loginWithGoogle('g-1', 'sara@example.test', 'سارة', true);
 
         $this->assertNotSame($before, session()->getId());
         $this->app->forgetScopedInstances();
         $this->assertSame(2, app(Cart::class)->quantity('TF-001'));
     }
 
-    public function test_log_sms_sender_keeps_the_number_and_text_out_of_production_logs(): void
+    public function test_backup_failure_sends_an_email_without_the_reason(): void
     {
-        Log::spy();
-        $this->app['env'] = 'production';
-
-        (new LogSmsSender)->send('0551234567', 'رمز الدخول 1234');
-
-        Log::shouldHaveReceived('warning')->once()->with('SMS not sent: SMS_DRIVER=log.');
-        Log::shouldNotHaveReceived('info');
-    }
-
-    public function test_backup_failure_sends_a_text_without_the_reason(): void
-    {
-        $sms = $this->fakeSms();
-        config(['backup.alert_phone' => '0500000001']);
+        Mail::fake();
+        config(['mail.alert_to' => 'alerts@example.test']);
 
         event(new BackupHasFailed(new Exception('disk full on backups')));
 
-        $this->assertSame([['0500000001', __('backup.alert.failed')]], $sms->sent);
-        $this->assertStringNotContainsString('disk full', $sms->sent[0][1]);
+        Mail::assertSent(BackupAlert::class, fn (BackupAlert $mail) => $mail->text === __('backup.alert.failed')
+            && ! str_contains($mail->text, 'disk full'));
     }
 
     public function test_nightly_backup_refuses_to_run_unencrypted_on_production(): void
     {
-        $sms = $this->fakeSms();
+        Mail::fake();
         $this->app['env'] = 'production';
-        config(['backup.backup.password' => null, 'backup.alert_phone' => '0500000001']);
+        config(['backup.backup.password' => null, 'mail.alert_to' => 'alerts@example.test']);
 
         $this->artisan('backup:nightly')->assertExitCode(1);
 
-        $this->assertSame([['0500000001', __('backup.alert.no_password')]], $sms->sent);
+        Mail::assertSent(BackupAlert::class, fn (BackupAlert $mail) => $mail->text === __('backup.alert.no_password'));
     }
 
     public function test_admin_removes_a_buyers_personal_data_and_keeps_the_orders(): void
     {
-        $customer = Customer::query()->forceCreate(['phone' => '0551234567', 'name' => 'نورة']);
-        $customer->addresses()->forceCreate(['name' => 'نورة', 'phone' => '0551234567', 'city' => 'جدة', 'area' => 'الروضة', 'address' => 'شارع 12']);
-        PhoneCode::query()->forceCreate(['phone' => '0551234567', 'guard' => 'customer', 'code_hash' => 'x', 'expires_at' => now()->addMinutes(5)]);
-        $order = $this->placeOrder(['TF-001' => 1], '0551234567', $customer->id);
+        $customer = Customer::query()->forceCreate(['phone' => '01051234567', 'name' => 'نورة', 'email' => 'noura@example.test', 'google_id' => 'g-77']);
+        $customer->addresses()->forceCreate(['name' => 'نورة', 'phone' => '01051234567', 'city' => 'الجيزة', 'area' => 'الروضة', 'address' => 'شارع 12']);
+        $order = $this->placeOrder(['TF-001' => 1], '01051234567', $customer->id, email: 'noura@example.test');
         $total = $order->total;
         $admin = $this->admin();
 
         // An order that has not finished blocks the removal (part 7).
         $this->get(route('admin.customers.show', $customer))->assertOk()->assertSee('مسح البيانات الشخصية');
         Livewire::test(EraseCustomer::class, ['customer' => $customer])
-            ->call('ask')->assertSee('ما يرجع.')
-            ->call('erase')->assertHasErrors('erase')->assertSee('عنده طلبات ما خلصت ('.$order->number.')');
+            ->call('ask')->assertSee('مش هترجع.')
+            ->call('erase')->assertHasErrors('erase')->assertSee('عنده طلبات لسه ماخلصتش ('.$order->number.')');
         $this->assertSame('نورة', $customer->fresh()->name);
 
         MerchantOrder::query()->where('order_id', $order->id)->update(['status' => 'delivered', 'delivered_at' => now()]);
@@ -137,17 +125,18 @@ class SecurityTest extends TestCase
         $gone = Customer::withTrashed()->find($customer->id);
         $this->assertTrue($gone->trashed());
         $this->assertNull($gone->name);
-        $this->assertSame('deleted-'.$customer->id, $gone->phone);
+        // Email and Google link go too (docs/14-egypt.md, part 2).
+        $this->assertSame([null, null, null], [$gone->phone, $gone->email, $gone->google_id]);
         $this->assertSame(0, $gone->addresses()->count());
-        $this->assertSame(0, PhoneCode::query()->where('phone', '0551234567')->count());
 
         $order->refresh();
-        $this->assertSame(['محذوف', 'deleted', 'جدة', 'محذوف', 'محذوف', null], [$order->name, $order->phone, $order->city, $order->area, $order->address, $order->note]);
+        $this->assertSame(['محذوف', 'deleted', null, 'الجيزة', 'محذوف', 'محذوف', null], [$order->name, $order->phone, $order->email, $order->city, $order->area, $order->address, $order->note]);
         $this->assertSame($total, $order->total);
 
         $log = AdminLog::query()->where('action', 'customer.erased')->sole();
         $this->assertSame([$admin->id, 'customer', $customer->id], [$log->admin_id, $log->subject_type, (int) $log->subject_id]);
-        $this->assertStringNotContainsString('0551234567', json_encode($log->toArray(), JSON_UNESCAPED_UNICODE));
+        $this->assertStringNotContainsString('01051234567', json_encode($log->toArray(), JSON_UNESCAPED_UNICODE));
+        $this->assertStringNotContainsString('noura@example.test', json_encode($log->toArray(), JSON_UNESCAPED_UNICODE));
 
         // The page is gone, and the log names the action.
         $this->get(route('admin.customers.show', $customer->id))->assertNotFound();

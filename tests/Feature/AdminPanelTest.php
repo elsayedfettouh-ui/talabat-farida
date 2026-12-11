@@ -17,10 +17,12 @@ use App\Livewire\Admin\ProductList;
 use App\Livewire\Admin\ProductReview;
 use App\Livewire\Admin\RevisionReview;
 use App\Livewire\Admin\Settings;
+use App\Livewire\Admin\Shipping;
 use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\Governorate;
 use App\Models\Merchant;
 use App\Models\MerchantUser;
 use App\Models\Product;
@@ -51,11 +53,11 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
     }
 
-    private function merchant(MerchantStatus $status = MerchantStatus::Pending, string $phone = '0551234567'): Merchant
+    private function merchant(MerchantStatus $status = MerchantStatus::Pending, string $phone = '01051234567'): Merchant
     {
         $merchant = new Merchant([
             'trade_name' => 'متجر الأواني', 'contact_name' => 'سارة', 'phone' => $phone, 'email' => $phone.'@example.test',
-            'cr_number' => '1010123456', 'iban' => 'SA0380000000608010167519', 'city' => 'الرياض',
+            'cr_number' => '1010123456', 'iban' => 'EG380019000500000000263180002', 'city' => 'القاهرة',
         ]);
         $merchant->forceFill(['status' => $status])->save();
         $merchant->users()->create(['name' => 'سارة', 'email' => $phone.'@example.test', 'phone' => $phone, 'password' => 'secret123'])
@@ -100,7 +102,7 @@ class AdminPanelTest extends TestCase
             $this->get($url)->assertRedirect('/login');
         }
         Auth::guard('merchant')->login(MerchantUser::first());
-        Auth::guard('customer')->login(Customer::create(['phone' => '0512345678']));
+        Auth::guard('customer')->login(Customer::create(['phone' => '01012345678']));
         foreach ($urls as $url) {
             $this->get($url)->assertRedirect('/login');
         }
@@ -117,13 +119,13 @@ class AdminPanelTest extends TestCase
     {
         $merchant = $this->merchant(MerchantStatus::Approved);
         $this->product($merchant);
-        $this->merchant(MerchantStatus::Pending, '0559999999');
+        $this->merchant(MerchantStatus::Pending, '01059999999');
         $this->signIn();
 
         $this->get('/admin')->assertOk()
-            ->assertSee('تاجر واحد ينتظر')
+            ->assertSee('تاجر واحد مستني')
             ->assertSee('منتج جديد واحد')
-            ->assertSee('ما فيه تعديلات')
+            ->assertSee('مفيش تعديلات')
             ->assertSee(route('admin.merchants', ['status' => 'pending']), false);
     }
 
@@ -155,14 +157,14 @@ class AdminPanelTest extends TestCase
         $this->assertNull($merchant->fresh()->rejection_reason);
         $this->page('/products/TF-0500')->assertOk();
 
-        $other = $this->merchant(MerchantStatus::Pending, '0558888888');
+        $other = $this->merchant(MerchantStatus::Pending, '01058888888');
         Livewire::test(MerchantShow::class, ['merchant' => $other])->call('ask', 'reject')->set('reason', 'الهوية غير واضحة')->call('reject');
         $this->assertSame(MerchantStatus::Rejected, $other->fresh()->status);
         $this->assertSame('الهوية غير واضحة', $other->fresh()->rejection_reason);
 
         $log = AdminLog::where('action', 'merchant.suspend')->sole();
         $this->assertSame($this->admin->id, $log->admin_id);
-        $this->assertSame(['ينتظر', 'معتمد'], AdminLog::where('action', 'merchant.approve')->sole()->changes['الحالة']);
+        $this->assertSame(['مستني', 'مقبول'], AdminLog::where('action', 'merchant.approve')->sole()->changes['الحالة']);
         $this->assertSame('شكاوى كثيرة من العملاء', $log->reason);
         $this->get('/admin/logs')->assertSee('إيقاف تاجر')->assertSee('شكاوى كثيرة من العملاء');
         $this->assertSame(4, AdminLog::count());
@@ -178,7 +180,7 @@ class AdminPanelTest extends TestCase
         }
 
         $this->signIn();
-        $merchant = $this->merchant(MerchantStatus::Approved, '0557777777');
+        $merchant = $this->merchant(MerchantStatus::Approved, '01057777777');
         Audit::record('payout.created', $merchant, ['استلام من التاجر' => [null, '17.80']], 'TRX-1');
         Audit::record('merchant.approve', $merchant, ['الحالة' => ['ينتظر', 'معتمد']]);
 
@@ -264,7 +266,7 @@ class AdminPanelTest extends TestCase
         $changes = AdminLog::where('action', 'revision.approve')->sole()->changes;
         $this->assertSame(['149.00', '139.00'], $changes['السعر (TF-0500)']);
         $this->assertSame(['إبريق شاي', 'إبريق شاي كبير'], $changes['الاسم']);
-        Livewire::test(RevisionReview::class, ['product' => $product])->assertSee('ما فيه تعديل ينتظر');
+        Livewire::test(RevisionReview::class, ['product' => $product])->assertSee('مفيش تعديل مستني');
     }
 
     public function test_owner_product_with_images_and_variants_goes_live(): void
@@ -329,7 +331,7 @@ class AdminPanelTest extends TestCase
         $product->forceFill(['commission_type' => CommissionType::Percent, 'commission_value' => '10.000'])->save();
         $this->signIn();
 
-        $this->get('/admin/products/'.$product->id.'/edit')->assertOk()->assertSee('تعديلك ينطبق مباشرة');
+        $this->get('/admin/products/'.$product->id.'/edit')->assertOk()->assertSee('تعديلك بيتطبق على طول');
         Livewire::test(ProductForm::class, ['product' => $product])
             ->assertSet('merchantProduct', true)->assertSet('commission_value', '10')
             ->set('variants.0.price', '45')->set('commission_value', '8')
@@ -362,7 +364,7 @@ class AdminPanelTest extends TestCase
         $this->assertSame('category.create', AdminLog::sole()->action);
 
         $used = Category::first();
-        Livewire::test(Categories::class)->call('delete', $used->id)->assertHasErrors('delete')->assertSee('لتصنيف ثاني أول');
+        Livewire::test(Categories::class)->call('delete', $used->id)->assertHasErrors('delete')->assertSee('لتصنيف تاني الأول');
         $this->assertNotSoftDeleted($used);
 
         Livewire::test(Categories::class)->call('edit', $new->id)->set('name', 'الإضاءة')->call('save');
@@ -374,30 +376,55 @@ class AdminPanelTest extends TestCase
     public function test_settings_change_currency_and_owner_store(): void
     {
         $this->signIn();
-        $this->page('/products/TF-001')->assertSee('149.00</span> <small class="cur">ر.س</small>', false);
+        $this->page('/products/TF-001')->assertSee('149.00</span> <small class="cur">ج.م</small>', false);
 
         Livewire::test(Settings::class)
-            ->assertSet('currency', 'SAR')->assertSet('tax_rate', '15.00')
+            ->assertSet('currency', 'EGP')->assertSet('tax_rate', '14.00')->assertSet('shipping_fee_to', 'merchant')
             ->set('tax_enabled', true)->call('save')->assertHasErrors('vat_number')
-            ->set('vat_number', '300000000000003')->set('currency', 'KWD')->set('tax_rate', '5')
-            ->set('commission_type', 'percent')->set('commission_value', '7')->set('shipping_fee', '1.255')
+            ->set('vat_number', '300000000000003')->call('save')->assertHasErrors('vat_number')
+            ->set('vat_number', '123456789')->set('currency', 'KWD')->set('tax_rate', '5')
+            ->set('commission_type', 'percent')->set('commission_value', '7')
+            ->set('shipping_fee_to', 'store')->set('shipping_carrier', 'بوسطة')->set('contact_email', 'Help@Example.test')
             ->call('save')->assertHasNoErrors();
 
         $this->assertSame('KWD', Setting::read('currency'));
         $this->assertSame('5.00', Setting::read('tax_rate'));
         $this->assertSame('7.000', Setting::read('default_commission_value'));
+        $this->assertSame(['store', 'بوسطة', 'help@example.test'], [Setting::read('shipping_fee_to'), Setting::read('shipping_carrier'), Setting::read('contact_email')]);
         $owner = Merchant::where('is_owner', true)->sole();
         $this->assertTrue($owner->tax_enabled);
-        $this->assertSame('1.255', $owner->shipping_fee);
         // Prices now show with the 5% tax (D-130): 149.000 + 7.450.
         $this->page('/products/TF-001')->assertSee('156.450</span> <small class="cur">د.ك</small>', false);
-        $this->assertSame(['SAR', 'KWD'], AdminLog::where('action', 'settings.update')->sole()->changes['العملة']);
+        $log = AdminLog::where('action', 'settings.update')->sole()->changes;
+        $this->assertSame(['EGP', 'KWD'], $log['العملة']);
+        $this->assertSame(['للتاجر', 'للمتجر'], $log[__('admin.settings.shipping_fee_to')]);
 
-        // Back to a two-decimal currency is refused while an amount needs the third decimal.
-        Livewire::test(Settings::class)->set('currency', 'SAR')->call('save')->assertHasErrors('currency');
+        // A governorate price with a third decimal blocks a two-decimal currency (D-110).
+        $cairo = Governorate::query()->where('name', 'القاهرة')->sole();
+        Livewire::test(Shipping::class)->call('edit', $cairo->id)->set('shipping_fee', '1.255')->call('save')->assertHasNoErrors();
+        Livewire::test(Settings::class)->set('currency', 'EGP')->call('save')->assertHasErrors('currency');
         $this->assertSame('KWD', Setting::read('currency'));
-        Livewire::test(Settings::class)->set('shipping_fee', '1.25')->set('currency', 'SAR')->call('save')->assertHasNoErrors();
-        $this->assertSame('SAR', Setting::read('currency'));
+        Livewire::test(Shipping::class)->call('edit', $cairo->id)->set('shipping_fee', '1.25')->call('save')->assertHasNoErrors();
+        Livewire::test(Settings::class)->set('currency', 'EGP')->call('save')->assertHasNoErrors();
+        $this->assertSame('EGP', Setting::read('currency'));
+    }
+
+    public function test_shipping_page_sets_each_governorate(): void
+    {
+        $this->signIn();
+        $this->page('/admin/shipping')->assertSee('القاهرة')->assertSee('الأقصر')->assertSee('مقفولة');
+        $luxor = Governorate::query()->where('name', 'الأقصر')->sole();
+
+        Livewire::test(Shipping::class)->call('edit', $luxor->id)->set('shipping_fee', 'abc')->call('save')->assertHasErrors('shipping_fee')
+            ->set('shipping_fee', '85')->set('delivery_days', '3 لـ 5 أيام')->set('is_active', true)->call('save')->assertHasNoErrors()->assertSet('editing', null);
+
+        $luxor->refresh();
+        $this->assertSame(['85.000', '3 لـ 5 أيام', true], [$luxor->shipping_fee, $luxor->delivery_days, $luxor->is_active]);
+        $log = AdminLog::where('action', 'shipping.update')->sole();
+        $this->assertSame('الأقصر', $log->reason);
+        $this->assertSame(['0.00', '85.00'], $log->changes[__('admin.shipping.fee')]);
+        // Now offered at checkout.
+        $this->assertTrue(Governorate::forCheckout()->contains('name', 'الأقصر'));
     }
 
     public function test_lists_filter_and_log_rows_are_kept(): void
@@ -411,7 +438,7 @@ class AdminPanelTest extends TestCase
         Livewire::test(ProductList::class)->assertSee('إبريق شاي')->assertSee('(1)', false)
             ->set('tab', 'edits')->assertSee('/admin/products/'.$approved->id.'/revision')
             ->set('q', 'TF-0600')->assertSee('إبريق شاي')
-            ->set('q', 'لا يوجد')->assertSee('ما فيه شي هنا');
+            ->set('q', 'لا يوجد')->assertSee('مفيش حاجة هنا');
         Livewire::test(ProductList::class, ['store' => true])->assertSee('مقلاة')->assertDontSee('إبريق شاي');
         $this->get('/admin/merchants?status=approved')->assertSee('متجر الأواني');
         $this->get('/admin/customers')->assertOk();

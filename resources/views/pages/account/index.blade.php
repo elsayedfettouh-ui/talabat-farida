@@ -8,7 +8,7 @@
         <div class="acc-head">
             <div>
                 <h1 tabindex="-1">{{ __('store.account.title') }}</h1>
-                <p>{{ __('store.account.phone') }} <bdi class="num">{{ $phone }}</bdi></p>
+                <p>{{ __('store.account.email') }} <bdi>{{ $email }}</bdi></p>
             </div>
             <form method="post" action="{{ route('logout') }}">
                 @csrf

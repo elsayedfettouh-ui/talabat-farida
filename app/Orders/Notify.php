@@ -2,46 +2,38 @@
 
 namespace App\Orders;
 
-use App\Auth\SmsSender;
+use App\Mail\StoreMessage;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
 use App\Models\Order;
 use App\Support\Currency;
 use App\Support\Money;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
- * Order messages (docs/06-orders.md, part 7, D-128). They go through the SMS sender,
- * which writes to the log until section 07. A failed message never stops an order.
- * The buyer's messages never name a merchant (D-036).
+ * Order messages by email (docs/06-orders.md, part 7, D-128, docs/14-egypt.md, part 4, D-225):
+ * to the email on the order, and to the merchant's email. They are queued, and a failed one
+ * never stops an order; it is written to the log. The buyer's never name a merchant (D-036).
  */
 final class Notify
 {
-    public function __construct(private readonly SmsSender $sms) {}
-
     public function placed(Order $order): void
     {
-        $this->send($order->phone, __('orders.notify.placed', [
+        $this->send($order->email, 'placed', [
             'number' => $order->number,
             'total' => Money::fromStored($order->total).' '.Currency::symbol(),
-            'url' => route('track', $order->number),
-        ]));
+        ], route('track', $order->number), __('mail.track'));
         foreach ($order->merchantOrders as $part) {
-            $this->send($part->merchant->phone, __('orders.notify.merchant_new', ['number' => $order->number]));
+            $this->send($part->merchant->email, 'merchant_new', ['number' => $order->number], url('/merchant/orders/'.$order->number), __('mail.panel'));
         }
     }
 
-    /** With the carrier and tracking number when the merchant wrote them (D-145). */
+    /** "Shipped" changes the status only; no carrier or tracking number (D-233). */
     public function shipped(MerchantOrder $part): void
     {
-        $extra = match (true) {
-            $part->carrier && $part->tracking_number => __('orders.notify.tracking_both', ['carrier' => $part->carrier, 'number' => $part->tracking_number]),
-            (bool) $part->tracking_number => __('orders.notify.tracking_number', ['number' => $part->tracking_number]),
-            (bool) $part->carrier => __('orders.notify.tracking_carrier', ['carrier' => $part->carrier]),
-            default => '',
-        };
-        $this->toBuyer($part, 'shipped', $extra);
+        $this->toBuyer($part, 'shipped');
     }
 
     public function delivered(MerchantOrder $part): void
@@ -51,45 +43,46 @@ final class Notify
 
     public function cancelledBySeller(MerchantOrder $part): void
     {
-        $this->send($part->order->phone, __('orders.notify.cancelled_part', ['number' => $part->order->number, 'reason' => $part->cancel_reason]).$this->refundNote($part->order));
+        $order = $part->order;
+        $this->send($order->email, 'cancelled_part', ['number' => $order->number, 'reason' => $part->cancel_reason], route('track', $order->number), __('mail.track'));
     }
 
-    /** Merchants hear about decisions on their account and products by text too (D-108, D-148). */
+    /** Merchants hear about decisions on their account and products by email too (D-108, D-148). */
     public function toMerchant(Merchant $merchant, string $event, array $replace = []): void
     {
-        $this->send($merchant->phone, __('orders.notify.merchant.'.$event, $replace));
-    }
-
-    /** Paid orders tell the buyer the money goes back to the card (part 5). */
-    private function refundNote(Order $order): string
-    {
-        return $order->payment_status->isPaid() ? ' '.__('orders.notify.refund_note') : '';
+        $this->send($merchant->email, 'merchant.'.$event, $replace, url('/merchant'), __('mail.panel'));
     }
 
     public function cancelledByBuyer(Order $order): void
     {
-        $this->send($order->phone, __('orders.notify.cancelled_all', ['number' => $order->number]).$this->refundNote($order));
+        $this->send($order->email, 'cancelled_all', ['number' => $order->number], route('track', $order->number), __('mail.track'));
         foreach ($order->merchantOrders as $part) {
-            $this->send($part->merchant->phone, __('orders.notify.merchant_cancelled', ['number' => $order->number]));
+            $this->send($part->merchant->email, 'merchant_cancelled', ['number' => $order->number], url('/merchant/orders/'.$order->number), __('mail.panel'));
         }
     }
 
-    private function toBuyer(MerchantOrder $part, string $event, string $extra = ''): void
+    private function toBuyer(MerchantOrder $part, string $event): void
     {
         $order = $part->order;
         $key = $order->merchantOrders()->count() > 1 ? $event.'_part' : $event;
-        $this->send($order->phone, __('orders.notify.'.$key, ['number' => $order->number]).$extra);
+        $this->send($order->email, $key, ['number' => $order->number], route('track', $order->number), __('mail.track'));
     }
 
-    private function send(?string $phone, string $message): void
+    /** $key is under orders.notify, with a title and a text. */
+    private function send(?string $email, string $key, array $replace, ?string $url = null, ?string $button = null): void
     {
-        if (! $phone) {
+        if (! $email) {
             return;
         }
         try {
-            $this->sms->send($phone, $message);
+            Mail::to($email)->queue(new StoreMessage(
+                __('orders.notify.'.$key.'.title', $replace),
+                [__('orders.notify.'.$key.'.text', $replace)],
+                $url,
+                $button,
+            ));
         } catch (Throwable $e) {
-            Log::error('Order message not sent: '.$e->getMessage());
+            Log::error('Order email not sent: '.$e->getMessage());
         }
     }
 }

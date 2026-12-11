@@ -21,8 +21,8 @@ class ErrorPagesTest extends TestCase
         foreach (['/no-such-page', '/products/999999', '/c/no-such-category'] as $url) {
             $this->get($url)->assertNotFound()
                 ->assertSee('lang="ar"', false)->assertSee('dir="rtl"', false)
-                ->assertSee('ما لقينا الصفحة')->assertSee('href="'.route('home').'"', false)
-                ->assertSee('ابحث عن منتج')
+                ->assertSee('مالقيناش الصفحة')->assertSee('href="'.route('home').'"', false)
+                ->assertSee('دوّر على منتج')
                 ->assertDontSee('Not Found');
         }
     }
@@ -30,24 +30,24 @@ class ErrorPagesTest extends TestCase
     public function test_a_staff_account_is_told_which_permission_it_lacks(): void
     {
         $merchant = $this->taxedMerchant();
-        $staff = $merchant->users()->create(['name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '0559999999', 'password' => 'secret123', 'permissions' => ['products']]);
+        $staff = $merchant->users()->create(['name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '01059999999', 'password' => 'secret123', 'permissions' => ['products']]);
         $staff->forceFill(['is_primary' => false])->save();
         $this->actingAs($staff, 'merchant');
 
         $this->get('/merchant/orders')->assertForbidden()
-            ->assertSee('غير مسموح')->assertSee('ما عندك صلاحية الطلبات. اطلبها من صاحب الحساب.')
+            ->assertSee('مش مسموح')->assertSee('معندكش صلاحية الطلبات. اطلبها من صاحب الحساب.')
             ->assertSee('رئيسية اللوحة')->assertSee('href="'.route('merchant.home').'"', false)
             ->assertSee('منتجاتي')->assertDontSee('href="'.route('merchant.orders').'"', false)
             ->assertDontSee('Forbidden');
-        $this->get('/merchant/store')->assertForbidden()->assertSee('ما عندك صلاحية بيانات المتجر.');
-        $this->get('/merchant/staff')->assertForbidden()->assertSee('هذي الصفحة لصاحب الحساب بس.');
-        $this->get('/merchant/no-such-page')->assertNotFound()->assertSee('ما لقينا الصفحة')->assertSee('رئيسية اللوحة');
+        $this->get('/merchant/store')->assertForbidden()->assertSee('معندكش صلاحية بيانات المتجر.');
+        $this->get('/merchant/staff')->assertForbidden()->assertSee('الصفحة دي لصاحب الحساب بس.');
+        $this->get('/merchant/no-such-page')->assertNotFound()->assertSee('مالقيناش الصفحة')->assertSee('رئيسية اللوحة');
     }
 
     public function test_panel_pages_without_an_account_have_no_menu(): void
     {
         $this->get('/merchant/no-such-page')->assertNotFound()
-            ->assertSee('ما لقينا الصفحة')->assertSee('لوحة التاجر')->assertSee('href="'.route('merchant.home').'"', false)
+            ->assertSee('مالقيناش الصفحة')->assertSee('لوحة التاجر')->assertSee('href="'.route('merchant.home').'"', false)
             ->assertDontSee('pside', false)->assertDontSee('تسجيل الخروج');
         $this->get('/admin/no-such-page')->assertNotFound()->assertSee('لوحة الإدارة')->assertDontSee('pside', false);
     }
@@ -57,7 +57,7 @@ class ErrorPagesTest extends TestCase
         $admin = Admin::create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
 
         $this->actingAs($admin, 'admin')->get('/admin/orders/99999')->assertNotFound()
-            ->assertSee('ما لقينا الصفحة')->assertSee('href="'.route('admin.home').'"', false)
+            ->assertSee('مالقيناش الصفحة')->assertSee('href="'.route('admin.home').'"', false)
             ->assertSee('href="'.route('admin.merchants').'"', false)->assertSee('تسجيل الخروج');
     }
 
@@ -68,16 +68,16 @@ class ErrorPagesTest extends TestCase
         Route::middleware('web')->get('/admin/boom', fn () => throw new RuntimeException('secret detail'));
         Route::get('/expired', fn () => abort(419));
 
-        $this->get('/boom')->assertStatus(500)->assertSee('صار خطأ عندنا')->assertSee('href="'.route('home').'"', false)
-            ->assertDontSee('secret detail')->assertDontSee('ابحث عن منتج');
+        $this->get('/boom')->assertStatus(500)->assertSee('حصل خطأ عندنا')->assertSee('href="'.route('home').'"', false)
+            ->assertDontSee('secret detail')->assertDontSee('دوّر على منتج');
         $this->get('/admin/boom')->assertStatus(500)->assertSee('لوحة الإدارة')->assertSee('رئيسية اللوحة');
-        $this->get('/expired')->assertStatus(419)->assertSee('انتهت الصفحة');
+        $this->get('/expired')->assertStatus(419)->assertSee('الصفحة خلصت');
     }
 
     public function test_tax_included_shows_only_for_a_taxed_merchant(): void
     {
         $taxed = $this->taxedMerchant();
-        $this->followingRedirects()->get('/products/TF-POT')->assertSee('171.35')->assertSee('شامل الضريبة');
+        $this->followingRedirects()->get('/products/TF-POT')->assertSee('169.86')->assertSee('شامل الضريبة');
 
         $taxed->forceFill(['tax_enabled' => false])->save();
         $this->app->forgetScopedInstances(); // the catalog is read once per request

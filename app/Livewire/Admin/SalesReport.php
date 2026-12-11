@@ -7,7 +7,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/** Sales by merchant between two Saudi days, the current month by default (docs/06-orders.md, part 9). */
+/** Sales by merchant between two Cairo days, the current month by default (docs/06-orders.md, part 9). */
 class SalesReport extends Component
 {
     #[Url(except: '')]

@@ -39,4 +39,14 @@ class MerchantController extends Controller
 
         return redirect()->route('login');
     }
+
+    /** The new-password page from the emailed link (docs/14-egypt.md, part 3). */
+    public function reset(string $token): View
+    {
+        return view('panel.merchant.page', [
+            'title' => 'panel.merchant.reset.title',
+            'component' => 'merchant.reset-password',
+            'params' => ['token' => $token],
+        ]);
+    }
 }

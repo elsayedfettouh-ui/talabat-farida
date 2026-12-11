@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
 use App\Models\Category;
+use App\Models\Governorate;
 use App\Models\Merchant;
 use App\Models\Product;
 use App\Models\Setting;
@@ -21,13 +22,18 @@ class DemoCatalogSeeder extends Seeder
     {
         $data = require resource_path('mock/catalog.php');
 
-        Setting::write('currency', 'SAR');
-        Setting::write('tax_rate', '15.00');
+        Setting::write('currency', 'EGP');
+        Setting::write('tax_rate', '14.00');
+
+        // Sample shipping for local and tests; production opens governorates from the panel (docs/14-egypt.md, part 5).
+        foreach (['القاهرة' => '50.000', 'الجيزة' => '50.000', 'الإسكندرية' => '65.000', 'القليوبية' => '60.000', 'أسوان' => '90.000'] as $name => $fee) {
+            Governorate::query()->where('name', $name)->update(['shipping_fee' => $fee, 'delivery_days' => '2 لـ 4 أيام', 'is_active' => true]);
+        }
 
         $owner = new Merchant([
             'trade_name' => 'طلبات فريدة',
             'contact_name' => 'صاحب المتجر (تجريبي)',
-            'phone' => '0500000000',
+            'phone' => '01000000000',
             'email' => 'owner@example.test',
         ]);
         $owner->forceFill(['status' => MerchantStatus::Approved, 'approved_at' => now(), 'is_owner' => true])->save();

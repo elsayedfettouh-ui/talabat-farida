@@ -5,12 +5,16 @@ namespace Tests\Feature;
 use App\Enums\DocumentType;
 use App\Enums\MerchantStatus;
 use App\Livewire\Login;
+use App\Livewire\Merchant\ForgotPassword;
 use App\Livewire\Merchant\Password;
 use App\Livewire\Merchant\Register;
+use App\Livewire\Merchant\ResetPassword;
+use App\Mail\StoreMessage;
 use App\Models\Merchant;
 use App\Models\MerchantUser;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -37,8 +41,8 @@ class MerchantAuthTest extends TestCase
     private function fillData($component, array $override = [])
     {
         $data = array_merge([
-            'trade_name' => 'متجر الأواني', 'contact_name' => 'سارة', 'phone' => '٠٥٥ ١٢٣ ٤٥٦٧', 'email' => 'Shop@Example.test',
-            'cr_number' => '1010123456', 'iban' => 'sa03 8000 0000 6080 1016 7519', 'city' => 'الرياض', 'vat_number' => '',
+            'trade_name' => 'متجر الأواني', 'contact_name' => 'سارة', 'phone' => '٠١٠ ٥١٢٣ ٤٥٦٧', 'email' => 'Shop@Example.test',
+            'cr_number' => '1010123456', 'iban' => 'eg38 0019 0005 0000 0000 2631 8000 2', 'city' => 'القاهرة', 'vat_number' => '',
             'password' => 'secret123', 'password_confirmation' => 'secret123',
         ], $override);
         foreach ($data as $field => $value) {
@@ -51,10 +55,10 @@ class MerchantAuthTest extends TestCase
     private function register(): MerchantUser
     {
         $this->fillData(Livewire::test(Register::class))
-            ->call('next')->assertSet('step', 'phone')
+            ->call('next')->assertSet('step', 'email')
             ->set('code', '1234')->call('verify')->assertSet('step', 'files')
             // BUG-003 (docs/10-testing.md): the file labels showed their translation keys.
-            ->assertSee('شهادة الآيبان')->assertSee('الهوية')->assertDontSee('validation.attributes')
+            ->assertSee('شهادة الآيبان')->assertSee('بطاقة الرقم القومي')->assertDontSee('validation.attributes')
             ->set('files.cr', $this->pdf())->set('files.id', $this->pdf())->set('files.iban', $this->pdf())
             ->call('submit')
             ->assertHasNoErrors()
@@ -76,15 +80,15 @@ class MerchantAuthTest extends TestCase
 
         $merchant = $user->merchant;
         $this->assertSame(MerchantStatus::Pending, $merchant->status);
-        $this->assertSame('0551234567', $user->phone);
-        $this->assertSame('SA0380000000608010167519', $merchant->iban);
+        $this->assertSame('01051234567', $user->phone);
+        $this->assertSame('EG380019000500000000263180002', $merchant->iban);
         $this->assertTrue($user->is_primary);
         $this->assertSame(3, $merchant->documents()->count());
         Storage::disk('local')->assertExists($merchant->documents()->first()->path);
         $this->assertTrue(Auth::guard('merchant')->check());
 
         $this->get('/merchant')->assertRedirect('/merchant/status');
-        $this->get('/merchant/status')->assertOk()->assertSee('قيد المراجعة')->assertSee('noindex', false);
+        $this->get('/merchant/status')->assertOk()->assertSee(__('panel.merchant.status.pending'))->assertSee('noindex', false);
     }
 
     public function test_sign_up_checks_data_phone_and_files(): void
@@ -92,14 +96,14 @@ class MerchantAuthTest extends TestCase
         $this->fillData(Livewire::test(Register::class), ['iban' => '12', 'email' => 'x', 'password' => 'short', 'password_confirmation' => 'short'])
             ->call('next')
             ->assertHasErrors(['iban', 'email', 'password'])
-            ->assertSee('رقم الآيبان بصيغة غير صحيحة.')
+            ->assertSee('رقم الآيبان مكتوب غلط.')
             ->assertSet('step', 'data');
 
         $this->fillData(Livewire::test(Register::class))
             ->call('next')->set('code', '9999')->call('verify')
-            ->assertSee('الرمز غير صحيح.')->assertSet('step', 'phone');
+            ->assertSee(__('merchant.code.errors.wrong'))->assertSet('step', 'email');
 
-        $this->fillData(Livewire::test(Register::class), ['tax_enabled' => true, 'vat_number' => '300000000000003'])
+        $this->fillData(Livewire::test(Register::class), ['tax_enabled' => true, 'vat_number' => '123456789'])
             ->call('next')->set('code', '1234')->call('verify')
             ->set('files.cr', UploadedFile::fake()->image('cr.jpg'))
             ->set('files.id', $this->pdf('big.pdf', 3000))
@@ -107,7 +111,7 @@ class MerchantAuthTest extends TestCase
             ->call('submit')
             ->assertHasErrors(['files.cr', 'files.id', 'files.vat'])
             ->assertSee('السجل التجاري لازم يكون PDF.')
-            ->assertSee('شهادة الضريبة');
+            ->assertSee('البطاقة الضريبية');
 
         $this->assertSame(0, Merchant::where('is_owner', false)->count());
     }
@@ -120,7 +124,7 @@ class MerchantAuthTest extends TestCase
         $this->fillData(Livewire::test(Register::class))
             ->call('next')
             ->assertHasErrors(['phone', 'email'])
-            ->assertSee('رقم الجوال مستخدم في حساب ثاني.');
+            ->assertSee('رقم الموبايل مستخدم في حساب تاني.');
     }
 
     public function test_rejected_store_fixes_and_resends(): void
@@ -129,11 +133,11 @@ class MerchantAuthTest extends TestCase
         $user->merchant->forceFill(['status' => MerchantStatus::Rejected, 'rejection_reason' => 'الهوية غير واضحة'])->save();
         Auth::forgetGuards(); // Next request reads the account again, like a real one.
 
-        $this->get('/merchant/status')->assertSee('انرفض طلبك')->assertSee('الهوية غير واضحة')->assertSee('/merchant/status/edit');
-        $this->get('/merchant/status/edit')->assertOk()->assertSee('تعديل الطلب وإرساله من جديد');
+        $this->get('/merchant/status')->assertSee(__('panel.merchant.status.rejected'))->assertSee('الهوية غير واضحة')->assertSee('/merchant/status/edit');
+        $this->get('/merchant/status/edit')->assertOk()->assertSee(__('panel.merchant.resubmit_title'));
 
         Livewire::test(Register::class, ['resubmit' => true])
-            ->assertSet('phone', '0551234567')
+            ->assertSet('phone', '01051234567')
             ->set('trade_name', 'متجر الأواني الحديثة')
             ->call('next')->assertSet('step', 'files')
             ->set('files.id', $this->pdf('id-new.pdf'))
@@ -163,36 +167,58 @@ class MerchantAuthTest extends TestCase
         $this->get('/merchant/status')->assertSee('حسابك موقوف');
     }
 
-    public function test_sign_in_with_password_or_phone_code(): void
+    public function test_sign_in_with_password(): void
     {
         $user = $this->register();
         Auth::guard('merchant')->logout();
 
         Livewire::test(Login::class)->call('show', 'email')->set('email', 'shop@example.test')->set('password', 'wrong123')
-            ->call('loginWithPassword')->assertSee('الإيميل أو كلمة السر غير صحيحة.');
+            ->call('loginWithPassword')->assertSee('الإيميل أو كلمة السر غلط.');
 
         Livewire::test(Login::class)->set('email', 'SHOP@example.test')->set('password', 'secret123')
             ->call('loginWithPassword')->assertRedirect('/merchant');
         $this->assertSame($user->id, Auth::guard('merchant')->id());
         Auth::guard('merchant')->logout();
 
-        // The one sign-in page: a merchant's phone that is not a buyer goes straight to the panel (D-193).
-        Livewire::test(Login::class)->set('phone', '0551234567')->call('send')
-            ->set('code', '1234')->call('verify')->assertRedirect('/merchant');
+    }
+
+    public function test_a_forgotten_password_is_reset_by_an_email_link(): void
+    {
+        $user = $this->register();
+        Auth::guard('merchant')->logout();
+        Notification::fake();
+        $mail = \Illuminate\Support\Facades\Mail::fake();
+
+        // The same answer for an email with no account (docs/14-egypt.md, part 3).
+        Livewire::test(ForgotPassword::class)->set('email', 'nobody@example.test')->call('send')->assertHasNoErrors()->assertSet('sent', true);
+        Livewire::test(ForgotPassword::class)->set('email', 'Shop@Example.test')->call('send')->assertHasNoErrors()->assertSet('sent', true);
+        $sent = $mail->sent(StoreMessage::class);
+        $this->assertCount(1, $sent);
+        $this->assertSame('shop@example.test', $sent->first()->to[0]['address']);
+        preg_match('#/merchant/reset-password/([^?]+)#', $sent->first()->url, $m);
+
+        $this->get('/merchant/reset-password/'.$m[1].'?email=shop%40example.test')->assertOk();
+        Livewire::test(ResetPassword::class, ['token' => 'wrong'])->set('email', 'shop@example.test')
+            ->set('password', 'newpass123')->set('password_confirmation', 'newpass123')->call('save')->assertHasErrors('email');
+        Livewire::test(ResetPassword::class, ['token' => $m[1]])->set('email', 'shop@example.test')
+            ->set('password', 'newpass123')->set('password_confirmation', 'newpass123')->call('save')->assertRedirect('/login');
+
+        Livewire::test(Login::class)->call('show', 'email')->set('email', 'shop@example.test')->set('password', 'newpass123')
+            ->call('loginWithPassword')->assertRedirect('/merchant');
         $this->assertSame($user->id, Auth::guard('merchant')->id());
     }
 
     public function test_sign_up_code_shows_only_the_newest_message(): void
     {
         // BUG-001 (docs/10-testing.md): wrong codes on one page piled up and the first one stayed.
-        $page = $this->fillData(Livewire::test(Register::class))->call('next')->assertSet('step', 'phone');
+        $page = $this->fillData(Livewire::test(Register::class))->call('next')->assertSet('step', 'email');
         for ($i = 0; $i < 5; $i++) {
             $page->set('code', '0000')->call('verify');
         }
-        $this->assertSame([__('store.login.errors.renew')], $page->errors()->get('code'));
-        $page->set('code', '1234')->call('verify')->assertSet('step', 'phone');
+        $this->assertSame([__('merchant.code.errors.renew')], $page->errors()->get('code'));
+        $page->set('code', '1234')->call('verify')->assertSet('step', 'email');
         $this->assertCount(1, $page->errors()->get('code'));
-        $this->assertStringStartsWith('حاولت كثير', $page->errors()->first('code'));
+        $this->assertStringStartsWith('حاولت كتير', $page->errors()->first('code'));
     }
 
     public function test_sixth_wrong_password_in_a_minute_waits(): void
@@ -205,7 +231,7 @@ class MerchantAuthTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $page->set('password', 'wrong123')->call('loginWithPassword');
         }
-        $page->set('password', 'secret123')->call('loginWithPassword')->assertSee('حاولت كثير')->assertNoRedirect();
+        $page->set('password', 'secret123')->call('loginWithPassword')->assertSee('حاولت كتير')->assertNoRedirect();
         $this->assertCount(1, $page->errors()->get('email'));
 
         $this->travel(61)->seconds();
@@ -218,13 +244,13 @@ class MerchantAuthTest extends TestCase
         $owner = $this->register();
         $owner->merchant->forceFill(['status' => MerchantStatus::Approved])->save();
         $staff = $owner->merchant->users()->create([
-            'name' => 'موظف', 'email' => 'staff@example.test', 'phone' => '0533333333', 'password' => 'first123', 'permissions' => ['orders'],
+            'name' => 'موظف', 'email' => 'staff@example.test', 'phone' => '01033333333', 'password' => 'first123', 'permissions' => ['orders'],
         ]);
         $staff->forceFill(['must_change_password' => true])->save();
 
         Auth::guard('merchant')->login($staff);
         $this->get('/merchant')->assertRedirect('/merchant/password');
-        $this->get('/merchant/password')->assertOk()->assertSee('غير كلمة السر الأولى');
+        $this->get('/merchant/password')->assertOk()->assertSee(__('panel.merchant.password_forced'));
 
         Livewire::test(Password::class)->set('password', 'new12345')->set('password_confirmation', 'new12345')
             ->call('save')->assertRedirect('/merchant');
@@ -239,7 +265,7 @@ class MerchantAuthTest extends TestCase
         $this->get('/merchant')->assertRedirect('/login');
         $this->get('/merchant/status')->assertRedirect('/login');
         $this->get('/merchant/login')->assertRedirect('/login');
-        $this->get('/login')->assertOk()->assertSee('الإيميل وكلمة السر')->assertSee('سجل متجرك');
+        $this->get('/login')->assertOk()->assertSee(__('store.login.tab_email'))->assertSee(__('panel.merchant.register_link'));
         $this->get('/merchant/register')->assertOk()->assertSee('تسجيل تاجر جديد');
 
         $this->register();

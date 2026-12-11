@@ -48,16 +48,46 @@
         </section>
 
         <section class="pbox">
+            <h2>{{ __('admin.settings.shipping') }}</h2>
+            <p class="muted small">{{ __('admin.settings.shipping_hint') }} <a class="link" href="{{ route('admin.shipping') }}" wire:navigate>{{ __('admin.shipping.title') }}</a></p>
+            <div class="pgrid">
+                <div>
+                    <label for="s-shipto">{{ __('admin.settings.shipping_fee_to') }}</label>
+                    <select class="input" id="s-shipto" wire:model="shipping_fee_to" aria-describedby="h-shipto">
+                        @foreach (__('admin.settings.shipping_to') as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <small class="muted" id="h-shipto">{{ __('admin.settings.shipping_fee_to_hint') }}</small>
+                    <span class="error">@error('shipping_fee_to'){{ $message }}@enderror</span>
+                </div>
+                <div>
+                    <label for="s-carrier">{{ __('admin.settings.shipping_carrier') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                    <input class="input" id="s-carrier" type="text" maxlength="100" wire:model="shipping_carrier" aria-describedby="h-carrier" @error('shipping_carrier') aria-invalid="true" @enderror>
+                    <small class="muted" id="h-carrier">{{ __('admin.settings.shipping_carrier_hint') }}</small>
+                    <span class="error">@error('shipping_carrier'){{ $message }}@enderror</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="pbox">
+            <h2>{{ __('admin.settings.contact') }}</h2>
+            <div class="pgrid">
+                <div>
+                    <label for="s-cemail">{{ __('admin.settings.contact_email') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                    <input class="input" id="s-cemail" type="email" dir="ltr" maxlength="191" wire:model="contact_email" aria-describedby="h-cemail" @error('contact_email') aria-invalid="true" @enderror>
+                    <small class="muted" id="h-cemail">{{ __('admin.settings.contact_email_hint') }}</small>
+                    <span class="error">@error('contact_email'){{ $message }}@enderror</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="pbox">
             <h2>{{ __('admin.settings.owner') }}</h2>
             <div class="pgrid">
                 <div>
-                    <label for="s-ship">{{ __('admin.settings.owner_shipping') }}</label>
-                    <input class="input num" id="s-ship" type="text" inputmode="decimal" dir="ltr" wire:model="shipping_fee" @error('shipping_fee') aria-invalid="true" @enderror>
-                    <span class="error">@error('shipping_fee'){{ $message }}@enderror</span>
-                </div>
-                <div>
                     <label for="s-vat">{{ __('admin.settings.owner_vat') }}</label>
-                    <input class="input num" id="s-vat" type="text" inputmode="numeric" dir="ltr" maxlength="15" wire:model="vat_number" aria-describedby="h-vat" @error('vat_number') aria-invalid="true" @enderror>
+                    <input class="input num" id="s-vat" type="text" inputmode="numeric" dir="ltr" maxlength="9" wire:model="vat_number" aria-describedby="h-vat" @error('vat_number') aria-invalid="true" @enderror>
                     <small class="muted" id="h-vat">{{ __('admin.settings.owner_vat_hint') }}</small>
                     <span class="error">@error('vat_number'){{ $message }}@enderror</span>
                 </div>

@@ -30,12 +30,12 @@
                     <span class="error" id="e-date">@error('paid_on'){{ $message }}@enderror</span>
                 </div>
                 <div>
-                    <label for="p-ref">{{ __('admin.payouts.reference') }} <span class="muted">{{ __('payments.tracking.optional') }}</span></label>
+                    <label for="p-ref">{{ __('admin.payouts.reference') }} <span class="muted">{{ __('admin.optional') }}</span></label>
                     <input class="input" id="p-ref" type="text" maxlength="100" wire:model="reference" aria-describedby="e-ref">
                     <span class="error" id="e-ref">@error('reference'){{ $message }}@enderror</span>
                 </div>
                 <div>
-                    <label for="p-note">{{ __('admin.payouts.note') }} <span class="muted">{{ __('payments.tracking.optional') }}</span></label>
+                    <label for="p-note">{{ __('admin.payouts.note') }} <span class="muted">{{ __('admin.optional') }}</span></label>
                     <input class="input" id="p-note" type="text" maxlength="255" wire:model="note" aria-describedby="e-note">
                     <span class="error" id="e-note">@error('note'){{ $message }}@enderror</span>
                 </div>

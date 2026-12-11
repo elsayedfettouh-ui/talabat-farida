@@ -130,9 +130,6 @@ return [
 
     'log_channel' => null,
 
-    // Gets a text message when a backup, its cleanup or the morning check fails (D-157).
-    'alert_phone' => env('BACKUP_ALERT_PHONE'),
-
     // The morning check: the newest backup must be under a day old.
     'monitor_backups' => [
         [
