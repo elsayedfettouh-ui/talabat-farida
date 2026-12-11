@@ -49,6 +49,7 @@
                             'store' => ['merchant.store', 'merchant.store*', 'store'],
                             'staff' => ['merchant.staff', 'merchant.staff*', 'primary'],
                             'account' => ['merchant.account', 'merchant.account', null],
+                            'terms' => ['merchant.terms', 'merchant.terms', null],
                         ] as $key => [$name, $pattern, $need])
                             @if (! $need || \App\Http\Middleware\MerchantCan::allows(auth('merchant')->user(), $need))
                                 <li><a href="{{ route($name) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ __('merchant.nav.'.$key) }}</a></li>

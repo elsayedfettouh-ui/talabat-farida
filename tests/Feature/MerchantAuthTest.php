@@ -60,6 +60,11 @@ class MerchantAuthTest extends TestCase
             // BUG-003 (docs/10-testing.md): the file labels showed their translation keys.
             ->assertSee('شهادة الآيبان')->assertSee('بطاقة الرقم القومي')->assertDontSee('validation.attributes')
             ->set('files.cr', $this->pdf())->set('files.id', $this->pdf())->set('files.iban', $this->pdf())
+            // The terms of sale must be accepted, and their link opens in a new tab (docs/15-pre-launch.md, part 10.3).
+            ->assertSee('href="'.route('merchant.terms').'" target="_blank"', false)
+            ->call('submit')
+            ->assertHasErrors(['terms' => 'accepted'])->assertSee(__('terms.required'))
+            ->set('terms', true)
             ->call('submit')
             ->assertHasNoErrors()
             ->assertRedirect('/merchant/status');
@@ -83,6 +88,7 @@ class MerchantAuthTest extends TestCase
         $this->assertSame('01051234567', $user->phone);
         $this->assertSame('EG380019000500000000263180002', $merchant->iban);
         $this->assertTrue($user->is_primary);
+        $this->assertNotNull($merchant->terms_accepted_at);
         $this->assertSame(3, $merchant->documents()->count());
         Storage::disk('local')->assertExists($merchant->documents()->first()->path);
         $this->assertTrue(Auth::guard('merchant')->check());
@@ -141,6 +147,8 @@ class MerchantAuthTest extends TestCase
             ->set('trade_name', 'متجر الأواني الحديثة')
             ->call('next')->assertSet('step', 'files')
             ->set('files.id', $this->pdf('id-new.pdf'))
+            ->call('submit')->assertHasErrors(['terms' => 'accepted'])
+            ->set('terms', true)
             ->call('submit')
             ->assertRedirect('/merchant/status');
 

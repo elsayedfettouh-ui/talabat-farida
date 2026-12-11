@@ -30,6 +30,7 @@ class Merchant extends Model
         return [
             'status' => MerchantStatus::class,
             'approved_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'tax_enabled' => 'boolean',
             'is_owner' => 'boolean',
         ];

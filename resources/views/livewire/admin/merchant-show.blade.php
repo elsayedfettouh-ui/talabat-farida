@@ -74,6 +74,8 @@
             @if ($merchant->approved_at)
                 <div><dt>{{ __('admin.merchants.approved_at') }}</dt><dd class="num">{{ $merchant->approved_at->display()->format('Y-m-d') }}</dd></div>
             @endif
+            {{-- docs/15-pre-launch.md, part 10.3; stores from before the terms show that instead of a time. --}}
+            <div><dt>{{ __('terms.accepted_at') }}</dt><dd @class(['num' => $merchant->terms_accepted_at])>{{ $merchant->terms_accepted_at?->display()->format('Y-m-d H:i') ?? __('terms.not_accepted') }}</dd></div>
         </dl>
     </section>
 

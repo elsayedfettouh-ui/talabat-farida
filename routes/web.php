@@ -49,6 +49,9 @@ Route::get('/c/{slug}', [ListingController::class, 'category'])->name('category'
 
 // Merchant sign-in, sign-up and status (docs/12-accounts.md, part 2).
 Route::prefix('merchant')->name('merchant.')->group(function () {
+    // The terms of sale, open to anyone: a merchant reads them before signing up (docs/15-pre-launch.md, part 10.3).
+    Route::view('/terms', 'panel.merchant.terms')->name('terms');
+
     Route::middleware('guest:merchant')->group(function () {
         // Merchants sign in on the one sign-in page (docs/12-accounts.md, part 9, D-193).
         Route::redirect('/login', '/login')->name('login');

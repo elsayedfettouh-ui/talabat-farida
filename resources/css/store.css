@@ -408,3 +408,8 @@ button.link { padding: 0; }
   .bell-menu { inset-inline: 12px; width: auto; }
   .notes-list .note-row { grid-template-columns: 1fr; }
 }
+
+/* Merchant terms of sale (docs/15-pre-launch.md, part 10.3). */
+.terms h2 { font-size: 18px; margin-block: var(--s5) var(--s2); }
+.terms p, .terms li { line-height: 1.9; }
+.terms ul { padding-inline-start: var(--s5); list-style: disc; display: grid; gap: var(--s2); }

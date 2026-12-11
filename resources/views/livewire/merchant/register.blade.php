@@ -85,6 +85,11 @@
                     <span class="error" id="e-{{ $type->value }}">@error($key){{ $message }}@enderror</span>
                 </div>
             @endforeach
+            {{-- docs/15-pre-launch.md, part 10.3: the terms open in a new tab so this form keeps its files. --}}
+            <div class="pfile">
+                <label class="check"><input type="checkbox" wire:model="terms" aria-describedby="e-terms" @error('terms') aria-invalid="true" @enderror> {!! __('terms.accept', ['link' => '<a class="link" href="'.e(route('merchant.terms')).'" target="_blank" rel="noopener">'.e(__('terms.accept_link')).'</a>']) !!}</label>
+                <span class="error" id="e-terms">@error('terms'){{ $message }}@enderror</span>
+            </div>
             <button class="btn" type="submit" wire:loading.attr="disabled">{{ __($resubmit ? 'panel.merchant.resubmit' : 'panel.merchant.submit') }}</button>
             <div class="alt"><button type="button" wire:click="back">{{ __('panel.merchant.back') }}</button></div>
         </form>

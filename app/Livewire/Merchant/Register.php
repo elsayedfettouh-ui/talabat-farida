@@ -62,6 +62,9 @@ class Register extends Component
 
     public string $code = '';
 
+    /** The consent box of the last step (docs/15-pre-launch.md, part 10.3); asked again on a resend. */
+    public bool $terms = false;
+
     /** @var array<string, TemporaryUploadedFile|null> */
     public array $files = ['cr' => null, 'id' => null, 'iban' => null, 'vat' => null, 'extra' => null];
 
@@ -157,7 +160,7 @@ class Register extends Component
 
             return;
         }
-        $this->validate($this->fileRules());
+        $this->validate($this->fileRules() + ['terms' => 'accepted'], ['terms.accepted' => __('terms.required')]);
 
         return $this->resubmit ? $this->saveResubmit() : $this->saveNew();
     }
@@ -183,6 +186,7 @@ class Register extends Component
             ]);
             $user->merchant()->associate($merchant);
             $user->forceFill(['is_primary' => true])->save();
+            $merchant->forceFill(['terms_accepted_at' => now()])->save();
 
             $this->storeFiles($merchant);
 
@@ -205,7 +209,7 @@ class Register extends Component
 
         DB::transaction(function () use ($merchant) {
             $merchant->fill($this->merchantData());
-            $merchant->forceFill(['status' => MerchantStatus::Pending, 'rejection_reason' => null])->save();
+            $merchant->forceFill(['status' => MerchantStatus::Pending, 'rejection_reason' => null, 'terms_accepted_at' => now()])->save();
             $this->storeFiles($merchant);
         });
 

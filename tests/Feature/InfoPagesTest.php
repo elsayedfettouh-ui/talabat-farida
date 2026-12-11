@@ -9,7 +9,7 @@ use Tests\TestCase;
 /** The five static pages (D-015, D-025), filled for Egypt (docs/14-egypt.md, part 8). */
 class InfoPagesTest extends TestCase
 {
-    public function test_each_page_opens_with_nav_and_only_about_is_a_draft(): void
+    public function test_each_page_opens_with_nav_and_none_is_a_draft(): void
     {
         $pages = [
             'about' => 'من نحن',
@@ -26,11 +26,17 @@ class InfoPagesTest extends TestCase
                 ->assertSee('<link rel="canonical" href="'.url('/'.$slug).'">', false)
                 ->assertSee('aria-current="page">'.$title.'</a>', false)
                 ->assertSee('<meta name="description"', false);
-            // About waits for its text (D-235); the other four have theirs.
-            $slug === 'about'
-                ? $response->assertSee('class="tbd"', false)->assertSee(__('store.info.draft'))
-                : $response->assertDontSee('class="tbd"', false)->assertDontSee(__('store.info.draft'));
+            // About has its text now (docs/15-pre-launch.md, part 10.1), so no page has a blank left.
+            $response->assertDontSee('class="tbd"', false);
         }
+    }
+
+    public function test_about_sends_delivery_areas_to_the_shipping_page(): void
+    {
+        $this->get('/about')->assertOk()
+            ->assertSee('ما يحتاجه البيت المصري من أدوات')
+            ->assertSee('href="'.route('info.shipping').'"', false)
+            ->assertSee('href="'.route('info.returns').'"', false);
     }
 
     public function test_contact_shows_the_phone_whatsapp_and_the_email_once_set(): void
