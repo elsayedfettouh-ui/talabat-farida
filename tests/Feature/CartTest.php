@@ -33,7 +33,7 @@ class CartTest extends TestCase
 
     public function test_page_shows_empty_cart(): void
     {
-        $this->get('/cart')->assertOk()->assertSee('سلتك فاضية.')->assertSee('noindex', false);
+        $this->get('/cart')->assertOk()->assertSee('سلتك فارغة.')->assertSee('noindex', false);
     }
 
     public function test_add_is_capped_at_stock(): void
@@ -41,9 +41,9 @@ class CartTest extends TestCase
         $this->catalog();
         Livewire::test(AddToCart::class, ['sku' => 'TF-003'])
             ->call('add', 4)
-            ->assertDispatched('toast', message: 'غلاية كهربائية اتضاف للسلة')
+            ->assertDispatched('toast', message: 'أُضيف غلاية كهربائية إلى السلة')
             ->call('add', 4)
-            ->assertDispatched('toast', message: 'المتوفر من المنتج ده: 5');
+            ->assertDispatched('toast', message: 'المتوفر من هذا المنتج: 5');
 
         $this->assertSame(5, $this->cart()->quantity('TF-003'));
     }
@@ -60,7 +60,7 @@ class CartTest extends TestCase
         $this->assertSame(5, $this->cart()->quantity('TF-003'));
 
         $this->cart()->set('TF-003', 1);
-        Livewire::test(CartPage::class)->call('decrement', 'TF-003')->assertSee('سلتك فاضية.');
+        Livewire::test(CartPage::class)->call('decrement', 'TF-003')->assertSee('سلتك فارغة.');
         $this->assertSame([], $this->cart()->lines());
     }
 
@@ -84,7 +84,7 @@ class CartTest extends TestCase
         $this->cart()->seen('TF-001', '149.00');
 
         $this->catalog(['TF-001' => ['price' => '139.50']]);
-        Livewire::test(CartPage::class)->assertSee('السعر اتغير: قدر طبخ بغطاء')->assertSee('279.00');
+        Livewire::test(CartPage::class)->assertSee('تغيّر السعر: قدر طبخ بغطاء')->assertSee('279.00');
         Livewire::test(CartPage::class)->assertDontSee('تغير سعر');
     }
 
@@ -93,7 +93,7 @@ class CartTest extends TestCase
         $this->catalog(['TF-001' => ['qty' => 2]]);
         $this->cart()->set('TF-001', 5);
 
-        Livewire::test(CartPage::class)->assertSee('كمية قدر طبخ بغطاء نزلت للمتوفر: 2');
+        Livewire::test(CartPage::class)->assertSee('خُفّضت كمية قدر طبخ بغطاء إلى المتوفر: 2');
         $this->assertSame(2, $this->cart()->quantity('TF-001'));
     }
 
@@ -109,9 +109,9 @@ class CartTest extends TestCase
         $this->assertCount(2, $review->lines);
 
         Livewire::test(CartPage::class)
-            ->assertSee('امسح المنتجات اللي مش متوفرة')
+            ->assertSee('احذف المنتجات غير المتوفرة')
             ->call('remove', 'TF-001')
-            ->assertDontSee('امسح المنتجات اللي مش متوفرة')
+            ->assertDontSee('احذف المنتجات غير المتوفرة')
             ->assertSee(url('/checkout'));
     }
 
@@ -120,7 +120,7 @@ class CartTest extends TestCase
         $this->catalog(remove: ['TF-002']);
         $this->cart()->set('TF-002', 1);
 
-        Livewire::test(CartPage::class)->assertSee('مبقاش موجود في المتجر')->assertSee('سلتك فاضية.');
+        Livewire::test(CartPage::class)->assertSee('لم يعد موجوداً في المتجر')->assertSee('سلتك فارغة.');
         $this->assertSame([], $this->cart()->lines());
     }
 }

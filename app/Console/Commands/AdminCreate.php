@@ -21,9 +21,9 @@ class AdminCreate extends Command
     public function handle(): int
     {
         $name = trim((string) $this->ask('الاسم'));
-        $email = mb_strtolower(trim((string) $this->ask('الإيميل')));
-        $password = (string) $this->secret('كلمة السر');
-        $confirm = (string) $this->secret('تأكيد كلمة السر');
+        $email = mb_strtolower(trim((string) $this->ask('البريد الإلكتروني')));
+        $password = (string) $this->secret('كلمة المرور');
+        $confirm = (string) $this->secret('تأكيد كلمة المرور');
 
         $validator = Validator::make(
             ['name' => $name, 'email' => $email, 'password' => $password, 'password_confirmation' => $confirm],
@@ -42,7 +42,7 @@ class AdminCreate extends Command
         }
 
         Admin::create(['name' => $name, 'email' => $email, 'password' => $password]);
-        $this->info("الحساب {$email} اتعمل. أول دخول من /login هيطلب تفعيل الرمز التاني.");
+        $this->info("أُنشئ الحساب {$email}. سيُطلب تفعيل الرمز الثاني عند أول دخول من /login.");
 
         return self::SUCCESS;
     }

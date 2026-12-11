@@ -183,7 +183,7 @@ class MerchantPanelTest extends TestCase
         $this->signIn($this->owner);
         $form = Livewire::test(ProductForm::class, ['forMerchant' => true])
             ->set('newPhotos', [UploadedFile::fake()->create('photo.pdf', 10, 'application/pdf')])
-            ->assertHasErrors('newPhotos.0')->assertSee('الصورة لازم تكون JPG أو PNG أو WebP.')->assertDontSee('validation.')
+            ->assertHasErrors('newPhotos.0')->assertSee('يجب أن تكون الصورة JPG أو PNG أو WebP.')->assertDontSee('validation.')
             ->assertSet('newPhotos', []);
 
         $form->set('newPhotos', [UploadedFile::fake()->image('a.png', 300, 300)])->assertHasNoErrors();
@@ -196,7 +196,7 @@ class MerchantPanelTest extends TestCase
         $product->forceFill(['rejection_reason' => 'الصور غير واضحة'])->save();
         $this->signIn($this->owner);
 
-        Livewire::test(ProductShow::class, ['product' => $product])->assertSee('الصور غير واضحة')->assertSee('عدّل وابعت تاني');
+        Livewire::test(ProductShow::class, ['product' => $product])->assertSee('الصور غير واضحة')->assertSee('عدّل وأرسل مرة أخرى');
         Livewire::test(ProductForm::class, ['product' => $product, 'forMerchant' => true])
             ->set('description', 'وصف أوضح')->call('save')->assertHasNoErrors();
 
@@ -231,7 +231,7 @@ class MerchantPanelTest extends TestCase
         $this->assertSame(20, $product->pendingRevision()->sole()->data['variants'][0]['qty']);
 
         // Withdraw: the edit is gone, the approved version stays.
-        Livewire::test(ProductShow::class, ['product' => $product])->assertSee('عليه تعديل مستني')->call('withdraw')->assertHasNoErrors();
+        Livewire::test(ProductShow::class, ['product' => $product])->assertSee('عليه تعديل قيد المراجعة')->call('withdraw')->assertHasNoErrors();
         $this->assertSame(0, $product->revisions()->count());
 
         // Sent again and approved: the store price changes, the home page tells the merchant.
@@ -243,7 +243,7 @@ class MerchantPanelTest extends TestCase
 
         Auth::guard('admin')->logout();
         $this->signIn($this->owner);
-        $this->get('/merchant')->assertOk()->assertSee('تعديلك على «قدر طبخ 24 سم» اتقبل')->assertDontSee($admin->name);
+        $this->get('/merchant')->assertOk()->assertSee('قُبل تعديلك على «قدر طبخ 24 سم»')->assertDontSee($admin->name);
     }
 
     public function test_a_suspended_product_is_not_edited_but_can_be_deleted(): void
@@ -325,7 +325,7 @@ class MerchantPanelTest extends TestCase
 
         // The super admin approves: the IBAN and the file change, the old file is deleted, the log keeps both.
         $this->admin();
-        Livewire::test(MerchantShow::class, ['merchant' => $this->merchant])->assertSee('طلب تعديل بيانات مستني')->call('approveChange')->assertHasNoErrors();
+        Livewire::test(MerchantShow::class, ['merchant' => $this->merchant])->assertSee('طلب تعديل بيانات قيد المراجعة')->call('approveChange')->assertHasNoErrors();
         $this->assertSame('EG800002000156789012345180002', $this->merchant->fresh()->iban);
         $this->assertSame('iban-new.pdf', $this->merchant->documents()->where('type', 'iban')->value('original_name'));
         Storage::disk('local')->assertMissing('merchant-documents/1/old.pdf');
@@ -433,7 +433,7 @@ class MerchantPanelTest extends TestCase
         $this->product($other, ProductStatus::Approved, 'TF-0702')->forceFill(['name' => 'منتج تاجر ثاني'])->save();
         $this->signIn($this->owner);
 
-        Livewire::test(ProductList::class)->assertSee('10%')->assertSee('عليه تعديل مستني')->assertDontSee('منتج تاجر ثاني')
+        Livewire::test(ProductList::class)->assertSee('10%')->assertSee('عليه تعديل قيد المراجعة')->assertDontSee('منتج تاجر ثاني')
             ->set('tab', 'edits')->assertSee('قدر طبخ 24 سم');
     }
 

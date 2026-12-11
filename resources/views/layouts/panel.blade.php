@@ -23,7 +23,14 @@
                 <span class="pwho">{{ $me->merchant->trade_name }} — {{ $me->name }}</span>
             @endif
             @if ($logout ?? null)
-                <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit">{{ __('panel.logout') }}</button></form>
+                {{-- The notifications bell of the signed-in area (docs/15-pre-launch.md, part 9.3). --}}
+                @php($bell = request()->routeIs('admin.*') && auth('admin')->check() ? 'admin' : (request()->routeIs('merchant.*') && auth('merchant')->check() ? 'merchant' : null))
+                <div class="pacts">
+                    @if ($bell)
+                        <livewire:notification-bell :area="$bell" />
+                    @endif
+                    <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit">{{ __('panel.logout') }}</button></form>
+                </div>
             @endif
         </div>
     </header>

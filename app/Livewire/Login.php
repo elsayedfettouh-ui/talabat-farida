@@ -39,7 +39,8 @@ class Login extends Component
     {
         // The merchant and admin pages send people here; open the tab they need.
         $url = session()->get('url.intended');
-        if (is_string($url) && in_array(self::area($url), ['merchant', 'admin'], true)) {
+        // After a new password from the emailed link, too (D-245).
+        if (session('login.tab') === 'email' || (is_string($url) && in_array(self::area($url), ['merchant', 'admin'], true))) {
             $this->tab = 'email';
         }
     }

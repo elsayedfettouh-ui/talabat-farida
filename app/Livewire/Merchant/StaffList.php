@@ -4,6 +4,7 @@ namespace App\Livewire\Merchant;
 
 use App\Livewire\Merchant\Concerns\MerchantScreen;
 use App\Models\MerchantUser;
+use App\Notifications\Inbox;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -21,6 +22,7 @@ class StaffList extends Component
         $staff = MerchantUser::query()->where('merchant_id', $owner->merchant_id)->where('is_primary', false)->find($id);
         if ($staff) {
             $staff->delete();
+            Inbox::forget($staff);
             $this->dispatch('toast', message: __('merchant.staff.deleted', ['name' => $staff->name]));
         }
     }

@@ -123,9 +123,9 @@ class AdminPanelTest extends TestCase
         $this->signIn();
 
         $this->get('/admin')->assertOk()
-            ->assertSee('تاجر واحد مستني')
+            ->assertSee('تاجر واحد بانتظار المراجعة')
             ->assertSee('منتج جديد واحد')
-            ->assertSee('مفيش تعديلات')
+            ->assertSee('لا توجد تعديلات')
             ->assertSee(route('admin.merchants', ['status' => 'pending']), false);
     }
 
@@ -164,7 +164,7 @@ class AdminPanelTest extends TestCase
 
         $log = AdminLog::where('action', 'merchant.suspend')->sole();
         $this->assertSame($this->admin->id, $log->admin_id);
-        $this->assertSame(['مستني', 'مقبول'], AdminLog::where('action', 'merchant.approve')->sole()->changes['الحالة']);
+        $this->assertSame(['قيد المراجعة', 'مقبول'], AdminLog::where('action', 'merchant.approve')->sole()->changes['الحالة']);
         $this->assertSame('شكاوى كثيرة من العملاء', $log->reason);
         $this->get('/admin/logs')->assertSee('إيقاف تاجر')->assertSee('شكاوى كثيرة من العملاء');
         $this->assertSame(4, AdminLog::count());
@@ -266,7 +266,7 @@ class AdminPanelTest extends TestCase
         $changes = AdminLog::where('action', 'revision.approve')->sole()->changes;
         $this->assertSame(['149.00', '139.00'], $changes['السعر (TF-0500)']);
         $this->assertSame(['إبريق شاي', 'إبريق شاي كبير'], $changes['الاسم']);
-        Livewire::test(RevisionReview::class, ['product' => $product])->assertSee('مفيش تعديل مستني');
+        Livewire::test(RevisionReview::class, ['product' => $product])->assertSee('لا يوجد تعديل قيد المراجعة');
     }
 
     public function test_owner_product_with_images_and_variants_goes_live(): void
@@ -331,7 +331,7 @@ class AdminPanelTest extends TestCase
         $product->forceFill(['commission_type' => CommissionType::Percent, 'commission_value' => '10.000'])->save();
         $this->signIn();
 
-        $this->get('/admin/products/'.$product->id.'/edit')->assertOk()->assertSee('تعديلك بيتطبق على طول');
+        $this->get('/admin/products/'.$product->id.'/edit')->assertOk()->assertSee('يُطبّق تعديلك فوراً');
         Livewire::test(ProductForm::class, ['product' => $product])
             ->assertSet('merchantProduct', true)->assertSet('commission_value', '10')
             ->set('variants.0.price', '45')->set('commission_value', '8')
@@ -364,7 +364,7 @@ class AdminPanelTest extends TestCase
         $this->assertSame('category.create', AdminLog::sole()->action);
 
         $used = Category::first();
-        Livewire::test(Categories::class)->call('delete', $used->id)->assertHasErrors('delete')->assertSee('لتصنيف تاني الأول');
+        Livewire::test(Categories::class)->call('delete', $used->id)->assertHasErrors('delete')->assertSee('إلى تصنيف آخر أولاً');
         $this->assertNotSoftDeleted($used);
 
         Livewire::test(Categories::class)->call('edit', $new->id)->set('name', 'الإضاءة')->call('save');
@@ -412,7 +412,7 @@ class AdminPanelTest extends TestCase
     public function test_shipping_page_sets_each_governorate(): void
     {
         $this->signIn();
-        $this->page('/admin/shipping')->assertSee('القاهرة')->assertSee('الأقصر')->assertSee('مقفولة');
+        $this->page('/admin/shipping')->assertSee('القاهرة')->assertSee('الأقصر')->assertSee('مغلقة');
         $luxor = Governorate::query()->where('name', 'الأقصر')->sole();
 
         Livewire::test(Shipping::class)->call('edit', $luxor->id)->set('shipping_fee', 'abc')->call('save')->assertHasErrors('shipping_fee')
@@ -438,7 +438,7 @@ class AdminPanelTest extends TestCase
         Livewire::test(ProductList::class)->assertSee('إبريق شاي')->assertSee('(1)', false)
             ->set('tab', 'edits')->assertSee('/admin/products/'.$approved->id.'/revision')
             ->set('q', 'TF-0600')->assertSee('إبريق شاي')
-            ->set('q', 'لا يوجد')->assertSee('مفيش حاجة هنا');
+            ->set('q', 'لا يوجد')->assertSee('لا توجد عناصر');
         Livewire::test(ProductList::class, ['store' => true])->assertSee('مقلاة')->assertDontSee('إبريق شاي');
         $this->get('/admin/merchants?status=approved')->assertSee('متجر الأواني');
         $this->get('/admin/customers')->assertOk();

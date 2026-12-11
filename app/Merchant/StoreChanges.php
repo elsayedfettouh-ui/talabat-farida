@@ -7,6 +7,7 @@ use App\Enums\ReviewStatus;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
 use App\Models\MerchantUser;
+use App\Notifications\Inbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -62,6 +63,11 @@ final class StoreChanges
         }
 
         Storage::disk('local')->delete($unused);
+
+        // A new request tells the admins; changing one that waits sends nothing new (docs/15-pre-launch.md, part 9.2).
+        if ($request->wasRecentlyCreated) {
+            app(Inbox::class)->admins('notifications.admin.change_request', ['name' => $request->merchant->trade_name], route('admin.merchants.show', $request->merchant_id, absolute: false));
+        }
 
         return $request;
     }

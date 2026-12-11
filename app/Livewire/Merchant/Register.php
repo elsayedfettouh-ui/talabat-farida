@@ -11,6 +11,7 @@ use App\Enums\MerchantStatus;
 use App\Models\Governorate;
 use App\Models\Merchant;
 use App\Models\MerchantUser;
+use App\Notifications\Inbox;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -188,6 +189,7 @@ class Register extends Component
             return $user;
         });
 
+        app(Inbox::class)->admins('notifications.admin.new_merchant', ['name' => $user->merchant->trade_name], route('admin.merchants.show', $user->merchant_id, absolute: false));
         Auth::guard('merchant')->login($user, true);
         session()->flash('toast', __('panel.merchant.sent'));
 
@@ -207,6 +209,7 @@ class Register extends Component
             $this->storeFiles($merchant);
         });
 
+        app(Inbox::class)->admins('notifications.admin.merchant_resubmitted', ['name' => $merchant->trade_name], route('admin.merchants.show', $merchant->id, absolute: false));
         session()->flash('toast', __('panel.merchant.resent'));
 
         return $this->redirect(route('merchant.status'));

@@ -31,7 +31,7 @@ class TrackTest extends TestCase
             ->set('phone', '12')
             ->call('track')
             ->assertHasErrors(['no', 'phone'])
-            ->assertSee('اكتب رقم الطلب بالأرقام.');
+            ->assertSee('أدخل رقم الطلب بالأرقام.');
     }
 
     public function test_wrong_pair_gets_one_message(): void
@@ -43,7 +43,7 @@ class TrackTest extends TestCase
             ->set('phone', '01099999999')
             ->call('track')
             ->assertHasErrors('track')
-            ->assertSee('مالقيناش طلب بالرقم والموبايل دول.')
+            ->assertSee('لم نجد طلباً بهذا الرقم ورقم الهاتف.')
             ->assertNoRedirect();
 
         $this->get('/track/1001')->assertDontSee('قدر طبخ بغطاء');
@@ -64,10 +64,10 @@ class TrackTest extends TestCase
         $placed = $order->created_at->display()->format('Y/m/d');
         $this->get('/track/1001')
             ->assertOk()
-            ->assertSeeInOrder(['تم استلام الطلب', $placed, 'تم الشحن', now()->display()->format('Y/m/d'), 'تم التوصيل', 'لسه'])
+            ->assertSeeInOrder(['تم استلام الطلب', $placed, 'تم الشحن', now()->display()->format('Y/m/d'), 'تم التوصيل', 'لم يتم بعد'])
             ->assertSee('قدر طبخ بغطاء')
             ->assertDontSee('/account/orders/1001')
-            ->assertSee('تتبع طلب تاني');
+            ->assertSee('تتبع طلب آخر');
     }
 
     public function test_tries_are_limited(): void
@@ -75,9 +75,9 @@ class TrackTest extends TestCase
         RateLimiter::clear('track:127.0.0.1');
         $test = Livewire::test(TrackOrder::class)->set('no', '1001')->set('phone', '01099999999');
         for ($i = 0; $i < 10; $i++) {
-            $test->call('track')->assertSee('مالقيناش طلب');
+            $test->call('track')->assertSee('لم نجد طلباً');
         }
-        $test->call('track')->assertSee('محاولات كتير');
+        $test->call('track')->assertSee('محاولات كثيرة');
     }
 
     public function test_owner_tracks_directly(): void

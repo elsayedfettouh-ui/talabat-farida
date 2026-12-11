@@ -3,6 +3,7 @@
 namespace App\Backups;
 
 use App\Mail\BackupAlert;
+use App\Notifications\Inbox;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Spatie\Backup\Events\BackupHasFailed;
@@ -35,6 +36,8 @@ final class AlertOwner
     public function send(string $what): void
     {
         $this->mail(__('backup.alert.'.$what));
+        // And a notification for every admin account (docs/15-pre-launch.md, part 9.2).
+        app(Inbox::class)->admins('backup.alert.'.$what, [], route('admin.home', absolute: false));
     }
 
     private function mail(string $text): void

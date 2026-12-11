@@ -9,6 +9,7 @@ use App\Enums\ProductStatus;
 use App\Models\MerchantUser;
 use App\Models\Product;
 use App\Models\ProductRevision;
+use App\Notifications\Inbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -41,8 +42,9 @@ final class ProductSubmit
     public static function save(MerchantUser $user, ?Product $product, array $data, array $images): array
     {
         $stored = [];
+        $fresh = false;
         try {
-            [$product, $result, $unused] = DB::transaction(function () use ($user, $product, $data, $images, &$stored) {
+            [$product, $result, $unused] = DB::transaction(function () use ($user, $product, $data, $images, &$stored, &$fresh) {
                 if ($product === null) {
                     $product = new Product;
                     $product->merchant()->associate($user->merchant_id);
@@ -57,7 +59,7 @@ final class ProductSubmit
                 $product = self::lock($user, $product);
 
                 if ($product->status === ProductStatus::Approved) {
-                    return self::revision($user, $product, $data, $images, $stored);
+                    return self::revision($user, $product, $data, $images, $stored, $fresh);
                 }
                 if (! in_array($product->status, [ProductStatus::Pending, ProductStatus::Rejected], true)) {
                     throw new StaleState(__('merchant.products.stale'));
@@ -80,6 +82,15 @@ final class ProductSubmit
         }
 
         ProductReview::deleteFiles($unused);
+
+        // The admins hear of a new or resent product and of a new edit; changing one that
+        // still waits sends nothing new (docs/15-pre-launch.md, part 9.2).
+        $inbox = app(Inbox::class);
+        if (in_array($result, [self::CREATED, self::RESENT], true)) {
+            $inbox->admins('notifications.admin.new_product', ['name' => $product->name], route('admin.products.show', $product->id, absolute: false));
+        } elseif ($result === self::REVISION && $fresh) {
+            $inbox->admins('notifications.admin.new_revision', ['name' => $product->name], route('admin.products.revision', $product->id, absolute: false));
+        }
 
         return [$product, $result];
     }
@@ -117,7 +128,8 @@ final class ProductSubmit
     }
 
     /** An edit of an approved product: one waiting row per product, replaced by the next edit. */
-    private static function revision(MerchantUser $user, Product $product, array $data, array $images, array &$stored): array
+    /** $fresh is set when no edit was waiting before this one. */
+    private static function revision(MerchantUser $user, Product $product, array $data, array $images, array &$stored, bool &$fresh): array
     {
         $hasFiles = collect($images)->contains(fn ($i) => isset($i['file']));
         $data['images'] = array_map(fn ($i) => ['id' => $i['id'], 'path' => $i['path']], array_filter($images, fn ($i) => ! isset($i['file'])));
@@ -134,6 +146,7 @@ final class ProductSubmit
         } else {
             $revision = new ProductRevision;
             $revision->product()->associate($product);
+            $fresh = true;
         }
         $revision->data = $data;
         $revision->merchant_user_id = $user->id;

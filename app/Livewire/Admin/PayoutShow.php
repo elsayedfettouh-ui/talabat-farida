@@ -3,10 +3,13 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Enums\MerchantPermission;
 use App\Models\Merchant;
 use App\Models\MerchantPayout;
+use App\Notifications\Inbox;
 use App\Payments\Payouts;
 use App\Support\Amount;
+use App\Support\Currency;
 use App\Support\Digits;
 use App\Support\Money;
 use Illuminate\Contracts\View\View;
@@ -78,7 +81,7 @@ class PayoutShow extends Component
             'note' => __('admin.payouts.note'),
         ]);
 
-        DB::transaction(function () {
+        $payout = DB::transaction(function () {
             $payout = new MerchantPayout([
                 'direction' => $this->direction,
                 'amount' => Amount::stored(Amount::milli($this->amount)),
@@ -92,8 +95,18 @@ class PayoutShow extends Component
             Audit::record('payout.created', $this->merchant, [
                 __('admin.payouts.directions.'.$payout->direction) => [null, Money::fromStored($payout->amount)],
             ], $payout->reference);
+
+            return $payout;
         });
 
+        // The merchant's accounts with the payouts page see it (docs/15-pre-launch.md, part 9.2).
+        app(Inbox::class)->merchant(
+            $this->merchant,
+            'notifications.merchant.'.($payout->direction === MerchantPayout::TO_MERCHANT ? 'payout_to' : 'payout_from'),
+            ['amount' => Money::fromStored($payout->amount).' '.Currency::symbol()],
+            route('merchant.payouts', absolute: false),
+            MerchantPermission::Reports->value,
+        );
         $this->adding = false;
         $this->dispatch('toast', message: __('admin.saved'));
     }

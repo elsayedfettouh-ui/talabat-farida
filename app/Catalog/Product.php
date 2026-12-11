@@ -36,6 +36,9 @@ final class Product
         public readonly ?int $merchantId = null,
         public readonly int $taxMinor = 0,
         public readonly bool $taxed = true,
+        // The chosen variant's price before the discount, with tax, and the whole percent off (D-242 to D-244).
+        public readonly ?string $comparePrice = null,
+        public readonly ?int $discount = null,
     ) {}
 
     public function inStock(): bool
@@ -89,6 +92,8 @@ final class Product
             variants: $this->variants, options: $this->options, merchantId: $this->merchantId,
             taxMinor: Money::toMinor($v->price) - Money::toMinor($v->basePrice),
             taxed: $this->taxed,
+            comparePrice: $v->comparePrice,
+            discount: $v->discount,
         );
     }
 

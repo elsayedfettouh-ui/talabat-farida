@@ -1,6 +1,7 @@
 <?php
 
 use App\Backups\AlertOwner;
+use App\Notifications\Inbox;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
@@ -20,7 +21,13 @@ Artisan::command('backup:nightly', function (AlertOwner $alert) {
     return $this->call('backup:run');
 })->purpose('Run the nightly encrypted backup');
 
+// In-site notifications are kept 30 days, read or not (docs/15-pre-launch.md, part 9.7, D-253).
+Artisan::command('notifications:prune', function () {
+    $this->info(Inbox::prune().' notifications deleted.');
+})->purpose('Delete in-site notifications older than 30 days');
+
 $cairo = config('app.display_timezone');
+Schedule::command('notifications:prune')->dailyAt('04:00')->timezone($cairo)->withoutOverlapping();
 Schedule::command('backup:nightly')->dailyAt('03:00')->timezone($cairo)->withoutOverlapping();
 Schedule::command('backup:clean')->dailyAt('03:30')->timezone($cairo)->withoutOverlapping();
 Schedule::command('backup:monitor')->dailyAt('09:00')->timezone($cairo);

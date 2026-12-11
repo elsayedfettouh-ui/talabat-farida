@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Enums\MerchantPermission;
 use App\Models\Customer;
 use App\Models\MerchantUser;
+use App\Notifications\Inbox;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Router;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
@@ -23,7 +26,7 @@ class PermissionsTest extends TestCase
      * The pages of docs/13-merchant.md part 2, docs/06-orders.md part 10 and
      * docs/07-payments-shipping.md (payouts). null: every account; "primary": the
      * merchant's own account only; "redirect": the status pages, which send an
-     * approved store on.
+     * approved store on, and the link of one notification, which goes to its page.
      */
     private const PAGES = [
         'merchant.home' => null,
@@ -45,6 +48,8 @@ class PermissionsTest extends TestCase
         'merchant.staff' => 'primary',
         'merchant.staff.create' => 'primary',
         'merchant.staff.edit' => 'primary',
+        'merchant.notifications' => null,
+        'merchant.notifications.open' => 'redirect',
     ];
 
     /** @return iterable<string, array{string, string, ?string}> */
@@ -89,6 +94,10 @@ class PermissionsTest extends TestCase
             'merchant.products.show', 'merchant.products.edit' => ['product' => $product->id],
             'merchant.orders.show', 'merchant.orders.print' => ['number' => $order->number],
             'merchant.staff.edit' => ['staff' => $other->id],
+            'merchant.notifications.open' => ['id' => DatabaseNotification::query()->forceCreate([
+                'id' => (string) Str::uuid7(), 'type' => Inbox::TYPE, 'notifiable_type' => $user->getMorphClass(), 'notifiable_id' => $user->id,
+                'permission' => $account, 'data' => ['key' => 'notifications.title', 'params' => [], 'url' => '/merchant'],
+            ])->id],
             default => [],
         };
         $response = $this->actingAs($user, 'merchant')->get(route($page, $params));

@@ -2,10 +2,12 @@
 
 namespace App\Orders;
 
+use App\Enums\MerchantPermission;
 use App\Mail\StoreMessage;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
 use App\Models\Order;
+use App\Notifications\Inbox;
 use App\Support\Currency;
 use App\Support\Money;
 use Illuminate\Support\Facades\Log;
@@ -16,17 +18,22 @@ use Throwable;
  * Order messages by email (docs/06-orders.md, part 7, D-128, docs/14-egypt.md, part 4, D-225):
  * to the email on the order, and to the merchant's email. They are queued, and a failed one
  * never stops an order; it is written to the log. The buyer's never name a merchant (D-036).
+ * The same moments write the in-site notifications (docs/15-pre-launch.md, part 9).
  */
 final class Notify
 {
+    public function __construct(private readonly Inbox $inbox) {}
+
     public function placed(Order $order): void
     {
         $this->send($order->email, 'placed', [
             'number' => $order->number,
             'total' => Money::fromStored($order->total).' '.Currency::symbol(),
         ], route('track', $order->number), __('mail.track'));
+        $this->inbox->admins('notifications.admin.new_order', ['number' => $order->number], route('admin.orders.show', $order->number, absolute: false));
         foreach ($order->merchantOrders as $part) {
             $this->send($part->merchant->email, 'merchant_new', ['number' => $order->number], url('/merchant/orders/'.$order->number), __('mail.panel'));
+            $this->toMerchantOrder($part->merchant, 'merchant_new', $order);
         }
     }
 
@@ -41,23 +48,31 @@ final class Notify
         $this->toBuyer($part, 'delivered');
     }
 
-    public function cancelledBySeller(MerchantOrder $part): void
+    /** $byMerchant: the merchant cancelled it, so the admins hear of it too (part 9.2). */
+    public function cancelledBySeller(MerchantOrder $part, bool $byMerchant = false): void
     {
         $order = $part->order;
         $this->send($order->email, 'cancelled_part', ['number' => $order->number, 'reason' => $part->cancel_reason], route('track', $order->number), __('mail.track'));
+        $this->toBuyerInbox($order, 'cancelled_part');
+        if ($byMerchant) {
+            $this->inbox->admins('notifications.admin.merchant_cancelled', ['name' => $part->merchant->trade_name, 'number' => $order->number], route('admin.orders.show', $order->number, absolute: false));
+        }
     }
 
     /** Merchants hear about decisions on their account and products by email too (D-108, D-148). */
-    public function toMerchant(Merchant $merchant, string $event, array $replace = []): void
+    public function toMerchant(Merchant $merchant, string $event, array $replace = [], ?int $product = null): void
     {
         $this->send($merchant->email, 'merchant.'.$event, $replace, url('/merchant'), __('mail.panel'));
+        $this->inbox->merchantDecision($merchant, $event, $replace, $product);
     }
 
     public function cancelledByBuyer(Order $order): void
     {
         $this->send($order->email, 'cancelled_all', ['number' => $order->number], route('track', $order->number), __('mail.track'));
+        $this->toBuyerInbox($order, 'cancelled_all');
         foreach ($order->merchantOrders as $part) {
             $this->send($part->merchant->email, 'merchant_cancelled', ['number' => $order->number], url('/merchant/orders/'.$order->number), __('mail.panel'));
+            $this->toMerchantOrder($part->merchant, 'merchant_cancelled', $order);
         }
     }
 
@@ -66,6 +81,18 @@ final class Notify
         $order = $part->order;
         $key = $order->merchantOrders()->count() > 1 ? $event.'_part' : $event;
         $this->send($order->email, $key, ['number' => $order->number], route('track', $order->number), __('mail.track'));
+        $this->toBuyerInbox($order, $key);
+    }
+
+    /** Only an order on a buyer's account (D-249); never a merchant's name (D-036). */
+    private function toBuyerInbox(Order $order, string $key): void
+    {
+        $this->inbox->customer($order->customer_id, 'orders.notify.'.$key.'.title', ['number' => $order->number], route('account.order', $order->number, absolute: false));
+    }
+
+    private function toMerchantOrder(Merchant $merchant, string $key, Order $order): void
+    {
+        $this->inbox->merchant($merchant, 'orders.notify.'.$key.'.title', ['number' => $order->number], route('merchant.orders.show', $order->number, absolute: false), MerchantPermission::Orders->value);
     }
 
     /** $key is under orders.notify, with a title and a text. */

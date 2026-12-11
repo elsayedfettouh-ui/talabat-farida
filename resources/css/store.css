@@ -90,6 +90,10 @@ section.block { padding-block: var(--s8) 0; }
 .pic svg { width: 78%; transition: transform .3s; }
 .card:hover .pic svg { transform: scale(1.05); }
 .off .pic svg { filter: grayscale(1); opacity: .45; }
+.disc { display: inline-block; background: var(--gold); color: var(--on2); border-radius: 8px; padding: 2px 10px; font-size: 14px; font-weight: 700; vertical-align: middle; }
+.pic .disc { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; }
+.was { color: var(--muted); margin-inline-start: 8px; text-decoration: line-through; }
+.was .price { font-size: .8em; font-weight: 500; color: var(--muted); }
 .flag { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; background: var(--c1); color: #fff; border-radius: 8px; padding: 2px 10px; font-size: 14px; font-weight: 600; }
 .card h3 { font-size: 16px; font-weight: 500; margin-block-start: var(--s3); }
 .card h3 a:hover { text-decoration: underline; text-underline-offset: 5px; }
@@ -379,3 +383,28 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
 .print th, .print td { text-align: start; padding: 6px 8px; border-block-end: 1px solid var(--line); }
 .print .sums dl { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); max-width: 360px; margin-inline-start: auto; }
 @media print { .noprint { display: none; } .print { padding: 0; } }
+
+/* Notifications: the bell, its menu and the notifications page (docs/15-pre-launch.md, part 9.3). */
+.bell { position: relative; }
+.bell-btn { padding-inline: 6px; }
+.bell-btn .count { position: absolute; inset-block-start: 0; inset-inline-end: -8px; min-width: 20px; line-height: 20px; font-size: 12px; padding-inline: 4px; }
+.bell-menu { position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + 6px); z-index: 30; width: min(360px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r1); box-shadow: 0 12px 32px rgb(15 23 42 / .14); padding: var(--s2); font-size: 15px; }
+.bell-menu > .muted { padding: 10px 12px; }
+.bell-foot { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; border-block-start: 1px solid var(--line); margin-block-start: var(--s2); padding: var(--s2) 12px 4px; }
+button.link { padding: 0; }
+.note-row { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; }
+.note-row:hover { background: var(--ground); }
+.note-row.unread { font-weight: 600; }
+.note-row.unread > span:first-child::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-inline-end: 8px; vertical-align: middle; }
+.note-row time { font-size: 13px; font-weight: 400; }
+.notes-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; margin-block-end: var(--s4); }
+.notes-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r1); margin-block-end: var(--s4); }
+.notes-list .note-row { grid-template-columns: 1fr auto; align-items: center; column-gap: var(--s4); border-radius: 0; border-block-end: 1px solid var(--line); }
+.notes-list .note-row:last-child { border-block-end: 0; }
+.ptop { position: relative; }
+.ptop .pacts { display: flex; align-items: center; gap: var(--s3); margin-inline-start: auto; } .ptop .pacts form { margin-inline-start: 0; }
+@media (max-width: 760px) {
+  .bell { position: static; }
+  .bell-menu { inset-inline: 12px; width: auto; }
+  .notes-list .note-row { grid-template-columns: 1fr; }
+}

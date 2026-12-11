@@ -1,6 +1,6 @@
 <?php
 
-// Order words shared by the store and both panels (docs/06-orders.md), in Egyptian Arabic (docs/14-egypt.md, part 9).
+// Order words shared by the store and both panels (docs/06-orders.md), in simple Fusha (D-240, D-241).
 return [
     'status' => [
         'new' => 'تم استلام الطلب',
@@ -12,12 +12,12 @@ return [
 
     'shipment' => 'شحنة :n',
     'cancel_reason' => 'سبب الإلغاء: :reason',
-    'cancelled_by_buyer' => 'اتلغى بطلب المشتري.',
-    'changed' => 'الطلب تغير، حدّث الصفحة.',
-    'not_allowed' => 'التغيير ده مش مسموح في حالة الطلب الحالية.',
-    'return_late' => 'مدة الإرجاع (7 أيام من التوصيل) خلصت.',
-    'reason_required' => 'اكتب السبب.',
-    'reason_max' => 'السبب طويل، أقصى حاجة 255 حرف.',
+    'cancelled_by_buyer' => 'أُلغي بطلب من المشتري.',
+    'changed' => 'تغيّر الطلب، حدّث الصفحة.',
+    'not_allowed' => 'هذا التغيير غير مسموح في حالة الطلب الحالية.',
+    'return_late' => 'انتهت مدة الإرجاع (7 أيام من التوصيل).',
+    'reason_required' => 'أدخل السبب.',
+    'reason_max' => 'السبب طويل، الحد الأقصى 255 حرفاً.',
     'reason' => 'السبب',
 
     // Shipment buttons in both panels (part 3).
@@ -26,41 +26,41 @@ return [
         'deliver' => 'تم التوصيل',
         'cancel' => 'إلغاء الشحنة',
         'return' => 'مرتجع',
-        'back' => 'رجّعها لـ «:status»',
+        'back' => 'أرجعها إلى «:status»',
     ],
-    'back_confirm' => 'ترجّع الشحنة لـ «:status»؟ المشتري مش هيوصله إيميل.',
-    'moved' => 'الشحنة بقت: :status',
+    'back_confirm' => 'هل تريد إرجاع الشحنة إلى «:status»؟ لن تصل رسالة إلى المشتري.',
+    'moved' => 'تم تحديث الشحنة: :status',
     'keep' => 'رجوع',
     'cancel_title' => 'سبب الإلغاء',
-    'cancel_hint' => 'المشتري بيشوفه تحت الشحنة. لحد 255 حرف.',
+    'cancel_hint' => 'يراه المشتري تحت الشحنة. حتى 255 حرفاً.',
     'return_title' => 'سبب الإرجاع',
-    'return_hint' => 'بيظهر في لوحة الإدارة بس. لحد 255 حرف.',
+    'return_hint' => 'يظهر في لوحة الإدارة فقط. حتى 255 حرفاً.',
     'cancelled_by' => ['customer' => 'المشتري', 'merchant' => 'التاجر', 'admin' => 'الإدارة', 'system' => 'النظام'],
 
     // Emails, each with a title (the subject) and a text (docs/14-egypt.md, part 4). The buyer's never name a merchant (D-036).
     'notify' => [
-        'placed' => ['title' => 'استلمنا طلبك رقم :number', 'text' => 'استلمنا طلبك رقم :number بمبلغ :total، والدفع عند الاستلام. هنبعتلك إيميل أول ما يتشحن.'],
-        'shipped' => ['title' => 'طلبك رقم :number اتشحن', 'text' => 'طلبك رقم :number اتشحن وفي الطريق ليك.'],
-        'shipped_part' => ['title' => 'شحنة من طلبك رقم :number اتشحنت', 'text' => 'شحنة من طلبك رقم :number اتشحنت وفي الطريق ليك.'],
-        'delivered' => ['title' => 'طلبك رقم :number وصل', 'text' => 'طلبك رقم :number وصل. شكراً إنك اشتريت مننا.'],
-        'delivered_part' => ['title' => 'شحنة من طلبك رقم :number وصلت', 'text' => 'شحنة من طلبك رقم :number وصلت.'],
-        'cancelled_part' => ['title' => 'اتلغت شحنة من طلبك رقم :number', 'text' => 'اتلغت شحنة من طلبك رقم :number. السبب: :reason'],
-        'cancelled_all' => ['title' => 'طلبك رقم :number اتلغى', 'text' => 'طلبك رقم :number اتلغى زي ما طلبت.'],
-        'merchant_new' => ['title' => 'عندك طلب جديد رقم :number', 'text' => 'عندك طلب جديد رقم :number. افتح لوحتك وجهّزه.'],
-        'merchant_cancelled' => ['title' => 'المشتري لغى الطلب رقم :number', 'text' => 'المشتري لغى الطلب رقم :number، ماتشحنوش.'],
+        'placed' => ['title' => 'استلمنا طلبك رقم :number', 'text' => 'استلمنا طلبك رقم :number بمبلغ :total، والدفع عند الاستلام. سنرسل إليك رسالة عند شحنه.'],
+        'shipped' => ['title' => 'شُحن طلبك رقم :number', 'text' => 'شُحن طلبك رقم :number وهو في الطريق إليك.'],
+        'shipped_part' => ['title' => 'شُحنت شحنة من طلبك رقم :number', 'text' => 'شُحنت شحنة من طلبك رقم :number وهي في الطريق إليك.'],
+        'delivered' => ['title' => 'وصل طلبك رقم :number', 'text' => 'وصل طلبك رقم :number. شكراً لشرائك منا.'],
+        'delivered_part' => ['title' => 'وصلت شحنة من طلبك رقم :number', 'text' => 'وصلت شحنة من طلبك رقم :number.'],
+        'cancelled_part' => ['title' => 'أُلغيت شحنة من طلبك رقم :number', 'text' => 'أُلغيت شحنة من طلبك رقم :number. السبب: :reason'],
+        'cancelled_all' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number كما طلبت.'],
+        'merchant_new' => ['title' => 'لديك طلب جديد رقم :number', 'text' => 'لديك طلب جديد رقم :number. افتح لوحتك وجهّزه.'],
+        'merchant_cancelled' => ['title' => 'ألغى المشتري الطلب رقم :number', 'text' => 'ألغى المشتري الطلب رقم :number، فلا تشحنه.'],
         // Decisions on the merchant's account and products (D-108, D-148). Reasons stay in the panel.
         'merchant' => [
-            'approved' => ['title' => 'متجرك اتقبل', 'text' => 'متجرك اتقبل، وتقدر تدخل لوحتك دلوقتي وتضيف منتجاتك.'],
-            'rejected' => ['title' => 'طلب تسجيل متجرك ماتقبلش', 'text' => 'طلب تسجيل متجرك ماتقبلش. السبب في صفحة حالتك.'],
-            'suspended' => ['title' => 'متجرك اتوقف', 'text' => 'متجرك اتوقف. التفاصيل في صفحة حالتك.'],
-            'reactivated' => ['title' => 'متجرك رجع يشتغل', 'text' => 'متجرك رجع يشتغل، ومنتجاتك المقبولة رجعت تظهر.'],
-            'product_approved' => ['title' => 'منتج ":name" اتقبل', 'text' => 'منتج ":name" اتقبل وبقى ظاهر في المتجر.'],
-            'product_rejected' => ['title' => 'منتج ":name" اترفض', 'text' => 'منتج ":name" اترفض. السبب في لوحتك.'],
-            'product_suspended' => ['title' => 'منتج ":name" اتوقف', 'text' => 'منتج ":name" اتوقف. السبب في لوحتك.'],
-            'revision_approved' => ['title' => 'تعديل منتج ":name" اتقبل', 'text' => 'تعديل منتج ":name" اتقبل وظهر في المتجر.'],
-            'revision_rejected' => ['title' => 'تعديل منتج ":name" اترفض', 'text' => 'تعديل منتج ":name" اترفض. السبب في لوحتك.'],
-            'change_approved' => ['title' => 'طلب تغيير بيانات متجرك اتقبل', 'text' => 'طلب تغيير بيانات متجرك اتقبل.'],
-            'change_rejected' => ['title' => 'طلب تغيير بيانات متجرك اترفض', 'text' => 'طلب تغيير بيانات متجرك اترفض. السبب في لوحتك.'],
+            'approved' => ['title' => 'قُبل متجرك', 'text' => 'قُبل متجرك، ويمكنك الآن الدخول إلى لوحتك وإضافة منتجاتك.'],
+            'rejected' => ['title' => 'لم يُقبل طلب تسجيل متجرك', 'text' => 'لم يُقبل طلب تسجيل متجرك. السبب في صفحة حالتك.'],
+            'suspended' => ['title' => 'أُوقف متجرك', 'text' => 'أُوقف متجرك. التفاصيل في صفحة حالتك.'],
+            'reactivated' => ['title' => 'أُعيد تفعيل متجرك', 'text' => 'أُعيد تفعيل متجرك، وعادت منتجاتك المقبولة إلى الظهور.'],
+            'product_approved' => ['title' => 'قُبل منتج ":name"', 'text' => 'قُبل منتج ":name" وأصبح ظاهراً في المتجر.'],
+            'product_rejected' => ['title' => 'رُفض منتج ":name"', 'text' => 'رُفض منتج ":name". السبب في لوحتك.'],
+            'product_suspended' => ['title' => 'أُوقف منتج ":name"', 'text' => 'أُوقف منتج ":name". السبب في لوحتك.'],
+            'revision_approved' => ['title' => 'قُبل تعديل منتج ":name"', 'text' => 'قُبل تعديل منتج ":name" وظهر في المتجر.'],
+            'revision_rejected' => ['title' => 'رُفض تعديل منتج ":name"', 'text' => 'رُفض تعديل منتج ":name". السبب في لوحتك.'],
+            'change_approved' => ['title' => 'قُبل طلب تغيير بيانات متجرك', 'text' => 'قُبل طلب تغيير بيانات متجرك.'],
+            'change_rejected' => ['title' => 'رُفض طلب تغيير بيانات متجرك', 'text' => 'رُفض طلب تغيير بيانات متجرك. السبب في لوحتك.'],
         ],
     ],
 ];

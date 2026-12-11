@@ -7,6 +7,7 @@ use App\Enums\ReviewStatus;
 use App\Models\Product;
 use App\Models\ProductRevision;
 use App\Models\ProductVariant;
+use App\Notifications\Inbox;
 use App\Orders\Notify;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -125,8 +126,9 @@ final class ProductReview
             $product->setRawAttributes($fresh->getAttributes(), true);
         });
 
-        // A text to the merchant for approve, reject and suspend (D-108, D-148).
-        $event = ['product.approve' => 'product_approved', 'product.reject' => 'product_rejected', 'product.suspend' => 'product_suspended'][$action] ?? null;
+        // A text to the merchant for approve, reject and suspend (D-108, D-148); coming back
+        // shows in the panel's notifications only (docs/15-pre-launch.md, part 9.2).
+        $event = ['product.approve' => 'product_approved', 'product.reject' => 'product_rejected', 'product.suspend' => 'product_suspended', 'product.reactivate' => 'product_reactivated'][$action] ?? null;
         if ($event) {
             self::tell($product, $event);
         }
@@ -135,8 +137,13 @@ final class ProductReview
     private static function tell(Product $product, string $event): void
     {
         $merchant = $product->merchant()->first();
-        if ($merchant && ! $merchant->is_owner) {
-            app(Notify::class)->toMerchant($merchant, $event, ['name' => $product->name]);
+        if (! $merchant || $merchant->is_owner) {
+            return;
+        }
+        if ($event === 'product_reactivated') {
+            app(Inbox::class)->merchantDecision($merchant, $event, ['name' => $product->name], $product->id);
+        } else {
+            app(Notify::class)->toMerchant($merchant, $event, ['name' => $product->name], $product->id);
         }
     }
 

@@ -286,7 +286,7 @@ class OrdersTest extends TestCase
         $this->assertSame(['customer', null], [$pot->fresh()->cancelled_by, $pot->fresh()->cancel_reason]);
         $this->assertSame(12, ProductVariant::query()->where('sku', 'TF-001')->value('qty'));
         $this->assertCount(3, $mail->sent, 'buyer and both merchants');
-        $this->get('/track/1001')->assertSee('اتلغى بطلب المشتري.');
+        $this->get('/track/1001')->assertSee('أُلغي بطلب من المشتري.');
 
         // Someone else's order is not theirs to cancel.
         $this->placeOrder(['TF-006' => 1], '01000000002', forget: true);
@@ -409,7 +409,7 @@ class OrdersTest extends TestCase
         $this->assertSame(['الإسكندرية', '01050000000'], [$order->fresh()->city, $order->fresh()->phone]);
         $log = AdminLog::query()->where('action', 'order.details')->sole();
         // assertEquals: MySQL keeps JSON keys in its own order.
-        $this->assertEquals(['الموبايل' => ['01051234567', '01050000000'], 'المحافظة' => ['الجيزة', 'الإسكندرية']], $log->changes);
+        $this->assertEquals(['الهاتف' => ['01051234567', '01050000000'], 'المحافظة' => ['الجيزة', 'الإسكندرية']], $log->changes);
         $this->get('/admin/logs')->assertSee('/admin/orders/1001');
     }
 

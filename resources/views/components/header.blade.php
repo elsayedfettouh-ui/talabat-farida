@@ -19,6 +19,9 @@
                 <svg class="ic" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>
                 <span class="lbl">{{ __('store.header.account') }}</span>
             </a>
+            @if (auth('customer')->check())
+                <livewire:notification-bell area="account" />
+            @endif
             <livewire:cart-counter />
         </div>
     </div>

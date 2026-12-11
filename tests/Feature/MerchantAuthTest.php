@@ -96,7 +96,7 @@ class MerchantAuthTest extends TestCase
         $this->fillData(Livewire::test(Register::class), ['iban' => '12', 'email' => 'x', 'password' => 'short', 'password_confirmation' => 'short'])
             ->call('next')
             ->assertHasErrors(['iban', 'email', 'password'])
-            ->assertSee('رقم الآيبان مكتوب غلط.')
+            ->assertSee('رقم الآيبان غير صحيح.')
             ->assertSet('step', 'data');
 
         $this->fillData(Livewire::test(Register::class))
@@ -110,7 +110,7 @@ class MerchantAuthTest extends TestCase
             ->set('files.iban', $this->pdf())
             ->call('submit')
             ->assertHasErrors(['files.cr', 'files.id', 'files.vat'])
-            ->assertSee('السجل التجاري لازم يكون PDF.')
+            ->assertSee('يجب أن يكون السجل التجاري بصيغة PDF.')
             ->assertSee('البطاقة الضريبية');
 
         $this->assertSame(0, Merchant::where('is_owner', false)->count());
@@ -124,7 +124,7 @@ class MerchantAuthTest extends TestCase
         $this->fillData(Livewire::test(Register::class))
             ->call('next')
             ->assertHasErrors(['phone', 'email'])
-            ->assertSee('رقم الموبايل مستخدم في حساب تاني.');
+            ->assertSee('رقم الهاتف مستخدم في حساب آخر.');
     }
 
     public function test_rejected_store_fixes_and_resends(): void
@@ -173,7 +173,7 @@ class MerchantAuthTest extends TestCase
         Auth::guard('merchant')->logout();
 
         Livewire::test(Login::class)->call('show', 'email')->set('email', 'shop@example.test')->set('password', 'wrong123')
-            ->call('loginWithPassword')->assertSee('الإيميل أو كلمة السر غلط.');
+            ->call('loginWithPassword')->assertSee('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
 
         Livewire::test(Login::class)->set('email', 'SHOP@example.test')->set('password', 'secret123')
             ->call('loginWithPassword')->assertRedirect('/merchant');
@@ -202,6 +202,12 @@ class MerchantAuthTest extends TestCase
             ->set('password', 'newpass123')->set('password_confirmation', 'newpass123')->call('save')->assertHasErrors('email');
         Livewire::test(ResetPassword::class, ['token' => $m[1]])->set('email', 'shop@example.test')
             ->set('password', 'newpass123')->set('password_confirmation', 'newpass123')->call('save')->assertRedirect('/login');
+        $this->assertSame(__('panel.merchant.reset.done'), session('toast'));
+
+        // The sign-in page opens on the merchant tab (D-245); without the reset it opens on the buyer's.
+        Livewire::test(Login::class)->assertSet('tab', 'email');
+        session()->forget('login.tab');
+        Livewire::test(Login::class)->assertSet('tab', 'buyer');
 
         Livewire::test(Login::class)->call('show', 'email')->set('email', 'shop@example.test')->set('password', 'newpass123')
             ->call('loginWithPassword')->assertRedirect('/merchant');
@@ -218,7 +224,7 @@ class MerchantAuthTest extends TestCase
         $this->assertSame([__('merchant.code.errors.renew')], $page->errors()->get('code'));
         $page->set('code', '1234')->call('verify')->assertSet('step', 'email');
         $this->assertCount(1, $page->errors()->get('code'));
-        $this->assertStringStartsWith('حاولت كتير', $page->errors()->first('code'));
+        $this->assertStringStartsWith('محاولات كثيرة', $page->errors()->first('code'));
     }
 
     public function test_sixth_wrong_password_in_a_minute_waits(): void
@@ -231,7 +237,7 @@ class MerchantAuthTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $page->set('password', 'wrong123')->call('loginWithPassword');
         }
-        $page->set('password', 'secret123')->call('loginWithPassword')->assertSee('حاولت كتير')->assertNoRedirect();
+        $page->set('password', 'secret123')->call('loginWithPassword')->assertSee('محاولات كثيرة')->assertNoRedirect();
         $this->assertCount(1, $page->errors()->get('email'));
 
         $this->travel(61)->seconds();

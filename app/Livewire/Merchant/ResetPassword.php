@@ -57,6 +57,8 @@ class ResetPassword extends Component
         }
 
         session()->flash('toast', __('panel.merchant.reset.done'));
+        // Back on /login with the merchant tab open (D-245).
+        session()->flash('login.tab', 'email');
 
         return $this->redirect(route('login'));
     }

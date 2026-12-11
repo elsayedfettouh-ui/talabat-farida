@@ -42,6 +42,9 @@ final class DbCatalog extends ListCatalog
     {
         $variants = $p->variants->map(function (ProductVariant $v) use ($rate) {
             $base = Money::toMinor(Money::fromStored($v->price));
+            // The price before the discount shows only when it is above the price (D-242).
+            $was = $v->compare_at_price === null ? 0 : Money::toMinor(Money::fromStored($v->compare_at_price));
+            $off = $was > $base ? intdiv(($was - $base) * 100, $was) : 0;
 
             return new Variant(
                 sku: $v->sku,
@@ -50,6 +53,9 @@ final class DbCatalog extends ListCatalog
                 basePrice: Money::format($base),
                 qty: $v->qty,
                 values: array_values(array_filter([$v->option_value1_id, $v->option_value2_id])),
+                // With tax like the price (D-244); the percent from the prices before tax, rounded down (D-243).
+                comparePrice: $was > $base ? Money::format($was + Pricing::tax($was, $rate)) : null,
+                discount: $off >= 1 ? $off : null,
             );
         })->all();
 

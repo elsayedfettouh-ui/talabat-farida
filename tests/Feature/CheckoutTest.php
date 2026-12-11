@@ -52,7 +52,7 @@ class CheckoutTest extends TestCase
             ->set('phone', '12ab')
             ->call('next')
             ->assertHasErrors(['name', 'phone', 'email', 'city', 'area', 'address'])
-            ->assertSee('اكتب اسمك الكامل.')
+            ->assertSee('أدخل اسمك الكامل.')
             ->assertSee(__('store.checkout.errors.phone'))->assertSee(__('store.checkout.errors.email'))
             ->assertSet('step', 1)
             ->call('goTo', 3)
@@ -90,7 +90,7 @@ class CheckoutTest extends TestCase
         // The stock is taken when the order is placed (D-123).
         $this->assertSame(10, ProductVariant::query()->where('sku', 'TF-001')->value('qty'));
 
-        $this->get('/checkout/done')->assertOk()->assertSee('طلبك وصلنا')->assertSee('1001')->assertSee('367.00');
+        $this->get('/checkout/done')->assertOk()->assertSee('استلمنا طلبك')->assertSee('1001')->assertSee('367.00');
     }
 
     public function test_a_closed_governorate_is_refused(): void
@@ -131,7 +131,7 @@ class CheckoutTest extends TestCase
         $test = $this->fill(Livewire::test(Checkout::class))->call('next')->call('next');
 
         $this->variant('TF-001', ['price' => '159.00']);
-        $test->call('confirm')->assertNoRedirect()->assertSee('السعر اتغير: قدر طبخ بغطاء')->assertSee('159.00');
+        $test->call('confirm')->assertNoRedirect()->assertSee('تغيّر السعر: قدر طبخ بغطاء')->assertSee('159.00');
         $this->assertSame(0, Order::query()->count());
 
         $test->call('confirm')->assertRedirect('/checkout/done');

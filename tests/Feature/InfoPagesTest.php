@@ -36,7 +36,7 @@ class InfoPagesTest extends TestCase
     public function test_contact_shows_the_phone_whatsapp_and_the_email_once_set(): void
     {
         $this->get('/contact')->assertSee('tel:01011895398', false)->assertSee('https://wa.me/201011895398', false)
-            ->assertSee('24 ساعة، طول أيام الأسبوع')->assertDontSee('mailto:', false);
+            ->assertSee('24 ساعة، طوال أيام الأسبوع')->assertDontSee('mailto:', false);
 
         Setting::write('contact_email', 'help@example.test');
         $this->get('/contact')->assertSee('mailto:help@example.test', false);
@@ -54,7 +54,7 @@ class InfoPagesTest extends TestCase
 
     public function test_returns_and_privacy_say_the_agreed_terms(): void
     {
-        $this->get('/returns')->assertSee('خلال 7 أيام من استلام الطلب')->assertSee('تحويل على المحفظة أو تحويل بنكي');
+        $this->get('/returns')->assertSee('خلال 7 أيام من استلام الطلب')->assertSee('بتحويل إلى المحفظة أو تحويل بنكي');
         $this->get('/privacy')->assertSee('رقم 151 لسنة 2020');
     }
 

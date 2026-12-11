@@ -21,7 +21,7 @@ class UnifiedLoginTest extends TestCase
     public function test_the_buyer_tab_opens_first_and_offers_merchant_sign_up(): void
     {
         $this->get('/login')->assertOk()
-            ->assertSee('مشتري')->assertSee('تاجر أو إدارة')
+            ->assertSee('مشترٍ')->assertSee('تاجر أو إدارة')
             ->assertSee('سجّل متجرك')->assertSee('href="'.route('merchant.register').'"', false);
         Livewire::test(Login::class)->assertSet('tab', 'buyer')->assertSet('remember', true);
     }
@@ -158,10 +158,10 @@ class UnifiedLoginTest extends TestCase
         $admin->forceFill(['password' => 'adminpass9'])->save();
 
         for ($i = 0; $i < 5; $i++) {
-            $this->password('pots@example.test', 'wrong123')->assertSee('الإيميل أو كلمة السر غلط.');
+            $this->password('pots@example.test', 'wrong123')->assertSee('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
         }
         foreach (['secret123', 'adminpass9'] as $right) {
-            $this->password('pots@example.test', $right)->assertNoRedirect()->assertSee('حاولت كتير');
+            $this->password('pots@example.test', $right)->assertNoRedirect()->assertSee('محاولات كثيرة');
         }
         $this->assertFalse(Auth::guard('merchant')->check());
         $this->assertNull(session('admin.pending'));

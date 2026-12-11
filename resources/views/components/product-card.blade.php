@@ -11,10 +11,13 @@
         @unless ($product->inStock())
             <span class="flag">{{ __('store.card.out') }}</span>
         @endunless
+        @if ($product->discount)
+            <span class="disc num">{{ __('store.discount', ['n' => $product->discount]) }}</span>
+        @endif
     </a>
     <h3><a href="{{ $url }}">{{ $product->name }}</a></h3>
     {{-- The cheapest variant in stock; "from" when the variants differ in price (D-138). --}}
-    <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" /></p>
+    <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" />@if ($product->comparePrice) <del class="was"><span class="sr">{{ __('store.was') }}</span><x-price :amount="$product->comparePrice" /></del>@endif</p>
     @if (! $product->inStock())
         <button class="btn" type="button" disabled aria-label="{{ __('store.card.out_label', ['name' => $product->name]) }}">{{ __('store.card.out') }}</button>
     @elseif ($product->hasChoices())

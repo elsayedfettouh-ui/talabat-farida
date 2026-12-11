@@ -23,7 +23,7 @@ class EnsureMerchantReady
         }
 
         if ($user->merchant->status !== MerchantStatus::Approved
-            && ! $request->routeIs('merchant.status', 'merchant.status.edit', 'merchant.password')) {
+            && ! $request->routeIs('merchant.status', 'merchant.status.edit', 'merchant.password', 'merchant.notifications', 'merchant.notifications.open')) {
             return redirect()->route('merchant.status');
         }
 

@@ -6,6 +6,7 @@ use App\Enums\MerchantOrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Notifications\Inbox;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -47,6 +48,7 @@ final class EraseCustomer
             ]);
 
             $customer->addresses()->delete();
+            Inbox::forget($customer);
             $customer->forceFill(['name' => null, 'phone' => null, 'email' => null, 'google_id' => null])->save();
             $customer->delete();
 

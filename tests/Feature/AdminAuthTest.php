@@ -37,25 +37,25 @@ class AdminAuthTest extends TestCase
 
         $page->set('password', 'secret123')->call('loginWithPassword')->assertNoRedirect();
         $this->assertCount(1, $page->errors()->get('email'));
-        $this->assertStringStartsWith('حاولت كتير', $page->errors()->first('email'));
+        $this->assertStringStartsWith('محاولات كثيرة', $page->errors()->first('email'));
     }
 
     public function test_create_command(): void
     {
         $this->artisan('admin:create')
             ->expectsQuestion('الاسم', 'المدير')
-            ->expectsQuestion('الإيميل', 'Boss@Example.test')
-            ->expectsQuestion('كلمة السر', 'secret123')
-            ->expectsQuestion('تأكيد كلمة السر', 'secret123')
+            ->expectsQuestion('البريد الإلكتروني', 'Boss@Example.test')
+            ->expectsQuestion('كلمة المرور', 'secret123')
+            ->expectsQuestion('تأكيد كلمة المرور', 'secret123')
             ->assertSuccessful();
 
         $this->assertTrue(Admin::where('email', 'boss@example.test')->exists());
 
         $this->artisan('admin:create')
             ->expectsQuestion('الاسم', 'ثاني')
-            ->expectsQuestion('الإيميل', 'two@example.test')
-            ->expectsQuestion('كلمة السر', 'short')
-            ->expectsQuestion('تأكيد كلمة السر', 'short')
+            ->expectsQuestion('البريد الإلكتروني', 'two@example.test')
+            ->expectsQuestion('كلمة المرور', 'short')
+            ->expectsQuestion('تأكيد كلمة المرور', 'short')
             ->assertFailed();
         $this->assertSame(1, Admin::count());
     }
@@ -65,7 +65,7 @@ class AdminAuthTest extends TestCase
         $admin = $this->admin();
 
         Livewire::test(Login::class)->call('show', 'email')->set('email', 'boss@example.test')->set('password', 'wrong123')
-            ->call('loginWithPassword')->assertSee('الإيميل أو كلمة السر غلط.');
+            ->call('loginWithPassword')->assertSee('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
         $this->passwordStep();
         $this->assertFalse(Auth::guard('admin')->check());
 
@@ -73,7 +73,7 @@ class AdminAuthTest extends TestCase
         $this->get('/admin/two-factor/setup')->assertOk()->assertSee('<svg', false)->assertSee('Google Authenticator');
         $secret = session('admin.setup_secret');
 
-        Livewire::test(TwoFactorSetup::class)->set('code', '000000')->call('confirm')->assertSee('الرمز غلط.');
+        Livewire::test(TwoFactorSetup::class)->set('code', '000000')->call('confirm')->assertSee('الرمز غير صحيح.');
         $component = Livewire::test(TwoFactorSetup::class)
             ->set('code', app(Google2FA::class)->getCurrentOtp($secret))->call('confirm')
             ->assertSee('الرموز الاحتياطية');
@@ -103,7 +103,7 @@ class AdminAuthTest extends TestCase
         Auth::guard('admin')->logout();
 
         $this->passwordStep();
-        Livewire::test(TwoFactorChallenge::class)->set('code', 'AAAA-1111')->call('verify')->assertSee('الرمز غلط.');
+        Livewire::test(TwoFactorChallenge::class)->set('code', 'AAAA-1111')->call('verify')->assertSee('الرمز غير صحيح.');
         $this->assertFalse(Auth::guard('admin')->check());
     }
 

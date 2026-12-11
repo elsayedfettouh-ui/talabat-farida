@@ -5,7 +5,7 @@
 
 @section('content')
     @php($categoryUrl = $category ? url('/c/'.$category->slug) : null)
-    @php($variants = $product->variants ? array_map(fn ($v) => ['sku' => $v->sku, 'label' => $v->label, 'price' => $v->price, 'qty' => $v->qty, 'values' => $v->values], $product->variants) : [['sku' => $product->sku, 'label' => null, 'price' => $product->price, 'qty' => $product->qty, 'values' => []]])
+    @php($variants = $product->variants ? array_map(fn ($v) => ['sku' => $v->sku, 'label' => $v->label, 'price' => $v->price, 'was' => $v->comparePrice, 'off' => $v->discount, 'qty' => $v->qty, 'values' => $v->values], $product->variants) : [['sku' => $product->sku, 'label' => null, 'price' => $product->price, 'was' => $product->comparePrice, 'off' => $product->discount, 'qty' => $product->qty, 'values' => []]])
     @php($chosenValues = collect($product->variants)->firstWhere('sku', $product->sku)?->values ?? [])
     <main class="wrap">
         <x-breadcrumb :items="array_values(array_filter([$category ? [$category->name, $categoryUrl] : null, [$product->name, null]]))" />
@@ -46,6 +46,9 @@
                 <h1>{{ $product->name }}</h1>
                 <p>
                     <span class="price num"><span x-text="sel ? sel.price : '—'">{{ $product->price }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span>
+                    {{-- The price before the discount and the percent off follow the chosen variant (D-242, D-243). --}}
+                    <del class="was" x-show="sel && sel.was" @unless ($product->comparePrice) style="display:none" @endunless><span class="sr">{{ __('store.was') }}</span><span class="price num"><span x-text="sel ? sel.was : ''">{{ $product->comparePrice }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span></del>
+                    <span class="disc num" x-show="sel && sel.off" @unless ($product->discount) style="display:none" @endunless x-text="sel && sel.off ? @js(__('store.discount', ['n' => '__N__'])).replace('__N__', sel.off) : ''">{{ $product->discount ? __('store.discount', ['n' => $product->discount]) : '' }}</span>
                     @if ($product->taxed)
                         <small class="from">{{ __('store.product.tax_included') }}</small>
                     @endif

@@ -63,7 +63,7 @@ class SecurityTest extends TestCase
         }
         $this->app->forgetScopedInstances();
         app(Cart::class)->set('TF-001', 1);
-        $fill()->call('confirm')->assertHasErrors('confirm')->assertSee('حاولت كتير، جرب كمان شوية.')->assertNoRedirect();
+        $fill()->call('confirm')->assertHasErrors('confirm')->assertSee('محاولات كثيرة، حاول بعد قليل.')->assertNoRedirect();
         $this->assertSame(1, Order::query()->count());
     }
 
@@ -112,10 +112,10 @@ class SecurityTest extends TestCase
         $admin = $this->admin();
 
         // An order that has not finished blocks the removal (part 7).
-        $this->get(route('admin.customers.show', $customer))->assertOk()->assertSee('مسح البيانات الشخصية');
+        $this->get(route('admin.customers.show', $customer))->assertOk()->assertSee('حذف البيانات الشخصية');
         Livewire::test(EraseCustomer::class, ['customer' => $customer])
-            ->call('ask')->assertSee('مش هترجع.')
-            ->call('erase')->assertHasErrors('erase')->assertSee('عنده طلبات لسه ماخلصتش ('.$order->number.')');
+            ->call('ask')->assertSee('لا يمكن التراجع.')
+            ->call('erase')->assertHasErrors('erase')->assertSee('لديه طلبات لم تكتمل بعد ('.$order->number.')');
         $this->assertSame('نورة', $customer->fresh()->name);
 
         MerchantOrder::query()->where('order_id', $order->id)->update(['status' => 'delivered', 'delivered_at' => now()]);
@@ -140,6 +140,6 @@ class SecurityTest extends TestCase
 
         // The page is gone, and the log names the action.
         $this->get(route('admin.customers.show', $customer->id))->assertNotFound();
-        $this->get('/admin/logs')->assertSee('مسح بيانات مشتري');
+        $this->get('/admin/logs')->assertSee('حذف بيانات مشترٍ');
     }
 }

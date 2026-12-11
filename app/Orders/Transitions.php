@@ -106,7 +106,7 @@ final class Transitions
         match ($tell) {
             'shipped' => $this->notify->shipped($part),
             'delivered' => $this->notify->delivered($part),
-            'cancelled' => $this->notify->cancelledBySeller($part),
+            'cancelled' => $this->notify->cancelledBySeller($part, $who === self::MERCHANT),
             default => null,
         };
 

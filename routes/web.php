@@ -11,6 +11,7 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\Merchant\MerchantController;
 use App\Http\Controllers\Merchant\ScreenController as MerchantScreens;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
@@ -34,6 +35,9 @@ Route::get('/auth/google', [GoogleController::class, 'redirect'])->middleware('t
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
 Route::get('/account', [AccountController::class, 'index'])->name('account');
 Route::get('/account/orders/{no}', [AccountController::class, 'order'])->where('no', '[0-9]{1,12}')->name('account.order');
+// In-site notifications of each area (docs/15-pre-launch.md, part 9).
+Route::get('/account/notifications', [NotificationController::class, 'index'])->defaults('area', 'account')->name('account.notifications');
+Route::get('/account/notifications/{id}', [NotificationController::class, 'open'])->defaults('area', 'account')->name('account.notifications.open');
 Route::get('/track/{no?}', TrackController::class)->where('no', '[0-9]{1,12}')->name('track');
 Route::get('/orders/{no}/print', [TrackController::class, 'print'])->where('no', '[0-9]{1,12}')->name('order.print');
 foreach (InfoController::PAGES as $page) {
@@ -63,6 +67,8 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
         // The merchant panel (docs/13-merchant.md, part 2).
         Route::get('/', [MerchantScreens::class, 'home'])->name('home');
         Route::get('/account', [MerchantScreens::class, 'account'])->name('account');
+        Route::get('/notifications', [NotificationController::class, 'index'])->defaults('area', 'merchant')->name('notifications');
+        Route::get('/notifications/{id}', [NotificationController::class, 'open'])->defaults('area', 'merchant')->name('notifications.open');
         Route::middleware(MerchantCan::class.':products')->group(function () {
             Route::get('/products', [MerchantScreens::class, 'products'])->name('products');
             Route::get('/products/create', [MerchantScreens::class, 'productCreate'])->name('products.create');
@@ -125,6 +131,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/logs', [ScreenController::class, 'logs'])->name('logs');
         Route::get('/shipping', [ScreenController::class, 'shipping'])->name('shipping');
         Route::get('/settings', [ScreenController::class, 'settings'])->name('settings');
+        Route::get('/notifications', [NotificationController::class, 'index'])->defaults('area', 'admin')->name('notifications');
+        Route::get('/notifications/{id}', [NotificationController::class, 'open'])->defaults('area', 'admin')->name('notifications.open');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
     });
 });

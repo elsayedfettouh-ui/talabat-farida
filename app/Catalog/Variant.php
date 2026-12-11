@@ -12,6 +12,8 @@ final class Variant
      * @param  string  $price  Shown price with tax, in the currency's decimals, e.g. "171.35".
      * @param  string  $basePrice  Price before tax, as the merchant wrote it.
      * @param  list<int>  $values  Option value ids, in option order.
+     * @param  ?string  $comparePrice  Price before the discount, with tax like $price, e.g. "171.00"; null when none (D-242, D-244).
+     * @param  ?int  $discount  Whole percent off, rounded down, e.g. 20; null under 1% (D-243).
      */
     public function __construct(
         public readonly string $sku,
@@ -20,5 +22,7 @@ final class Variant
         public readonly string $basePrice,
         public readonly int $qty,
         public readonly array $values = [],
+        public readonly ?string $comparePrice = null,
+        public readonly ?int $discount = null,
     ) {}
 }

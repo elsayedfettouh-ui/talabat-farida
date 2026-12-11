@@ -17,13 +17,13 @@ class AdminResetTwoFactor extends Command
     {
         $admin = Admin::where('email', mb_strtolower($this->argument('email')))->first();
         if (! $admin) {
-            $this->error('مفيش حساب أدمن بالإيميل ده.');
+            $this->error('لا يوجد حساب إدارة بهذا البريد الإلكتروني.');
 
             return self::FAILURE;
         }
 
         $twoFactor->disable($admin);
-        $this->info('الرمز التاني اتلغى. أول دخول هيطلب تفعيله تاني.');
+        $this->info('أُلغي الرمز الثاني. سيُطلب تفعيله مرة أخرى عند أول دخول.');
 
         return self::SUCCESS;
     }
