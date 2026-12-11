@@ -7,6 +7,8 @@ use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
 use App\Http\Controllers\Controller;
+use App\Imports\Sheet;
+use App\Imports\Workbook;
 use App\Models\Customer;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
@@ -180,6 +182,19 @@ class ScreenController extends Controller
     public function settings(): View
     {
         return $this->screen('admin.settings.title', 'admin.settings');
+    }
+
+    public function import(): View
+    {
+        return $this->screen('import.title', 'admin.import');
+    }
+
+    /** A sheet with the current data (docs/15-pre-launch.md, part 11.6, D-271). */
+    public function importSheet(string $type): StreamedResponse
+    {
+        abort_unless(in_array($type, Sheet::TYPES, true), 404);
+
+        return Workbook::download(Sheet::for($type));
     }
 
     private function merchantProduct(Product $product): void

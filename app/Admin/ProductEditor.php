@@ -25,6 +25,17 @@ final class ProductEditor
         return self::save($product, $data, $images, null);
     }
 
+    /**
+     * One owner product from an Excel sheet (docs/15-pre-launch.md, part 11.3): a new one is a draft
+     * without images (D-264); an update keeps its images and its status.
+     */
+    public static function importStore(?Product $product, array $data): Product
+    {
+        $images = $product ? array_map(fn ($i) => ['id' => $i['id'], 'path' => $i['path']], ProductData::from($product)['images']) : [];
+
+        return self::save($product, $data, $images, null, $product === null);
+    }
+
     public static function saveMerchant(Product $product, array $data, array $images, Commission $commission): Product
     {
         return self::save($product, $data, $images, $commission);
@@ -42,16 +53,16 @@ final class ProductEditor
         });
     }
 
-    private static function save(?Product $product, array $data, array $images, ?Commission $commission): Product
+    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false): Product
     {
         $stored = [];
         try {
-            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, &$stored) {
+            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, &$stored) {
                 $isNew = $product === null;
                 if ($isNew) {
                     $product = new Product;
                     $product->merchant()->associate(OwnerStore::get());
-                    $product->forceFill(['status' => ProductStatus::Approved, 'approved_at' => now()]);
+                    $product->forceFill($draft ? ['status' => ProductStatus::Draft] : ['status' => ProductStatus::Approved, 'approved_at' => now()]);
                     $product->fill(array_intersect_key($data, array_flip(['name', 'description', 'category_id', 'weight', 'has_variants'])))->save();
                     $before = null;
                 } else {
@@ -74,6 +85,12 @@ final class ProductEditor
 
                 $removed = ProductData::apply($product, $data);
                 $changes = $before ? ProductData::logChanges(ProductData::diff($before, $data)) : [];
+
+                // A draft saved with images from the form shows in the store (part 11.5).
+                if (! $isNew && ! $commission && $product->status === ProductStatus::Draft && $data['images']) {
+                    $product->forceFill(['status' => ProductStatus::Approved, 'approved_at' => now()])->save();
+                    $changes[__('admin.status')] = [__('admin.product_status.draft'), __('admin.product_status.approved')];
+                }
 
                 if ($commission) {
                     $old = Commission::text($product->commission_type, $product->commission_value);

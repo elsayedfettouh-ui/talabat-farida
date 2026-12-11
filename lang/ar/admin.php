@@ -17,6 +17,7 @@ return [
         'logs' => 'السجل',
         'shipping' => 'الشحن',
         'settings' => 'الإعدادات',
+        'import' => 'الرفع من Excel',
     ],
 
     'stale' => 'تغيّرت الحالة منذ فتحت الصفحة. حدّث الصفحة وحاول مرة أخرى.',
@@ -58,7 +59,7 @@ return [
     ],
 
     'merchant_status' => ['pending' => 'قيد المراجعة', 'approved' => 'مقبول', 'rejected' => 'مرفوض', 'suspended' => 'موقوف'],
-    'product_status' => ['pending' => 'قيد المراجعة', 'approved' => 'مقبول', 'rejected' => 'مرفوض', 'suspended' => 'موقوف'],
+    'product_status' => ['pending' => 'قيد المراجعة', 'approved' => 'مقبول', 'rejected' => 'مرفوض', 'suspended' => 'موقوف', 'draft' => 'مسودة: أضف الصور'],
 
     'merchants' => [
         'title' => 'التجار',
@@ -306,7 +307,7 @@ return [
         'from' => 'من',
         'to' => 'إلى',
         // One group per action prefix: a missing one hides its rows from the filter (BUG-007).
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'customer' => 'المشترون', 'shipping' => 'الشحن'],
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel'],
         'actions' => [
             'merchant.approve' => 'موافقة على تاجر',
             'merchant.reject' => 'رفض تاجر',
@@ -340,6 +341,9 @@ return [
             'payout.created' => 'تسجيل حركة مستحقات',
             'payout.deleted' => 'حذف حركة مستحقات',
             'customer.erased' => 'حذف بيانات مشترٍ',
+            'import.products' => 'رفع شيت المنتجات',
+            'import.categories' => 'رفع شيت التصنيفات',
+            'import.shipping' => 'رفع شيت الشحن',
         ],
         'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'setting' => 'الإعدادات', 'order' => 'طلب', 'customer' => 'مشترٍ'],
     ],

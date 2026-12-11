@@ -69,6 +69,7 @@
                             'logs' => ['admin.logs', 'admin.logs'],
                             'shipping' => ['admin.shipping', 'admin.shipping'],
                             'settings' => ['admin.settings', 'admin.settings'],
+                            'import' => ['admin.import', 'admin.import'],
                         ] as $key => [$name, $pattern])
                             <li><a href="{{ route($name) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ __('admin.nav.'.$key) }}</a></li>
                         @endforeach

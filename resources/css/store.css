@@ -313,7 +313,7 @@ textarea.input { min-height: 96px; resize: vertical; font: inherit; }
 .ptable .input { min-height: 40px; min-width: 96px; }
 .nowrap { white-space: nowrap; } .pre { white-space: pre-line; }
 .pbadge { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 700; background: var(--ground); color: var(--c1); border: 1px solid var(--line); }
-.pbadge.pending { background: #fff7e0; border-color: #e8c96a; color: #7a5600; }
+.pbadge.pending, .pbadge.draft { background: #fff7e0; border-color: #e8c96a; color: #7a5600; }
 .pbadge.approved { background: #e8f5ee; border-color: #9ccfb2; color: var(--success); }
 .pbadge.rejected, .pbadge.suspended { background: #fdecea; border-color: #f0b4ae; color: var(--danger); }
 .pbadge.o-new { background: #fff7e0; border-color: #e8c96a; color: #7a5600; }
@@ -413,3 +413,10 @@ button.link { padding: 0; }
 .terms h2 { font-size: 18px; margin-block: var(--s5) var(--s2); }
 .terms p, .terms li { line-height: 1.9; }
 .terms ul { padding-inline-start: var(--s5); list-style: disc; display: grid; gap: var(--s2); }
+
+/* Excel import page (docs/15-pre-launch.md, part 11.1). */
+.import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-block-start: var(--s3); }
+.import-upload { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.import-upload .input { max-width: 320px; }
+.import-drafts { padding-inline-start: var(--s5); list-style: disc; display: grid; gap: var(--s1); }
+

@@ -134,6 +134,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/logs', [ScreenController::class, 'logs'])->name('logs');
         Route::get('/shipping', [ScreenController::class, 'shipping'])->name('shipping');
         Route::get('/settings', [ScreenController::class, 'settings'])->name('settings');
+        // Excel sheets (docs/15-pre-launch.md, part 11).
+        Route::get('/import', [ScreenController::class, 'import'])->name('import');
+        Route::get('/import/{type}', [ScreenController::class, 'importSheet'])->name('import.download');
         Route::get('/notifications', [NotificationController::class, 'index'])->defaults('area', 'admin')->name('notifications');
         Route::get('/notifications/{id}', [NotificationController::class, 'open'])->defaults('area', 'admin')->name('notifications.open');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
