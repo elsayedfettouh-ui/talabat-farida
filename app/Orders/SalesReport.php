@@ -133,7 +133,7 @@ final class SalesReport
             ->where(fn ($q) => $q->whereBetween('merchant_orders.delivered_at', [$start, $end])
                 ->orWhereBetween('merchant_orders.cancelled_at', [$start, $end])->orWhereBetween('merchant_orders.returned_at', [$start, $end]))
             ->orderBy('order_items.id')
-            ->get(['order_items.product_variant_id', 'order_items.product_name', 'order_items.variant_name', 'order_items.sku', 'order_items.qty', 'order_items.line_total',
+            ->get(['order_items.product_variant_id', 'order_items.product_name', 'order_items.variant_name', 'order_items.sku', 'order_items.qty', 'order_items.line_total', 'order_items.tax_amount',
                 'merchant_orders.merchant_id', 'merchant_orders.status as part_status', 'merchant_orders.delivered_at as part_delivered', 'merchant_orders.cancelled_at as part_cancelled', 'merchant_orders.returned_at as part_returned']);
 
         $within = fn (?string $at) => $at !== null && Carbon::parse($at, 'UTC')->betweenIncluded($start, $end);
@@ -146,7 +146,8 @@ final class SalesReport
             $status = S::from($item->part_status);
             if ($within($item->part_delivered) && in_array($status, [S::Delivered, S::Returned], true)) {
                 $rows[$id]['sold'] += $item->qty;
-                $rows[$id]['amount'] += Amount::milli((string) $item->line_total);
+                // Before tax, like the sales of the other two views (D-291).
+                $rows[$id]['amount'] += Amount::milli((string) $item->line_total) - Amount::milli((string) $item->tax_amount);
             }
             if ($within($item->part_cancelled) && $status === S::Cancelled) {
                 $rows[$id]['cancelled'] += $item->qty;

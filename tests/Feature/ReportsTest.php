@@ -249,7 +249,8 @@ class ReportsTest extends TestCase
         $this->assertSame(['2026-12-10'], array_column($days, 'key'));
 
         $products = SalesReport::products($from, $to, $merchant->id);
-        $this->assertSame([['TF-POT', 3, 1, 1]], array_map(fn ($r) => [$r['sku'], $r['sold'], $r['cancelled'], $r['returned']], $products));
+        // The amount is before tax, like the sales of the other views (D-291): 3 × 149.00, not 3 × 169.86.
+        $this->assertSame([['TF-POT', 3, '447.000', 1, 1]], array_map(fn ($r) => [$r['sku'], $r['sold'], $r['amount'], $r['cancelled'], $r['returned']], $products));
 
         // The merchant's tables have no store column, and only its own rows.
         foreach (Tables::VIEWS as $view) {
