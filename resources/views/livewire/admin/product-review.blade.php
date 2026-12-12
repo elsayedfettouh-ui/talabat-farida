@@ -50,5 +50,5 @@
         @include('livewire.admin.partials.reason', ['title' => __('admin.products.'.$asking.'_title'), 'button' => __('admin.products.'.$asking)])
     @endif
 
-    @include('livewire.admin.partials.product-details')
+    @include('livewire.admin.partials.product-details', ['stockRoute' => 'admin.stock'])
 </div>

@@ -2,39 +2,41 @@
 
 namespace App\Livewire\Merchant;
 
+use App\Livewire\Concerns\DateRange;
 use App\Livewire\Merchant\Concerns\MerchantScreen;
-use App\Orders\SalesReport as Report;
+use App\Reports\Tables;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/** The admin's sales report for this merchant's shipments only, in one row (docs/06-orders.md, part 10). */
+/** The admin's sales reports for this store's shipments only (D-278, docs/16-reports.md, part 2). */
 class SalesReport extends Component
 {
+    use DateRange;
     use MerchantScreen;
 
-    #[Url(except: '')]
-    public string $from = '';
+    #[Url(except: 'merchants')]
+    public string $view = 'merchants';
 
-    #[Url(except: '')]
-    public string $to = '';
+    #[Url(except: 'day')]
+    public string $by = 'day';
 
     public function mount(): void
     {
-        [$first, $today] = Report::defaultRange();
-        $this->from = Report::day($this->from) ? $this->from : $first;
-        $this->to = Report::day($this->to) ? $this->to : $today;
+        $this->mountRange();
     }
 
     public function render(): View
     {
         $user = $this->user('reports');
-        [$from, $to] = [Report::day($this->from), Report::day($this->to)];
-        $bad = ! $from || ! $to || $from->greaterThan($to);
+        $view = in_array($this->view, Tables::VIEWS, true) ? $this->view : 'merchants';
+        $by = $this->by === 'month' ? 'month' : 'day';
+        $range = $this->range();
 
         return view('livewire.merchant.sales-report', [
-            'bad' => $bad,
-            'report' => $bad ? ['rows' => [], 'sum' => null] : Report::build($from, $to, $user->merchant_id),
+            'table' => $range ? Tables::sales($view, $by, ...[...$range, $user->merchant_id, true]) : null,
+            'current' => $view,
+            'export' => route('merchant.reports.export', ['view' => $view, 'by' => $by, 'from' => $this->from, 'to' => $this->to]),
         ]);
     }
 }

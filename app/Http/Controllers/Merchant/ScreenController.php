@@ -10,6 +10,7 @@ use App\Merchant\Decisions;
 use App\Models\MerchantOrder;
 use App\Models\MerchantUser;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,6 +94,20 @@ class ScreenController extends Controller
     public function payouts(): View
     {
         return $this->screen('merchant.payouts.title', 'merchant.payouts');
+    }
+
+    public function lowStock(): View
+    {
+        return $this->screen('stock.low.title', 'merchant.low-stock');
+    }
+
+    /** One of this store's variants, deleted ones too (docs/16-reports.md, part 5.4). */
+    public function stock(Request $request, int $variant): View
+    {
+        $variant = ProductVariant::withTrashed()->with('product')->findOrFail($variant);
+        abort_if($variant->product?->merchant_id !== $request->user('merchant')->merchant_id, 404);
+
+        return $this->screen('stock.title', 'merchant.stock-card', ['variant' => $variant], $variant->sku);
     }
 
     /** This merchant's shipment in an order; 404 when they have none in it (part 10). */

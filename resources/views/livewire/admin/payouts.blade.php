@@ -4,7 +4,7 @@
     <div class="ptable">
         <table>
             <thead><tr>
-                <th>{{ __('admin.orders.merchant') }}</th><th>{{ __('admin.payouts.balance') }}</th><th>{{ __('payments.payouts.waiting') }}</th><th>{{ __('admin.payouts.last') }}</th>
+                <th>{{ __('admin.orders.merchant') }}</th><th>{{ __('admin.payouts.balance') }}</th><th>{{ __('payments.payouts.in_window_short') }}</th><th>{{ __('admin.payouts.last') }}</th>
             </tr></thead>
             <tbody>
                 @forelse ($rows as $row)
@@ -15,7 +15,7 @@
                             <x-amount :stored="\App\Support\Amount::stored(abs($balance))" />
                             @if ($balance < 0) <small class="muted">{{ __('admin.payouts.on_merchant') }}</small>@endif
                         </td>
-                        <td class="nowrap"><x-amount :stored="$row['waiting']" /></td>
+                        <td class="nowrap"><x-amount :stored="\App\Support\Amount::stored(abs(\App\Support\Amount::milli($row['waiting'])))" /></td>
                         <td>
                             @if ($row['last'])
                                 <span class="num">{{ $row['last']->paid_on->format('Y-m-d') }}</span> — {{ __('admin.payouts.directions.'.$row['last']->direction) }} <x-amount :stored="$row['last']->amount" />

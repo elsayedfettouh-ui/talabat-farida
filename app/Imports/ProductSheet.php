@@ -32,6 +32,9 @@ final class ProductSheet extends Sheet
     /** @var list<array{product: ?Product, data: array}> */
     private array $plan = [];
 
+    /** SKUs on file for owner products, in capitals => product id; their quantity column is not read (D-282). */
+    private array $owned = [];
+
     /** @var list<Product> */
     public array $drafts = [];
 
@@ -100,7 +103,7 @@ final class ProductSheet extends Sheet
             return $this->errors;
         }
 
-        $owned = $this->checkSkus($rows);
+        $owned = $this->owned = $this->checkSkus($rows);
         $categories = Category::query()->get()->groupBy('name');
         $targets = [];
 
@@ -337,14 +340,18 @@ final class ProductSheet extends Sheet
             $this->fail($r, 'compare_at_price', __('admin.product.errors.compare_at'));
             $ok = false;
         }
-        if ($qty === '') {
+        $sku = self::number($row['sku']);
+        // A variant on file changes its quantity only through its item card, so the column is not read (D-282).
+        $known = isset($this->owned[strtoupper($sku)]);
+        if ($known) {
+            $qty = '0';
+        } elseif ($qty === '') {
             $this->fail($r, 'qty', __('import.errors.required'));
             $ok = false;
         } elseif (! preg_match('/^\d{1,7}$/', $qty) || (int) $qty > 1000000) {
             $this->fail($r, 'qty', __('import.errors.qty'));
             $ok = false;
         }
-        $sku = self::number($row['sku']);
         if (! preg_match('/^[A-Za-z0-9-]{1,50}$/', $sku)) {
             $ok = false; // Already listed by checkSkus().
         }

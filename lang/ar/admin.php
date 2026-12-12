@@ -18,6 +18,7 @@ return [
         'shipping' => 'الشحن',
         'settings' => 'الإعدادات',
         'import' => 'الرفع من Excel',
+        'stock_requests' => 'طلبات المخزون',
     ],
 
     'stale' => 'تغيّرت الحالة منذ فتحت الصفحة. حدّث الصفحة وحاول مرة أخرى.',
@@ -307,7 +308,7 @@ return [
         'from' => 'من',
         'to' => 'إلى',
         // One group per action prefix: a missing one hides its rows from the filter (BUG-007).
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel'],
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون'],
         'actions' => [
             'merchant.approve' => 'موافقة على تاجر',
             'merchant.reject' => 'رفض تاجر',
@@ -344,6 +345,10 @@ return [
             'import.products' => 'رفع شيت المنتجات',
             'import.categories' => 'رفع شيت التصنيفات',
             'import.shipping' => 'رفع شيت الشحن',
+            'stock.in' => 'وارد مخزون',
+            'stock.out' => 'صرف مخزون',
+            'stock.approve' => 'موافقة على طلب مخزون',
+            'stock.reject' => 'رفض طلب مخزون',
         ],
         'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'setting' => 'الإعدادات', 'order' => 'طلب', 'customer' => 'مشترٍ'],
     ],
@@ -370,6 +375,9 @@ return [
         'contact' => 'التواصل',
         'contact_email' => 'البريد الإلكتروني للتواصل',
         'contact_email_hint' => 'يظهر في صفحة تواصل معنا. إذا كان فارغاً فلا يظهر.',
+        'stock' => 'المخزون',
+        'low_stock' => 'حد قرب النفاد',
+        'low_stock_hint' => 'المتغير الذي كميته من 1 حتى هذا الرقم يظهر في التقارير "قارب النفاد"، والذي كميته صفر "نفد". من 0 إلى 1000.',
         'owner_tax' => 'الضريبة على منتجات طلبات فريدة',
         'owner_vat' => 'رقم التسجيل الضريبي لطلبات فريدة',
         'owner_vat_hint' => 'رقم التسجيل الضريبي، 9 أرقام. إلزامي إذا كانت الضريبة مفعّلة.',

@@ -83,6 +83,18 @@
         </section>
 
         <section class="pbox">
+            <h2>{{ __('admin.settings.stock') }}</h2>
+            <div class="pgrid">
+                <div>
+                    <label for="s-low">{{ __('admin.settings.low_stock') }}</label>
+                    <input class="input" id="s-low" type="text" inputmode="numeric" dir="ltr" wire:model="low_stock_threshold" aria-describedby="h-low e-low" @error('low_stock_threshold') aria-invalid="true" @enderror>
+                    <small class="muted" id="h-low">{{ __('admin.settings.low_stock_hint') }}</small>
+                    <span class="error" id="e-low">@error('low_stock_threshold'){{ $message }}@enderror</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="pbox">
             <h2>{{ __('admin.settings.owner') }}</h2>
             <div class="pgrid">
                 <div>

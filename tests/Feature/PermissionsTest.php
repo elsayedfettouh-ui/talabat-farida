@@ -43,6 +43,13 @@ class PermissionsTest extends TestCase
         'merchant.orders.print' => 'orders',
         'merchant.reports' => 'reports',
         'merchant.payouts' => 'reports',
+        // Reports, statement and item cards (docs/16-reports.md).
+        'merchant.reports.export' => 'reports',
+        'merchant.payouts.export' => 'reports',
+        'merchant.low-stock' => 'reports',
+        'merchant.low-stock.export' => 'reports',
+        'merchant.stock' => 'products',
+        'merchant.stock.export' => 'products',
         'merchant.store' => 'store',
         'merchant.store.changes' => 'store',
         'merchant.staff' => 'primary',
@@ -94,6 +101,7 @@ class PermissionsTest extends TestCase
             'merchant.products.show', 'merchant.products.edit' => ['product' => $product->id],
             'merchant.orders.show', 'merchant.orders.print' => ['number' => $order->number],
             'merchant.staff.edit' => ['staff' => $other->id],
+            'merchant.stock', 'merchant.stock.export' => ['variant' => $product->variants()->first()->id],
             'merchant.notifications.open' => ['id' => DatabaseNotification::query()->forceCreate([
                 'id' => (string) Str::uuid7(), 'type' => Inbox::TYPE, 'notifiable_type' => $user->getMorphClass(), 'notifiable_id' => $user->id,
                 'permission' => $account, 'data' => ['key' => 'notifications.title', 'params' => [], 'url' => '/merchant'],

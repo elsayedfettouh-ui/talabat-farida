@@ -118,6 +118,11 @@
                             <tr wire:key="var-{{ implode('|', $v['values']) ?: 'one' }}">
                                 @if ($has_variants)<th scope="row">{{ implode(' / ', $v['values']) }}</th>@endif
                                 @foreach (['sku' => 'text', 'price' => 'decimal', 'compare_at_price' => 'decimal', 'qty' => 'numeric'] as $field => $mode)
+                                    @if ($field === 'qty' && $v['id'] !== null)
+                                        {{-- A kept variant's quantity changes only through its item card (D-282). --}}
+                                        <td class="nowrap"><span class="num">{{ $v['qty'] }}</span> <a class="link small" href="{{ route($forMerchant ? 'merchant.stock' : 'admin.stock', $v['id']) }}">{{ __('stock.card') }}</a></td>
+                                        @continue
+                                    @endif
                                     <td>
                                         <input class="input num" type="text" dir="ltr" inputmode="{{ $mode }}" wire:model="variants.{{ $i }}.{{ $field }}"
                                             aria-label="{{ __('admin.product.'.($field === 'compare_at_price' ? 'compare_at' : $field)) }} {{ implode(' / ', $v['values']) }}"
@@ -130,6 +135,7 @@
                     </tbody>
                 </table>
             </div>
+            <p class="small muted">{{ __('stock.form_note') }}</p>
         </section>
 
         @if ($merchantProduct)

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
 use App\Enums\MerchantPermission;
+use App\Livewire\Concerns\DateRange;
 use App\Models\Merchant;
 use App\Models\MerchantPayout;
 use App\Notifications\Inbox;
@@ -25,6 +26,8 @@ use Livewire\Component;
  */
 class PayoutShow extends Component
 {
+    use DateRange;
+
     public Merchant $merchant;
 
     public bool $adding = false;
@@ -43,6 +46,7 @@ class PayoutShow extends Component
     {
         abort_if($merchant->is_owner, 404);
         $this->merchant = $merchant;
+        $this->mountRange();
     }
 
     public function add(): void
@@ -125,6 +129,11 @@ class PayoutShow extends Component
 
     public function render(): View
     {
-        return view('livewire.admin.payout-show', ['statement' => Payouts::statement($this->merchant)]);
+        $range = $this->range();
+
+        return view('livewire.admin.payout-show', [
+            'total' => Payouts::statement($this->merchant),
+            'statement' => $range ? Payouts::statement($this->merchant, ...$range) : null,
+        ]);
     }
 }

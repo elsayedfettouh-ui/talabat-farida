@@ -15,6 +15,7 @@ use App\Models\MerchantChangeRequest;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductRevision;
+use App\Models\ProductVariant;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -182,6 +183,23 @@ class ScreenController extends Controller
     public function settings(): View
     {
         return $this->screen('admin.settings.title', 'admin.settings');
+    }
+
+    public function lowStock(): View
+    {
+        return $this->screen('stock.low.title', 'admin.low-stock');
+    }
+
+    public function stock(int $variant): View
+    {
+        $variant = ProductVariant::withTrashed()->with('product')->findOrFail($variant);
+
+        return $this->screen('stock.title', 'admin.stock-card', ['variant' => $variant], $variant->sku);
+    }
+
+    public function stockRequests(): View
+    {
+        return $this->screen('stock.requests.title', 'admin.stock-requests');
     }
 
     public function import(): View

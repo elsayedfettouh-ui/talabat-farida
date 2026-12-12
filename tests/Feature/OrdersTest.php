@@ -24,6 +24,7 @@ use App\Orders\CartChanged;
 use App\Orders\PlaceOrder;
 use App\Orders\SalesReport as Report;
 use App\Orders\Transitions;
+use App\Support\Amount;
 use Database\Seeders\DemoMerchantsSeeder;
 use Database\Seeders\DemoOrdersSeeder;
 use Illuminate\Support\Carbon;
@@ -106,7 +107,7 @@ class OrdersTest extends TestCase
         $this->assertSame('store', $part->fresh()->shipping_fee_to);
     }
 
-    public function test_a_cash_merchant_owes_the_commission_and_the_store_shipping_after_the_return_window(): void
+    public function test_a_cash_merchant_owes_the_commission_and_the_store_shipping_on_the_delivery_day(): void
     {
         // Cash on delivery (D-217): the merchant kept 226.86, so it owes the commission 14.90,
         // plus Giza's 57.00 with tax when shipping goes to the store (D-232, docs/07-payments-shipping.md, part 10).
@@ -120,13 +121,15 @@ class OrdersTest extends TestCase
             $this->move($part, S::Delivered);
         }
 
+        // Both count on the delivery day (D-280), and all of it is still in the return window (D-288).
         $statement = \App\Payments\Payouts::statement($merchant);
-        $this->assertSame([[], '0.000', '-86.800'], [$statement['lines'], $statement['earned'], $statement['waiting']]);
+        $this->assertSame(['71.900', '14.900'], array_column($statement['rows'], 'debit'));
+        $this->assertSame(['-71.900', '-86.800'], array_column($statement['rows'], 'balance'));
+        $this->assertSame(['-86.800', '-86.800'], [$statement['balance'], $statement['waiting']]);
 
         $this->travel(Transitions::RETURN_DAYS + 1)->days();
         $statement = \App\Payments\Payouts::statement($merchant->fresh());
-        $this->assertSame(['-71.900', '-14.900'], array_column(array_reverse($statement['lines']), 'amount'));
-        $this->assertSame(['-86.800', '-86.800'], [$statement['earned'], $statement['balance']]);
+        $this->assertSame(['-86.800', '0.000'], [$statement['balance'], $statement['waiting']]);
     }
 
     public function test_two_merchants_make_two_shipments_and_prices_stay_as_ordered(): void
@@ -329,20 +332,25 @@ class OrdersTest extends TestCase
             $this->move($part, S::Delivered);
         }
 
+        // The two shipments were placed on 31 December in Cairo and delivered on 1 January (D-289).
         $day = fn (string $d) => Report::day($d);
-        $this->assertSame([], Report::build($day('2026-12-31'), $day('2026-12-31'))['rows']);
+        $december = Report::build($day('2026-12-31'), $day('2026-12-31'));
+        $this->assertSame([2, 0, '0.000'], [$december['sum']['count'], $december['sum']['delivered'], $december['sum']['subtotal']]);
         $report = Report::build($day('2027-01-01'), $day('2027-01-31'));
         $this->assertCount(2, $report['rows']);
-        $this->assertSame('طلبات فريدة', $report['rows'][0]['merchant']->trade_name, 'the store comes first');
+        $this->assertSame('طلبات فريدة', $report['rows'][0]['key']->trade_name, 'the store comes first');
         $pots = $report['rows'][1];
-        $this->assertSame([1, '298.000', '48.720', '50.000', '29.800', '366.920'],
-            [$pots['count'], $pots['subtotal'], $pots['tax_total'], $pots['shipping_fee'], $pots['commission_total'], $pots['net']]);
-        $this->assertSame([2, '447.000', '565.920'], [$report['sum']['count'], $report['sum']['subtotal'], $report['sum']['net']]);
+        $this->assertSame([0, 1, '298.000', '48.720', '50.000', '29.800', '366.920'],
+            [$pots['count'], $pots['delivered'], $pots['subtotal'], $pots['tax_total'], $pots['shipping_fee'], $pots['commission_total'], $pots['net']]);
+        $this->assertSame([2, '447.000', '565.920'], [$report['sum']['delivered'], $report['sum']['subtotal'], $report['sum']['net']]);
 
-        // A return leaves the report.
+        // A return stays in the month it was delivered in, and shows in the returned columns of its own day.
         $this->admin();
-        $this->move($order->merchantOrders->first(), S::Returned, reason: 'رجعت');
-        $this->assertCount(1, Report::build($day('2027-01-01'), $day('2027-01-31'))['rows']);
+        $store = $order->merchantOrders->first();
+        $this->move($store, S::Returned, reason: 'رجعت');
+        $after = Report::build($day('2027-01-01'), $day('2027-01-31'));
+        $this->assertSame([2, '447.000', 1, '100.0', '565.920'], [$after['sum']['delivered'], $after['sum']['subtotal'], $after['rows'][0]['returned'], $after['rows'][0]['return_rate'], $after['sum']['net']]);
+        $this->assertSame(Amount::stored(Amount::milli('565.920') - Amount::milli($store->fresh()->net())), $after['sum']['net_after']);
 
         Livewire::test(SalesReport::class)->assertSet('from', '2027-01-01')->assertSet('to', '2027-01-01')->assertSee('366.92');
         Livewire::test(SalesReport::class)->set('from', '2027-02-01')->set('to', '2027-01-01')->assertSee(__('panel.report.bad_range'));

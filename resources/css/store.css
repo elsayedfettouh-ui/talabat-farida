@@ -420,3 +420,15 @@ button.link { padding: 0; }
 .import-upload .input { max-width: 320px; }
 .import-drafts { padding-inline-start: var(--s5); list-style: disc; display: grid; gap: var(--s1); }
 
+
+/* Reports, statements and item cards (docs/16-reports.md, part 3): Excel and print buttons, and the printed page. */
+.report-tools { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block: var(--s3); }
+.print-only { display: none; }
+@media print {
+  .panel .ptop, .panel .pside, .panel .noprint, .panel .crumbs, .panel .toast { display: none !important; }
+  .panel .pshell { display: block; }
+  .panel .print-only { display: block; margin-block-end: var(--s3); }
+  .panel .ptable { overflow: visible; border: 0; }
+  .panel .ptable table { font-size: 11pt; }
+  .panel .ptable th, .panel .ptable td { padding: 4px 6px; }
+}

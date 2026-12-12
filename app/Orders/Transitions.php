@@ -7,7 +7,8 @@ use App\Admin\StaleState;
 use App\Enums\MerchantOrderStatus as S;
 use App\Models\MerchantOrder;
 use App\Models\Order;
-use App\Models\ProductVariant;
+use App\Models\StockMovement;
+use App\Stock\Stock;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -176,7 +177,7 @@ final class Transitions
     {
         $items = $part->items()->orderBy('product_variant_id')->get();
         foreach ($items as $item) {
-            ProductVariant::withTrashed()->whereKey($item->product_variant_id)->lockForUpdate()->first()?->increment('qty', $item->qty);
+            Stock::move($item->product_variant_id, StockMovement::CANCEL, $item->qty, merchantOrderId: $part->id);
         }
     }
 

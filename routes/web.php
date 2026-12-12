@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\ScreenController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CheckoutDoneController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\Merchant\ExportController as MerchantExports;
 use App\Http\Controllers\Merchant\MerchantController;
 use App\Http\Controllers\Merchant\ScreenController as MerchantScreens;
 use App\Http\Controllers\NotificationController;
@@ -77,6 +79,9 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
             Route::get('/products/create', [MerchantScreens::class, 'productCreate'])->name('products.create');
             Route::get('/products/{product}', [MerchantScreens::class, 'product'])->whereNumber('product')->name('products.show');
             Route::get('/products/{product}/edit', [MerchantScreens::class, 'productEdit'])->whereNumber('product')->name('products.edit');
+            // The item card of this store's variants (docs/16-reports.md, part 5.4).
+            Route::get('/stock/{variant}', [MerchantScreens::class, 'stock'])->whereNumber('variant')->name('stock');
+            Route::get('/stock/{variant}/export', [MerchantExports::class, 'stock'])->whereNumber('variant')->name('stock.export');
         });
         // Orders and the report (docs/06-orders.md, part 10).
         Route::middleware(MerchantCan::class.':orders')->group(function () {
@@ -86,6 +91,12 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
         });
         Route::get('/reports', [MerchantScreens::class, 'reports'])->middleware(MerchantCan::class.':reports')->name('reports');
         Route::get('/payouts', [MerchantScreens::class, 'payouts'])->middleware(MerchantCan::class.':reports')->name('payouts');
+        Route::middleware(MerchantCan::class.':reports')->group(function () {
+            Route::get('/reports/export', [MerchantExports::class, 'sales'])->name('reports.export');
+            Route::get('/payouts/export', [MerchantExports::class, 'statement'])->name('payouts.export');
+            Route::get('/low-stock', [MerchantScreens::class, 'lowStock'])->name('low-stock');
+            Route::get('/low-stock/export', [MerchantExports::class, 'lowStock'])->name('low-stock.export');
+        });
         Route::middleware(MerchantCan::class.':store')->group(function () {
             Route::get('/store', [MerchantScreens::class, 'store'])->name('store');
             Route::get('/store/changes', [MerchantScreens::class, 'storeChanges'])->name('store.changes');
@@ -117,6 +128,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/reports', [ScreenController::class, 'reports'])->name('reports');
         Route::get('/payouts', [ScreenController::class, 'payouts'])->name('payouts');
         Route::get('/payouts/{merchant}', [ScreenController::class, 'payout'])->whereNumber('merchant')->name('payouts.show');
+        // Reports, statements and item cards (docs/16-reports.md).
+        Route::get('/reports/export', [ExportController::class, 'sales'])->name('reports.export');
+        Route::get('/payouts/{merchant}/export', [ExportController::class, 'statement'])->whereNumber('merchant')->name('payouts.export');
+        Route::get('/low-stock', [ScreenController::class, 'lowStock'])->name('low-stock');
+        Route::get('/low-stock/export', [ExportController::class, 'lowStock'])->name('low-stock.export');
+        Route::get('/stock/{variant}', [ScreenController::class, 'stock'])->whereNumber('variant')->name('stock');
+        Route::get('/stock/{variant}/export', [ExportController::class, 'stock'])->whereNumber('variant')->name('stock.export');
+        Route::get('/stock-requests', [ScreenController::class, 'stockRequests'])->name('stock-requests');
         Route::get('/merchants', [ScreenController::class, 'merchants'])->name('merchants');
         Route::get('/merchants/{merchant}', [ScreenController::class, 'merchant'])->name('merchants.show');
         Route::get('/merchants/{merchant}/documents/{type}', [ScreenController::class, 'document'])->name('merchants.document');

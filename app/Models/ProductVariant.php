@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Stock\Stock;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -15,6 +17,17 @@ class ProductVariant extends Model
     use SoftDeletes;
 
     protected $fillable = ['sku', 'option_value1_id', 'option_value2_id', 'price', 'compare_at_price', 'qty'];
+
+    protected static function booted(): void
+    {
+        // Its quantity is the opening line of its item card (docs/16-reports.md, part 5.2).
+        static::created(fn (ProductVariant $variant) => Stock::opening($variant));
+    }
+
+    public function movements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
 
     protected function casts(): array
     {

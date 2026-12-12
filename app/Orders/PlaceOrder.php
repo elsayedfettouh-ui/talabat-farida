@@ -15,6 +15,8 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
+use App\Models\StockMovement;
+use App\Stock\Stock;
 use App\Support\Amount;
 use App\Support\Currency;
 use App\Support\Money;
@@ -167,7 +169,7 @@ final class PlaceOrder
             ]);
             $part->items()->save($item);
 
-            $variant->decrement('qty', $qty);
+            Stock::moveLocked($variant, StockMovement::SALE, -$qty, merchantOrderId: $part->id);
             $subtotal += $unit * $qty;
             $tax += $unitTax * $qty;
             $commission += $lineCommission;

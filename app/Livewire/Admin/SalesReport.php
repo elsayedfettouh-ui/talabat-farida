@@ -2,35 +2,45 @@
 
 namespace App\Livewire\Admin;
 
-use App\Orders\SalesReport as Report;
+use App\Livewire\Concerns\DateRange;
+use App\Models\Merchant;
+use App\Reports\Tables;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/** Sales by merchant between two Cairo days, the current month by default (docs/06-orders.md, part 9). */
+/** The sales reports by merchant, by day or month, and by product (docs/16-reports.md, part 2). */
 class SalesReport extends Component
 {
-    #[Url(except: '')]
-    public string $from = '';
+    use DateRange;
 
+    #[Url(except: 'merchants')]
+    public string $view = 'merchants';
+
+    #[Url(except: 'day')]
+    public string $by = 'day';
+
+    /** One store, in the "period" and "products" views; empty for all. */
     #[Url(except: '')]
-    public string $to = '';
+    public string $merchant = '';
 
     public function mount(): void
     {
-        [$first, $today] = Report::defaultRange();
-        $this->from = Report::day($this->from) ? $this->from : $first;
-        $this->to = Report::day($this->to) ? $this->to : $today;
+        $this->mountRange();
     }
 
     public function render(): View
     {
-        [$from, $to] = [Report::day($this->from), Report::day($this->to)];
-        $bad = ! $from || ! $to || $from->greaterThan($to);
+        $view = in_array($this->view, Tables::VIEWS, true) ? $this->view : 'merchants';
+        $by = $this->by === 'month' ? 'month' : 'day';
+        $merchantId = $view !== 'merchants' && ctype_digit($this->merchant) ? (int) $this->merchant : null;
+        $range = $this->range();
 
         return view('livewire.admin.sales-report', [
-            'bad' => $bad,
-            'report' => $bad ? ['rows' => [], 'sum' => null] : Report::build($from, $to),
+            'table' => $range ? Tables::sales($view, $by, ...[...$range, $merchantId, false]) : null,
+            'current' => $view,
+            'merchants' => Merchant::withTrashed()->orderByDesc('is_owner')->orderBy('trade_name')->get(['id', 'trade_name']),
+            'export' => route('admin.reports.export', ['view' => $view, 'by' => $by, 'merchant' => $merchantId, 'from' => $this->from, 'to' => $this->to]),
         ]);
     }
 }

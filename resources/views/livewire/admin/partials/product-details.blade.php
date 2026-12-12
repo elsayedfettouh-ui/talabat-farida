@@ -1,4 +1,5 @@
-{{-- A product's fields, images and variants, read only ($product). --}}
+{{-- A product's fields, images and variants, read only ($product). $stockRoute: the item card route of this panel, or null. --}}
+@php($stockRoute ??= null)
 <section class="pbox">
     <dl class="pdl">
         <div><dt>{{ __('admin.product.name') }}</dt><dd>{{ $product->name }}</dd></div>
@@ -31,6 +32,7 @@
                     <th>{{ __('admin.product.price') }}</th>
                     <th>{{ __('admin.product.compare_at') }}</th>
                     <th>{{ __('admin.product.qty') }}</th>
+                    @if ($stockRoute)<th><span class="sr">{{ __('stock.card') }}</span></th>@endif
                 </tr>
             </thead>
             <tbody>
@@ -41,6 +43,7 @@
                         <td><x-price :amount="\App\Support\Money::fromStored($v->price)" /></td>
                         <td>@if ($v->compare_at_price)<x-price :amount="\App\Support\Money::fromStored($v->compare_at_price)" />@else — @endif</td>
                         <td class="num">{{ $v->qty }}</td>
+                        @if ($stockRoute)<td><a class="link" href="{{ route($stockRoute, $v) }}">{{ __('stock.card') }}</a></td>@endif
                     </tr>
                 @endforeach
             </tbody>

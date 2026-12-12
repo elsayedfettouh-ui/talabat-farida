@@ -45,7 +45,8 @@ final class ProductData
 
     /**
      * Write the data onto the product, in the caller's transaction.
-     * Removed variants are soft deleted, so old orders keep them (D-065).
+     * Removed variants are soft deleted, so old orders keep them (D-065). The quantity is written only
+     * for a new variant, as its opening balance; a kept one changes only through its item card (D-282).
      *
      * @return list<string> Paths of removed images, to delete from the disk after commit.
      */
@@ -82,7 +83,7 @@ final class ProductData
             ];
             $row = isset($variant['id']) ? $existing->get($variant['id']) : null;
             if ($row) {
-                $row->update($attributes);
+                $row->update(array_diff_key($attributes, ['qty' => true]));
             } else {
                 $row = $product->variants()->create($attributes);
             }
@@ -110,7 +111,8 @@ final class ProductData
     }
 
     /**
-     * What changed, for the review screen (D-100) and the log.
+     * What changed, for the review screen (D-100) and the log. A kept variant's quantity is not compared:
+     * it changes only through its item card (D-282).
      *
      * @return list<array{field: string, old: string, new: string}>
      */
@@ -142,7 +144,6 @@ final class ProductData
             $add(__('admin.product.sku').' ('.$name.')', $o['sku'], $v['sku']);
             $add(__('admin.product.price').' ('.$name.')', self::amount($o['price']), self::amount($v['price']));
             $add(__('admin.product.compare_at').' ('.$name.')', self::amount($o['compare_at_price']), self::amount($v['compare_at_price']));
-            $add(__('admin.product.qty').' ('.$name.')', (string) $o['qty'], (string) $v['qty']);
         }
         $kept = collect($new['variants'])->pluck('id')->filter()->all();
         foreach ($before->except($kept) as $o) {

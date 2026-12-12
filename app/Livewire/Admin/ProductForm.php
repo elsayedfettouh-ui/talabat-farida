@@ -98,13 +98,15 @@ class ProductForm extends Component
         $this->weight = $data['weight'] === null ? '' : rtrim(rtrim($data['weight'], '0'), '.');
         $this->has_variants = $data['has_variants'];
         $this->options = array_map(fn ($o) => ['name' => $o['name'], 'values' => implode('، ', $o['values'])], $data['options']);
+        // A kept variant shows its quantity now, even when the waiting edit holds an older one (D-282).
+        $current = ProductVariant::withTrashed()->whereIn('id', array_filter(array_column($data['variants'], 'id')))->pluck('qty', 'id');
         $this->variants = array_map(fn ($v) => [
             'id' => $v['id'],
             'values' => $v['values'],
             'sku' => $v['sku'],
             'price' => Money::fromStored($v['price']),
             'compare_at_price' => $v['compare_at_price'] === null ? '' : Money::fromStored($v['compare_at_price']),
-            'qty' => (string) $v['qty'],
+            'qty' => (string) (isset($v['id']) && $current->has($v['id']) ? $current[$v['id']] : $v['qty']),
         ], $data['variants']);
         $this->images = array_map(fn ($i) => ['id' => $i['id'], 'path' => $i['path'], 'photo' => null], $data['images']);
 

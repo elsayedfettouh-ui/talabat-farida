@@ -38,5 +38,5 @@
         </dl>
     </section>
 
-    @include('livewire.admin.partials.product-details', ['product' => $product])
+    @include('livewire.admin.partials.product-details', ['product' => $product, 'stockRoute' => 'merchant.stock'])
 </div>

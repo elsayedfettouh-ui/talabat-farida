@@ -19,6 +19,7 @@ return [
         'change_request' => 'طلب تعديل بيانات من :name',
         'new_order' => 'طلب جديد رقم :number',
         'merchant_cancelled' => 'ألغى :name شحنة من الطلب رقم :number',
+        'stock_request' => 'طلب مخزون من :name بانتظار الموافقة: :sku',
     ],
 
     // Merchant texts with no email of their own.
@@ -26,5 +27,7 @@ return [
         'product_reactivated' => 'عاد منتج ":name" إلى الظهور',
         'payout_to' => 'سُجّل تحويل إليك بمبلغ :amount',
         'payout_from' => 'سُجّل استلام منك بمبلغ :amount',
+        'stock_approved' => 'قُبل طلب المخزون: :sku',
+        'stock_rejected' => 'رُفض طلب المخزون: :sku',
     ],
 ];

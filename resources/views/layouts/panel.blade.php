@@ -63,6 +63,7 @@
                             'reports' => ['admin.reports', 'admin.reports'],
                             'payouts' => ['admin.payouts', 'admin.payouts*'],
                             'products' => ['admin.products', 'admin.products*'],
+                            'stock_requests' => ['admin.stock-requests', 'admin.stock-requests'],
                             'categories' => ['admin.categories', 'admin.categories'],
                             'store' => ['admin.store.products', 'admin.store.*'],
                             'customers' => ['admin.customers', 'admin.customers*'],

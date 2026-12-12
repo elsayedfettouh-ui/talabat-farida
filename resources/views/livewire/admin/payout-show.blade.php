@@ -7,7 +7,7 @@
         @endunless
     </div>
 
-    @include('partials.payout-statement', ['merchantView' => false])
+    @include('partials.payout-statement', ['merchantView' => false, 'title' => __('payments.payouts.statement').': '.$merchant->trade_name, 'export' => route('admin.payouts.export', ['merchant' => $merchant->id, 'from' => $from, 'to' => $to])])
 
     @if ($adding)
         <form class="pbox" wire:submit="save" novalidate>
@@ -47,7 +47,7 @@
         </form>
     @endif
 
-    <section class="pbox">
+    <section class="pbox noprint">
         <h2>{{ __('payments.payouts.movements') }}</h2>
         <div class="ptable">
             <table>
@@ -55,7 +55,7 @@
                     <th>{{ __('admin.payouts.paid_on') }}</th><th>{{ __('admin.payouts.direction') }}</th><th>{{ __('admin.payouts.amount') }}</th><th>{{ __('admin.payouts.reference') }}</th><th>{{ __('admin.payouts.note') }}</th><th>{{ __('admin.payouts.by') }}</th><th></th>
                 </tr></thead>
                 <tbody>
-                    @forelse ($statement['movements'] as $m)
+                    @forelse ($total['movements'] as $m)
                         <tr wire:key="pay-{{ $m->id }}">
                             <td class="num nowrap">{{ $m->paid_on->format('Y-m-d') }}</td>
                             <td>{{ __('admin.payouts.directions.'.$m->direction) }}</td>
@@ -73,5 +73,4 @@
         </div>
     </section>
 
-    @include('partials.payout-lines')
 </div>
