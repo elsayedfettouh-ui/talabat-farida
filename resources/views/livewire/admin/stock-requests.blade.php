@@ -44,16 +44,16 @@
                         <td class="num nowrap">{{ $r->created_at->display()->format('Y-m-d H:i') }}</td>
                         <td>{{ $r->variant->product->merchant->trade_name }}</td>
                         <td><a class="link" href="{{ route('admin.stock', $r->product_variant_id) }}">{{ $r->variant->product->name }} {{ $r->variant->label() }}</a></td>
-                        <td><bdi>{{ $r->variant->sku }}</bdi></td>
+                        <td class="nowrap"><bdi>{{ $r->variant->sku }}</bdi></td>
                         <td class="num">{{ $r->variant->qty }}</td>
                         <td>{{ __('stock.types.'.$r->type) }} <span class="num">{{ $r->qty }}</span></td>
                         <td>{{ $r->reason }}</td>
                         <td>{{ $r->merchantUser?->name }}</td>
                         <td>
                             @if ($r->status === \App\Models\StockRequest::PENDING)
-                                <div class="pactions">
-                                    <button class="btn" type="button" wire:click="approve({{ $r->id }})" wire:loading.attr="disabled">{{ __('stock.requests.approve') }}</button>
-                                    <button class="btn line" type="button" wire:click="startReject({{ $r->id }})">{{ __('stock.requests.reject') }}</button>
+                                <div class="prow-acts">
+                                    <button class="link" type="button" wire:click="approve({{ $r->id }})" wire:loading.attr="disabled">{{ __('stock.requests.approve') }}</button>
+                                    <button class="link danger" type="button" wire:click="startReject({{ $r->id }})">{{ __('stock.requests.reject') }}</button>
                                 </div>
                             @else
                                 <span class="num nowrap">{{ $r->decided_at?->display()->format('Y-m-d') }}</span> — {{ $r->admin?->name }}

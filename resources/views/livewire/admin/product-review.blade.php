@@ -28,7 +28,7 @@
                     <button class="btn" type="button" wire:click="approve" wire:loading.attr="disabled">{{ __('admin.products.approve') }}</button>
                     <button class="btn line" type="button" wire:click="ask('reject')">{{ __('admin.products.reject') }}</button>
                 @else
-                    <button class="btn line" type="button" wire:click="saveCommission" wire:loading.attr="disabled">{{ __('admin.commission_save') }}</button>
+                    <button class="btn" type="button" wire:click="saveCommission" wire:loading.attr="disabled">{{ __('admin.commission_save') }}</button>
                     @if ($product->pendingRevision)
                         <button class="btn line" type="button" disabled>{{ __('admin.products.edit') }}</button>
                     @else

@@ -1,0 +1,174 @@
+/* Store look "المتجر المعتاد" (D-302). Store pages only: <body class="store"> in layouts/app.
+   The merchant and admin panels, the print page and the emails keep store.css as it was.
+   Reference: DESIGN.md. White ground, black text and buttons, yellow for the price tag and the cart count. */
+.store {
+  --ink: #111111; --muted: #555555; --line: #e6e6e6; --panel: #f5f5f2; --tag: #ffd43b;
+  --c1: var(--ink); --c2: var(--tag); --gold: var(--tag); --on2: var(--ink); --ground: #ffffff;
+  --r1: 8px; --r2: 8px; --r3: 8px;
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  background: #fff;
+}
+.store ::selection { background: var(--tag); color: var(--ink); }
+.store :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:where(.store) :is(h1, h2, h3) { color: var(--ink); }
+.store .head h2 { font-size: clamp(24px, 2.4vw, 30px); font-weight: 800; }
+.store .link { color: var(--ink); text-decoration-color: var(--tag); text-decoration-thickness: 3px; }
+
+/* Header: a quiet white bar with a grey search pill. */
+.store header { border-block-end: 1px solid var(--line); }
+.store .logo { color: var(--ink); }
+.store .searchbox { border: 0; border-radius: 999px; background: #f1f2f4; overflow: hidden; }
+.store .searchbox:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.store .searchbox input { padding-inline: 22px; }
+.store .searchbox button { background: none; color: var(--ink); border-radius: 0; width: 56px; }
+.store .count { background: var(--tag); color: var(--ink); font-weight: 700; }
+.store .cats a { font-weight: 600; }
+.store .cats a:hover, .store .cats a[aria-current] { border-color: var(--ink); color: var(--ink); }
+
+/* Buttons: black pills. */
+.store .btn { border-radius: 999px; font-weight: 700; background: var(--ink); color: #fff; transition: background .16s var(--ease), transform .16s var(--ease); }
+.store .btn:hover:not(:disabled) { background: #333; color: #fff; }
+.store .btn:active:not(:disabled) { transform: scale(.97); }
+.store .btn.hot, .store .btn.sun { background: var(--ink); color: #fff; box-shadow: none; }
+.store .btn.hot:hover:not(:disabled), .store .btn.sun:hover:not(:disabled) { background: #333; color: #fff; }
+.store .btn.line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.store .btn.line:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
+.store .btn:disabled { background: var(--panel); color: var(--muted); box-shadow: none; }
+
+/* Prices: a yellow tag. */
+.store .price { color: var(--ink); font-weight: 800; }
+.store .cprice .price, .store .pd .price, .store .tag { background: var(--tag); padding: 2px 10px; }
+.store .price .cur { font-size: max(12px, .72em); }
+.store .was .price { background: none; padding: 0; color: var(--muted); font-weight: 500; }
+.store .disc { background: var(--ink); color: #fff; border-radius: 4px; }
+.store .flag { background: var(--muted); color: #fff; border-radius: 4px; }
+
+/* Product cards: the photo on a light panel, the name, the price tag, the button. */
+.store .grid { gap: var(--s6) var(--s4); }
+.store .pic { background: var(--panel); border: 0; border-radius: 4px; }
+.store .card:hover .pic { border-color: transparent; }
+.store .pic img { transition: transform .4s var(--ease); }
+.store .card:hover .pic img { transform: scale(1.03); }
+.store .card h3 { font-weight: 600; }
+.store .card .cprice { margin-block: 4px var(--s3); }
+.store .gthumbs button { border-radius: 4px; }
+.store .gthumbs button[aria-pressed="true"] { border: 2px solid var(--ink); }
+.store .vpick .chip { border-radius: 999px; }
+.store .vpick .chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: none; background: var(--ink); color: #fff; }
+
+/* Boxes and forms */
+.store :is(.sumbox, .empty) { border: 1px solid var(--line); background: var(--panel); }
+.store :is(.auth, .doc, .trk, .info-nav, .orow, .rev) { border: 1px solid var(--line); }
+.store :is(.input, .qty) { border-color: #8a8a8a; }
+.store .note { border: 1px solid var(--line); border-radius: var(--r1); background: var(--panel); }
+.store .info-nav a:hover { background: var(--panel); }
+
+/* Footer */
+.store footer { background: var(--ink); }
+.store footer h3 { color: #fff; border-color: var(--tag); }
+.store footer .logo { color: #fff; }
+
+/* Home: a light text panel beside a large product photo. */
+.store .ch { display: grid; grid-template-columns: 480px minmax(0, 1fr); min-height: 420px; margin-block-start: var(--s5); }
+.store .ch-txt { background: var(--panel); padding: var(--s7); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.store .ch h1 { font-size: clamp(34px, 3.8vw, 54px); font-weight: 800; line-height: 1.15; }
+.store .ch p { margin-block-start: var(--s3); font-size: 19px; color: #333; max-width: 36ch; text-wrap: pretty; }
+.store .ch .tag { margin-block: var(--s5) var(--s4); display: inline-flex; align-items: baseline; gap: 8px; }
+.store .ch .tag .price { background: none; padding: 0; font-size: 28px; }
+.store .ch .tag small { font-weight: 600; font-size: 15px; }
+.store .ch .tag:hover small { text-decoration: underline; text-underline-offset: 4px; }
+.store .ch .btn { min-height: 52px; padding-inline: 30px; }
+.store .ch-ph { display: block; background: #dcdcdc; overflow: hidden; border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.store .ch-ph img { width: 100%; height: 100%; object-fit: cover; }
+.store .ch-ph svg { width: 60%; margin: 10% auto; }
+
+/* Home: the categories as photo tiles. */
+.store .ccats { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s4); margin-block-start: var(--s4); }
+.store .ccat { display: flex; align-items: center; gap: 14px; background: var(--panel); padding: 10px; font-weight: 700; border-radius: 4px; transition: background .16s var(--ease); }
+.store .ccat:hover { background: #ebebe6; }
+.store .ccat img, .store .ccat svg { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 2px; }
+.store .ccats + .block { padding-block-start: var(--s7); }
+
+/* Home: the featured product and the service strip. */
+.store .feature { background: var(--panel); color: var(--ink); border-radius: 4px; }
+.store .feature h2 { color: var(--ink); }
+.store .feature .side { position: relative; overflow: hidden; background: #dcdcdc; min-height: 400px; }
+.store .feature .side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.store .feature .txt :focus-visible { outline-color: var(--ink); }
+.store .serv .ic { color: var(--ink); }
+
+/* Listing, category and search pages (docs/17-redesign.md, part 9). */
+.store .list-title { font-size: clamp(26px, 3vw, 36px); }
+.store :is(.fd, .sd) summary { list-style: none; display: flex; align-items: center; gap: 8px; }
+.store :is(.fd, .sd) summary::-webkit-details-marker { display: none; }
+.store :is(.fd, .sd) summary::after { content: ""; width: 18px; height: 18px; flex: none; background: currentColor; transition: transform .16s var(--ease);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.store :is(.fd, .sd):not([open]) summary::after { transform: rotate(-90deg); }
+.store .card.off .pic img { opacity: .5; filter: grayscale(1); }
+.store .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+.store .chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 18px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-weight: 600; transition: border-color .16s var(--ease); }
+.store .chips a:hover { border-color: var(--ink); }
+
+/* Product page (docs/17-redesign.md, part 10). */
+.store .pd .was .price { font-size: 18px; }
+.store .vpick .chip { min-height: 46px; padding-inline: 18px; }
+.store .qty button { transition: transform .16s var(--ease); }
+.store .qty button:active:not(:disabled) { transform: scale(.9); }
+.store .assure { display: grid; gap: var(--s2); margin-block-start: var(--s4); font-size: 15px; }
+.store .assure li { display: flex; gap: var(--s2); align-items: flex-start; }
+.store .assure .ic { width: 22px; height: 22px; margin-block-start: 1px; }
+
+/* Cart, checkout and the order page (docs/17-redesign.md, part 11). */
+.store .sumbox dt { white-space: nowrap; }
+.store .sumbox dd.small:not(.num) { grid-column: 1 / -1; margin-block-start: calc(var(--s2) * -1); }
+.store .line-item .rm { min-height: 44px; min-width: 44px; }
+.store .rev h3 { font-size: 14px; font-weight: 600; color: var(--muted); }
+.store .shiphead .price { font-size: inherit; font-weight: 600; color: var(--ink); }
+.store .done .banner .num { display: inline-block; padding: 0 8px; border-radius: 4px; background: var(--tag); color: var(--ink); font-size: 20px; font-weight: 700; }
+
+/* Tracking, account and notifications (docs/17-redesign.md, part 12). */
+.store .orow .st { justify-self: start; }
+.store .acc-head .btn { background: #fff; color: var(--ink); }
+.store .acc-head .btn:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
+.store .notes h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 700; }
+.store .ptabs button { min-height: 44px; }
+
+/* Static pages (docs/17-redesign.md, part 13). */
+.store .doc ul { list-style: disc; }
+.store .doc ol { list-style: decimal; }
+.store .doc li::marker { color: var(--muted); }
+.store .doc > :is(h1, h2, p, ul, ol):not(.note) { max-width: 68ch; }
+
+/* Final review (docs/17-redesign.md, part 14). */
+.store footer :focus-visible, .store .acc-head :focus-visible { outline-color: var(--tag); }
+.store :is(.doc, .auth, .trk) :is(p, li) { text-wrap: pretty; }
+.store .contact { grid-template-columns: 1fr; gap: 0; border-block-end: 1px solid var(--line); }
+.store .contact div { border: 0; border-block-start: 1px solid var(--line); border-radius: 0; padding: var(--s3) 0; }
+.store .filters h2 { font-size: 16px; font-weight: 400; line-height: 1.35; margin-block: 0 var(--s2); }
+
+@media (max-width: 1000px) {
+  .store .ch { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .store .ccats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 760px) {
+  .store .ch { grid-template-columns: 1fr; min-height: 0; margin-block-start: var(--s3); }
+  .store .ch-ph { order: -1; height: 150px; border-radius: 4px 4px 0 0; }
+  .store .ch-txt { padding: var(--s4); border-radius: 0 0 4px 4px; }
+  .store .ch h1 { font-size: 28px; }
+  .store .ccats + .block { padding-block-start: var(--s5); }
+  .store .ch p { font-size: 16px; }
+  .store .ch .tag { margin-block: var(--s3); }
+  .store .ch .tag .price { font-size: 22px; }
+  .store .ch .btn { min-height: 48px; }
+  .store .ccats { display: flex; overflow-x: auto; margin-inline: -16px; padding: 0 16px 6px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; }
+  .store .ccat { flex: 0 0 auto; padding-inline-end: 16px; scroll-snap-align: start; }
+  .store .ccat img, .store .ccat svg { width: 48px; height: 48px; }
+  .store .feature .side { min-height: 240px; }
+  .store .pd .pic { aspect-ratio: 4 / 3; }
+  .store .pd .pic img { object-fit: contain; }
+  .store .pd-info { display: flex; flex-direction: column; }
+  .store .pd-info > .desc { order: 2; margin-block: var(--s5) 0; }
+  .store .pd-info > .spec { order: 3; }
+  .store .fd { border: 1px solid var(--line); border-radius: var(--r1); background: var(--panel); }
+}

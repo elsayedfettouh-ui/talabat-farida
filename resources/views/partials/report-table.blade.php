@@ -1,5 +1,5 @@
 {{-- A table from App\Reports\Tables ($table), its cells from App\Reports\Cell (docs/16-reports.md). --}}
-<div class="ptable" wire:loading.class="loading">
+<div class="ptable report" wire:loading.class="loading">
     <table>
         <thead><tr>
             @foreach ($table['headings'] as $heading)<th>{{ $heading }}</th>@endforeach

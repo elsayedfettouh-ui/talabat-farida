@@ -12,7 +12,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body>
+<body class="store">
     @if (app()->isLocal())
         <div class="tools"><div class="wrap"><span>{{ __('store.preview_notice') }}</span></div></div>
     @endif

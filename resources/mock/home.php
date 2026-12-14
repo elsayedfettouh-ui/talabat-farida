@@ -6,13 +6,8 @@
  */
 
 return [
-    'hero_art' => 'pot',
-
-    // [category slug, title, illustration, style: a = gold, b = white]
-    'promos' => [
-        ['store', 'التخزين والتنظيم', 'jar', 'a'],
-        ['clean', 'أدوات التنظيف', 'spray', 'b'],
-    ],
+    // The product on the hero plate, with its price tag (D-302).
+    'hero' => 'TF-001',
 
     'featured' => [
         'sku' => 'TF-003',

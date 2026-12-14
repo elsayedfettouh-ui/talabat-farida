@@ -3,35 +3,46 @@
 @section('description', __('store.home.description'))
 
 @section('content')
+    {{-- The hero product and the first photo of each category are picked here, not in the controller (Q-182, D-309). --}}
+    @php
+        $catalog = app(\App\Catalog\Catalog::class);
+        $hero = $catalog->find($home['hero']);
+        $categoryPhotos = collect($catalog->products())->filter(fn ($p) => $p->images)->groupBy('category')->map(fn ($group) => $group->first()->images[0])->all();
+    @endphp
     <main>
-        <div class="wrap hero">
-            <section class="hero-main">
-                <div class="hero-copy">
-                    <h1>{{ __('store.home.hero_title') }}</h1>
-                    <p>{{ __('store.home.hero_text') }}</p>
-                    <div class="inline"><x-button :href="url('/products')" variant="sun">{{ __('store.home.shop_now') }}</x-button></div>
-                </div>
-                <div class="hero-art"><x-art :name="$home['hero_art']" on-gold /></div>
-            </section>
-            <div class="hero-side">
-                @foreach ($home['promos'] as [$slug, $title, $art, $style])
-                    <a class="promo {{ $style }}" href="{{ url('/c/'.$slug) }}">
-                        <x-art :name="$art" :on-gold="$style === 'a'" />
-                        <h2>{{ $title }}</h2>
-                        <span>{{ __('store.home.see_collection') }}</span>
-                    </a>
-                @endforeach
+        {{-- A light text panel with the price tag beside a large product photo, then the categories as photo tiles (D-302). --}}
+        <section class="wrap ch">
+            <div class="ch-txt">
+                <h1>{{ __('store.home.hero_title') }}</h1>
+                <p>{{ __('store.home.hero_text') }}</p>
+                @if ($hero)
+                    <a class="tag" href="{{ $hero->url() }}"><x-price :amount="$hero->price" /> <small>{{ $hero->name }}</small></a>
+                @endif
+                <x-button :href="url('/products')">{{ __('store.home.shop_now') }}</x-button>
             </div>
-        </div>
-
-        <section class="block wrap">
-            <div class="head"><h2>{{ __('store.home.by_category') }}</h2></div>
-            <div class="tiles">
-                @foreach ($categories as $category)
-                    <a class="tile" href="{{ url('/c/'.$category->slug) }}"><x-art :name="$category->art" />{{ $category->name }}</a>
-                @endforeach
-            </div>
+            @if ($hero)
+                <a class="ch-ph" href="{{ $hero->url() }}" tabindex="-1" aria-hidden="true">
+                    @if ($hero->images)
+                        <img src="{{ $hero->images[0] }}" alt="" fetchpriority="high">
+                    @else
+                        <x-art :name="$hero->art" />
+                    @endif
+                </a>
+            @endif
         </section>
+
+        <nav class="wrap ccats" aria-label="{{ __('store.home.by_category') }}">
+            @foreach ($categories as $category)
+                <a class="ccat" href="{{ url('/c/'.$category->slug) }}">
+                    @if ($categoryPhotos[$category->slug] ?? null)
+                        <img src="{{ $categoryPhotos[$category->slug] }}" alt="" loading="lazy">
+                    @else
+                        <x-art :name="$category->art" />
+                    @endif
+                    {{ $category->name }}
+                </a>
+            @endforeach
+        </nav>
 
         <section class="block wrap">
             <div class="head"><h2>{{ __('store.home.new') }}</h2><a class="link" href="{{ url('/products') }}">{{ __('store.home.all_products') }}</a></div>
@@ -44,14 +55,14 @@
                     <div class="txt">
                         <h2>{{ $home['featured']['title'] }}</h2>
                         <p>{{ $home['featured']['text'] }}</p>
-                        <x-button :href="$featured->url()" variant="sun">{{ __('store.home.see_details') }}</x-button>
+                        <x-button :href="$featured->url()">{{ __('store.home.see_details') }}</x-button>
                     </div>
-                    <div class="side"><x-art :name="$featured->art" on-gold /></div>
+                    <div class="side">@if ($featured->images)<img src="{{ $featured->images[0] }}" alt="" loading="lazy">@else<x-art :name="$featured->art" />@endif</div>
                 </div>
             </section>
         @endif
 
-        @if ($essentialsCategory)
+        @if ($essentialsCategory && $essentials)
             <section class="block wrap">
                 <div class="head"><h2>{{ __('store.home.essentials') }}</h2><a class="link" href="{{ url('/c/'.$essentialsCategory->slug) }}">{{ __('store.home.see_all') }}</a></div>
                 <x-product-grid :products="$essentials" />

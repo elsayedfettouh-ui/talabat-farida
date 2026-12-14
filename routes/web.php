@@ -161,3 +161,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
     });
 });
+
+// An address with no route gets the 404 page inside the web group, so the session is there and the
+// cart count and the account show right (docs/17-redesign.md, part 13, D-307).
+Route::fallback(fn () => abort(404));

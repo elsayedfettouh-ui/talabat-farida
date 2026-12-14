@@ -1,0 +1,207 @@
+/* Panels look (section 18, D-311): the store identity (D-302) as a work tool, for the merchant and admin panels:
+   <body class="panel"> in layouts/panel, and the order print page <body class="printpage"> (part 18.7). The store keeps storefront.css.
+   Plan and values: docs/18-panels-redesign.md, parts 4 and 9. Yellow is for statuses and alerts only. */
+.panel {
+  --ink: #111111; --muted: #555555; --line: #e6e6e6; --panel: #f5f5f2; --tag: #ffd43b;
+  --c1: var(--ink); --c2: var(--ink); --gold: var(--tag); --on2: var(--ink); --ground: var(--panel);
+  --r1: 8px; --r2: 8px; --r3: 8px;
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  background: var(--panel);
+}
+.panel ::selection { background: var(--tag); color: var(--ink); }
+.panel :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+:where(.panel) :is(h1, h2, h3) { color: var(--ink); }
+.panel .link, .panel .auth .links :is(a, button) { color: var(--ink); text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.panel small { font-size: max(13px, .85em); }
+
+/* Header: a white bar. The bell count is the one yellow mark in it. */
+.panel .ptop .logo { color: var(--ink); font-size: 20px; }
+.panel .ptop .parea { color: var(--muted); }
+.panel .count { background: var(--tag); color: var(--ink); font-weight: 700; }
+.panel .note-row.unread > span:first-child::before { background: var(--ink); }
+
+/* Sidebar: the current page is black. Its foot (name and sign-out) shows on phones only (D-318). */
+.panel .pside { border-radius: var(--r1); }
+.panel .pside a { font-weight: 500; border-radius: 6px; }
+.panel .pside a:hover { background: var(--panel); }
+.panel .pside a[aria-current="page"] { background: var(--ink); color: #fff; font-weight: 600; }
+.panel .pside-foot { display: none; }
+
+/* Buttons: black pills, 40px on a computer and 44px on a phone. */
+.panel .btn { min-height: 40px; padding: 6px 20px; border-radius: 999px; font-weight: 700; background: var(--ink); color: #fff; transition: background .16s var(--ease), transform .16s var(--ease); }
+.panel .btn:hover:not(:disabled) { background: #333; color: #fff; }
+.panel .btn:active:not(:disabled) { transform: scale(.97); }
+.panel .btn.hot, .panel .btn.sun { background: var(--ink); color: #fff; }
+.panel .btn.line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.panel .btn.line:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
+.panel .btn.line.danger, .panel .btn.line.danger:hover:not(:disabled) { color: var(--danger); box-shadow: inset 0 0 0 2px var(--danger); } /* D-322 */
+.panel .btn:disabled { background: var(--panel); color: var(--muted); box-shadow: none; }
+.panel .btn.small { min-height: 36px; padding: 4px 14px; }
+
+/* Forms */
+.panel .input { min-height: 44px; border-color: #8a8a8a; }
+.panel .check input, .panel input[type="range"] { accent-color: var(--ink); }
+.panel .note { background: #fff8d6; border: 1px solid #ecd78a; border-radius: 6px; } /* D-327: a pale yellow note, no side bar */
+
+/* Headings, boxes and the home numbers */
+.panel .pbody h1 { font-size: 24px; font-weight: 700; } /* F8: 24px on phones too, clear of the 18px h2 */
+.panel .pbody h2 { font-size: 18px; font-weight: 700; }
+.panel :is(.pbox, .pcards a, .pfeed li, .notes-list, .auth) { border-radius: var(--r1); }
+.panel .pcards a { color: var(--ink); }
+.panel .pcards a:hover { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+/* Tabs: the chosen one is black. */
+.panel .ptabs-row button { min-height: 44px; }
+.panel .ptabs-row button[aria-selected="true"] { color: var(--ink); border-color: var(--ink); }
+.panel .ptabs button { min-height: 44px; }
+.panel .psteps [aria-current="step"] { color: var(--ink); }
+
+/* Tables: 14px text and rows about 44px high. A table inside a box loses its own frame (G9). */
+.panel .ptable { border-radius: var(--r1); }
+.panel .ptable table { font-size: 14px; }
+.panel .ptable thead th { color: var(--muted); font-size: 13px; font-weight: 600; }
+.panel .pbox .ptable { border: 0; border-radius: 0; }
+.panel .ptable .price { font-size: 15px; font-weight: 700; }
+.panel .ptable.report :is(td, th):first-child { white-space: nowrap; } /* A8 */
+.panel .ptable.report :is(td, th) { padding-inline: 8px; }
+/* The reports have up to 16 columns, so they scroll on a computer too: the same first column and shade as on phones (D-319). */
+.panel .ptable.report {
+  background:
+    linear-gradient(to right, #fff 30%, #fff0) left center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, #0002, #0000) left center / 14px 100% no-repeat scroll,
+    #fff;
+}
+.panel .ptable.report :is(th, td):first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: #fff; box-shadow: inset 1px 0 0 var(--line); }
+.panel .ptable.report :is(thead, tfoot) :is(th, td):first-child { background: var(--panel); }
+
+/* Row actions (D-320): text links 16px apart. Deleting and refusing are red. */
+.panel :is(td, .prow-acts) .link + .link { margin-inline-start: var(--s4); }
+.panel .prow-acts { display: flex; flex-wrap: wrap; align-items: center; }
+.panel .link.danger { color: var(--danger); }
+
+/* Statuses (D-317): yellow waits for someone, red is a refusal or an end, the rest is a black outline. */
+.panel .pbadge { background: #fff; border: 1px solid var(--ink); color: var(--ink); font-weight: 600; }
+.panel .pbadge:is(.pending, .o-new) { background: var(--tag); border-color: var(--tag); color: var(--ink); }
+.panel .pbadge:is(.rejected, .o-cancelled, .o-returned) { background: #fff; border-color: var(--danger); color: var(--danger); }
+.panel .st { color: var(--ink); }
+.panel .st:is(.cancelled, .returned) { color: var(--danger); }
+
+/* Totals (G5): label and amount close together, the last line heavier under a rule. */
+.panel .psums { max-width: 380px; column-gap: 0; }
+.panel .psums dd { padding-inline-start: var(--s5); }
+.panel .psums .price { font-size: 16px; font-weight: 600; }
+.panel .psums > :is(dt, dd):nth-last-child(-n + 2):not(:nth-child(-n + 2)) { border-block-start: 1px solid var(--line); padding-block-start: var(--s2); color: var(--ink); font-weight: 700; }
+.panel .psums > dd:last-child:not(:nth-child(2)) .price { font-size: 18px; font-weight: 800; }
+
+/* Before and after in the log and the revision (D-321): the old value grey and struck, the new one black. */
+.panel :is(.pdiff, .plogchanges) .old { color: var(--muted); text-decoration: line-through; background: none; }
+.panel :is(.pdiff, .plogchanges) .new { color: var(--ink); font-weight: 600; background: none; }
+.panel .pimages li.added .pthumb { box-shadow: 0 0 0 3px var(--ink); }
+
+/* Images in the product form */
+.panel :is(.pthumb, .gthumbs button) { border-radius: 6px; }
+.panel :is(.pthumb, .pic) { --c2: var(--tag); } /* the drawn product pictures keep their store colours */
+.panel .pimgtools button { border-radius: 6px; }
+
+/* Space between the parts of a screen (A1): each Livewire screen sits in one div. */
+.panel .pbody > [wire\:id] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-content: start; }
+.panel .price .cur { font-size: max(12px, .72em); } /* A2 */
+.panel .pbody form:has(> .pbox) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-content: start; } /* B1: boxes inside a form */
+.panel .pfile + .pfile { margin-block-start: var(--s3); } /* B2 */
+.panel .phead > .pbadge { margin-inline-end: auto; } /* B3: the status sits by the title, the button at the far side */
+.panel .terms { max-width: 70ch; } /* B4 */
+.panel .pbody :is(.pbox > p.small, .pbody > p.small, [wire\:id] > p.small, .psums ~ p) { max-width: 90ch; }
+
+/* The in-or-out choice of the stock form (A4): a small heading and two plain boxes side by side. */
+.panel .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-block: var(--s3); }
+.panel .opts legend { font: 600 15px/1.5 var(--body); color: var(--ink); margin-block-end: var(--s2); }
+.panel .opt { border-color: var(--line); min-height: 44px; padding-block: 6px; }
+.panel .opt:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.panel .opt input { accent-color: var(--ink); }
+
+/* The error page inside a panel (G8): no frame, like the store's. */
+.panel .empty { border: 0; background: none; }
+.panel .empty .num { font-family: var(--display); color: var(--ink) !important; }
+.panel .empty h1 { font-weight: 700; } /* C1: 4xx sit in .pbody, 5xx in .pmain; the same weight in both */
+
+/* The skip link (D-326): hidden until the keyboard reaches it. */
+.panel .skip { position: absolute; inset-inline-start: var(--s3); inset-block-start: -80px; z-index: 60; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.panel .skip:focus { inset-block-start: var(--s3); }
+.panel main:focus { outline: 0; }
+.panel ::placeholder { color: #6b6b6b; opacity: 1; } /* F7: 5.3:1 on white */
+.panel :is(p, small, li, dd) { text-wrap: pretty; } /* F9 */
+.panel .auth > :is(p, .note) + :is(p, .note, .btn, a, form) { margin-block-start: var(--s3); } /* F4 */
+
+/* Sign-in cards in the panels (D-323): the heading as heavy as every other panel heading. */
+.panel .auth h1 { font-weight: 700; }
+/* The two-step key (C2): fixed-width letters on one line, so it can be read and typed. 32 letters fit a phone. */
+.panel .pkey { font: 600 15px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; word-break: normal; white-space: nowrap; text-align: center; }
+
+/* Phone rules are for the screen only: a printed sheet is narrower than 900px too (P3). */
+@media screen and (max-width: 900px) {
+  /* One header row (D-318): menu, mark, panel name, bell. The name and sign-out move to the foot of the menu. */
+  .panel:has(.pside) .ptop .wrap { flex-wrap: nowrap; min-height: 56px; gap: var(--s3); }
+  .panel:has(.pside) .ptop :is(.pwho, .pacts form) { display: none; }
+  .panel .pside-foot { display: grid; gap: var(--s2); margin-block-start: var(--s2); padding: var(--s3) 14px var(--s2); border-block-start: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .panel .pside-foot .btn { width: 100%; }
+  /* F5: pages with no menu (account status, sign-up) keep one header row when it fits (390 and up). */
+  .panel:not(:has(.pside)) .ptop .wrap { min-height: 56px; gap: var(--s2) var(--s3); padding-block: var(--s2); }
+  .panel:not(:has(.pside)) .ptop .pacts .btn { min-height: 36px; padding-inline: 12px; font-size: 14px; white-space: nowrap; }
+  .panel:not(:has(.pside)) .ptop :is(.logo, .parea) { white-space: nowrap; flex-shrink: 0; }
+  .panel:not(:has(.pside)) .ptop .logo { font-size: 18px; }
+  /* Home numbers in two columns (B5, F1). */
+  .panel .pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  .panel .pcards a { padding: var(--s4); }
+  .panel .pcards b { font-size: 28px; }
+
+  /* Tables (D-319): they scroll, the first column stays, words do not break, and a shade shows there is more. */
+  .panel .ptable {
+    background:
+      linear-gradient(to right, #fff 30%, #fff0) left center / 40px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, #0002, #0000) left center / 14px 100% no-repeat scroll,
+      #fff;
+  }
+  .panel .ptable :is(th, td) { white-space: nowrap; }
+  .panel .ptable :is(th, td):first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: #fff; box-shadow: inset 1px 0 0 var(--line); }
+  .panel .ptable thead th:first-child { background: var(--panel); }
+}
+@media screen and (max-width: 760px) {
+  .panel .btn, .panel .btn.small, .panel .pmenu, .panel .ptable .input { min-height: 44px; }
+  .panel .pimgtools button { min-height: 44px; min-width: 44px; }
+  .panel .check { min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .panel:is(:has(.pside), :has(.ptop .pacts)) .ptop .logo { font-size: 0; gap: 0; } /* F5: the mark alone, like the menu pages */
+}
+
+/* The order print page (part 18.7, D-313, D-325): black and grey on white, for the buyer, the admin and the merchant. */
+.printpage {
+  --ink: #111111; --muted: #555555; --line: #e6e6e6;
+  --c1: var(--ink); --c2: var(--ink); --gold: var(--ink); --ground: #fff;
+  background: #fff; color: var(--ink);
+}
+.printpage .print header { border-block-end-color: var(--ink); }
+.printpage .print th { color: var(--muted); font-weight: 600; border-block-end-color: var(--ink); }
+.printpage .print .sums dl { border-block-start: 1px solid var(--line); padding-block-start: var(--s3); }
+
+/* Printing (P1 to P6): margins, wide reports across the sheet (D-324), and no screen frame. */
+@page sheet { margin: 12mm; } /* named, so store pages keep the browser margins */
+@page wide { size: A4 landscape; margin: 10mm; }
+@media print {
+  :is(.printpage, .panel) .print, .panel .pshell { page: sheet; }
+  .printpage .print .brand { filter: grayscale(1); }
+  .panel { background: #fff; }
+  .panel:has(.ptable.report th:nth-child(9)) .pshell { page: wide; } /* nine columns or more */
+  .panel .pbox { border: 0; border-radius: 0; padding: 0; background: none; box-shadow: none; }
+  .panel .pbody > [wire\:id], .panel .pbody form:has(> .pbox) { gap: var(--s4); }
+  .panel .btn { display: none !important; }
+  .panel :is(a, .link) { color: inherit; text-decoration: none; }
+  .panel .ptable, .panel .ptable.report { background: none; }
+  .panel .ptable :is(th, td), .panel .ptable.report :is(th, td), .panel .ptable.report :is(thead, tfoot) :is(th, td):first-child { position: static; box-shadow: none; background: none; }
+  .panel .ptable :is(th, td):not(.nowrap), .panel .ptable.report :is(th, td):first-child { white-space: normal; } /* amounts stay on one line */
+  .panel .ptable thead th { color: var(--muted); border-block-end: 1px solid var(--ink); }
+  .panel .ptable tfoot :is(th, td) { border-block-start: 1px solid var(--ink); }
+  .panel .ptable.report table { font-size: 9pt; }
+  .panel .ptable.report :is(th, td) { padding: 3px 4px; }
+  .panel .note { border: 1px solid var(--ink); background: none; } /* D-327 on paper: a thin frame */
+}

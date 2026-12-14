@@ -25,7 +25,7 @@
                         <td class="num">{{ $c->products_count }}</td>
                         <td class="nowrap">
                             <button class="link" type="button" wire:click="edit({{ $c->id }})">{{ __('admin.categories.edit') }}</button>
-                            <button class="link" type="button" wire:click="delete({{ $c->id }})" wire:confirm="{{ __('admin.categories.delete_confirm', ['name' => $c->name]) }}">{{ __('admin.categories.delete') }}</button>
+                            <button class="link danger" type="button" wire:click="delete({{ $c->id }})" wire:confirm="{{ __('admin.categories.delete_confirm', ['name' => $c->name]) }}">{{ __('admin.categories.delete') }}</button>
                         </td>
                     </tr>
                 @endforeach

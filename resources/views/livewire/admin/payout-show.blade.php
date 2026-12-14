@@ -63,7 +63,7 @@
                             <td><bdi>{{ $m->reference }}</bdi></td>
                             <td>{{ $m->note }}</td>
                             <td>{{ $m->admin?->name }}</td>
-                            <td><button type="button" class="btn line" wire:click="delete({{ $m->id }})" wire:confirm="{{ __('admin.payouts.delete_confirm') }}">{{ __('admin.payouts.delete') }}</button></td>
+                            <td><button type="button" class="link danger" wire:click="delete({{ $m->id }})" wire:confirm="{{ __('admin.payouts.delete_confirm') }}">{{ __('admin.payouts.delete') }}</button></td>
                         </tr>
                     @empty
                         <tr><td colspan="7" class="muted">{{ __('admin.none') }}</td></tr>

@@ -10,7 +10,10 @@
     <section class="ship">
         <div class="shiphead">
             <h2>{{ $many ? __('orders.shipment', ['n' => $n + 1]) : __('store.orders.products') }}</h2>
-            <x-status-badge :status="$status->value" />
+            {{-- With one shipment the order status beside the number already says it (docs/17-redesign.md, part 12, D-306). --}}
+            @if ($many)
+                <x-status-badge :status="$status->value" />
+            @endif
         </div>
 
         @if ($timeline && $current !== null)

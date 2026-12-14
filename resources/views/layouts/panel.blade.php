@@ -12,6 +12,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="panel">
+    {{-- Keyboard users jump past the header and the menu (docs/18-panels-redesign.md, part 14, D-326). --}}
+    <a class="skip" href="#main">{{ __('store.skip') }}</a>
     <header class="ptop">
         <div class="wrap">
             @if ($nav ?? false)
@@ -76,13 +78,22 @@
                         @endforeach
                     @endif
                 </ul>
+                {{-- On phones the header is one row, so the name and sign-out sit here (docs/18-panels-redesign.md, D-318). --}}
+                @if ($logout ?? null)
+                    <div class="pside-foot">
+                        @if ($nav === 'merchant' && ($me = auth('merchant')->user()))
+                            <span>{{ $me->merchant->trade_name }} — {{ $me->name }}</span>
+                        @endif
+                        <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit">{{ __('panel.logout') }}</button></form>
+                    </div>
+                @endif
             </nav>
-            <main class="pbody">
+            <main class="pbody" id="main" tabindex="-1">
                 @yield('content')
             </main>
         </div>
     @else
-        <main class="wrap pmain">
+        <main class="wrap pmain" id="main" tabindex="-1">
             @yield('content')
         </main>
     @endif

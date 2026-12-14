@@ -42,7 +42,7 @@
             @foreach ($part->items as $item)
                 <tr>
                     <td>{{ $item->product_name }}@if ($item->variant_name) <span class="muted">— {{ $item->variant_name }}</span>@endif</td>
-                    <td><bdi>{{ $item->sku }}</bdi></td>
+                    <td class="nowrap"><bdi>{{ $item->sku }}</bdi></td>
                     <td class="num">{{ $item->qty }}</td>
                     <td class="nowrap"><x-amount :stored="$item->unitShown()" /></td>
                     <td class="nowrap"><x-amount :stored="$item->tax_amount" /></td>

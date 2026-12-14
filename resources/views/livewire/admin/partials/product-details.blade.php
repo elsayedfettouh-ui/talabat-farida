@@ -39,7 +39,7 @@
                 @foreach ($product->variants as $v)
                     <tr>
                         @if ($product->has_variants)<td>{{ $v->label() }}</td>@endif
-                        <td><bdi>{{ $v->sku }}</bdi></td>
+                        <td class="nowrap"><bdi>{{ $v->sku }}</bdi></td>
                         <td><x-price :amount="\App\Support\Money::fromStored($v->price)" /></td>
                         <td>@if ($v->compare_at_price)<x-price :amount="\App\Support\Money::fromStored($v->compare_at_price)" />@else — @endif</td>
                         <td class="num">{{ $v->qty }}</td>

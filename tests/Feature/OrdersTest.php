@@ -489,4 +489,22 @@ class OrdersTest extends TestCase
         $this->get('/products/'.$id.'?sku=TF-001')->assertOk();
         $this->get('/products/NOPE-1')->assertNotFound();
     }
+
+    /** The print page names the store currency, like the amounts' symbol, even for an order placed in another one (docs/15-pre-launch.md, part 12, D-328). */
+    public function test_the_print_page_names_the_store_currency_once(): void
+    {
+        $this->taxedMerchant();
+        $order = $this->placeOrder(['TF-001' => 1]);
+
+        $this->get('/orders/'.$order->number.'/print')->assertOk()
+            ->assertSee('المبالغ بالجنيه المصري وشاملة الضريبة.')
+            ->assertDontSee('بالال');
+
+        // An old order placed when the store was in riyals.
+        $order->forceFill(['currency' => 'SAR'])->save();
+        $this->get('/orders/'.$order->number.'/print')->assertOk()
+            ->assertSee('المبالغ بالجنيه المصري')
+            ->assertSee('ج.م')
+            ->assertDontSee('الريال السعودي');
+    }
 }

@@ -28,7 +28,7 @@
         @if ($product->pendingRevision)
             <button class="btn line" type="button" wire:click="withdraw" wire:confirm="{{ __('merchant.products.withdraw_confirm') }}">{{ __('merchant.products.withdraw') }}</button>
         @endif
-        <button class="btn line" type="button" wire:click="delete" wire:confirm="{{ __('merchant.products.delete_confirm', ['name' => $product->name]) }}">{{ __('merchant.products.delete') }}</button>
+        <button class="btn line danger" type="button" wire:click="delete" wire:confirm="{{ __('merchant.products.delete_confirm', ['name' => $product->name]) }}">{{ __('merchant.products.delete') }}</button>
     </div>
 
     <section class="pbox">

@@ -59,7 +59,8 @@
             @else
                 @include('partials.order-sums')
             @endif
-            <p class="small muted">{{ __('store.orders.currency', ['currency' => \App\Support\Currency::name($order->currency)]) }}</p>
+            {{-- The store currency, like the amounts' symbol (D-328, D-073). --}}
+            <p class="small muted">{{ __('store.orders.currency', ['currency' => \App\Support\Currency::name(\App\Support\Currency::code())]) }}</p>
         </section>
         <p class="noprint"><button class="btn" type="button" onclick="window.print()">{{ __('store.orders.print') }}</button></p>
     </main>
