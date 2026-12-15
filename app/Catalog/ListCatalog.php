@@ -11,6 +11,9 @@ abstract class ListCatalog implements Catalog
     /** @var array{categories: list<Category>, products: list<Product>}|null */
     private ?array $data = null;
 
+    /** @var list<array{string, string}>|null */
+    private ?array $searchTexts = null;
+
     /**
      * Products are listed newest first.
      *
@@ -62,18 +65,39 @@ abstract class ListCatalog implements Catalog
         return null;
     }
 
+    /**
+     * Every word the buyer typed must be in the product's name, a variant SKU, the category,
+     * the description or an option value, in any order (D-342, D-344). The merchant is never
+     * searched. Under "best" (the search default, D-345) products with every word in the name
+     * or a SKU come first, newest first within each group.
+     */
     public function search(string $query, ?Filters $filters = null): array
     {
-        $query = mb_strtolower(trim($query));
-        if ($query === '') {
+        $words = SearchText::words($query);
+        if ($words === []) {
             return [];
         }
 
-        $matches = array_values(array_filter($this->data()['products'], function (Product $p) use ($query) {
-            $haystack = $p->name.' '.$p->sku.' '.($this->category($p->category)?->name ?? '');
+        $matches = [];
+        $first = [];
+        $rest = [];
+        foreach ($this->data()['products'] as $i => $product) {
+            [$title, $all] = $this->searchTexts()[$i];
+            if (! self::hasAll($all, $words)) {
+                continue;
+            }
+            $matches[] = $product;
+            if (self::hasAll($title, $words)) {
+                $first[] = $product;
+            } else {
+                $rest[] = $product;
+            }
+        }
 
-            return str_contains(mb_strtolower($haystack), $query);
-        }));
+        // "new" keeps the load order, and the price sorts reorder the list in apply().
+        if (($filters?->sort ?? 'best') === 'best') {
+            $matches = [...$first, ...$rest];
+        }
 
         return $this->apply($matches, $filters);
     }
@@ -82,6 +106,43 @@ abstract class ListCatalog implements Catalog
     private function data(): array
     {
         return $this->data ??= $this->load();
+    }
+
+    /**
+     * Each product's prepared text, made once per request: name and SKUs, then every searched field.
+     *
+     * @return list<array{string, string}>
+     */
+    private function searchTexts(): array
+    {
+        return $this->searchTexts ??= array_map(function (Product $p) {
+            $skus = $p->variants === [] ? [$p->sku] : array_map(fn (Variant $v) => $v->sku, $p->variants);
+            $values = [];
+            foreach ($p->options as $option) {
+                foreach ($option['values'] as $value) {
+                    $values[] = $value['value'];
+                }
+            }
+            $title = SearchText::prepare($p->name.' '.implode(' ', $skus));
+
+            return [$title, $title.' '.SearchText::prepare(implode(' ', [
+                $this->category($p->category)?->name ?? '',
+                $p->description,
+                ...$values,
+            ]))];
+        }, $this->data()['products']);
+    }
+
+    /** @param  list<string>  $words */
+    private static function hasAll(string $text, array $words): bool
+    {
+        foreach ($words as $word) {
+            if (! str_contains($text, $word)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

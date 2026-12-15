@@ -10,8 +10,9 @@
         <div class="sort">
             <label for="sort">{{ __('store.listing.sort') }}</label>
             <select class="input" id="sort" wire:model.live="sort">
-                @foreach (['new', 'low', 'high'] as $option)
-                    <option value="{{ $option }}">{{ __('store.listing.sorts.'.$option) }}</option>
+                {{-- The first sort is the page default, sent as empty so the link has no sort (D-345). --}}
+                @foreach ($sorts as $option)
+                    <option value="{{ $loop->first ? '' : $option }}">{{ __('store.listing.sorts.'.$option) }}</option>
                 @endforeach
             </select>
         </div>

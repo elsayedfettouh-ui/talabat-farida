@@ -38,8 +38,9 @@ class CatalogListing extends Component
     #[Url(except: false)]
     public bool $available = false;
 
-    #[Url(except: 'new')]
-    public string $sort = 'new';
+    /** Empty means the page's default sort: "best" on search, "new" elsewhere (D-345). */
+    #[Url(except: '')]
+    public string $sort = '';
 
     public function resetFilters(): void
     {
@@ -54,7 +55,7 @@ class CatalogListing extends Component
             categories: $this->category ? [$this->category] : $this->cats,
             maxPriceMinor: $this->max === null ? null : $this->max * 100,
             inStockOnly: $this->available,
-            sort: $this->sort,
+            sort: $this->sort ?: $this->sorts()[0],
         );
 
         $products = $this->query !== null
@@ -67,6 +68,7 @@ class CatalogListing extends Component
             'products' => $products,
             'categories' => $catalog->categories(),
             'showCategories' => $this->category === null,
+            'sorts' => $this->sorts(),
             'low' => $low,
             'high' => $high,
             'currentMax' => $this->max ?? $high,
@@ -78,12 +80,23 @@ class CatalogListing extends Component
     {
         $known = array_map(fn ($c) => $c->slug, $catalog->categories());
         $this->cats = array_values(array_intersect(array_map('strval', $this->cats), $known));
-        if (! in_array($this->sort, Filters::SORTS, true)) {
-            $this->sort = 'new';
+        // The default sort is kept empty, so the link stays /search?q=... without sort.
+        if (! in_array($this->sort, $this->sorts(), true) || $this->sort === $this->sorts()[0]) {
+            $this->sort = '';
         }
         if ($this->max !== null && $this->max < 0) {
             $this->max = null;
         }
+    }
+
+    /**
+     * The sorts this page offers, its default first: "best" shows on search only (D-345).
+     *
+     * @return list<string>
+     */
+    private function sorts(): array
+    {
+        return $this->query !== null ? Filters::SORTS : array_values(array_diff(Filters::SORTS, ['best']));
     }
 
     /**

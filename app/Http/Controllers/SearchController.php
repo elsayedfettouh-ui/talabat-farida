@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Catalog\SearchText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,7 +13,8 @@ class SearchController extends Controller
     public function __invoke(Request $request): View|RedirectResponse
     {
         $query = Str::limit(trim(self::text($request->query('q'))), 100, '');
-        if ($query === '') {
+        // Nothing left to search for after the clean-up, like "و" alone (docs/15-pre-launch.md, part 14.2).
+        if (SearchText::words($query) === []) {
             return redirect()->route('home');
         }
 

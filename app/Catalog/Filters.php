@@ -8,7 +8,8 @@ namespace App\Catalog;
  */
 final class Filters
 {
-    public const SORTS = ['new', 'low', 'high'];
+    /** "best" is the search default and shows on search only (D-345). */
+    public const SORTS = ['best', 'new', 'low', 'high'];
 
     /**
      * @param  list<string>  $categories  Category slugs. Empty means all.
