@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Content\Content;
 use App\Models\Admin;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
@@ -14,7 +15,7 @@ class MerchantTermsTest extends TestCase
     public function test_anyone_can_read_the_terms_before_signing_up(): void
     {
         $this->get('/merchant/terms')->assertOk()
-            ->assertSee('<title>'.__('terms.title'), false)
+            ->assertSee('<title>'.Content::field('merchant_terms', 'title'), false)
             ->assertSee('1. التسجيل والموافقة')->assertSee('9. القانون')
             ->assertSee('تخضع هذه الشروط لقوانين جمهورية مصر العربية.')
             ->assertDontSee('class="pside"', false);

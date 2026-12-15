@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Catalog\Catalog;
+use App\Content\Content;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InfoController;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+
+/**
+ * Shows a store page with the draft from /admin/content, for the super admin only, without saving it
+ * (docs/15-pre-launch.md, part 13.3, D-338). The page carries a "not saved yet" bar.
+ */
+class ContentPreviewController extends Controller
+{
+    public function __invoke(string $key): View|RedirectResponse
+    {
+        abort_unless(isset(Content::PAGES[$key]), 404);
+        $draft = session('content.preview.'.$key);
+        if (! is_array($draft)) {
+            return redirect()->route('admin.content.edit', $key);
+        }
+        Content::preview($key, $draft);
+
+        return match ($key) {
+            'home', 'footer' => app(HomeController::class)(app(Catalog::class)),
+            'merchant_terms' => view('panel.merchant.terms'),
+            default => app(InfoController::class)($key),
+        };
+    }
+}

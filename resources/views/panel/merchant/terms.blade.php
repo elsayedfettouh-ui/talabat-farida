@@ -3,26 +3,16 @@
 @php
     $me = auth('merchant')->user();
     $inPanel = $me && $me->merchant->status === \App\Enums\MerchantStatus::Approved;
+    // The text comes from /admin/content (docs/15-pre-launch.md, part 13).
+    $terms = \App\Content\Content::get('merchant_terms');
 @endphp
 @extends('layouts.panel', ['area' => __('panel.merchant.area'), 'logout' => $me ? route('merchant.logout') : null, 'nav' => $inPanel ? 'merchant' : false])
 
-@section('title', __('terms.title'))
+@section('title', $terms['fields']['title'])
 
 @section('content')
     <div @class(['terms', 'auth wide' => ! $inPanel])>
-        <h1 tabindex="-1">{{ __('terms.title') }}</h1>
-        @foreach (__('terms.sections') as $section)
-            <h2>{{ $section['title'] }}</h2>
-            @foreach ($section['text'] ?? [] as $text)
-                <p>{{ $text }}</p>
-            @endforeach
-            @if (! empty($section['list']))
-                <ul>
-                    @foreach ($section['list'] as $item)
-                        <li>{{ $item }}</li>
-                    @endforeach
-                </ul>
-            @endif
-        @endforeach
+        <h1 tabindex="-1">{{ $terms['fields']['title'] }}</h1>
+        <x-content-body :body="$terms" />
     </div>
 @endsection

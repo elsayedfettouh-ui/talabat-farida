@@ -47,6 +47,11 @@ class Settings extends Component
 
     public string $contact_email = '';
 
+    /** The phone and WhatsApp on the contact page (docs/15-pre-launch.md, part 13.6, D-337). */
+    public string $contact_phone = '';
+
+    public string $contact_whatsapp = '';
+
     /** Published variants at or under it are "low" in the reports (D-286, docs/16-reports.md, part 2.4). */
     public string $low_stock_threshold = '';
 
@@ -71,6 +76,8 @@ class Settings extends Component
             'shipping_fee_to' => (string) Setting::read('shipping_fee_to', MerchantOrder::SHIPPING_TO_MERCHANT),
             'shipping_carrier' => (string) Setting::read('shipping_carrier', ''),
             'contact_email' => (string) Setting::read('contact_email', ''),
+            'contact_phone' => (string) Setting::read('contact_phone', ''),
+            'contact_whatsapp' => (string) Setting::read('contact_whatsapp', ''),
             'low_stock_threshold' => (string) LowStock::threshold(),
         ];
     }
@@ -80,6 +87,8 @@ class Settings extends Component
         $this->vat_number = trim($this->vat_number);
         $this->shipping_carrier = trim($this->shipping_carrier);
         $this->contact_email = mb_strtolower(trim($this->contact_email));
+        $this->contact_phone = preg_replace('/\s+/', '', Digits::western($this->contact_phone));
+        $this->contact_whatsapp = preg_replace('/\s+/', '', Digits::western($this->contact_whatsapp));
         $this->low_stock_threshold = trim(Digits::western($this->low_stock_threshold));
         $decimals = isset(Currency::LIST[$this->currency]) ? Currency::decimals($this->currency) : 2;
         $rules = [
@@ -92,6 +101,9 @@ class Settings extends Component
             'shipping_fee_to' => ['required', Rule::in([MerchantOrder::SHIPPING_TO_MERCHANT, MerchantOrder::SHIPPING_TO_STORE])],
             'shipping_carrier' => ['nullable', 'string', 'max:100'],
             'contact_email' => ['nullable', 'email:rfc', 'max:191'],
+            // An Egyptian mobile: 11 digits starting with 01, like the checkout phone.
+            'contact_phone' => ['nullable', 'regex:/^01\d{9}$/'],
+            'contact_whatsapp' => ['nullable', 'regex:/^01\d{9}$/'],
             'low_stock_threshold' => ['required', 'regex:/^\d{1,4}$/', 'integer', 'min:0', 'max:1000'],
         ];
         if ($this->commission_type !== '') {
@@ -120,6 +132,8 @@ class Settings extends Component
             Setting::write('shipping_fee_to', $this->shipping_fee_to);
             Setting::write('shipping_carrier', $this->shipping_carrier === '' ? null : $this->shipping_carrier);
             Setting::write('contact_email', $this->contact_email === '' ? null : $this->contact_email);
+            Setting::write('contact_phone', $this->contact_phone === '' ? null : $this->contact_phone);
+            Setting::write('contact_whatsapp', $this->contact_whatsapp === '' ? null : $this->contact_whatsapp);
             Setting::write(LowStock::KEY, (string) (int) $this->low_stock_threshold);
 
             OwnerStore::get()->forceFill([
@@ -158,6 +172,8 @@ class Settings extends Component
             'shipping_fee_to' => __('admin.settings.shipping_fee_to'),
             'shipping_carrier' => __('admin.settings.shipping_carrier'),
             'contact_email' => __('admin.settings.contact_email'),
+            'contact_phone' => __('admin.settings.contact_phone'),
+            'contact_whatsapp' => __('admin.settings.contact_whatsapp'),
             'low_stock_threshold' => __('admin.settings.low_stock'),
         ];
     }

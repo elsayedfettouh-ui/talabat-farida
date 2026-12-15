@@ -14,6 +14,7 @@ use App\Models\Merchant;
 use App\Models\MerchantUser;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -89,6 +90,8 @@ class MerchantAuthTest extends TestCase
         $this->assertSame('EG380019000500000000263180002', $merchant->iban);
         $this->assertTrue($user->is_primary);
         $this->assertNotNull($merchant->terms_accepted_at);
+        // The version of the terms of sale it agreed to (docs/15-pre-launch.md, part 13.4, D-336).
+        $this->assertSame(1, $merchant->terms_version);
         $this->assertSame(3, $merchant->documents()->count());
         Storage::disk('local')->assertExists($merchant->documents()->first()->path);
         $this->assertTrue(Auth::guard('merchant')->check());
@@ -195,7 +198,7 @@ class MerchantAuthTest extends TestCase
         $user = $this->register();
         Auth::guard('merchant')->logout();
         Notification::fake();
-        $mail = \Illuminate\Support\Facades\Mail::fake();
+        $mail = Mail::fake();
 
         // The same answer for an email with no account (docs/14-egypt.md, part 3).
         Livewire::test(ForgotPassword::class)->set('email', 'nobody@example.test')->call('send')->assertHasNoErrors()->assertSet('sent', true);

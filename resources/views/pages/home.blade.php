@@ -1,20 +1,21 @@
 @extends('layouts.app')
 
-@section('description', __('store.home.description'))
+@section('description', \App\Content\Content::field('home', 'description'))
 
 @section('content')
     {{-- The hero product and the first photo of each category are picked here, not in the controller (Q-182, D-309). --}}
     @php
         $catalog = app(\App\Catalog\Catalog::class);
         $hero = $catalog->find($home['hero']);
+        $text = \App\Content\Content::get('home')['fields'];
         $categoryPhotos = collect($catalog->products())->filter(fn ($p) => $p->images)->groupBy('category')->map(fn ($group) => $group->first()->images[0])->all();
     @endphp
     <main>
         {{-- A light text panel with the price tag beside a large product photo, then the categories as photo tiles (D-302). --}}
         <section class="wrap ch">
             <div class="ch-txt">
-                <h1>{{ __('store.home.hero_title') }}</h1>
-                <p>{{ __('store.home.hero_text') }}</p>
+                <h1>{{ $text['hero_title'] }}</h1>
+                <p>{{ $text['hero_text'] }}</p>
                 @if ($hero)
                     <a class="tag" href="{{ $hero->url() }}"><x-price :amount="$hero->price" /> <small>{{ $hero->name }}</small></a>
                 @endif
@@ -45,7 +46,7 @@
         </nav>
 
         <section class="block wrap">
-            <div class="head"><h2>{{ __('store.home.new') }}</h2><a class="link" href="{{ url('/products') }}">{{ __('store.home.all_products') }}</a></div>
+            <div class="head"><h2>{{ $text['new'] }}</h2><a class="link" href="{{ url('/products') }}">{{ __('store.home.all_products') }}</a></div>
             <x-product-grid :products="$newest" />
         </section>
 
@@ -53,8 +54,8 @@
             <section class="block wrap">
                 <div class="feature">
                     <div class="txt">
-                        <h2>{{ $home['featured']['title'] }}</h2>
-                        <p>{{ $home['featured']['text'] }}</p>
+                        <h2>{{ $text['featured_title'] }}</h2>
+                        <p>{{ $text['featured_text'] }}</p>
                         <x-button :href="$featured->url()">{{ __('store.home.see_details') }}</x-button>
                     </div>
                     <div class="side">@if ($featured->images)<img src="{{ $featured->images[0] }}" alt="" loading="lazy">@else<x-art :name="$featured->art" />@endif</div>
@@ -64,7 +65,7 @@
 
         @if ($essentialsCategory && $essentials)
             <section class="block wrap">
-                <div class="head"><h2>{{ __('store.home.essentials') }}</h2><a class="link" href="{{ url('/c/'.$essentialsCategory->slug) }}">{{ __('store.home.see_all') }}</a></div>
+                <div class="head"><h2>{{ $text['essentials'] }}</h2><a class="link" href="{{ url('/c/'.$essentialsCategory->slug) }}">{{ __('store.home.see_all') }}</a></div>
                 <x-product-grid :products="$essentials" />
             </section>
         @endif
@@ -78,10 +79,10 @@
             ];
         @endphp
         <ul class="wrap serv">
-            @foreach (__('store.home.services') as $i => [$title, $text])
+            @foreach (\App\Content\Content::services() as $i => [$title, $line])
                 <li>
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">{!! $icons[$i] !!}</svg>
-                    <span><strong>{{ $title }}</strong><span class="small muted">{{ $text }}</span></span>
+                    <span><strong>{{ $title }}</strong><span class="small muted">{{ $line }}</span></span>
                 </li>
             @endforeach
         </ul>

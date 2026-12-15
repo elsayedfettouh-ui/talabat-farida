@@ -3,6 +3,7 @@
 namespace App\Orders;
 
 use App\Cart\CartReview;
+use App\Content\Content;
 use App\Enums\MerchantStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -40,7 +41,7 @@ final class PlaceOrder
 
     /**
      * @param  array{name: string, phone: string, email: string, city: string, area: string, address: string, note: string}  $details
-     *     city holds the governorate's name.
+     *                                                                                                                                 city holds the governorate's name.
      *
      * @throws CartChanged when a price, the stock or a product changed since the cart was checked.
      */
@@ -98,6 +99,8 @@ final class PlaceOrder
                 'subtotal' => '0', 'shipping_total' => '0', 'tax_total' => '0', 'total' => '0',
             ]);
             $order->customer_id = $customerId;
+            // The buyer terms version agreed to with this order (docs/15-pre-launch.md, part 13.4, D-336).
+            $order->terms_version = Content::version('terms');
             $order->save();
 
             $sums = ['subtotal' => 0, 'shipping_total' => 0, 'tax_total' => 0];

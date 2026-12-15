@@ -26,7 +26,9 @@ class CheckoutTest extends TestCase
             ->set('email', 'Sara@Example.test')
             ->set('city', 'الجيزة')
             ->set('area', 'الروضة')
-            ->set('address', 'شارع ١٢، مبنى ٤');
+            ->set('address', 'شارع ١٢، مبنى ٤')
+            // The buyer agrees to the terms (docs/15-pre-launch.md, part 13.4).
+            ->set('terms', true);
     }
 
     public function test_empty_or_blocked_cart_goes_back_to_cart(): void

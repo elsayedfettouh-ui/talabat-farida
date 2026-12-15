@@ -76,6 +76,8 @@
             @endif
             {{-- docs/15-pre-launch.md, part 10.3; stores from before the terms show that instead of a time. --}}
             <div><dt>{{ __('terms.accepted_at') }}</dt><dd @class(['num' => $merchant->terms_accepted_at])>{{ $merchant->terms_accepted_at?->display()->format('Y-m-d H:i') ?? __('terms.not_accepted') }}</dd></div>
+            {{-- Which version of the terms of sale (docs/15-pre-launch.md, part 13.4, D-336). --}}
+            <div><dt>{{ __('terms.version') }}</dt><dd>{{ $merchant->terms_version ? __('terms.version_n', ['n' => $merchant->terms_version]) : '—' }}</dd></div>
         </dl>
     </section>
 

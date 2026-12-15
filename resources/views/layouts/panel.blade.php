@@ -14,6 +14,10 @@
 <body class="panel">
     {{-- Keyboard users jump past the header and the menu (docs/18-panels-redesign.md, part 14, D-326). --}}
     <a class="skip" href="#main">{{ __('store.skip') }}</a>
+    @if (\App\Content\Content::previewing())
+        {{-- A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). --}}
+        <div class="tools preview-draft" role="status"><div class="wrap"><span>{{ __('store.content.preview') }}</span></div></div>
+    @endif
     <header class="ptop">
         <div class="wrap">
             @if ($nav ?? false)
@@ -72,6 +76,7 @@
                             'logs' => ['admin.logs', 'admin.logs'],
                             'shipping' => ['admin.shipping', 'admin.shipping'],
                             'settings' => ['admin.settings', 'admin.settings'],
+                            'content' => ['admin.content', 'admin.content*'],
                             'import' => ['admin.import', 'admin.import'],
                         ] as $key => [$name, $pattern])
                             <li><a href="{{ route($name) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ __('admin.nav.'.$key) }}</a></li>

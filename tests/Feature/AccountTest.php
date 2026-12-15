@@ -7,7 +7,9 @@ use App\Cart\Cart;
 use App\Livewire\Checkout;
 use App\Livewire\Login;
 use App\Models\Customer as CustomerModel;
+use App\Models\Order;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\User as GoogleUser;
 use Livewire\Livewire;
 use Mockery;
@@ -32,7 +34,7 @@ class AccountTest extends TestCase
     private function google(string $email = 'sara@example.test', string $id = 'g-1', bool $verified = true): void
     {
         $user = (new GoogleUser)->setRaw(['email_verified' => $verified])->map(['id' => $id, 'email' => $email, 'name' => 'سارة أحمد']);
-        $provider = Mockery::mock(\Laravel\Socialite\Two\GoogleProvider::class);
+        $provider = Mockery::mock(GoogleProvider::class);
         $provider->shouldReceive('user')->andReturn($user);
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
     }
@@ -61,7 +63,7 @@ class AccountTest extends TestCase
 
     public function test_the_button_goes_to_google_and_keeps_remember_me(): void
     {
-        $provider = Mockery::mock(\Laravel\Socialite\Two\GoogleProvider::class);
+        $provider = Mockery::mock(GoogleProvider::class);
         $provider->shouldReceive('redirect')->andReturn(redirect('https://accounts.google.com/o/oauth2/auth'));
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
 
@@ -140,12 +142,12 @@ class AccountTest extends TestCase
         Livewire::test(Checkout::class)
             ->assertDontSee('id="c-email"', false)
             ->set('name', 'عميل')->set('phone', '01012345678')->set('city', 'الجيزة')->set('area', 'الدقي')->set('address', 'شارع 1، عمارة 2')
-            ->call('next')->call('next')->call('confirm')
+            ->call('next')->call('next')->set('terms', true)->call('confirm')
             ->assertRedirect('/checkout/done');
 
         $this->get('/checkout/done')->assertSee('1001')->assertSee('/account/orders/1001');
         $this->get('/account')->assertSee('عدد الطلبات: 1');
-        $this->assertSame('sara@example.test', \App\Models\Order::query()->sole()->email);
+        $this->assertSame('sara@example.test', Order::query()->sole()->email);
     }
 
     public function test_the_login_page_opens_the_email_tab_for_merchant_pages(): void

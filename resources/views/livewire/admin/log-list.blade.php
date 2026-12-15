@@ -42,6 +42,7 @@
                             'product' => str_starts_with($log->action, 'store_product.') ? route('admin.store.products') : route('admin.products.show', $log->subject_id),
                             'category' => route('admin.categories'),
                             'setting' => route('admin.settings'),
+                            'content' => route('admin.content'),
                             'order' => route('admin.orders.show', $log->subject_id),
                             default => null,
                         };

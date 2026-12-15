@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\ContentPreviewController;
 use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\ScreenController;
 use App\Http\Controllers\CheckoutController;
@@ -153,6 +154,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/logs', [ScreenController::class, 'logs'])->name('logs');
         Route::get('/shipping', [ScreenController::class, 'shipping'])->name('shipping');
         Route::get('/settings', [ScreenController::class, 'settings'])->name('settings');
+        // The editable store texts (docs/15-pre-launch.md, part 13).
+        Route::get('/content', [ScreenController::class, 'content'])->name('content');
+        Route::get('/content/{key}', [ScreenController::class, 'contentEdit'])->name('content.edit');
+        Route::get('/content/{key}/preview', ContentPreviewController::class)->name('content.preview');
         // Excel sheets (docs/15-pre-launch.md, part 11).
         Route::get('/import', [ScreenController::class, 'import'])->name('import');
         Route::get('/import/{type}', [ScreenController::class, 'importSheet'])->name('import.download');

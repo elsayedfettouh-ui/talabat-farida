@@ -52,7 +52,7 @@ class SecurityTest extends TestCase
         $key = 'checkout:127.0.0.1';
         $fill = fn () => Livewire::test(Checkout::class)
             ->set('name', 'سارة أحمد')->set('phone', '01051234567')->set('email', 'sara@example.test')->set('city', 'الجيزة')->set('area', 'الروضة')->set('address', 'شارع 12، مبنى 4')
-            ->call('next')->call('next');
+            ->call('next')->call('next')->set('terms', true);
 
         app(Cart::class)->set('TF-001', 1);
         $fill()->call('confirm')->assertRedirect('/checkout/done');

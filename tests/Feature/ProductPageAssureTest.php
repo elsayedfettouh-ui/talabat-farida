@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Content\Content;
 use App\Models\Product;
 use Tests\TestCase;
 
@@ -10,8 +11,8 @@ class ProductPageAssureTest extends TestCase
 {
     public function test_the_product_page_shows_payment_shipping_and_returns(): void
     {
-        $cod = __('store.home.services')[1];
-        $returns = __('store.home.services')[2];
+        $cod = Content::services()[1];
+        $returns = Content::services()[2];
 
         $this->get('/products/'.Product::first()->id)->assertOk()
             ->assertSee('class="assure"', false)

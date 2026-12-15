@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Content\Content;
 use App\Enums\DocumentType;
 use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
@@ -183,6 +184,18 @@ class ScreenController extends Controller
     public function settings(): View
     {
         return $this->screen('admin.settings.title', 'admin.settings');
+    }
+
+    public function content(): View
+    {
+        return $this->screen('admin.content.title', 'admin.content-list');
+    }
+
+    public function contentEdit(string $key): View
+    {
+        abort_unless(isset(Content::PAGES[$key]), 404);
+
+        return $this->screen('admin.content.title', 'admin.content-edit', ['key' => $key], __('admin.content.pages.'.$key));
     }
 
     public function lowStock(): View

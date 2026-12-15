@@ -79,6 +79,14 @@
                     <small class="muted" id="h-cemail">{{ __('admin.settings.contact_email_hint') }}</small>
                     <span class="error">@error('contact_email'){{ $message }}@enderror</span>
                 </div>
+                @foreach (['contact_phone' => 's-cphone', 'contact_whatsapp' => 's-cwa'] as $field => $id)
+                    <div>
+                        <label for="{{ $id }}">{{ __('admin.settings.'.$field) }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                        <input class="input num" id="{{ $id }}" type="tel" inputmode="tel" dir="ltr" maxlength="20" wire:model="{{ $field }}" aria-describedby="h-{{ $id }}" @error($field) aria-invalid="true" @enderror>
+                        <small class="muted" id="h-{{ $id }}">{{ __('admin.settings.contact_phone_hint') }}</small>
+                        <span class="error">@error($field){{ $message }}@enderror</span>
+                    </div>
+                @endforeach
             </div>
         </section>
 

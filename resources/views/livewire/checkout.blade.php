@@ -90,6 +90,9 @@
                         <div><h3>{{ __('store.checkout.payment') }}</h3>{{ __('store.pay.'.$pay.'.name') }}</div>
                         <button type="button" wire:click="goTo(2)" aria-label="{{ __('store.checkout.edit_payment') }}">{{ __('store.checkout.edit') }}</button>
                     </div>
+                    {{-- The buyer agrees to the terms before confirming (docs/15-pre-launch.md, part 13.4, D-331). --}}
+                    <label class="check"><input type="checkbox" wire:model="terms" aria-describedby="e-terms" @error('terms') aria-invalid="true" @enderror> <span>{!! __('store.checkout.terms', ['link' => '<a class="link" href="'.e(route('info.terms')).'" target="_blank" rel="noopener">'.e(__('store.checkout.terms_link')).'</a>']) !!}</span></label>
+                    <p class="error" id="e-terms" role="alert">@error('terms'){{ $message }}@enderror</p>
                     @error('confirm')<p class="error" role="alert">{{ $message }}</p>@enderror
                     <div class="co-acts">
                         <button class="btn hot" type="submit" wire:loading.attr="disabled">{{ __('store.checkout.confirm') }}</button>

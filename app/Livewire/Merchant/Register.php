@@ -6,6 +6,7 @@ use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
 use App\Auth\EmailCodes;
 use App\Auth\Throttle;
+use App\Content\Content;
 use App\Enums\DocumentType;
 use App\Enums\MerchantStatus;
 use App\Models\Governorate;
@@ -186,7 +187,7 @@ class Register extends Component
             ]);
             $user->merchant()->associate($merchant);
             $user->forceFill(['is_primary' => true])->save();
-            $merchant->forceFill(['terms_accepted_at' => now()])->save();
+            $merchant->forceFill(['terms_accepted_at' => now(), 'terms_version' => Content::version('merchant_terms')])->save();
 
             $this->storeFiles($merchant);
 
@@ -209,7 +210,7 @@ class Register extends Component
 
         DB::transaction(function () use ($merchant) {
             $merchant->fill($this->merchantData());
-            $merchant->forceFill(['status' => MerchantStatus::Pending, 'rejection_reason' => null, 'terms_accepted_at' => now()])->save();
+            $merchant->forceFill(['status' => MerchantStatus::Pending, 'rejection_reason' => null, 'terms_accepted_at' => now(), 'terms_version' => Content::version('merchant_terms')])->save();
             $this->storeFiles($merchant);
         });
 

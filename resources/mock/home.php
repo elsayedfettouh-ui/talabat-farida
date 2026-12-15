@@ -9,10 +9,9 @@ return [
     // The product on the hero plate, with its price tag (D-302).
     'hero' => 'TF-001',
 
+    // Its title and line are edited from /admin/content (docs/15-pre-launch.md, part 13).
     'featured' => [
         'sku' => 'TF-003',
-        'title' => 'غلاية كهربائية لكل يوم',
-        'text' => 'مقبض مريح ومؤشر واضح لمستوى الماء.',
     ],
 
     'new_count' => 8,

@@ -3,7 +3,7 @@
     <div class="wrap foot">
         <div>
             <x-logo footer />
-            <p>{{ __('store.footer.about') }}</p>
+            <p>{{ \App\Content\Content::field('footer', 'about') }}</p>
         </div>
         <nav aria-label="{{ __('store.footer.shop') }}">
             <h3>{{ __('store.footer.shop') }}</h3>
@@ -30,6 +30,7 @@
                 <li><a href="{{ url('/returns') }}">{{ __('store.footer.returns') }}</a></li>
                 <li><a href="{{ url('/shipping') }}">{{ __('store.footer.shipping') }}</a></li>
                 <li><a href="{{ url('/privacy') }}">{{ __('store.footer.privacy') }}</a></li>
+                <li><a href="{{ url('/terms') }}">{{ __('store.footer.terms') }}</a></li>
             </ul>
         </nav>
     </div>

@@ -205,3 +205,16 @@
   .panel .ptable.report :is(th, td) { padding: 3px 4px; }
   .panel .note { border: 1px solid var(--ink); background: none; } /* D-327 on paper: a thin frame */
 }
+
+/* A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). */
+.panel .tools.preview-draft { background: #fff8d6; border-block-end: 1px solid #ecd78a; color: var(--ink); font-weight: 600; }
+
+/* The texts editor (docs/15-pre-launch.md, part 13.3): a line with its remove link, and a group of lines. */
+.panel .cline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s3); align-items: start; }
+.panel .cline > .link { padding-block-start: 10px; }
+.panel .cline > .error { grid-column: 1 / -1; }
+.panel .cpart { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s2); min-width: 0; }
+.panel .cpart legend { font-weight: 600; margin-block-end: var(--s2); padding: 0; }
+.panel .cedit .pbox { display: grid; gap: var(--s3); }
+.panel .cedit .pbox > div > label, .panel .cedit .cline > label:not(.sr) { display: block; font-weight: 500; margin-block-end: 4px; }
+.panel .cedit .pbox > .phead { margin: 0; }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Content\Content;
 use App\Enums\ProductStatus;
 use App\Models\Category;
 use App\Models\Merchant;
@@ -39,7 +40,7 @@ class HomeSectionsTest extends TestCase
         $this->assertNotEmpty($newest);
         $this->assertNotEmpty($essentials);
         $this->assertSame([], array_values(array_intersect($newest, $essentials)));
-        $page->assertSee(__('store.home.essentials'));
+        $page->assertSee(Content::field('home', 'essentials'));
     }
 
     public function test_the_category_section_hides_when_every_product_is_already_shown(): void
@@ -54,6 +55,6 @@ class HomeSectionsTest extends TestCase
 
         $page = $this->get('/')->assertOk();
         $this->assertSame([], $page->viewData('essentials'));
-        $page->assertDontSee(__('store.home.essentials'));
+        $page->assertDontSee(Content::field('home', 'essentials'));
     }
 }

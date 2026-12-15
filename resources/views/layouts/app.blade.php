@@ -16,6 +16,10 @@
     @if (app()->isLocal())
         <div class="tools"><div class="wrap"><span>{{ __('store.preview_notice') }}</span></div></div>
     @endif
+    @if (\App\Content\Content::previewing())
+        {{-- A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). --}}
+        <div class="tools preview-draft" role="status"><div class="wrap"><span>{{ __('store.content.preview') }}</span></div></div>
+    @endif
     <x-header />
     @yield('content')
     <x-footer />

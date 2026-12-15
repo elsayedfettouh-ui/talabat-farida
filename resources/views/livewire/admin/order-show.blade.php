@@ -45,6 +45,8 @@
                         {{ __('admin.orders.guest') }}
                     @endif
                 </dd></div>
+                {{-- The buyer terms version agreed to (docs/15-pre-launch.md, part 13.4, D-336). --}}
+                <div><dt>{{ __('admin.orders.terms') }}</dt><dd>{{ $order->terms_version ? __('admin.orders.terms_version', ['n' => $order->terms_version]) : __('admin.orders.terms_before') }}</dd></div>
             </dl>
             <div class="pactions">
                 <button class="btn line" type="button" wire:click="edit">{{ __('admin.orders.edit_details') }}</button>

@@ -56,6 +56,9 @@ class Checkout extends Component
 
     public string $pay = 'cod';
 
+    /** The buyer read the terms and agrees (docs/15-pre-launch.md, part 13.4, D-331). Never ticked by default. */
+    public bool $terms = false;
+
     /** Price or stock messages found when confirming. */
     #[Locked]
     public array $notices = [];
@@ -103,6 +106,11 @@ class Checkout extends Component
         $customer = $this->validateDetails();
         if (! in_array($this->pay, self::payments(), true)) {
             return $this->goTo(2);
+        }
+        if (! $this->terms) {
+            $this->addError('terms', __('store.checkout.terms_required'));
+
+            return;
         }
 
         // Check the cart again: prices or stock may have changed (part 5).

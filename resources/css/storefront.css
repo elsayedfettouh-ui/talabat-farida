@@ -172,3 +172,6 @@
   .store .pd-info > .spec { order: 3; }
   .store .fd { border: 1px solid var(--line); border-radius: var(--r1); background: var(--panel); }
 }
+
+/* A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). */
+.store .tools.preview-draft { background: #fff8d6; border-block-end: 1px solid #ecd78a; color: var(--ink); font-weight: 600; }
