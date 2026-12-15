@@ -12,9 +12,9 @@
     <div class="pactions">
         @if ($merchant->status === $S::Pending)
             <button class="btn" type="button" wire:click="approve" wire:loading.attr="disabled">{{ __('admin.merchants.approve') }}</button>
-            <button class="btn line" type="button" wire:click="ask('reject')">{{ __('admin.merchants.reject') }}</button>
+            <button class="btn line danger" type="button" wire:click="ask('reject')">{{ __('admin.merchants.reject') }}</button>
         @elseif ($merchant->status === $S::Approved)
-            <button class="btn line" type="button" wire:click="ask('suspend')">{{ __('admin.merchants.suspend') }}</button>
+            <button class="btn line danger" type="button" wire:click="ask('suspend')">{{ __('admin.merchants.suspend') }}</button>
         @elseif ($merchant->status === $S::Suspended)
             <button class="btn" type="button" wire:click="reactivate" wire:loading.attr="disabled">{{ __('admin.merchants.reactivate') }}</button>
         @else
@@ -48,7 +48,7 @@
             @endif
             <div class="pactions">
                 <button class="btn" type="button" wire:click="approveChange" wire:loading.attr="disabled">{{ __('admin.changes.approve') }}</button>
-                <button class="btn line" type="button" wire:click="ask('rejectChange')">{{ __('admin.changes.reject') }}</button>
+                <button class="btn line danger" type="button" wire:click="ask('rejectChange')">{{ __('admin.changes.reject') }}</button>
             </div>
             @if ($asking === 'rejectChange')
                 @include('livewire.admin.partials.reason', ['title' => __('admin.changes.reject_title'), 'button' => __('admin.changes.reject')])

@@ -29,7 +29,7 @@ class MerchantTermsTest extends TestCase
         $this->get('/merchant')->assertSee('href="'.route('merchant.terms').'"', false)->assertSee(__('merchant.nav.terms'));
         $this->get('/merchant/terms')->assertOk()
             ->assertSee('class="pside"', false)
-            ->assertSee('merchant/terms"  aria-current="page" >'.__('merchant.nav.terms'), false);
+            ->assertSee('merchant/terms"  aria-current="page" >', false)->assertSee('<span>'.__('merchant.nav.terms').'</span>', false); // the menu icon sits before the name (docs/19-panels-redesign-2.md, D-372)
     }
 
     public function test_the_admin_sees_when_a_store_accepted_the_terms(): void

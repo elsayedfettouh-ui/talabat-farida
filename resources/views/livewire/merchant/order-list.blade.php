@@ -19,23 +19,24 @@
         <table>
             <thead>
                 <tr>
+                    {{-- Status and total next to the number, so phones see them without scrolling (docs/19-panels-redesign-2.md, part 7, D-379). --}}
                     <th>{{ __('merchant.orders.number') }}</th>
+                    <th>{{ __('admin.status') }}</th>
+                    <th>{{ __('panel.orders.total') }}</th>
                     <th>{{ __('admin.date') }}</th>
                     <th>{{ __('merchant.orders.city') }}</th>
                     <th>{{ __('merchant.orders.pieces') }}</th>
-                    <th>{{ __('panel.orders.total') }}</th>
-                    <th>{{ __('admin.status') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($parts as $p)
                     <tr wire:key="mo-{{ $p->id }}">
                         <td><a class="link num" href="{{ route('merchant.orders.show', $p->order->number) }}">{{ $p->order->number }}</a></td>
+                        <td><x-order-badge :status="$p->status" /></td>
+                        <td class="nowrap"><x-amount :stored="$p->total" /></td>
                         <td class="num nowrap">{{ $p->order->created_at->display()->format('Y-m-d H:i') }}</td>
                         <td>{{ $p->order->city }}</td>
                         <td class="num">{{ (int) $p->pieces }}</td>
-                        <td class="nowrap"><x-amount :stored="$p->total" /></td>
-                        <td><x-order-badge :status="$p->status" /></td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="muted">{{ __('admin.none') }}</td></tr>

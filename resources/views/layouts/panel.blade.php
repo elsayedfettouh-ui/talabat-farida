@@ -1,5 +1,5 @@
-{{-- Simple page for /merchant and /admin: store colours and fonts, no store header (D-092).
-     With $nav, the admin sidebar on the right; on phones it opens from a button (D-109). --}}
+{{-- Simple page for /merchant and /admin: store fonts, no store header (D-092).
+     With $nav: the navy menu on the right, fixed on a computer and a drawer up to 1024px (docs/19-panels-redesign-2.md, part 4, D-368, D-374, D-375). --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="rtl">
 <head>
@@ -18,86 +18,110 @@
         {{-- A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). --}}
         <div class="tools preview-draft" role="status"><div class="wrap"><span>{{ __('store.content.preview') }}</span></div></div>
     @endif
-    <header class="ptop">
-        <div class="wrap">
-            @if ($nav ?? false)
-                <button class="btn line pmenu" type="button" aria-expanded="false" aria-controls="pside" onclick="var s=document.getElementById('pside');var o=s.classList.toggle('open');this.setAttribute('aria-expanded',o)">{{ __('admin.nav.menu') }}</button>
-            @endif
-            <span class="logo"><img src="{{ asset('brand/mark.png') }}" alt="" width="55" height="32">{{ __('store.name') }}</span>
-            <span class="parea">{{ $area }}</span>
-            @if (($nav ?? false) === 'merchant' && ($me = auth('merchant')->user()))
-                <span class="pwho">{{ $me->merchant->trade_name }} — {{ $me->name }}</span>
-            @endif
-            @if ($logout ?? null)
-                {{-- The notifications bell of the signed-in area (docs/15-pre-launch.md, part 9.3). --}}
-                @php($bell = request()->routeIs('admin.*') && auth('admin')->check() ? 'admin' : (request()->routeIs('merchant.*') && auth('merchant')->check() ? 'merchant' : null))
-                <div class="pacts">
-                    @if ($bell)
-                        <livewire:notification-bell :area="$bell" />
-                    @endif
-                    <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit">{{ __('panel.logout') }}</button></form>
-                </div>
-            @endif
-        </div>
-    </header>
+    @php $me = ($nav ?? false) === 'merchant' ? auth('merchant')->user() : null; @endphp
     @if ($nav ?? false)
-        <div class="wrap pshell">
+        @php
+            if ($nav === 'merchant') {
+                // Only what this account may open (docs/13-merchant.md, part 3.9, D-120). Groups: docs/19-panels-redesign-2.md, part 6.
+                $items = [
+                    'home' => ['merchant.home', 'merchant.home', null, 'home'],
+                    'orders' => ['merchant.orders', 'merchant.orders*', 'orders', 'orders'],
+                    'products' => ['merchant.products', 'merchant.products*', 'products', 'box'],
+                    'low_stock' => ['merchant.low-stock', 'merchant.low-stock', 'reports', 'alert'],
+                    'reports' => ['merchant.reports', 'merchant.reports', 'reports', 'chart'],
+                    'payouts' => ['merchant.payouts', 'merchant.payouts', 'reports', 'wallet'],
+                    'store' => ['merchant.store', 'merchant.store*', 'store', 'store'],
+                    'staff' => ['merchant.staff', 'merchant.staff*', 'primary', 'users'],
+                    'account' => ['merchant.account', 'merchant.account', null, 'user'],
+                    'terms' => ['merchant.terms', 'merchant.terms', null, 'file'],
+                ];
+                $groups = [
+                    '' => ['home', 'orders', 'products', 'low_stock'],
+                    'money' => ['reports', 'payouts'],
+                    'store' => ['store', 'staff'],
+                ];
+                $end = ['account', 'terms'];
+                $allowed = fn ($key) => ! $items[$key][2] || \App\Http\Middleware\MerchantCan::allows($me, $items[$key][2]);
+            } else {
+                $items = [
+                    'home' => ['admin.home', 'admin.home', null, 'home'],
+                    'orders' => ['admin.orders', 'admin.orders*', null, 'orders'],
+                    'merchants' => ['admin.merchants', 'admin.merchants*', null, 'store'],
+                    'products' => ['admin.products', 'admin.products*', null, 'review'],
+                    'stock_requests' => ['admin.stock-requests', 'admin.stock-requests', null, 'transfer'],
+                    'store' => ['admin.store.products', 'admin.store.*', null, 'tag'],
+                    'categories' => ['admin.categories', 'admin.categories', null, 'grid'],
+                    'low_stock' => ['admin.low-stock', 'admin.low-stock', null, 'alert'],
+                    'import' => ['admin.import', 'admin.import', null, 'upload'],
+                    'reports' => ['admin.reports', 'admin.reports', null, 'chart'],
+                    'payouts' => ['admin.payouts', 'admin.payouts*', null, 'wallet'],
+                    'customers' => ['admin.customers', 'admin.customers*', null, 'users'],
+                    'shipping' => ['admin.shipping', 'admin.shipping', null, 'truck'],
+                    'content' => ['admin.content', 'admin.content*', null, 'text'],
+                    'settings' => ['admin.settings', 'admin.settings', null, 'sliders'],
+                    'logs' => ['admin.logs', 'admin.logs', null, 'clock'],
+                ];
+                $groups = [
+                    '' => ['home', 'orders'],
+                    'review' => ['merchants', 'products', 'stock_requests'],
+                    'ours' => ['store', 'categories', 'low_stock', 'import'],
+                    'money' => ['reports', 'payouts'],
+                    ' ' => ['customers'],
+                    'settings' => ['shipping', 'content', 'settings', 'logs'],
+                ];
+                $end = [];
+                $allowed = fn ($key) => true;
+            }
+            $lang = $nav === 'merchant' ? 'merchant' : 'admin';
+        @endphp
+        <div class="pshell">
             <nav class="pside" id="pside" aria-label="{{ __('admin.nav.label') }}">
-                <ul>
-                    @if ($nav === 'merchant')
-                        {{-- Only what this account may open (docs/13-merchant.md, part 3.9, D-120). --}}
-                        @foreach ([
-                            'home' => ['merchant.home', 'merchant.home', null],
-                            'products' => ['merchant.products', 'merchant.products*', 'products'],
-                            'orders' => ['merchant.orders', 'merchant.orders*', 'orders'],
-                            'reports' => ['merchant.reports', 'merchant.reports', 'reports'],
-                            'payouts' => ['merchant.payouts', 'merchant.payouts', 'reports'],
-                            'store' => ['merchant.store', 'merchant.store*', 'store'],
-                            'staff' => ['merchant.staff', 'merchant.staff*', 'primary'],
-                            'account' => ['merchant.account', 'merchant.account', null],
-                            'terms' => ['merchant.terms', 'merchant.terms', null],
-                        ] as $key => [$name, $pattern, $need])
-                            @if (! $need || \App\Http\Middleware\MerchantCan::allows(auth('merchant')->user(), $need))
-                                <li><a href="{{ route($name) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ __('merchant.nav.'.$key) }}</a></li>
-                            @endif
+                <div class="pside-head">
+                    <span class="logo"><img src="{{ asset('brand/mark-light.png') }}" alt="" width="55" height="32"><span>{{ __('store.name') }}</span></span>
+                    <span class="pside-area">{{ $area }}</span>
+                    <button class="pside-close" type="button" data-drawer-close aria-label="{{ __('admin.nav.close') }}"><x-panel-icon name="close" /></button>
+                </div>
+                <div class="pside-scroll">
+                    @foreach ($groups as $group => $keys)
+                        @php $shown = array_values(array_filter($keys, $allowed)); @endphp
+                        @continue($shown === [])
+                        @if (trim($group) !== '')
+                            <p class="pside-group" id="pg-{{ $group }}">{{ __($lang.'.nav.groups.'.$group) }}</p>
+                        @endif
+                        <ul @if (trim($group) !== '') aria-labelledby="pg-{{ $group }}" @endif>
+                            @foreach ($shown as $key)
+                                <li><a href="{{ route($items[$key][0]) }}" @if (request()->routeIs($items[$key][1])) aria-current="page" @endif><x-panel-icon :name="$items[$key][3]" /><span>{{ __($lang.'.nav.'.$key) }}</span></a></li>
+                            @endforeach
+                        </ul>
+                    @endforeach
+                </div>
+                @if (array_filter($end, $allowed))
+                    <ul class="pside-end">
+                        @foreach (array_filter($end, $allowed) as $key)
+                            <li><a href="{{ route($items[$key][0]) }}" @if (request()->routeIs($items[$key][1])) aria-current="page" @endif><x-panel-icon :name="$items[$key][3]" /><span>{{ __($lang.'.nav.'.$key) }}</span></a></li>
                         @endforeach
-                    @else
-                        @foreach ([
-                            'home' => ['admin.home', 'admin.home'],
-                            'merchants' => ['admin.merchants', 'admin.merchants*'],
-                            'orders' => ['admin.orders', 'admin.orders*'],
-                            'reports' => ['admin.reports', 'admin.reports'],
-                            'payouts' => ['admin.payouts', 'admin.payouts*'],
-                            'products' => ['admin.products', 'admin.products*'],
-                            'stock_requests' => ['admin.stock-requests', 'admin.stock-requests'],
-                            'categories' => ['admin.categories', 'admin.categories'],
-                            'store' => ['admin.store.products', 'admin.store.*'],
-                            'customers' => ['admin.customers', 'admin.customers*'],
-                            'logs' => ['admin.logs', 'admin.logs'],
-                            'shipping' => ['admin.shipping', 'admin.shipping'],
-                            'settings' => ['admin.settings', 'admin.settings'],
-                            'content' => ['admin.content', 'admin.content*'],
-                            'import' => ['admin.import', 'admin.import'],
-                        ] as $key => [$name, $pattern])
-                            <li><a href="{{ route($name) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ __('admin.nav.'.$key) }}</a></li>
-                        @endforeach
-                    @endif
-                </ul>
-                {{-- On phones the header is one row, so the name and sign-out sit here (docs/18-panels-redesign.md, D-318). --}}
+                    </ul>
+                @endif
+                {{-- Up to 1024px the header has no room, so the name and sign-out sit here (D-318). --}}
                 @if ($logout ?? null)
                     <div class="pside-foot">
-                        @if ($nav === 'merchant' && ($me = auth('merchant')->user()))
+                        @if ($me)
                             <span>{{ $me->merchant->trade_name }} — {{ $me->name }}</span>
                         @endif
                         <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit">{{ __('panel.logout') }}</button></form>
                     </div>
                 @endif
             </nav>
-            <main class="pbody" id="main" tabindex="-1">
-                @yield('content')
-            </main>
+            <div class="pside-backdrop" data-drawer-close></div>
+            <div class="pcol">
+                @include('layouts.partials.panel-top', ['menu' => true])
+                <main class="pbody" id="main" tabindex="-1">
+                    @yield('content')
+                </main>
+            </div>
         </div>
     @else
+        @include('layouts.partials.panel-top', ['menu' => false])
         <main class="wrap pmain" id="main" tabindex="-1">
             @yield('content')
         </main>

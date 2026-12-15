@@ -12,6 +12,12 @@ return [
         'staff' => 'الموظفون',
         'account' => 'حسابي',
         'terms' => 'شروط البيع',
+        'low_stock' => 'نقص المخزون',
+        // Menu groups (docs/19-panels-redesign-2.md, part 6, D-369).
+        'groups' => [
+            'money' => 'المالية',
+            'store' => 'متجري',
+        ],
     ],
 
     'home' => [

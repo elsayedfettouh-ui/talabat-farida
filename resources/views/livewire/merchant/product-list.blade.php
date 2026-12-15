@@ -33,11 +33,11 @@
         <table>
             <thead>
                 <tr>
-                    <th><span class="sr">{{ __('admin.products.picture') }}</span></th>
+                    {{-- Picture and name in one cell, then price and quantity, so phones see them without scrolling (docs/19-panels-redesign-2.md, part 7, D-379). --}}
                     <th>{{ __('admin.product.name') }}</th>
-                    <th>{{ __('admin.product.category') }}</th>
                     <th>{{ __('admin.product.price') }}</th>
                     <th>{{ __('admin.products.qty_total') }}</th>
+                    <th>{{ __('admin.product.category') }}</th>
                     <th>{{ __('admin.commission') }}</th>
                     <th>{{ __('admin.date') }}</th>
                 </tr>
@@ -50,25 +50,29 @@
                         $high = $sorted->last();
                     @endphp
                     <tr wire:key="p-{{ $p->id }}">
-                        <td><x-thumb :path="$p->images->first()?->path" :art="$p->category?->art ?? 'basket'" /></td>
                         <td>
-                            <a class="link" href="{{ route('merchant.products.show', $p) }}">{{ $p->name }}</a>
-                            @if ($p->pendingRevision)
-                                <span class="pbadge pending">{{ __('merchant.products.has_edit') }}</span>
-                            @endif
+                            <div class="pname">
+                                <x-thumb :path="$p->images->first()?->path" :art="$p->category?->art ?? 'basket'" />
+                                <span>
+                                    <a class="link" href="{{ route('merchant.products.show', $p) }}">{{ $p->name }}</a>
+                                    @if ($p->pendingRevision)
+                                        <span class="pbadge pending">{{ __('merchant.products.has_edit') }}</span>
+                                    @endif
+                                </span>
+                            </div>
                         </td>
-                        <td>{{ $p->category?->name }}</td>
                         <td class="num nowrap">
                             @if ($low !== null)
                                 {{ $low === $high ? $low : $low.' – '.$high }} <small>{{ \App\Support\Currency::symbol() }}</small>
                             @endif
                         </td>
                         <td class="num">{{ $p->variants->sum('qty') }}</td>
+                        <td>{{ $p->category?->name }}</td>
                         <td class="nowrap">{{ $p->commission_type ? \App\Admin\Commission::text($p->commission_type, $p->commission_value) : '—' }}</td>
                         <td class="num">{{ $p->updated_at->display()->format('Y-m-d') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="muted">{{ __('admin.none') }}</td></tr>
+                    <tr><td colspan="6" class="muted">{{ __('admin.none') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

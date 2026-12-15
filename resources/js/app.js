@@ -37,3 +37,35 @@ window.addEventListener('step-changed', () => {
 window.addEventListener('form-checked', () => {
     requestAnimationFrame(() => document.querySelector('#coform [aria-invalid="true"]')?.focus());
 });
+
+// Panel menu drawer up to 1024px (docs/19-panels-redesign-2.md, part 4.2, D-374): opens from the menu button,
+// closes on its close button, the backdrop, Escape or a link. Delegated, so it survives wire:navigate.
+const drawer = {
+    side: () => document.getElementById('pside'),
+    button: () => document.querySelector('[data-drawer-open]'),
+    isOpen: () => document.body.classList.contains('drawer-open'),
+    open() {
+        document.body.classList.add('drawer-open');
+        this.button()?.setAttribute('aria-expanded', 'true');
+        document.querySelector('.pcol')?.setAttribute('inert', ''); // the page behind stays out of Tab
+        const side = this.side();
+        (side?.querySelector('a[aria-current]') ?? side?.querySelector('a'))?.focus({ preventScroll: true });
+    },
+    close(returnFocus = true) {
+        if (!this.isOpen()) return;
+        document.body.classList.remove('drawer-open');
+        document.querySelector('.pcol')?.removeAttribute('inert');
+        this.button()?.setAttribute('aria-expanded', 'false');
+        if (returnFocus) this.button()?.focus({ preventScroll: true });
+    },
+};
+document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-drawer-open]')) return drawer.isOpen() ? drawer.close() : drawer.open();
+    if (event.target.closest('[data-drawer-close]')) return drawer.close();
+    if (drawer.isOpen() && event.target.closest('#pside a')) drawer.close(false);
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && drawer.isOpen()) drawer.close();
+});
+// Back to a computer width: the menu is no longer a drawer.
+window.matchMedia('(min-width: 1025px)').addEventListener('change', (event) => event.matches && drawer.close(false));

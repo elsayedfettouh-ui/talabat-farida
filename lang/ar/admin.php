@@ -10,7 +10,7 @@ return [
         'reports' => 'التقارير',
         'payouts' => 'المستحقات',
         'merchants' => 'التجار',
-        'products' => 'المنتجات',
+        'products' => 'مراجعة المنتجات',
         'categories' => 'التصنيفات',
         'store' => 'منتجات طلبات فريدة',
         'customers' => 'المشترون',
@@ -20,6 +20,15 @@ return [
         'content' => 'النصوص',
         'import' => 'الرفع من Excel',
         'stock_requests' => 'طلبات المخزون',
+        'low_stock' => 'نقص المخزون',
+        'close' => 'إغلاق القائمة',
+        // Menu groups (docs/19-panels-redesign-2.md, part 6, D-369).
+        'groups' => [
+            'review' => 'المراجعة',
+            'ours' => 'منتجاتنا',
+            'money' => 'المالية',
+            'settings' => 'إعدادات المتجر',
+        ],
     ],
 
     'stale' => 'تغيّرت الحالة منذ فتحت الصفحة. حدّث الصفحة وحاول مرة أخرى.',
