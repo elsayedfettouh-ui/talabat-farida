@@ -11,7 +11,7 @@ class SearchController extends Controller
 {
     public function __invoke(Request $request): View|RedirectResponse
     {
-        $query = Str::limit(trim((string) $request->query('q', '')), 100, '');
+        $query = Str::limit(trim(self::text($request->query('q'))), 100, '');
         if ($query === '') {
             return redirect()->route('home');
         }
@@ -25,5 +25,26 @@ class SearchController extends Controller
             'query' => $query,
             'noindex' => true,
         ]);
+    }
+
+    /**
+     * The search text as valid UTF-8, without the broken bytes; anything that is not a string
+     * (like ?q[]=x) is no search. Broken bytes used to end in a 500 (BUG-011, docs/10-testing.md).
+     */
+    private static function text(mixed $value): string
+    {
+        if (! is_string($value)) {
+            return '';
+        }
+        if (mb_check_encoding($value, 'UTF-8')) {
+            return $value;
+        }
+
+        $substitute = mb_substitute_character();
+        mb_substitute_character('none');
+        $value = mb_scrub($value, 'UTF-8');
+        mb_substitute_character($substitute);
+
+        return $value;
     }
 }

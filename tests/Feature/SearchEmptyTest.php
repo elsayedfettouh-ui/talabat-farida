@@ -43,4 +43,17 @@ class SearchEmptyTest extends TestCase
     {
         $this->get('/search?q=قدر')->assertOk()->assertSee('id="sort"', false)->assertDontSee(__('store.listing.try_other'));
     }
+
+    /** BUG-011 (docs/10-testing.md): broken UTF-8 or a list in ?q used to end in a 500. */
+    public function test_broken_search_text_never_ends_in_an_error(): void
+    {
+        // Only broken bytes: no search left, so back to the home page like an empty search.
+        $this->get('/search?q=%D8')->assertRedirect(route('home'));
+        $this->get('/search?q%5B%5D=x')->assertRedirect(route('home'));
+
+        // The good letters stay and are searched; the broken byte is dropped.
+        $this->get('/search?q=%D9%82%D8%AF%D8%B1%FF')->assertOk()
+            ->assertSee(__('store.listing.search', ['q' => 'قدر']))
+            ->assertSee('id="sort"', false);
+    }
 }
