@@ -175,3 +175,31 @@
 
 /* A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). */
 .store .tools.preview-draft { background: #fff8d6; border-block-end: 1px solid #ecd78a; color: var(--ink); font-weight: 600; }
+
+/* The floating WhatsApp button (docs/15-pre-launch.md, part 17; D-383, D-386 to D-388).
+   Bottom left in RTL, away from the toast on the right. Above the page, under the toast (30). */
+.store .wa-float {
+  position: fixed; z-index: 25; inset-block-end: 24px; inset-inline-end: 24px;
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: #25d366; color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .18);
+  transition: background .16s var(--ease), transform .16s var(--ease);
+}
+.store .wa-float svg { width: 28px; height: 28px; }
+.store .wa-float:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgb(0 0 0 / .18); }
+.store .wa-float:active { transform: scale(.96); }
+@media (hover: hover) {
+  .store .wa-float:hover { background: #1ebe5d; transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store .wa-float, .store .wa-float:hover, .store .wa-float:active { transform: none; }
+}
+/* A long toast wraps before it reaches the button on the other side. */
+.store:has(.wa-float) .toast { max-inline-size: calc(100vw - 120px); }
+/* Room under the footer's last link so the button never covers it (D-387). */
+.store:has(.wa-float) footer { padding-block-end: 88px; }
+@media (max-width: 760px) {
+  .store .wa-float { inset-block-end: 16px; inset-inline-end: 16px; width: 52px; height: 52px; }
+  .store .wa-float svg { width: 26px; height: 26px; }
+  .store:has(.wa-float) footer { padding-block-end: 76px; }
+}
+@media print { .store .wa-float { display: none; } }

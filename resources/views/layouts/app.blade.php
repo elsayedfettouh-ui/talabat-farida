@@ -23,6 +23,10 @@
     <x-header />
     @yield('content')
     <x-footer />
+    @unless (View::hasSection('no_whatsapp'))
+        {{-- Not on checkout and the error page (D-382). The product page sets $whatsappText (D-384). --}}
+        <x-whatsapp-float :text="$whatsappText ?? null" />
+    @endunless
     <div class="toast" id="toast" role="status" aria-live="polite" @if (session('toast')) data-flash="{{ session('toast') }}" @endif></div>
 </body>
 </html>

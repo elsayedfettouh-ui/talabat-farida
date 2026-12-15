@@ -2,6 +2,7 @@
 
 @section('title', __('store.checkout.title'))
 @section('noindex', true)
+@section('no_whatsapp', true)
 
 @section('content')
     <main class="wrap" style="padding-block-start:32px">

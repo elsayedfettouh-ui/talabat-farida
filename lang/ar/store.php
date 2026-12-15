@@ -19,6 +19,13 @@ return [
         'all' => 'كل المنتجات',
     ],
 
+    // The floating WhatsApp button (docs/15-pre-launch.md, part 17).
+    'wa_float' => [
+        'label' => 'تواصل معنا على واتساب',
+        'general' => 'مرحباً، لدي استفسار عن متجر طلبات فريدة.',
+        'product' => 'مرحباً، لدي استفسار عن هذا المنتج: :name',
+    ],
+
     'footer' => [
         'follow' => 'تابعنا',
         'social' => [

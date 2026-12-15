@@ -8,6 +8,9 @@
         :description="\Illuminate\Support\Str::limit($product->price.' '.\App\Support\Currency::symbol().' · '.\Illuminate\Support\Str::squish($product->description), 154, '…')" />
 @endpush
 
+{{-- The floating WhatsApp button asks about this product, with its link (docs/15-pre-launch.md, part 17.5). --}}
+@php($whatsappText = __('store.wa_float.product', ['name' => $product->name])."\n".url()->current())
+
 @section('content')
     @php($categoryUrl = $category ? url('/c/'.$category->slug) : null)
     @php($variants = $product->variants ? array_map(fn ($v) => ['sku' => $v->sku, 'label' => $v->label, 'price' => $v->price, 'was' => $v->comparePrice, 'off' => $v->discount, 'qty' => $v->qty, 'values' => $v->values], $product->variants) : [['sku' => $product->sku, 'label' => null, 'price' => $product->price, 'was' => $product->comparePrice, 'off' => $product->discount, 'qty' => $product->qty, 'values' => []]])

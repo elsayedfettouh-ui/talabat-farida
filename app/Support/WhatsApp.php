@@ -17,13 +17,17 @@ final class WhatsApp
         return (string) preg_replace('/[\s()\-]/u', '', Digits::western(trim($value)));
     }
 
-    /** The wa.me link: an Egyptian number gets the country code 20. */
-    public static function link(?string $number): ?string
+    /**
+     * The wa.me link: an Egyptian number gets the country code 20. A message, when given,
+     * goes in ?text= for the chat to start with (the floating button, part 17.5).
+     */
+    public static function link(?string $number, ?string $text = null): ?string
     {
         if (! $number) {
             return null;
         }
+        $link = 'https://wa.me/'.(str_starts_with($number, '+') ? substr($number, 1) : '2'.$number);
 
-        return 'https://wa.me/'.(str_starts_with($number, '+') ? substr($number, 1) : '2'.$number);
+        return $text === null || $text === '' ? $link : $link.'?text='.rawurlencode($text);
     }
 }
