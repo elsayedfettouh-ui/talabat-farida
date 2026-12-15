@@ -111,7 +111,7 @@
                         <p class="small muted shiphead">{{ __('orders.shipment', ['n' => $n + 1]) }}@if ($review->shippingKnown()) · {{ __('store.cart.shipping') }} <x-price :amount="\App\Support\Money::format($review->shipmentMinor($lines))" />@endif</p>
                     @endif
                     @foreach ($lines as $line)
-                        <x-mini-line :name="$line->product->name" :label="$line->product->variantLabel" :images="$line->product->images" :art="$line->product->art" :qty="$line->qty" :total="\App\Support\Money::format($line->totalMinor())" />
+                        <x-mini-line :name="$line->product->name" :label="$line->product->variantLabel" :images="$line->product->thumbs()" :art="$line->product->art" :qty="$line->qty" :total="\App\Support\Money::format($line->totalMinor())" />
                     @endforeach
                 @endforeach
             </details>

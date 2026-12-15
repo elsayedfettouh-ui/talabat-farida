@@ -15,7 +15,9 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\Currency;
 use App\Support\Money;
+use App\Support\ProductImages;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -35,6 +37,9 @@ class ProductForm extends Component
     use WithFileUploads;
 
     public const MAX_IMAGES = 8;
+
+    /** 10 MB a photo (D-351); the store keeps smaller copies (part 15). */
+    public const MAX_PHOTO_KB = 10240;
 
     public const MAX_OPTIONS = 2;
 
@@ -121,8 +126,18 @@ class ProductForm extends Component
         // A refused file is dropped, so the next pick is checked on its own (docs/10-testing.md, BUG-005).
         try {
             $this->validate(
-                ['newPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048']],
-                ['newPhotos.*.image' => __('admin.product.errors.photo_type'), 'newPhotos.*.mimes' => __('admin.product.errors.photo_type')],
+                ['newPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_PHOTO_KB, function (string $attribute, mixed $file, \Closure $fail) {
+                    // Too many pixels to shrink on the server (docs/15-pre-launch.md, part 15.3).
+                    $size = $file instanceof UploadedFile ? @getimagesize((string) $file->getRealPath()) : false;
+                    if ($size && $size[0] * $size[1] > ProductImages::MAX_PIXELS) {
+                        $fail(__('admin.product.errors.photo_pixels'));
+                    }
+                }]],
+                [
+                    'newPhotos.*.image' => __('admin.product.errors.photo_type'),
+                    'newPhotos.*.mimes' => __('admin.product.errors.photo_type'),
+                    'newPhotos.*.max' => __('admin.product.errors.photo_size'),
+                ],
                 ['newPhotos.*' => __('admin.product.images')],
             );
         } catch (ValidationException $e) {

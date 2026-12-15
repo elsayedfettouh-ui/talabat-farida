@@ -8,7 +8,7 @@
         $catalog = app(\App\Catalog\Catalog::class);
         $hero = $catalog->find($home['hero']);
         $text = \App\Content\Content::get('home')['fields'];
-        $categoryPhotos = collect($catalog->products())->filter(fn ($p) => $p->images)->groupBy('category')->map(fn ($group) => $group->first()->images[0])->all();
+        $categoryPhotos = collect($catalog->products())->filter(fn ($p) => $p->images)->groupBy('category')->map(fn ($group) => $group->first()->thumbs()[0])->all();
     @endphp
     <main>
         {{-- A light text panel with the price tag beside a large product photo, then the categories as photo tiles (D-302). --}}

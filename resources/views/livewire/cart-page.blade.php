@@ -18,7 +18,7 @@
                 @foreach ($review->lines as $line)
                     @php($p = $line->product)
                     <div class="line-item" wire:key="line-{{ $p->sku }}">
-                        <a class="pic" href="{{ $p->url() }}?sku={{ urlencode($p->sku) }}" tabindex="-1" aria-hidden="true"><x-store-thumb :images="$p->images" :art="$p->art" /></a>
+                        <a class="pic" href="{{ $p->url() }}?sku={{ urlencode($p->sku) }}" tabindex="-1" aria-hidden="true"><x-store-thumb :images="$p->thumbs()" :art="$p->art" /></a>
                         <div>
                             <h3 style="font-size:16px"><a href="{{ $p->url() }}?sku={{ urlencode($p->sku) }}">{{ $p->name }}</a></h3>
                             @if ($p->variantLabel)<p class="small muted">{{ $p->variantLabel }}</p>@endif

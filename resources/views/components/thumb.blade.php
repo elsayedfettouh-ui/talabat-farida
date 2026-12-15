@@ -1,6 +1,6 @@
 @props(['path' => null, 'art' => 'basket', 'alt' => ''])
 {{-- Small product picture in the panel: the real image, or its line drawing. --}}
-@php($url = \App\Support\ProductPicture::url($path))
+@php($url = \App\Support\ProductPicture::smallUrl($path))
 <span {{ $attributes->merge(['class' => 'pthumb']) }}>
     @if ($url)
         <img src="{{ $url }}" alt="{{ $alt }}" loading="lazy">

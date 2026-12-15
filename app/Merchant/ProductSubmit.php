@@ -10,9 +10,9 @@ use App\Models\MerchantUser;
 use App\Models\Product;
 use App\Models\ProductRevision;
 use App\Notifications\Inbox;
+use App\Support\ProductImages;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -76,7 +76,7 @@ final class ProductSubmit
             });
         } catch (Throwable $e) {
             if ($stored) {
-                Storage::disk('public')->delete($stored);
+                ProductImages::delete($stored);
             }
             throw $e;
         }
@@ -161,12 +161,12 @@ final class ProductSubmit
             ?? throw new StaleState(__('merchant.products.stale'));
     }
 
-    /** New uploads go to products/{id}/ on the public disk; kept images keep their id and path. */
+    /** New uploads become two copies under products/{id}/ (part 15); kept images keep their id and path. */
     private static function storeImages(Product $product, array $images, array &$stored): array
     {
         return array_values(array_map(function (array $image) use ($product, &$stored) {
             if (isset($image['file'])) {
-                $stored[] = $path = $image['file']->store('products/'.$product->id, 'public');
+                $stored[] = $path = ProductImages::storeUpload($image['file'], $product->id);
 
                 return ['id' => null, 'path' => $path];
             }

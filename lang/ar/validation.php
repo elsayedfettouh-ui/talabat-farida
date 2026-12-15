@@ -15,9 +15,9 @@ return [
     ],
     'min' => ['string' => 'يجب ألا يقل :attribute عن :min خانات.'],
     'file' => 'يجب أن يكون :attribute ملفاً.',
-    // A file over the server's limit fails here, before the "max" rule (BUG-004); files and photos are both 2 MB at most.
+    // A file over the server's limit fails here, before the "max" rule (BUG-004): files are 2 MB at most and product photos 10 MB (D-351).
     // No :attribute: Livewire's upload check only knows the field as "files.0". The message shows under the field anyway.
-    'uploaded' => 'تعذّر رفع الملف. تأكد أن حجمه أقل من 2 ميجابايت وحاول مرة أخرى.',
+    'uploaded' => 'تعذّر رفع الملف. تأكد أن حجمه أقل من 2 ميجابايت للملفات و10 ميجابايت للصور، وحاول مرة أخرى.',
     'password' => [
         'letters' => 'يجب أن تحتوي :attribute على حروف.',
         'mixed' => 'يجب أن تحتوي :attribute على حروف كبيرة وصغيرة.',

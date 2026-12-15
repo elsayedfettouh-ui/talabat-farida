@@ -33,7 +33,7 @@
                     </div>
                     @if (count($product->images) > 1)
                         <ul class="gthumbs">
-                            @foreach ($product->images as $n => $src)
+                            @foreach ($product->thumbs() as $n => $src)
                                 <li><button type="button" @click="i = {{ $n }}" :aria-pressed="i === {{ $n }}" aria-label="{{ __('store.product.image', ['n' => $n + 1]) }}"><img src="{{ $src }}" alt="" loading="lazy"></button></li>
                             @endforeach
                         </ul>

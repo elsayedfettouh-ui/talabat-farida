@@ -4,9 +4,9 @@ namespace App\Admin;
 
 use App\Enums\ProductStatus;
 use App\Models\Product;
+use App\Support\ProductImages;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -75,7 +75,7 @@ final class ProductEditor
 
                 $data['images'] = array_map(function (array $image) use ($product, &$stored) {
                     if (isset($image['file'])) {
-                        $stored[] = $path = $image['file']->store('products/'.$product->id, 'public');
+                        $stored[] = $path = ProductImages::storeUpload($image['file'], $product->id);
 
                         return ['id' => null, 'path' => $path];
                     }
@@ -108,7 +108,7 @@ final class ProductEditor
             });
         } catch (Throwable $e) {
             if ($stored) {
-                Storage::disk('public')->delete($stored);
+                ProductImages::delete($stored);
             }
             throw $e;
         }

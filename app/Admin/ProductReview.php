@@ -9,9 +9,9 @@ use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Notifications\Inbox;
 use App\Orders\Notify;
+use App\Support\ProductImages;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Review of merchant products and their edits (docs/08-admin.md, parts 2.5, 2.6 and 4).
@@ -105,13 +105,10 @@ final class ProductReview
         self::tell($revision->product()->first(), 'revision_rejected');
     }
 
-    /** Delete image files that no product row points at any more. Demo drawings are not files. */
+    /** Delete image files that no product row points at any more: both copies and the original. Demo drawings are not files. */
     public static function deleteFiles(array $paths): void
     {
-        $paths = array_filter($paths, fn ($p) => str_starts_with($p, 'products/'));
-        if ($paths) {
-            Storage::disk('public')->delete(array_values($paths));
-        }
+        ProductImages::delete($paths);
     }
 
     private static function move(Product $product, ProductStatus $from, ProductStatus $to, string $action, ?string $reason, array $extra = [], ?array $changes = null): void

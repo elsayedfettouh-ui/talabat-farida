@@ -13,7 +13,7 @@ final class Product
 {
     /**
      * @param  string  $price  Shown price with tax, in the currency's decimals, e.g. "171.35". Never a float.
-     * @param  list<string>  $images
+     * @param  list<string>  $images  Large copies (1200 px), for the product page and the home hero (part 15.4).
      * @param  list<Variant>  $variants  Every variant; empty for fixture products with one SKU.
      * @param  list<array{name: string, values: list<array{id: int, value: string}>}>  $options
      * @param  ?int  $merchantId  Groups cart lines into shipments; never shown to the buyer (D-036).
@@ -39,7 +39,19 @@ final class Product
         // The chosen variant's price before the discount, with tax, and the whole percent off (D-242 to D-244).
         public readonly ?string $comparePrice = null,
         public readonly ?int $discount = null,
+        // Small copies (600 px) in the same order, for cards, the cart and thumbnails; empty means use $images.
+        public readonly array $thumbs = [],
     ) {}
+
+    /**
+     * The small copies, or the large ones when there are none (fixtures, local design photos).
+     *
+     * @return list<string>
+     */
+    public function thumbs(): array
+    {
+        return $this->thumbs ?: $this->images;
+    }
 
     public function inStock(): bool
     {
@@ -94,6 +106,7 @@ final class Product
             taxed: $this->taxed,
             comparePrice: $v->comparePrice,
             discount: $v->discount,
+            thumbs: $this->thumbs,
         );
     }
 

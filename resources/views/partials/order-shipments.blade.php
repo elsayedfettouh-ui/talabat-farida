@@ -42,7 +42,7 @@
         @foreach ($part->items as $item)
             @php($path = $item->product?->images->first()?->path)
             <x-mini-line :name="$item->product_name" :label="$item->variant_name" :qty="$item->qty"
-                :images="array_filter([\App\Support\ProductPicture::url($path)])" :art="\App\Support\ProductPicture::art($path) ?? 'basket'"
+                :images="array_filter([\App\Support\ProductPicture::smallUrl($path)])" :art="\App\Support\ProductPicture::art($path) ?? 'basket'"
                 :total="\App\Support\Money::fromStored($item->line_total)" />
         @endforeach
         <p class="shipfee small muted">{{ __('store.cart.shipping') }} <x-amount :stored="$part->shippingShown()" /></p>

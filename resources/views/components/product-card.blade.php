@@ -3,8 +3,8 @@
 <article @class(['card', 'off' => ! $product->inStock()])>
     <a class="pic" href="{{ $url }}" tabindex="-1" aria-hidden="true">
         {{-- The first real image, or the line drawing (docs/08-admin.md, part 7). --}}
-        @if ($product->images)
-            <img src="{{ $product->images[0] }}" alt="" loading="lazy">
+        @if ($product->thumbs())
+            <img src="{{ $product->thumbs()[0] }}" alt="" loading="lazy">
         @else
             <x-art :name="$product->art" />
         @endif

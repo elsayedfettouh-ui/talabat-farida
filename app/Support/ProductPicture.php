@@ -18,6 +18,12 @@ final class ProductPicture
         return $path && ! self::art($path) ? Storage::disk('public')->url($path) : null;
     }
 
+    /** Public URL of the small copy (600 px, docs/15-pre-launch.md part 15.4); a photo without copies keeps its URL. */
+    public static function smallUrl(?string $path): ?string
+    {
+        return self::url($path === null ? null : ProductImages::small($path));
+    }
+
     /** Name of the line drawing for a demo path, e.g. "pan"; null for a real upload. */
     public static function art(?string $path): ?string
     {

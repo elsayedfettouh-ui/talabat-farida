@@ -74,6 +74,7 @@ final class DbCatalog extends ListCatalog
             qty: $default->qty,
             category: $p->category->slug,
             images: $paths->map(fn ($path) => ProductPicture::url($path))->filter()->values()->all(),
+            thumbs: $paths->map(fn ($path) => ProductPicture::smallUrl($path))->filter()->values()->all(),
             art: ProductPicture::art($paths->first()) ?? $p->category->art ?? 'basket',
             id: $p->id,
             variants: $variants,
