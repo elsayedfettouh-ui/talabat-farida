@@ -103,6 +103,10 @@ footer { background: var(--c1); color: #fff; margin-block-start: var(--s8); }
 footer h3 { font-size: 16px; margin-block-end: var(--s2); color: #fff; padding-block-end: 4px; border-block-end: 3px solid var(--c2); width: fit-content; }
 footer li a { display: inline-block; padding-block: 6px; } footer li a:hover { text-decoration: underline; text-underline-offset: 4px; }
 footer .logo, footer .logo b { color: #fff; } footer p { max-width: 36ch; margin-block-start: var(--s3); color: #fff; }
+/* The store's accounts under the about text (docs/15-pre-launch.md, part 16.7). */
+footer .socials { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block-start: var(--s4); }
+footer .socials a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .35); color: #fff; transition: border-color .15s, color .15s; }
+footer .socials a:hover { border-color: var(--c2); color: var(--c2); }
 
 .crumb { padding-block: var(--s4); color: var(--muted); font-size: 14px; } .crumb a { display: inline-block; padding-block: 8px; text-decoration: underline; text-underline-offset: 4px; }
 .list { display: grid; grid-template-columns: 240px 1fr; gap: var(--s6); align-items: start; }

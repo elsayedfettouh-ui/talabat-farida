@@ -275,6 +275,9 @@
 .panel .cedit .pbox { display: grid; gap: var(--s3); }
 .panel .cedit .pbox > div > label, .panel .cedit .cline > label:not(.sr) { display: block; font-weight: 500; margin-block-end: 4px; }
 .panel .cedit .pbox > .phead { margin: 0; }
+/* The store picture for shared links in the settings (docs/15-pre-launch.md, part 16.5). */
+.panel .share-box figure { margin: 0 0 var(--s4); max-width: 600px; }
+.panel .share-box img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: contain; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--soft); }
 
 /* 6. Small screens. The phone rules are for the screen only: a printed sheet is narrower too (P3). */
 @media screen and (max-width: 1280px) {

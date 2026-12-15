@@ -16,19 +16,28 @@ use App\Stock\LowStock;
 use App\Support\Currency;
 use App\Support\Digits;
 use App\Support\Money;
+use App\Support\ShareImage;
+use App\Support\SocialLinks;
+use App\Support\WhatsApp;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /**
  * Store settings (docs/08-admin.md, part 2.12): currency (D-096), tax rate (D-072),
  * default commission (D-099), the owner store's tax (D-095), who keeps the shipping
  * (D-232), the shipping company shown on the shipping page (D-233) and the contact email
  * (D-227). Prices per governorate are on the shipping page (docs/14-egypt.md, part 5).
+ * The share picture, the WhatsApp number and the account links are part 16 of
+ * docs/15-pre-launch.md (D-360 to D-366).
  */
 class Settings extends Component
 {
+    use WithFileUploads;
+
     public string $currency = '';
 
     public string $tax_rate = '';
@@ -52,8 +61,20 @@ class Settings extends Component
 
     public string $contact_whatsapp = '';
 
+    /** Links to the store's accounts, shown in the footer (part 16.7). */
+    public string $social_facebook = '';
+
+    public string $social_instagram = '';
+
+    public string $social_tiktok = '';
+
+    /** A new store picture for shared links (part 16.5). */
+    public $shareUpload = null;
+
     /** Published variants at or under it are "low" in the reports (D-286, docs/16-reports.md, part 2.4). */
     public string $low_stock_threshold = '';
+
+    public const SHARE_MAX_KB = 5120;
 
     public function mount(): void
     {
@@ -78,6 +99,9 @@ class Settings extends Component
             'contact_email' => (string) Setting::read('contact_email', ''),
             'contact_phone' => (string) Setting::read('contact_phone', ''),
             'contact_whatsapp' => (string) Setting::read('contact_whatsapp', ''),
+            'social_facebook' => (string) Setting::read('social_facebook', ''),
+            'social_instagram' => (string) Setting::read('social_instagram', ''),
+            'social_tiktok' => (string) Setting::read('social_tiktok', ''),
             'low_stock_threshold' => (string) LowStock::threshold(),
         ];
     }
@@ -88,7 +112,10 @@ class Settings extends Component
         $this->shipping_carrier = trim($this->shipping_carrier);
         $this->contact_email = mb_strtolower(trim($this->contact_email));
         $this->contact_phone = preg_replace('/\s+/', '', Digits::western($this->contact_phone));
-        $this->contact_whatsapp = preg_replace('/\s+/', '', Digits::western($this->contact_whatsapp));
+        $this->contact_whatsapp = WhatsApp::clean($this->contact_whatsapp);
+        foreach (array_keys(SocialLinks::ACCOUNTS) as $key) {
+            $this->{$key} = trim($this->{$key});
+        }
         $this->low_stock_threshold = trim(Digits::western($this->low_stock_threshold));
         $decimals = isset(Currency::LIST[$this->currency]) ? Currency::decimals($this->currency) : 2;
         $rules = [
@@ -103,13 +130,21 @@ class Settings extends Component
             'contact_email' => ['nullable', 'email:rfc', 'max:191'],
             // An Egyptian mobile: 11 digits starting with 01, like the checkout phone.
             'contact_phone' => ['nullable', 'regex:/^01\d{9}$/'],
-            'contact_whatsapp' => ['nullable', 'regex:/^01\d{9}$/'],
+            // Egyptian or international with + and the country code (D-363).
+            'contact_whatsapp' => ['nullable', 'regex:'.WhatsApp::PATTERN],
             'low_stock_threshold' => ['required', 'regex:/^\d{1,4}$/', 'integer', 'min:0', 'max:1000'],
         ];
         if ($this->commission_type !== '') {
             $rules['commission_value'] = Commission::rules($this->commission_type)['commission_value'];
         }
-        $this->validate($rules, [], self::labels());
+        foreach (array_keys(SocialLinks::ACCOUNTS) as $key) {
+            $rules[$key] = ['nullable', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail) use ($key) {
+                if (! SocialLinks::allowed($key, (string) $value)) {
+                    $fail(__('admin.settings.social_host', ['host' => SocialLinks::ACCOUNTS[$key][0]]));
+                }
+            }];
+        }
+        $this->validate($rules, ['contact_whatsapp.regex' => __('admin.settings.contact_whatsapp_invalid')], self::labels());
 
         // A two-decimal currency cannot show amounts saved with a third decimal (D-110).
         if ($decimals < 3 && ($count = $this->amountsNotFitting($decimals)) > 0) {
@@ -134,6 +169,9 @@ class Settings extends Component
             Setting::write('contact_email', $this->contact_email === '' ? null : $this->contact_email);
             Setting::write('contact_phone', $this->contact_phone === '' ? null : $this->contact_phone);
             Setting::write('contact_whatsapp', $this->contact_whatsapp === '' ? null : $this->contact_whatsapp);
+            foreach (array_keys(SocialLinks::ACCOUNTS) as $key) {
+                Setting::write($key, $this->{$key} === '' ? null : $this->{$key});
+            }
             Setting::write(LowStock::KEY, (string) (int) $this->low_stock_threshold);
 
             OwnerStore::get()->forceFill([
@@ -159,6 +197,40 @@ class Settings extends Component
         $this->dispatch('toast', message: __('admin.saved'));
     }
 
+    /** Save the uploaded picture as the store picture for shared links (part 16.5, D-361). */
+    public function saveShareImage(): void
+    {
+        $this->validate(
+            ['shareUpload' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::SHARE_MAX_KB]],
+            [
+                'shareUpload.image' => __('admin.product.errors.photo_type'),
+                'shareUpload.mimes' => __('admin.product.errors.photo_type'),
+                'shareUpload.max' => __('admin.settings.share_size'),
+            ],
+            ['shareUpload' => __('admin.settings.share_image')],
+        );
+        try {
+            ShareImage::save($this->shareUpload);
+        } catch (ValidationException $e) {
+            $this->addError('shareUpload', collect($e->errors())->flatten()->first());
+
+            return;
+        }
+        $this->shareUpload = null;
+        Audit::record('settings.update', 'setting', [__('admin.settings.share_image') => [null, __('admin.settings.share_new')]]);
+        $this->dispatch('toast', message: __('admin.saved'));
+    }
+
+    public function resetShareImage(): void
+    {
+        if (! ShareImage::custom()) {
+            return;
+        }
+        ShareImage::reset();
+        Audit::record('settings.update', 'setting', [__('admin.settings.share_image') => [null, __('admin.settings.share_default')]]);
+        $this->dispatch('toast', message: __('admin.saved'));
+    }
+
     /** @return array<string, string> */
     private static function labels(): array
     {
@@ -174,6 +246,9 @@ class Settings extends Component
             'contact_email' => __('admin.settings.contact_email'),
             'contact_phone' => __('admin.settings.contact_phone'),
             'contact_whatsapp' => __('admin.settings.contact_whatsapp'),
+            'social_facebook' => __('admin.settings.social_facebook'),
+            'social_instagram' => __('admin.settings.social_instagram'),
+            'social_tiktok' => __('admin.settings.social_tiktok'),
             'low_stock_threshold' => __('admin.settings.low_stock'),
         ];
     }
@@ -218,6 +293,8 @@ class Settings extends Component
         return view('livewire.admin.settings', [
             'currencies' => Currency::LIST,
             'types' => CommissionType::cases(),
+            'share' => ShareImage::store(),
+            'shareCustom' => ShareImage::custom(),
         ]);
     }
 }

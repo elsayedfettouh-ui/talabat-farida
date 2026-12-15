@@ -2,6 +2,9 @@
 
 @section('title', $title)
 @section('description', $description)
+@push('head')
+    <x-share-tags :title="$title" :description="$description" />
+@endpush
 
 @section('content')
     <main class="wrap">

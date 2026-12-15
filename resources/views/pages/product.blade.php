@@ -2,6 +2,11 @@
 
 @section('title', $product->name)
 @section('description', mb_substr($product->description, 0, 155))
+@push('head')
+    {{-- The price and the start of the description (D-358). --}}
+    <x-share-tags :title="$product->name" :image="\App\Support\ShareImage::product($product->sharePath)"
+        :description="\Illuminate\Support\Str::limit($product->price.' '.\App\Support\Currency::symbol().' · '.\Illuminate\Support\Str::squish($product->description), 154, '…')" />
+@endpush
 
 @section('content')
     @php($categoryUrl = $category ? url('/c/'.$category->slug) : null)

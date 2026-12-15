@@ -83,7 +83,16 @@
                     <div>
                         <label for="{{ $id }}">{{ __('admin.settings.'.$field) }} <span class="muted">{{ __('admin.optional') }}</span></label>
                         <input class="input num" id="{{ $id }}" type="tel" inputmode="tel" dir="ltr" maxlength="20" wire:model="{{ $field }}" aria-describedby="h-{{ $id }}" @error($field) aria-invalid="true" @enderror>
-                        <small class="muted" id="h-{{ $id }}">{{ __('admin.settings.contact_phone_hint') }}</small>
+                        <small class="muted" id="h-{{ $id }}">{{ __('admin.settings.'.$field.'_hint') }}</small>
+                        <span class="error">@error($field){{ $message }}@enderror</span>
+                    </div>
+                @endforeach
+                {{-- The store's accounts in the footer (docs/15-pre-launch.md, part 16.7). --}}
+                @foreach (['social_facebook' => 's-fb', 'social_instagram' => 's-ig', 'social_tiktok' => 's-tt'] as $field => $id)
+                    <div>
+                        <label for="{{ $id }}">{{ __('admin.settings.'.$field) }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                        <input class="input" id="{{ $id }}" type="url" dir="ltr" maxlength="255" wire:model="{{ $field }}" aria-describedby="h-{{ $id }}" @error($field) aria-invalid="true" @enderror>
+                        <small class="muted" id="h-{{ $id }}">{{ __('admin.settings.social_hint') }}</small>
                         <span class="error">@error($field){{ $message }}@enderror</span>
                     </div>
                 @endforeach
@@ -119,4 +128,24 @@
             <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
         </div>
     </form>
+
+    {{-- Saved on its own, outside the settings form (docs/15-pre-launch.md, part 16.5). --}}
+    <section class="pbox share-box">
+        <h2>{{ __('admin.settings.share') }}</h2>
+        <p class="muted" id="h-share">{{ __('admin.settings.share_hint') }}</p>
+        <figure>
+            <img src="{{ $shareUpload && ! $errors->has('shareUpload') ? $shareUpload->temporaryUrl() : $share['url'] }}" alt="{{ __('admin.settings.share_current') }}" width="600" height="315">
+        </figure>
+        <div>
+            <label for="s-share">{{ __('admin.settings.share_image') }}</label>
+            <input class="input" id="s-share" type="file" accept="image/jpeg,image/png,image/webp" wire:model="shareUpload" aria-describedby="h-share e-share" @error('shareUpload') aria-invalid="true" @enderror>
+            <span class="error" id="e-share" role="alert">@error('shareUpload'){{ $message }}@enderror</span>
+        </div>
+        <div class="pactions">
+            <button class="btn" type="button" wire:click="saveShareImage" wire:loading.attr="disabled" @disabled(! $shareUpload)>{{ __('admin.settings.share_save') }}</button>
+            @if ($shareCustom)
+                <button class="btn line" type="button" wire:click="resetShareImage" wire:confirm="{{ __('admin.settings.share_reset_confirm') }}">{{ __('admin.settings.share_reset') }}</button>
+            @endif
+        </div>
+    </section>
 </div>

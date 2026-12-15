@@ -41,6 +41,8 @@ final class Product
         public readonly ?int $discount = null,
         // Small copies (600 px) in the same order, for cards, the cart and thumbnails; empty means use $images.
         public readonly array $thumbs = [],
+        // The first photo's path, for the link preview picture (docs/15-pre-launch.md, part 16.4).
+        public readonly ?string $sharePath = null,
     ) {}
 
     /**
@@ -107,6 +109,7 @@ final class Product
             comparePrice: $v->comparePrice,
             discount: $v->discount,
             thumbs: $this->thumbs,
+            sharePath: $this->sharePath,
         );
     }
 

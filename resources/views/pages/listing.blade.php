@@ -6,6 +6,10 @@
 @endif
 @if ($noindex ?? false)
     @section('noindex', true)
+@else
+    @push('head')
+        <x-share-tags :title="$title" :description="$description ?? null" />
+    @endpush
 @endif
 
 @section('content')

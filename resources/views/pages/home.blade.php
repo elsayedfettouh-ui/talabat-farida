@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('description', \App\Content\Content::field('home', 'description'))
+@push('head')
+    <x-share-tags :title="__('store.name').' | '.__('store.tagline')" :description="\App\Content\Content::field('home', 'description')" />
+@endpush
 
 @section('content')
     {{-- The hero product and the first photo of each category are picked here, not in the controller (Q-182, D-309). --}}

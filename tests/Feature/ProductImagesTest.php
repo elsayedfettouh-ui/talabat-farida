@@ -36,7 +36,8 @@ class ProductImagesTest extends TestCase
         $this->assertSame([600, 400, IMAGETYPE_WEBP], $this->dims('public', ProductImages::small($path)));
         $original = 'product-originals/7/'.basename(substr($path, 0, -10)).'.jpg';
         $this->assertSame([3000, 2000, IMAGETYPE_JPEG], $this->dims('local', $original));
-        $this->assertCount(2, Storage::disk('public')->allFiles());
+        $this->assertSame([1200, 800, IMAGETYPE_JPEG], $this->dims('public', ProductImages::share($path)));
+        $this->assertCount(3, Storage::disk('public')->allFiles());
 
         ProductImages::delete([$path]);
         $this->assertSame([], Storage::disk('public')->allFiles());
@@ -122,7 +123,7 @@ class ProductImagesTest extends TestCase
 
         // Removing a photo deletes both copies and the original.
         Livewire::test(ProductForm::class, ['product' => $product])->call('removeImage', 1)->call('save')->assertHasNoErrors();
-        Storage::disk('public')->assertMissing([$paths[1], ProductImages::small($paths[1])]);
+        Storage::disk('public')->assertMissing([$paths[1], ProductImages::small($paths[1]), ProductImages::share($paths[1])]);
         $this->assertCount(1, Storage::disk('local')->allFiles(ProductImages::ORIGINALS.'/'.$product->id));
     }
 
@@ -162,8 +163,9 @@ class ProductImagesTest extends TestCase
         $this->assertTrue(ProductImages::processed($images[1]['path']));
         $this->assertCount(2, Storage::disk('local')->allFiles(ProductImages::ORIGINALS.'/'.$product->id));
 
+        // The row and the added photo in the edit already have every copy (part 16.4).
         $missing->delete();
-        $this->artisan('products:images')->expectsOutput('حُوّلت: 0، وتُركت لأنها محوّلة: 1، وفشلت: 0.')->assertSuccessful();
+        $this->artisan('products:images')->expectsOutput('حُوّلت: 0، وتُركت لأنها محوّلة: 2، وفشلت: 0.')->assertSuccessful();
     }
 
     private function signIn(): void
