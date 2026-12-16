@@ -115,7 +115,7 @@
                     @endforeach
                 @endforeach
             </details>
-            <x-cart-sums :review="$review" />
+            <x-cart-sums :review="$review" checkout />
         </aside>
     </div>
 </div>

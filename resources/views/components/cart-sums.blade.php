@@ -1,5 +1,6 @@
-@props(['review'])
-{{-- Cart and checkout totals: products, shipping per shipment once a governorate is chosen (docs/14-egypt.md, part 5), and the tax inside. --}}
+@props(['review', 'checkout' => false])
+{{-- Cart and checkout totals: products, shipping per shipment once a governorate is chosen (docs/14-egypt.md, part 5), and the tax inside.
+     On the checkout page the shipping line asks for the governorate instead (docs/15-pre-launch.md, part 19). --}}
 @php($count = count($review->shipments()))
 <dl>
     <dt>{{ __('store.cart.products') }}</dt><dd><x-price :amount="\App\Support\Money::format($review->totalMinor)" /></dd>
@@ -7,7 +8,7 @@
     @if ($review->shippingKnown())
         <dd><x-price :amount="\App\Support\Money::format($review->shippingMinor())" /></dd>
     @else
-        <dd class="small muted">{{ __('store.cart.shipping_later') }}</dd>
+        <dd class="small muted">{{ __($checkout ? 'store.cart.shipping_choose' : 'store.cart.shipping_later') }}</dd>
     @endif
     <dt><strong>{{ __('store.cart.total') }}</strong></dt><dd><x-price :amount="\App\Support\Money::format($review->grandMinor())" /></dd>
     @if ($review->taxMinor() > 0)

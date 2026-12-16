@@ -106,8 +106,15 @@ class CheckoutTest extends TestCase
     public function test_shipping_shows_once_a_governorate_is_chosen_and_counts_once_per_merchant(): void
     {
         app(Cart::class)->set('TF-001', 1);
-        Livewire::test(Checkout::class)->assertSee(__('store.cart.shipping_later'))
-            ->set('city', 'الإسكندرية')->assertDontSee(__('store.cart.shipping_later'))->assertSee('65.00');
+        // Before a governorate, the checkout summary asks for one (docs/15-pre-launch.md, part 19).
+        Livewire::test(Checkout::class)->assertSee('اختر المحافظة لحساب الشحن')->assertDontSee(__('store.cart.shipping_later'))
+            ->set('city', 'الإسكندرية')->assertDontSee('اختر المحافظة لحساب الشحن')->assertSee('65.00');
+    }
+
+    public function test_the_cart_still_says_shipping_is_worked_out_at_checkout(): void
+    {
+        app(Cart::class)->set('TF-001', 1);
+        $this->get('/cart')->assertSee('يُحسب في صفحة الدفع حسب المحافظة')->assertDontSee('اختر المحافظة لحساب الشحن');
     }
 
     public function test_card_is_refused_while_only_cash_on_delivery_is_on(): void

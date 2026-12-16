@@ -101,6 +101,8 @@ return [
         'products' => 'المنتجات',
         'shipments' => ':n شحنات',
         'shipping_later' => 'يُحسب في صفحة الدفع حسب المحافظة',
+        // In the checkout summary before a governorate is chosen (docs/15-pre-launch.md, part 19).
+        'shipping_choose' => 'اختر المحافظة لحساب الشحن',
         'tax_inside' => 'شامل الضريبة',
         'checkout' => 'إتمام الطلب',
         'blocked' => 'احذف المنتجات غير المتوفرة لتكمل.',
