@@ -15,6 +15,9 @@
                 @endforeach
             </tbody>
         </table>
+        @if ($taxRate)
+            <p>{{ __('store.info.shipping_tax', ['rate' => $taxRate]) }}</p>
+        @endif
     @endif
     @if ($content['fields']['after_table'] !== '')
         <p>{{ $content['fields']['after_table'] }}</p>

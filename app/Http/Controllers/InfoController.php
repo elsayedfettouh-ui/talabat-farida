@@ -33,9 +33,22 @@ class InfoController extends Controller
             ];
         }
         if ($page === 'shipping') {
-            $data += ['governorates' => Governorate::forCheckout(), 'carrier' => Setting::read('shipping_carrier') ?: null];
+            $data += [
+                'governorates' => Governorate::forCheckout(),
+                'carrier' => Setting::read('shipping_carrier') ?: null,
+                // The line under the table on the shipping tax (docs/15-pre-launch.md, part 18, D-392).
+                'taxRate' => $this->rate((string) Setting::read('tax_rate', '0.00')),
+            ];
         }
 
         return view('pages.info.'.$page, $data);
+    }
+
+    /** The tax rate as the buyer reads it: 14.00 is "14", 12.50 is "12.5", and zero is null (no line). */
+    private function rate(string $stored): ?string
+    {
+        $rate = str_contains($stored, '.') ? rtrim(rtrim($stored, '0'), '.') : $stored;
+
+        return in_array($rate, ['', '0'], true) ? null : $rate;
     }
 }

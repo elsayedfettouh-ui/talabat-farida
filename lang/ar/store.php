@@ -247,6 +247,8 @@ return [
             'privacy' => 'سياسة الخصوصية',
             'terms' => 'الشروط والأحكام',
         ],
+        // Under the shipping table (docs/15-pre-launch.md, part 18, D-392).
+        'shipping_tax' => 'تُضاف ضريبة :rate% على سعر الشحن إذا كان البائع مسجلاً في الضريبة.',
     ],
 
     // The link line under an editable section (docs/15-pre-launch.md, part 13.7, D-339).

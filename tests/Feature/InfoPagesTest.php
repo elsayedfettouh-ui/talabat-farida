@@ -58,6 +58,20 @@ class InfoPagesTest extends TestCase
         $this->get('/shipping')->assertSee('الأقصر')->assertSee('95.00')->assertSee('شركة الشحن')->assertSee('بوسطة');
     }
 
+    public function test_shipping_says_the_tax_is_added_for_sellers_who_charge_it(): void
+    {
+        // docs/15-pre-launch.md, part 18 (D-392): the table keeps the base fee, and a line names the rate.
+        Setting::write('tax_rate', '14.00');
+        $this->get('/shipping')->assertSee('50.00')->assertDontSee('57.00')
+            ->assertSee('تُضاف ضريبة 14% على سعر الشحن إذا كان البائع مسجلاً في الضريبة.');
+
+        Setting::write('tax_rate', '12.50');
+        $this->get('/shipping')->assertSee('تُضاف ضريبة 12.5% على سعر الشحن');
+
+        Setting::write('tax_rate', '0.00');
+        $this->get('/shipping')->assertDontSee('تُضاف ضريبة');
+    }
+
     public function test_returns_and_privacy_say_the_agreed_terms(): void
     {
         $this->get('/returns')->assertSee('خلال 7 أيام من استلام الطلب')->assertSee('بتحويل إلى المحفظة أو تحويل بنكي');
