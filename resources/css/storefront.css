@@ -238,3 +238,28 @@
 .store .ship-row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .store .ship-select { inline-size: auto; min-inline-size: 180px; min-block-size: 40px; padding-block: 6px; }
 .store .ship-out:empty { display: none; }
+
+/* The add bar on phones (docs/15-pre-launch.md, part 25; D-431 to D-436): price and button at the bottom while the page's own
+   button is off screen. Under the WhatsApp button (25) and the toast (30), which both move up above it. */
+.store .buyrow:has(> .buyrow-in) { display: block; }
+.store .buyrow-in { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.store .buybar { display: none; }
+@media (max-width: 760px) {
+  .store { --buybar-h: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .store .buybar {
+    position: fixed; z-index: 24; inset-inline: 0; inset-block-end: 0; block-size: var(--buybar-h);
+    display: flex; align-items: center; gap: var(--s3); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: #fff; border-block-start: 1px solid var(--line, #e5e5e5); box-shadow: 0 -4px 14px rgb(0 0 0 / .08);
+    transform: translateY(100%); visibility: hidden; transition: transform .2s var(--ease), visibility .2s;
+  }
+  .store .buybar.on { transform: none; visibility: visible; }
+  .store .buybar .price { font-size: 20px; white-space: nowrap; }
+  .store .buybar .btn { flex: 1; min-inline-size: 0; min-block-size: 48px; }
+  .store.buybar-open .wa-float { inset-block-end: calc(var(--buybar-h) + 16px); }
+  .store.buybar-open .toast { inset-block-end: calc(var(--buybar-h) + 12px); }
+  .store.buybar-open footer { padding-block-end: calc(var(--buybar-h) + 16px); }
+  .store.buybar-open:has(.wa-float) footer { padding-block-end: calc(var(--buybar-h) + 84px); }
+  .store .wa-float, .store .toast { transition-property: background, transform, inset-block-end, opacity; }
+}
+@media (prefers-reduced-motion: reduce) { .store .buybar { transition: none; } }
+@media print { .store .buybar { display: none !important; } }
