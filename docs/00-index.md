@@ -23,7 +23,8 @@
 | 14 | 17 إعادة تصميم واجهة المتجر (impeccable و emil-design-eng و design-taste-frontend، [17-redesign.md](17-redesign.md)) | منجز: 17.1 إلى 17.10. الشكل "المتجر المعتاد" ([D-302](decisions.md)) مطبق على المكونات المشتركة والرئيسية، ونص الرئيسية الجديد معتمد، وآخر قرار [D-309](decisions.md) |
 | 15 | 18 إعادة تصميم اللوحات وصفحة الطباعة ([18-panels-redesign.md](18-panels-redesign.md)) | منجز، وآخر قرار [D-327](decisions.md) |
 | 16 | 19 إعادة تصميم اللوحات، المرحلة الثانية (الكحلي والذهبي، والحواف والظلال، والقائمة بمجموعات ودرج على الجوال، [19-panels-redesign-2.md](19-panels-redesign-2.md)) | منجز (من غير فحص الطباعة بالعين وصور قبل وبعد)، والقرارات [D-367](decisions.md) إلى [D-381](decisions.md) |
-| 17 | 11 النشر | مؤجل: الاختبار على local أول، وطريقة الرفع تتقرر بعدين ([D-192](decisions.md)) |
+| 17 | 20 مخططات المشروع (Level 0 وسير العمليات، [20-diagrams.md](20-diagrams.md)) | منجز 2026-12-17، اتعمل قبل ما القسم 15 يخلص ([D-455](decisions.md))، والمخططات في [diagrams/README.md](diagrams/README.md) |
+| 18 | 11 النشر | مؤجل: الاختبار على local أول، وطريقة الرفع تتقرر بعدين ([D-192](decisions.md)) |
 | - | 02 مصدر البيانات | ملغي حالياً ([D-030](decisions.md)) |
 | - | 04 مزامنة المنتجات | ملغي حالياً ([D-030](decisions.md)) |
 
@@ -45,6 +46,7 @@
 - [17-redesign.md](17-redesign.md): إعادة تصميم واجهة المتجر (منجز)، وبرومته [prompts/17-redesign.md](prompts/17-redesign.md).
 - [18-panels-redesign.md](18-panels-redesign.md): إعادة تصميم لوحتي الإدارة والتاجر وصفحة الطباعة (منجز).
 - [19-panels-redesign-2.md](19-panels-redesign-2.md): إعادة تصميم اللوحات، المرحلة الثانية (منجز).
+- [20-diagrams.md](20-diagrams.md): مخططات المشروع (منجز)، والمخططات نفسها في [diagrams/](diagrams/README.md).
 - [17-photo-credits.md](17-photo-credits.md): مصادر صور Wikimedia البديلة ورخصها (local بس).
 - [../PRODUCT.md](../PRODUCT.md) و [../DESIGN.md](../DESIGN.md) (في جذر المشروع): وصف المتجر والمشتري، ونظام التصميم الحالي (D-297).
 - [05-storefront.md](05-storefront.md): واجهة المتجر في Laravel (منجز).
