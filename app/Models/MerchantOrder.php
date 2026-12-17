@@ -23,12 +23,13 @@ class MerchantOrder extends Model
 
     public const SHIPPING_TO_STORE = 'store';
 
-    protected $attributes = ['status' => 'new'];
+    protected $attributes = ['status' => 'new', 'discount' => '0.000'];
 
     protected function casts(): array
     {
         return [
             'status' => MerchantOrderStatus::class,
+            'confirmed_at' => 'datetime',
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',
             'buyer_told_shipped_at' => 'datetime',
@@ -41,6 +42,7 @@ class MerchantOrder extends Model
             'tax_total' => 'decimal:3',
             'commission_total' => 'decimal:3',
             'total' => 'decimal:3',
+            'discount' => 'decimal:3',
         ];
     }
 
@@ -54,10 +56,14 @@ class MerchantOrder extends Model
         return $this->belongsTo(Merchant::class)->withTrashed();
     }
 
-    /** Shipments merchants see: not those of card orders waiting for payment or cancelled before it (docs/07-payments-shipping.md, part 14). */
+    /**
+     * Shipments merchants see: not those of card orders waiting for payment or cancelled before it
+     * (docs/07-payments-shipping.md, part 14), and only once the store confirmed the order with the
+     * buyer (docs/15-pre-launch.md, part 20.5, D-412). One cancelled before that they never saw.
+     */
     public function scopeShownToMerchant(Builder $query): void
     {
-        $query->whereHas('order', fn (Builder $q) => $q->shownToMerchants());
+        $query->whereNotNull('confirmed_at')->whereHas('order', fn (Builder $q) => $q->shownToMerchants());
     }
 
     public function items(): HasMany
@@ -69,6 +75,17 @@ class MerchantOrder extends Model
     public function net(): string
     {
         return Amount::sub(Amount::sub($this->total, $this->commission_total), $this->storeShipping());
+    }
+
+    /** What the merchant collects from the buyer: its total less the coupon's share, which the store pays (docs/15-pre-launch.md, part 21.3). */
+    public function due(): string
+    {
+        return Amount::sub((string) $this->total, (string) ($this->discount ?? '0.000'));
+    }
+
+    public function hasDiscount(): bool
+    {
+        return Amount::milli((string) ($this->discount ?? '0.000')) > 0;
     }
 
     /** The shipping the store keeps, tax included: all of it when the super admin chose the store (D-232), else zero. */

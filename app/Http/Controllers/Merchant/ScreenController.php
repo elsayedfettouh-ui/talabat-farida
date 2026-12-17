@@ -33,7 +33,7 @@ class ScreenController extends Controller
             'edits' => (clone $products)->whereHas('pendingRevision')->count(),
             'decisions' => Decisions::latest($user),
             'newOrders' => $user->allows(MerchantPermission::Orders)
-                ? MerchantOrder::query()->shownToMerchant()->where('merchant_id', $user->merchant_id)->where('status', MerchantOrderStatus::New)->count()
+                ? MerchantOrder::query()->shownToMerchant()->where('merchant_id', $user->merchant_id)->where('status', MerchantOrderStatus::Confirmed)->count()
                 : null,
         ]);
     }

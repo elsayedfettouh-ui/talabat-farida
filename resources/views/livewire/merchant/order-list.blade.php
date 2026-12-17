@@ -3,7 +3,7 @@
 
     <div class="ptools">
         <div class="ptabs-row" role="tablist">
-            @foreach (\App\Enums\MerchantOrderStatus::cases() as $s)
+            @foreach (array_filter(\App\Enums\MerchantOrderStatus::cases(), fn ($s) => $s !== \App\Enums\MerchantOrderStatus::New) as $s)
                 <button type="button" role="tab" aria-selected="{{ $current === $s ? 'true' : 'false' }}" wire:click="$set('tab', '{{ $s->value }}')">
                     {{ $s->label() }} <span class="num">({{ $counts[$s->value] ?? 0 }})</span>
                 </button>

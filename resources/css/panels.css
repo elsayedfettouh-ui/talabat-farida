@@ -136,6 +136,10 @@
 .panel .phead > .pbadge { margin-inline-end: auto; } /* B3 */
 .panel .crumbs { font-size: 14px; }
 .panel .pactions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-block-start: var(--s3); }
+/* The confirm box on an order (docs/15-pre-launch.md, part 20.3): a gold edge, and past cancels or returns in red. */
+.panel .pconfirm { border-inline-start: 4px solid var(--tag); }
+.panel .phistory { margin-block-start: var(--s2); }
+.panel .phistory.danger, .panel .phistory.danger .link { color: var(--danger); font-weight: 600; }
 .panel :is(td, .prow-acts) .link + .link { margin-inline-start: var(--s4); } /* D-320 */
 .panel .prow-acts { display: flex; flex-wrap: wrap; align-items: center; }
 
@@ -184,7 +188,7 @@
 
 /* Statuses (D-317): yellow waits for someone, red is a refusal or an end, the rest a navy outline. One line each (R9). */
 .panel .pbadge { display: inline-block; white-space: nowrap; border-radius: 999px; padding: 1px 10px; font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--navy); color: var(--ink); }
-.panel .pbadge:is(.pending, .o-new) { background: var(--tag); border-color: var(--tag); }
+.panel .pbadge:is(.pending, .o-new, .o-confirmed) { background: var(--tag); border-color: var(--tag); }
 .panel .pbadge:is(.rejected, .o-cancelled, .o-returned) { border-color: var(--danger); color: var(--danger); }
 .panel .st { color: var(--ink); border-radius: var(--r-sm); }
 .panel .st:is(.cancelled, .returned) { color: var(--danger); }

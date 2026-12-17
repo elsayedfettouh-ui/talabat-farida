@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Content\Content;
 use App\Enums\DocumentType;
+use App\Enums\MerchantOrderStatus;
 use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
@@ -35,6 +36,8 @@ class ScreenController extends Controller
             'products' => Product::query()->where('status', ProductStatus::Pending)->whereHas('merchant', fn ($q) => $q->where('is_owner', false))->count(),
             'edits' => ProductRevision::query()->where('status', ReviewStatus::Pending)->whereHas('product')->count(),
             'changes' => MerchantChangeRequest::query()->where('status', ReviewStatus::Pending)->whereHas('merchant')->count(),
+            // Orders the store has to confirm with the buyer (docs/15-pre-launch.md, part 20.3).
+            'pending' => Order::query()->shownToMerchants()->whereHas('merchantOrders', fn ($q) => $q->where('status', MerchantOrderStatus::New))->count(),
         ]);
     }
 
@@ -62,6 +65,11 @@ class ScreenController extends Controller
     public function payouts(): View
     {
         return $this->screen('admin.payouts.title', 'admin.payouts');
+    }
+
+    public function coupons(): View
+    {
+        return $this->screen('admin.coupons.title', 'admin.coupons');
     }
 
     public function payout(Merchant $merchant): View

@@ -23,7 +23,7 @@ final class SalesReport
 
     public const SALES = ['subtotal', 'tax_total', 'shipping_fee', 'commission_total', 'net'];
 
-    public const MONEY = [...self::SALES, 'cancelled_amount', 'returned_amount', 'returned_net', 'net_after'];
+    public const MONEY = [...self::SALES, 'cancelled_amount', 'returned_amount', 'returned_net', 'net_after', 'discount'];
 
     public const COUNTS = ['count', 'cancelled_of_count', 'delivered', 'returned_of_delivered', 'cancelled', 'returned'];
 
@@ -90,6 +90,8 @@ final class SalesReport
                     $rows[$k][$col] += Amount::milli((string) $part->{$col});
                 }
                 $rows[$k]['net'] += Amount::milli($part->net());
+                // The coupons the store paid on these deliveries; the admin sees it only (docs/15-pre-launch.md, part 21.4).
+                $rows[$k]['discount'] += Amount::milli((string) ($part->discount ?? '0.000'));
             }
             if ($within($part->cancelled_at) && $part->status === S::Cancelled) {
                 $k = $row($key($part->cancelled_at, $part));

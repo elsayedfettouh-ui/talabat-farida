@@ -6,13 +6,18 @@ namespace App\Enums;
 enum MerchantOrderStatus: string
 {
     case New = 'new';
+    // Confirmed with the buyer by the store, before any merchant ships (docs/15-pre-launch.md, part 20, D-407).
+    case Confirmed = 'confirmed';
     case Shipped = 'shipped';
     case Delivered = 'delivered';
     case Cancelled = 'cancelled';
     case Returned = 'returned';
 
-    /** The three steps on the tracking page (D-014). */
-    public const STEPS = [self::New, self::Shipped, self::Delivered];
+    /** The four steps on the tracking page (D-014, D-413). */
+    public const STEPS = [self::New, self::Confirmed, self::Shipped, self::Delivered];
+
+    /** Not shipped yet: the buyer may still cancel (D-124). */
+    public const BEFORE_SHIPPING = [self::New, self::Confirmed];
 
     public function label(): string
     {

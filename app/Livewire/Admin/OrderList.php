@@ -21,7 +21,8 @@ class OrderList extends Component
 {
     use PanelTable;
 
-    public const TABS = ['all', 'new', 'shipped', 'delivered', 'cancelled', 'returned'];
+    // "pending": waiting for the store to confirm with the buyer; "new": confirmed, not shipped yet (docs/15-pre-launch.md, part 20.3).
+    public const TABS = ['all', 'pending', 'new', 'shipped', 'delivered', 'cancelled', 'returned'];
 
     #[Url(except: 'all')]
     public string $tab = 'all';
@@ -42,10 +43,11 @@ class OrderList extends Component
         $orders = Order::query()
             ->with('merchantOrders:id,order_id,status')
             ->withCount('merchantOrders')
-            ->when($tab === 'new', fn ($q) => $has($q->shownToMerchants(), S::New))
+            ->when($tab === 'pending', fn ($q) => $has($q->shownToMerchants(), S::New))
+            ->when($tab === 'new', fn ($q) => $has($q->shownToMerchants(), S::Confirmed))
             ->when($tab === 'shipped', fn ($q) => $has($q, S::Shipped))
-            ->when($tab === 'delivered', fn ($q) => $lacks($has($q, S::Delivered), S::New, S::Shipped))
-            ->when($tab === 'cancelled', fn ($q) => $lacks($q, S::New, S::Shipped, S::Delivered, S::Returned))
+            ->when($tab === 'delivered', fn ($q) => $lacks($has($q, S::Delivered), S::New, S::Confirmed, S::Shipped))
+            ->when($tab === 'cancelled', fn ($q) => $lacks($q, S::New, S::Confirmed, S::Shipped, S::Delivered, S::Returned))
             ->when($tab === 'returned', fn ($q) => $has($q, S::Returned))
             ->when($term !== '', function (Builder $q) use ($term) {
                 $digits = Digits::phone($term);

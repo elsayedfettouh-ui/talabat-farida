@@ -30,6 +30,11 @@ final class Payouts
 
     public const RETURN = 'return';
 
+    /** The coupon's share on a cash shipment, which the store pays (docs/15-pre-launch.md, part 21.4), and its reversal on a return. */
+    public const COUPON = 'coupon';
+
+    public const COUPON_RETURN = 'coupon_return';
+
     /**
      * The whole statement, or between two Cairo days with the balance before and after them.
      *
@@ -141,6 +146,21 @@ final class Payouts
                     'amount' => -$amount, 'window' => false,
                 ];
             }
+            // Cash: the merchant collected the total less the coupon, so the store owes it the coupon's share (part 21.4).
+            if (! $card && $part->hasDiscount()) {
+                $discount = Amount::milli((string) $part->discount);
+                $coupon = ['part' => $part, 'payout' => null, 'commission' => null, 'shipping' => null];
+                $entries[] = $coupon + [
+                    'date' => $part->delivered_at->display()->toDateString(), 'kind' => self::COUPON, 'at' => $part->delivered_at->getTimestamp(),
+                    'amount' => $discount, 'window' => $part->status === S::Delivered && $part->delivered_at->greaterThan($cut),
+                ];
+                if ($part->status === S::Returned && $part->returned_at) {
+                    $entries[] = $coupon + [
+                        'date' => $part->returned_at->display()->toDateString(), 'kind' => self::COUPON_RETURN, 'at' => $part->returned_at->getTimestamp(),
+                        'amount' => -$discount, 'window' => false,
+                    ];
+                }
+            }
         }
 
         foreach (MerchantPayout::query()->where('merchant_id', $merchant->id)->get() as $payout) {
@@ -163,6 +183,9 @@ final class Payouts
         $number = $row['part']?->order->number;
         if ($row['kind'] === self::RETURN) {
             return __('payments.payouts.ledger.return', ['number' => $number]);
+        }
+        if (in_array($row['kind'], [self::COUPON, self::COUPON_RETURN], true)) {
+            return __('payments.payouts.ledger.'.$row['kind'], ['number' => $number]);
         }
         if ($row['kind'] === self::DELIVERY) {
             if ($row['commission'] === null) {

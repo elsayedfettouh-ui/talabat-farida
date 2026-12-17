@@ -53,7 +53,8 @@ class TrackTest extends TestCase
     {
         $order = $this->placeOrder(['TF-001' => 1], '01012345678', forget: true);
         $this->travelTo(now()->addDay());
-        app(Transitions::class)->move($order->merchantOrders->first(), S::New, S::Shipped, Transitions::MERCHANT);
+        $this->confirm($order);
+        app(Transitions::class)->move($order->merchantOrders->first()->fresh(), S::Confirmed, S::Shipped, Transitions::MERCHANT);
 
         Livewire::test(TrackOrder::class)
             ->set('no', '١٠٠١')

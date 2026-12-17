@@ -117,6 +117,7 @@ class LockedFieldsTest extends TestCase
     {
         $merchant = $this->taxedMerchant();
         $part = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
+        $this->confirm($part);
         $product = $merchant->products()->sole();
         $staff = $merchant->users()->create(['name' => 'فهد', 'email' => 'staff@example.test', 'phone' => '01059999999', 'password' => 'secret123', 'permissions' => ['products']]);
         $staff->forceFill(['is_primary' => false])->save();

@@ -2,6 +2,9 @@
 <dl>
     <dt>{{ __('store.cart.products') }}</dt><dd><x-amount :stored="$order->itemsShown()" /></dd>
     <dt>{{ __('store.cart.shipping') }}</dt><dd><x-amount :stored="$order->shippingShown()" /></dd>
+    @if (\App\Support\Amount::milli((string) $order->discount_total) > 0)
+        <dt>{{ __('store.coupon.line', ['code' => $order->coupon_code]) }}</dt><dd class="disc">−<x-amount :stored="(string) $order->discount_total" /></dd>
+    @endif
     <dt><strong>{{ __('store.cart.total') }}</strong></dt><dd><x-amount :stored="$order->total" /></dd>
     @if (\App\Support\Amount::milli($order->tax_total) > 0)
         <dt class="small muted">{{ __('store.cart.tax_inside') }}</dt><dd class="small muted num">{{ \App\Support\Money::fromStored($order->tax_total) }}</dd>

@@ -4,6 +4,7 @@ namespace App\Admin;
 
 use App\Models\AdminLog;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\Merchant;
 use App\Models\Order;
@@ -18,7 +19,7 @@ use LogicException;
  */
 final class Audit
 {
-    public const SUBJECTS = [Merchant::class => 'merchant', Product::class => 'product', Category::class => 'category', Order::class => 'order', Customer::class => 'customer'];
+    public const SUBJECTS = [Merchant::class => 'merchant', Product::class => 'product', Category::class => 'category', Coupon::class => 'coupon', Order::class => 'order', Customer::class => 'customer'];
 
     /**
      * @param  Model|string|null  $subject  A merchant, product or category, or "setting".

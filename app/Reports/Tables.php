@@ -37,7 +37,8 @@ final class Tables
         $report = SalesReport::build($from, $to, $view === 'merchants' ? 'merchant' : $by, $merchantId);
         $low = $view === 'merchants' ? LowStock::counts() : [];
         $first = $view === 'merchants' ? ($forMerchant ? [] : [__('panel.report.merchant')]) : [__('panel.report.by.'.$by)];
-        $headings = [...$first, ...array_map(fn ($c) => __('panel.report.'.$c), self::SALES_COLUMNS)];
+        $columns = $forMerchant ? self::SALES_COLUMNS : [...self::SALES_COLUMNS, 'discount'];
+        $headings = [...$first, ...array_map(fn ($c) => __('panel.report.'.$c), $columns)];
         if ($view === 'merchants') {
             array_push($headings, __('stock.low.out'), __('stock.low.low'));
         }
@@ -50,7 +51,7 @@ final class Tables
             } elseif ($view !== 'merchants') {
                 $cells[] = Cell::text($row['key']);
             }
-            $cells = [...$cells, ...self::salesCells($row)];
+            $cells = [...$cells, ...self::salesCells($row, $forMerchant)];
             if ($view === 'merchants') {
                 $id = $row['key']->id;
                 $url = $forMerchant ? route('merchant.low-stock') : route('admin.low-stock', ['merchant' => $id]);
@@ -61,7 +62,7 @@ final class Tables
         // The merchant's own row in the "merchants" view is its total already.
         $foot = null;
         if ($rows && ! ($view === 'merchants' && $forMerchant)) {
-            $foot = [Cell::text(__('panel.report.sum')), ...self::salesCells($report['sum'])];
+            $foot = [Cell::text(__('panel.report.sum')), ...self::salesCells($report['sum'], $forMerchant)];
             if ($view === 'merchants') {
                 $shown = array_intersect_key($low, array_flip(array_map(fn ($r) => $r['key']->id, $report['rows'])));
                 array_push($foot, Cell::num(array_sum(array_column($shown, 'out'))), Cell::num(array_sum(array_column($shown, 'low'))));
@@ -138,13 +139,16 @@ final class Tables
 
     private const SALES_COLUMNS = ['count', 'sales', 'tax', 'shipping', 'commission', 'net', 'cancelled', 'cancelled_amount', 'returned', 'returned_amount', 'net_after', 'cancel_rate', 'return_rate'];
 
-    private static function salesCells(array $r): array
+    /** $forMerchant: without the coupons column, which only the admin sees (docs/15-pre-launch.md, part 21.4). */
+    private static function salesCells(array $r, bool $forMerchant): array
     {
-        return [
+        $cells = [
             Cell::num($r['count']), Cell::money($r['subtotal']), Cell::money($r['tax_total']), Cell::money($r['shipping_fee']),
             Cell::money($r['commission_total']), Cell::money($r['net']), Cell::num($r['cancelled']), Cell::money($r['cancelled_amount']),
             Cell::num($r['returned']), Cell::money($r['returned_amount']), Cell::money($r['net_after']), Cell::pct($r['cancel_rate']), Cell::pct($r['return_rate']),
         ];
+
+        return $forMerchant ? $cells : [...$cells, Cell::money($r['discount'])];
     }
 
     private static function products(string $title, Carbon $from, Carbon $to, ?int $merchantId, bool $forMerchant): array

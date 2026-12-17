@@ -203,3 +203,26 @@
   .store:has(.wa-float) footer { padding-block-end: 76px; }
 }
 @media print { .store .wa-float { display: none; } }
+
+/* The cookie consent bar (docs/15-pre-launch.md, part 22.3; D-403): fixed at the bottom of store pages, under the
+   toast (30) and above the WhatsApp button (25), which moves up above it while it shows. Both choices the same size. */
+.store .consent {
+  position: fixed; z-index: 26; inset-inline: 0; inset-block-end: 0;
+  background: #fff; border-block-start: 1px solid var(--line); box-shadow: 0 -4px 16px rgb(0 0 0 / .08);
+  padding-block: var(--s4);
+}
+.store .consent[hidden] { display: none; }
+.store .consent-in { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); align-items: center; justify-content: space-between; }
+.store .consent p { flex: 1 1 320px; margin: 0; }
+.store .consent-acts { display: flex; gap: var(--s2); }
+.store .consent-acts .btn { min-inline-size: 112px; }
+.store.consent-open .wa-float { inset-block-end: calc(var(--consent-h, 96px) + 16px); }
+.store.consent-open footer { padding-block-end: calc(var(--consent-h, 96px) + 88px); }
+/* "Cookie settings" in the footer looks like the links next to it. */
+.store footer .foot-btn { display: inline-block; padding-block: 6px; background: none; border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.store footer .foot-btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .store .consent-acts { inline-size: 100%; }
+  .store .consent-acts .btn { flex: 1; }
+}
+@media print { .store .consent { display: none; } }

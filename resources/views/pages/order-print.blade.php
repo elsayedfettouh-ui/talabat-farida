@@ -52,6 +52,10 @@
             @if (isset($only))
                 <dl>
                     <dt><strong>{{ __('panel.orders.total') }}</strong></dt><dd><x-amount :stored="$only->total" /></dd>
+                    @if ($only->hasDiscount())
+                        {{-- What the merchant collects after the coupon, which the store pays (docs/15-pre-launch.md, part 21.6). --}}
+                        <dt><strong>{{ __('panel.orders.due') }}</strong></dt><dd><strong><x-amount :stored="$only->due()" /></strong></dd>
+                    @endif
                     @if (\App\Support\Amount::milli($only->tax_total) > 0)
                         <dt class="small muted">{{ __('store.cart.tax_inside') }}</dt><dd class="small muted num">{{ \App\Support\Money::fromStored($only->tax_total) }}</dd>
                     @endif

@@ -25,6 +25,7 @@ use App\Models\Customer;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
 use App\Models\MerchantUser;
+use App\Models\Order;
 use App\Models\Product;
 use App\Notifications\Inbox;
 use App\Orders\Transitions;
@@ -58,6 +59,15 @@ class NotificationsTest extends TestCase
     {
         $this->flushSession();
         $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
+    }
+
+    /** The store confirms the order with the buyer, so its merchants hear of it (docs/15-pre-launch.md, part 20.5). */
+    private function confirmAsAdmin(Order $order): Order
+    {
+        $this->asAdmin($this->admin());
+        app(Transitions::class)->confirmOrder($order);
+
+        return $order;
     }
 
     private function staff(Merchant $merchant, array $permissions, string $phone): MerchantUser
@@ -98,6 +108,10 @@ class NotificationsTest extends TestCase
         if ($who === Transitions::ADMIN) {
             $this->asAdmin($this->admin());
         }
+        // Nothing ships before the store confirms it with the buyer (docs/15-pre-launch.md, part 20).
+        if ($to === S::Shipped && $part->fresh()->status === S::New) {
+            $this->confirm($part);
+        }
         app(Transitions::class)->move($part->fresh(), $part->fresh()->status, $to, $who, $reason);
     }
 
@@ -115,6 +129,10 @@ class NotificationsTest extends TestCase
         foreach ([$boss, $second] as $admin) {
             $this->assertSame(['notifications.admin.new_order'], $this->keys($admin));
         }
+        // Merchants hear of it once the store confirms it with the buyer (docs/15-pre-launch.md, part 20.5, D-412).
+        $this->assertSame([], $this->keys($this->primary($merchant)));
+        $this->asAdmin($boss);
+        app(Transitions::class)->confirmOrder($order);
         $this->assertSame(['orders.notify.merchant_new.title'], $this->keys($this->primary($merchant)));
         $this->assertSame(['orders.notify.merchant_new.title'], $this->keys($orders));
         $this->assertSame([], $this->keys($products));
@@ -158,7 +176,12 @@ class NotificationsTest extends TestCase
         $this->assertSame(['notifications.admin.new_order', 'notifications.admin.merchant_cancelled', 'notifications.admin.new_order'], $this->keys($boss));
 
         // The buyer cancels the whole order: the merchant and the buyer hear of it.
+        // Before the store confirms it, the merchant never saw it, so hears nothing (D-412).
+        $unseen = $this->placeOrder(['TF-POT' => 1], customerId: $buyer->id);
+        app(Transitions::class)->cancelByBuyer($unseen);
+        $this->assertSame([], $this->keys($this->primary($merchant)));
         $third = $this->placeOrder(['TF-POT' => 1], customerId: $buyer->id);
+        $this->confirm($third);
         app(Transitions::class)->cancelByBuyer($third);
         $this->assertSame('orders.notify.cancelled_all.title', Inbox::of($buyer)->first()->data['key']);
         $this->assertSame('orders.notify.merchant_cancelled.title', Inbox::of($this->primary($merchant))->first()->data['key']);
@@ -266,7 +289,7 @@ class NotificationsTest extends TestCase
         $merchant = $this->taxedMerchant();
         $primary = $this->primary($merchant);
         for ($i = 0; $i < 10; $i++) {
-            $this->placeOrder(['TF-POT' => 1]);
+            $this->confirmAsAdmin($this->placeOrder(['TF-POT' => 1]));
         }
         $this->signIn($primary);
 
@@ -306,7 +329,7 @@ class NotificationsTest extends TestCase
     {
         $merchant = $this->taxedMerchant();
         $staff = $this->staff($merchant, ['orders', 'products'], '01051111111');
-        $order = $this->placeOrder(['TF-POT' => 1]);
+        $order = $this->confirmAsAdmin($this->placeOrder(['TF-POT' => 1]));
         $row = Inbox::of($staff)->sole();
 
         $staff->forceFill(['permissions' => ['products']])->save();

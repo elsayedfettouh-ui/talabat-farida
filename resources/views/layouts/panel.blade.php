@@ -55,6 +55,7 @@
                     'import' => ['admin.import', 'admin.import', null, 'upload'],
                     'reports' => ['admin.reports', 'admin.reports', null, 'chart'],
                     'payouts' => ['admin.payouts', 'admin.payouts*', null, 'wallet'],
+                    'coupons' => ['admin.coupons', 'admin.coupons', null, 'tag'],
                     'customers' => ['admin.customers', 'admin.customers*', null, 'users'],
                     'shipping' => ['admin.shipping', 'admin.shipping', null, 'truck'],
                     'content' => ['admin.content', 'admin.content*', null, 'text'],
@@ -65,7 +66,7 @@
                     '' => ['home', 'orders'],
                     'review' => ['merchants', 'products', 'stock_requests'],
                     'ours' => ['store', 'categories', 'low_stock', 'import'],
-                    'money' => ['reports', 'payouts'],
+                    'money' => ['reports', 'payouts', 'coupons'],
                     ' ' => ['customers'],
                     'settings' => ['shipping', 'content', 'settings', 'logs'],
                 ];

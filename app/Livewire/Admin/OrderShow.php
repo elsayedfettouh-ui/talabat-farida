@@ -3,11 +3,16 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Admin\StaleState;
+use App\Enums\MerchantOrderStatus as S;
 use App\Livewire\Concerns\MovesShipments;
 use App\Models\MerchantOrder;
 use App\Models\Order;
 use App\Orders\Transitions;
+use App\Support\Currency;
 use App\Support\Digits;
+use App\Support\Money;
+use App\Support\WhatsApp;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -91,15 +96,62 @@ class OrderShow extends Component
         $this->dispatch('toast', message: __('admin.saved'));
     }
 
-    private function position(MerchantOrder $part): int
+    /** Confirmed with the buyer: every "new" shipment goes to its merchant (docs/15-pre-launch.md, part 20.3, D-405). */
+    public function confirmOrder(Transitions $transitions): void
     {
-        return $this->order->merchantOrders()->where('id', '<=', $part->id)->count();
+        $this->resetErrorBag();
+        try {
+            $transitions->confirmOrder($this->order);
+            $this->dispatch('toast', message: __('orders.confirm.confirmed'));
+        } catch (StaleState $e) {
+            $this->addError('state', $e->getMessage());
+        }
+        $this->shipmentsMoved();
+    }
+
+    /** The buyer could not be reached: the "new" shipments are cancelled with that reason (D-408). */
+    public function cancelUnreachable(Transitions $transitions): void
+    {
+        $this->resetErrorBag();
+        try {
+            $transitions->cancelUnreachable($this->order);
+            $this->dispatch('toast', message: __('orders.confirm.cancelled'));
+        } catch (StaleState $e) {
+            $this->addError('state', $e->getMessage());
+        }
+        $this->shipmentsMoved();
+    }
+
+    /** The confirm box: shown while a shipment waits, with the WhatsApp link and the phone's past orders (parts 20.3 and 20.4). */
+    private function confirmBox(): ?array
+    {
+        if (! $this->order->payment_status->shownToMerchants()
+            || ! $this->order->merchantOrders->contains(fn (MerchantOrder $p) => $p->status === S::New)) {
+            return null;
+        }
+        $message = __('orders.confirm.message', [
+            'name' => $this->order->name,
+            'number' => $this->order->number,
+            'total' => Money::fromStored($this->order->liveTotal()).' '.Currency::symbol(),
+            'city' => $this->order->city,
+        ]);
+        $past = Order::query()->where('phone', $this->order->phone)->whereKeyNot($this->order->id)
+            ->with('merchantOrders:id,order_id,status')->get(['id']);
+
+        return [
+            'whatsapp' => WhatsApp::link($this->order->phone, $message),
+            'all' => $past->count(),
+            // Cancelled: every shipment cancelled, whoever did it. Returned: at least one shipment returned (D-409).
+            'cancelled' => $past->filter(fn (Order $o) => $o->merchantOrders->isNotEmpty()
+                && $o->merchantOrders->every(fn (MerchantOrder $m) => $m->status === S::Cancelled))->count(),
+            'returned' => $past->filter(fn (Order $o) => $o->merchantOrders->contains(fn (MerchantOrder $m) => $m->status === S::Returned))->count(),
+        ];
     }
 
     public function render(): View
     {
         $this->order->loadMissing(['merchantOrders.items', 'merchantOrders.merchant', 'customer']);
 
-        return view('livewire.admin.order-show');
+        return view('livewire.admin.order-show', ['confirm' => $this->confirmBox()]);
     }
 }

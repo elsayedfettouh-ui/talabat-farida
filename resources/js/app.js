@@ -1,3 +1,6 @@
+// Meta Pixel and Google Analytics after the buyer agrees (docs/15-pre-launch.md, part 22).
+import './tracking';
+
 // Mobile categories menu (docs/05-storefront.md, part 9).
 const menu = document.getElementById('menu');
 const cats = document.getElementById('cats');

@@ -17,7 +17,7 @@
         </div>
 
         @if ($timeline && $current !== null)
-            @php($dates = ['new' => $order->created_at, 'shipped' => $part->shipped_at, 'delivered' => $part->delivered_at])
+            @php($dates = ['new' => $order->created_at, 'confirmed' => $part->confirmed_at, 'shipped' => $part->shipped_at, 'delivered' => $part->delivered_at])
             <ol class="tl">
                 @foreach (\App\Enums\MerchantOrderStatus::STEPS as $i => $step)
                     <li @class(['done' => $i <= $current]) @if ($i === $current) aria-current="step" @endif>

@@ -21,6 +21,7 @@ return [
         'import' => 'الرفع من Excel',
         'stock_requests' => 'طلبات المخزون',
         'low_stock' => 'نقص المخزون',
+        'coupons' => 'الكوبونات',
         'close' => 'إغلاق القائمة',
         // Menu groups (docs/19-panels-redesign-2.md, part 6, D-369).
         'groups' => [
@@ -62,6 +63,7 @@ return [
 
     'home' => [
         'title' => 'الرئيسية',
+        'pending' => '{0} لا توجد طلبات بانتظار التأكيد|{1} طلب واحد بانتظار التأكيد|[2,10] :count طلبات بانتظار التأكيد|[11,*] :count طلباً بانتظار التأكيد',
         'merchants' => '{0} لا يوجد تجار بانتظار المراجعة|{1} تاجر واحد بانتظار المراجعة|[2,10] :count تجار بانتظار المراجعة|[11,*] :count تاجراً بانتظار المراجعة',
         'products' => '{0} لا توجد منتجات جديدة|{1} منتج جديد واحد|[2,10] :count منتجات جديدة|[11,*] :count منتجاً جديداً',
         'edits' => '{0} لا توجد تعديلات|{1} تعديل واحد|[2,10] :count تعديلات|[11,*] :count تعديلاً',
@@ -225,6 +227,41 @@ return [
         'deleted' => 'حُذف المنتج',
     ],
 
+    // Discount coupons (docs/15-pre-launch.md, part 21.6).
+    'coupons' => [
+        'title' => 'الكوبونات',
+        'hint' => 'الخصم على المنتجات فقط دون الشحن، ويتحمله المتجر: يحصّل التاجر مبلغاً أقل، ويُسجَّل له الفرق في كشف حسابه. وأي رابط للمتجر في آخره كود الكوبون، مثل :example، يطبّق الكود في إتمام الطلب.',
+        'code' => 'الكود',
+        'code_hint' => 'من 3 إلى 30 حرفاً: حروف إنجليزية وأرقام وشرطة (-).',
+        'code_locked' => 'لا يتغير الكود بعد أول طلب عليه.',
+        'type' => 'نوع الخصم',
+        'types' => ['percent' => 'نسبة من المنتجات', 'fixed' => 'مبلغ ثابت'],
+        'value' => 'القيمة',
+        'value_hint' => 'النسبة من 1 إلى 100، أو المبلغ.',
+        'discount' => 'الخصم',
+        'min_order' => 'أقل قيمة للمنتجات',
+        'starts_at' => 'يبدأ',
+        'ends_at' => 'ينتهي',
+        'no_end' => 'من غير نهاية',
+        'period' => 'المدة',
+        'max_uses' => 'أقصى عدد استخدامات',
+        'uses' => 'الاستخدامات',
+        'uses_of' => ':uses من :max',
+        'once_per_phone' => 'مرة واحدة لكل رقم هاتف',
+        'state' => 'الحالة',
+        'states' => ['active' => 'شغّال', 'scheduled' => 'لم يبدأ', 'ended' => 'انتهى', 'used_up' => 'اكتمل', 'paused' => 'موقوف'],
+        'new' => 'كوبون جديد',
+        'add' => 'أضف الكوبون',
+        'edit' => 'تعديل',
+        'pause' => 'إيقاف',
+        'resume' => 'تشغيل',
+        'delete' => 'مسح',
+        'delete_confirm' => 'هل تريد مسح الكوبون :code؟',
+        'deleted' => 'مُسح الكوبون.',
+        'used_cannot_delete' => 'استُخدم الكوبون :code في طلبات، فلا يُمسح. أوقفه بدلاً من ذلك.',
+        'none' => 'لا توجد كوبونات بعد.',
+    ],
+
     'categories' => [
         'title' => 'التصنيفات',
         'order' => 'الترتيب',
@@ -268,7 +305,7 @@ return [
     'orders' => [
         'title' => 'الطلبات',
         'order_no' => 'طلب رقم',
-        'tabs' => ['all' => 'الكل', 'new' => 'فيها جديد', 'shipped' => 'فيها مشحون', 'delivered' => 'موصّلة', 'cancelled' => 'ملغاة', 'returned' => 'فيها مرتجع'],
+        'tabs' => ['all' => 'الكل', 'pending' => 'بانتظار التأكيد', 'new' => 'جاهزة للشحن', 'shipped' => 'فيها مشحون', 'delivered' => 'موصّلة', 'cancelled' => 'ملغاة', 'returned' => 'فيها مرتجع'],
         'search' => 'رقم الطلب أو الهاتف أو البريد الإلكتروني أو الاسم',
         'merchant' => 'التاجر',
         'all_merchants' => 'كل التجار',
@@ -278,6 +315,7 @@ return [
         'shipments' => 'الشحنات',
         'total' => 'مجموع الطلب',
         'totals' => 'المجاميع',
+        'coupon' => 'كوبون :code',
         'address' => 'العنوان',
         'account' => 'حساب المشتري',
         'guest' => 'ضيف',
@@ -323,7 +361,7 @@ return [
         'from' => 'من',
         'to' => 'إلى',
         // One group per action prefix: a missing one hides its rows from the filter (BUG-007).
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون', 'content' => 'النصوص'],
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'coupon' => 'الكوبونات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون', 'content' => 'النصوص'],
         'actions' => [
             'merchant.approve' => 'موافقة على تاجر',
             'merchant.reject' => 'رفض تاجر',
@@ -349,6 +387,13 @@ return [
             'content.updated' => 'تعديل نصوص صفحة',
             'content.restored' => 'استرجاع نسخة نصوص',
             'shipping.update' => 'تعديل شحن محافظة',
+            'order.confirm' => 'تأكيد طلب مع المشتري',
+            'order.unreachable' => 'إلغاء طلب لتعذر التواصل',
+            'coupon.create' => 'إضافة كوبون',
+            'coupon.update' => 'تعديل كوبون',
+            'coupon.pause' => 'إيقاف كوبون',
+            'coupon.resume' => 'تشغيل كوبون',
+            'coupon.delete' => 'مسح كوبون',
             'order.ship' => 'شحن طلب',
             'order.deliver' => 'توصيل طلب',
             'order.cancel' => 'إلغاء طلب',
@@ -367,7 +412,7 @@ return [
             'stock.approve' => 'موافقة على طلب مخزون',
             'stock.reject' => 'رفض طلب مخزون',
         ],
-        'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'setting' => 'الإعدادات', 'order' => 'طلب', 'customer' => 'مشترٍ', 'content' => 'النصوص'],
+        'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'coupon' => 'كوبون', 'setting' => 'الإعدادات', 'order' => 'طلب', 'customer' => 'مشترٍ', 'content' => 'النصوص'],
     ],
 
     // The editable store texts (docs/15-pre-launch.md, part 13).
@@ -477,6 +522,15 @@ return [
         'social_facebook' => 'رابط فيسبوك',
         'social_instagram' => 'رابط انستجرام',
         'social_tiktok' => 'رابط تيك توك',
+        // Traffic measurement (docs/15-pre-launch.md, part 22.2).
+        'tracking' => 'قياس الزيارات',
+        'tracking_hint' => 'تعمل الأداة فقط بعد أن يوافق المشتري على ملفات تعريف الارتباط من الشريط أسفل المتجر. اترك الخانة فارغة لإيقاف الأداة.',
+        'meta_pixel' => 'Meta Pixel ID',
+        'meta_pixel_hint' => 'أرقام فقط، من 10 إلى 20 رقماً. مثل 123456789012345.',
+        'meta_pixel_invalid' => 'اكتب رقم البكسل كما في Meta: أرقام فقط، من 10 إلى 20 رقماً.',
+        'ga4' => 'Google Analytics 4 Measurement ID',
+        'ga4_hint' => 'يبدأ بـ G- مثل G-AB12CD34EF.',
+        'ga4_invalid' => 'اكتب معرّف القياس كما في Google Analytics: يبدأ بـ G- وبعده حروف إنجليزية وأرقام.',
         'social_hint' => 'الرابط كاملاً، مثل https://www.instagram.com/talabat.farida. يظهر أيقونةً في الفوتر، وإذا كان فارغاً فلا يظهر.',
         'social_host' => 'يجب أن يبدأ الرابط بـ https:// ويكون من :host.',
         'share' => 'المشاركة على السوشيال',

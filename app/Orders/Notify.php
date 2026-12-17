@@ -30,11 +30,24 @@ final class Notify
             'number' => $order->number,
             'total' => Money::fromStored($order->total).' '.Currency::symbol(),
         ], route('track', $order->number), __('mail.track'));
+        // Merchants hear of it once the store confirms it with the buyer (docs/15-pre-launch.md, part 20.5, D-412).
         $this->inbox->admins('notifications.admin.new_order', ['number' => $order->number], route('admin.orders.show', $order->number, absolute: false));
-        foreach ($order->merchantOrders as $part) {
+    }
+
+    /** @param  list<int>  $partIds  The shipments just confirmed: their merchants get "new order". */
+    public function confirmed(Order $order, array $partIds): void
+    {
+        foreach ($order->merchantOrders->whereIn('id', $partIds) as $part) {
             $this->send($part->merchant->email, 'merchant_new', ['number' => $order->number], url('/merchant/orders/'.$order->number), __('mail.panel'));
             $this->toMerchantOrder($part->merchant, 'merchant_new', $order);
         }
+    }
+
+    /** The store could not reach the buyer to confirm (D-408). Merchants never saw the order. */
+    public function unreachable(Order $order): void
+    {
+        $this->send($order->email, 'cancelled_unreachable', ['number' => $order->number], route('track', $order->number), __('mail.track'));
+        $this->toBuyerInbox($order, 'cancelled_unreachable');
     }
 
     /** "Shipped" changes the status only; no carrier or tracking number (D-233). */
@@ -66,11 +79,12 @@ final class Notify
         $this->inbox->merchantDecision($merchant, $event, $replace, $product);
     }
 
-    public function cancelledByBuyer(Order $order): void
+    /** @param  list<int>  $seen  Shipments their merchants were shown; the others they never saw (D-412). */
+    public function cancelledByBuyer(Order $order, array $seen): void
     {
         $this->send($order->email, 'cancelled_all', ['number' => $order->number], route('track', $order->number), __('mail.track'));
         $this->toBuyerInbox($order, 'cancelled_all');
-        foreach ($order->merchantOrders as $part) {
+        foreach ($order->merchantOrders->whereIn('id', $seen) as $part) {
             $this->send($part->merchant->email, 'merchant_cancelled', ['number' => $order->number], url('/merchant/orders/'.$order->number), __('mail.panel'));
             $this->toMerchantOrder($part->merchant, 'merchant_cancelled', $order);
         }

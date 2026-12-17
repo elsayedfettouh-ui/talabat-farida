@@ -99,6 +99,26 @@
             </div>
         </section>
 
+        {{-- Traffic measurement (docs/15-pre-launch.md, part 22.2, D-402): an empty field turns the tool off. --}}
+        <section class="pbox">
+            <h2>{{ __('admin.settings.tracking') }}</h2>
+            <p class="small muted">{{ __('admin.settings.tracking_hint') }}</p>
+            <div class="pgrid">
+                <div>
+                    <label for="s-meta">{{ __('admin.settings.meta_pixel') }}</label>
+                    <input class="input" id="s-meta" type="text" inputmode="numeric" dir="ltr" maxlength="20" wire:model="meta_pixel_id" aria-describedby="h-meta e-meta" @error('meta_pixel_id') aria-invalid="true" @enderror>
+                    <small class="muted" id="h-meta">{{ __('admin.settings.meta_pixel_hint') }}</small>
+                    <span class="error" id="e-meta">@error('meta_pixel_id'){{ $message }}@enderror</span>
+                </div>
+                <div>
+                    <label for="s-ga">{{ __('admin.settings.ga4') }}</label>
+                    <input class="input" id="s-ga" type="text" dir="ltr" maxlength="22" spellcheck="false" wire:model="ga4_id" aria-describedby="h-ga e-ga" @error('ga4_id') aria-invalid="true" @enderror>
+                    <small class="muted" id="h-ga">{{ __('admin.settings.ga4_hint') }}</small>
+                    <span class="error" id="e-ga">@error('ga4_id'){{ $message }}@enderror</span>
+                </div>
+            </div>
+        </section>
+
         <section class="pbox">
             <h2>{{ __('admin.settings.stock') }}</h2>
             <div class="pgrid">

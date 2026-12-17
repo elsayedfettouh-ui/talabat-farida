@@ -18,6 +18,7 @@ use App\Support\Digits;
 use App\Support\Money;
 use App\Support\ShareImage;
 use App\Support\SocialLinks;
+use App\Support\Tracking;
 use App\Support\WhatsApp;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +69,11 @@ class Settings extends Component
 
     public string $social_tiktok = '';
 
+    /** Traffic measurement: empty turns the tool off (docs/15-pre-launch.md, part 22.2, D-402). */
+    public string $meta_pixel_id = '';
+
+    public string $ga4_id = '';
+
     /** A new store picture for shared links (part 16.5). */
     public $shareUpload = null;
 
@@ -102,6 +108,8 @@ class Settings extends Component
             'social_facebook' => (string) Setting::read('social_facebook', ''),
             'social_instagram' => (string) Setting::read('social_instagram', ''),
             'social_tiktok' => (string) Setting::read('social_tiktok', ''),
+            'meta_pixel_id' => (string) Setting::read('meta_pixel_id', ''),
+            'ga4_id' => (string) Setting::read('ga4_id', ''),
             'low_stock_threshold' => (string) LowStock::threshold(),
         ];
     }
@@ -117,6 +125,8 @@ class Settings extends Component
             $this->{$key} = trim($this->{$key});
         }
         $this->low_stock_threshold = trim(Digits::western($this->low_stock_threshold));
+        $this->meta_pixel_id = preg_replace('/\s+/', '', Digits::western($this->meta_pixel_id));
+        $this->ga4_id = mb_strtoupper(trim($this->ga4_id));
         $decimals = isset(Currency::LIST[$this->currency]) ? Currency::decimals($this->currency) : 2;
         $rules = [
             'currency' => ['required', Rule::in(array_keys(Currency::LIST))],
@@ -133,6 +143,8 @@ class Settings extends Component
             // Egyptian or international with + and the country code (D-363).
             'contact_whatsapp' => ['nullable', 'regex:'.WhatsApp::PATTERN],
             'low_stock_threshold' => ['required', 'regex:/^\d{1,4}$/', 'integer', 'min:0', 'max:1000'],
+            'meta_pixel_id' => ['nullable', 'regex:'.Tracking::META_PATTERN],
+            'ga4_id' => ['nullable', 'regex:'.Tracking::GA_PATTERN],
         ];
         if ($this->commission_type !== '') {
             $rules['commission_value'] = Commission::rules($this->commission_type)['commission_value'];
@@ -144,7 +156,11 @@ class Settings extends Component
                 }
             }];
         }
-        $this->validate($rules, ['contact_whatsapp.regex' => __('admin.settings.contact_whatsapp_invalid')], self::labels());
+        $this->validate($rules, [
+            'contact_whatsapp.regex' => __('admin.settings.contact_whatsapp_invalid'),
+            'meta_pixel_id.regex' => __('admin.settings.meta_pixel_invalid'),
+            'ga4_id.regex' => __('admin.settings.ga4_invalid'),
+        ], self::labels());
 
         // A two-decimal currency cannot show amounts saved with a third decimal (D-110).
         if ($decimals < 3 && ($count = $this->amountsNotFitting($decimals)) > 0) {
@@ -173,6 +189,8 @@ class Settings extends Component
                 Setting::write($key, $this->{$key} === '' ? null : $this->{$key});
             }
             Setting::write(LowStock::KEY, (string) (int) $this->low_stock_threshold);
+            Setting::write('meta_pixel_id', $this->meta_pixel_id === '' ? null : $this->meta_pixel_id);
+            Setting::write('ga4_id', $this->ga4_id === '' ? null : $this->ga4_id);
 
             OwnerStore::get()->forceFill([
                 'tax_enabled' => $this->tax_enabled,
@@ -250,6 +268,8 @@ class Settings extends Component
             'social_instagram' => __('admin.settings.social_instagram'),
             'social_tiktok' => __('admin.settings.social_tiktok'),
             'low_stock_threshold' => __('admin.settings.low_stock'),
+            'meta_pixel_id' => __('admin.settings.meta_pixel'),
+            'ga4_id' => __('admin.settings.ga4'),
         ];
     }
 

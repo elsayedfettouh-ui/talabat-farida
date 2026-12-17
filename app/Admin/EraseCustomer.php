@@ -32,7 +32,7 @@ final class EraseCustomer
             $orders = Order::query()->ofCustomer($customer)->with('merchantOrders:id,order_id,status')->lockForUpdate()->get();
 
             $open = $orders->filter(fn (Order $o) => $o->payment_status === PaymentStatus::Pending
-                || $o->merchantOrders->contains(fn ($m) => in_array($m->status, [MerchantOrderStatus::New, MerchantOrderStatus::Shipped], true)));
+                || $o->merchantOrders->contains(fn ($m) => in_array($m->status, [MerchantOrderStatus::New, MerchantOrderStatus::Confirmed, MerchantOrderStatus::Shipped], true)));
             if ($open->isNotEmpty()) {
                 throw new RuntimeException(__('admin.customers.erase.open', ['numbers' => $open->pluck('number')->implode('، ')]));
             }

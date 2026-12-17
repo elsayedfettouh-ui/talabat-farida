@@ -27,6 +27,12 @@
         {{-- Not on checkout and the error page (D-382). The product page sets $whatsappText (D-384). --}}
         <x-whatsapp-float :text="$whatsappText ?? null" />
     @endunless
+    @php($tracking = \App\Support\Tracking::config(request()))
+    @if ($tracking)
+        {{-- Meta Pixel and Google Analytics, loaded by tracking.js only after the buyer agrees (docs/15-pre-launch.md, part 22). --}}
+        <script type="application/json" id="tf-tracking">@json($tracking)</script>
+        <x-consent-bar :open="$tracking['choice'] === null" />
+    @endif
     <div class="toast" id="toast" role="status" aria-live="polite" @if (session('toast')) data-flash="{{ session('toast') }}" @endif></div>
 </body>
 </html>

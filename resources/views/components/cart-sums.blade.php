@@ -10,6 +10,9 @@
     @else
         <dd class="small muted">{{ __($checkout ? 'store.cart.shipping_choose' : 'store.cart.shipping_later') }}</dd>
     @endif
+    @if ($review->discountMinor() > 0)
+        <dt>{{ __('store.coupon.line', ['code' => $review->coupon()]) }}</dt><dd class="disc">−<x-price :amount="\App\Support\Money::format($review->discountMinor())" /></dd>
+    @endif
     <dt><strong>{{ __('store.cart.total') }}</strong></dt><dd><x-price :amount="\App\Support\Money::format($review->grandMinor())" /></dd>
     @if ($review->taxMinor() > 0)
         <dt class="small muted">{{ __('store.cart.tax_inside') }}</dt><dd class="small muted num">{{ \App\Support\Money::format($review->taxMinor()) }}</dd>

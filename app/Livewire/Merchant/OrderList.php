@@ -18,7 +18,7 @@ class OrderList extends Component
     use PanelTable;
 
     #[Url]
-    public string $tab = 'new';
+    public string $tab = 'confirmed';
 
     #[Url(except: '')]
     public string $q = '';
@@ -26,7 +26,9 @@ class OrderList extends Component
     public function render(): View
     {
         $user = $this->user('orders');
-        $tab = S::tryFrom($this->tab) ?? S::New;
+        // Merchants never see a "new" shipment: it reaches them once confirmed (docs/15-pre-launch.md, part 20.5, D-412).
+        $tab = S::tryFrom($this->tab);
+        $tab = $tab === null || $tab === S::New ? S::Confirmed : $tab;
         $number = preg_replace('/\D/', '', Digits::western($this->q));
 
         $mine = MerchantOrder::query()->shownToMerchant()->where('merchant_id', $user->merchant_id);

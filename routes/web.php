@@ -128,6 +128,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders/{order:number}/print', [ScreenController::class, 'orderPrint'])->whereNumber('order')->name('orders.print');
         Route::get('/reports', [ScreenController::class, 'reports'])->name('reports');
         Route::get('/payouts', [ScreenController::class, 'payouts'])->name('payouts');
+        // Discount coupons (docs/15-pre-launch.md, part 21.6).
+        Route::get('/coupons', [ScreenController::class, 'coupons'])->name('coupons');
         Route::get('/payouts/{merchant}', [ScreenController::class, 'payout'])->whereNumber('merchant')->name('payouts.show');
         // Reports, statements and item cards (docs/16-reports.md).
         Route::get('/reports/export', [ExportController::class, 'sales'])->name('reports.export');

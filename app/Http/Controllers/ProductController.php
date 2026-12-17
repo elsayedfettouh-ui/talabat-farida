@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Catalog\Catalog;
 use App\Catalog\Product;
+use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,9 @@ class ProductController extends Controller
         // Four other products: same category first, then the rest.
         $others = array_filter($catalog->products(), fn (Product $p) => $p->id ? $p->id !== $product->id : $p->sku !== $product->sku);
         usort($others, fn (Product $a, Product $b) => ($b->category === $product->category) <=> ($a->category === $product->category));
+
+        // "Viewed a product" for the measurement tools, if the buyer agreed (docs/15-pre-launch.md, part 22.4).
+        Tracking::viewItem($product);
 
         return view('pages.product', [
             'product' => $product,

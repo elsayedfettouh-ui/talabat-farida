@@ -46,6 +46,10 @@
                 <li><a href="{{ url('/shipping') }}">{{ __('store.footer.shipping') }}</a></li>
                 <li><a href="{{ url('/privacy') }}">{{ __('store.footer.privacy') }}</a></li>
                 <li><a href="{{ url('/terms') }}">{{ __('store.footer.terms') }}</a></li>
+                @if (\App\Support\Tracking::enabled())
+                    {{-- Opens the consent bar again (docs/15-pre-launch.md, part 22.3). --}}
+                    <li><button class="foot-btn" type="button" data-consent-open aria-controls="consent">{{ __('store.consent.settings') }}</button></li>
+                @endif
             </ul>
         </nav>
     </div>

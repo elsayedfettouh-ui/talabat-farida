@@ -51,6 +51,10 @@ class ReportsTest extends TestCase
         if (! Auth::guard('admin')->check()) {
             $this->admin();
         }
+        // Nothing ships before the store confirms it with the buyer (docs/15-pre-launch.md, part 20).
+        if ($to === S::Shipped && $part->fresh()->status === S::New) {
+            $this->confirm($part);
+        }
         app(Transitions::class)->move($part->fresh(), $part->fresh()->status, $to, Transitions::ADMIN, $reason);
     }
 
@@ -235,6 +239,8 @@ class ReportsTest extends TestCase
         $cancelled = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
         $kept = $this->placeOrder(['TF-POT' => 2])->merchantOrders->sole();
         $returned = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
+        // Confirmed first: a shipment cancelled before the store confirms it never reached the merchant (D-412).
+        $this->confirm($cancelled);
         $this->move($cancelled, S::Cancelled, 'طلب المشتري');
         $this->deliver($kept);
         $this->deliver($returned);

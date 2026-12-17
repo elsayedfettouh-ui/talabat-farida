@@ -59,6 +59,10 @@
     <dt>{{ __('panel.orders.shipping') }}</dt><dd><x-amount :stored="$part->shipping_fee" /></dd>
     <dt>{{ __('panel.orders.tax') }}</dt><dd><x-amount :stored="$part->tax_total" /></dd>
     <dt><strong>{{ __('panel.orders.total') }}</strong></dt><dd><strong><x-amount :stored="$part->total" /></strong></dd>
+    @if ($part->hasDiscount())
+        {{-- The merchant collects less; the store pays the coupon's share back in the statement (docs/15-pre-launch.md, part 21.6). No code here. --}}
+        <dt><strong>{{ __('panel.orders.due') }}</strong></dt><dd><strong><x-amount :stored="$part->due()" /></strong> <span class="small muted">{{ __('panel.orders.due_note', ['amount' => \App\Support\Money::fromStored((string) $part->discount)]) }}</span></dd>
+    @endif
     <dt>{{ __('panel.orders.commission') }}</dt><dd><x-amount :stored="$part->commission_total" /></dd>
     <dt><strong>{{ __('panel.orders.net') }}</strong></dt><dd><strong><x-amount :stored="$part->net()" /></strong></dd>
 </dl>

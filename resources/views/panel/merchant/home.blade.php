@@ -12,7 +12,7 @@
         <ul class="pcards">
             {{-- New orders first (docs/06-orders.md, part 10). --}}
             @if ($newOrders !== null)
-                <li><a href="{{ route('merchant.orders', ['tab' => 'new']) }}"><b class="num">{{ $newOrders }}</b> {{ __('merchant.home.new_orders') }}</a></li>
+                <li><a href="{{ route('merchant.orders') }}"><b class="num">{{ $newOrders }}</b> {{ __('merchant.home.new_orders') }}</a></li>
             @endif
             @if ($products)
                 @foreach (['pending' => 'pending', 'approved' => 'approved', 'rejected' => 'rejected', 'suspended' => 'suspended'] as $status => $tab)

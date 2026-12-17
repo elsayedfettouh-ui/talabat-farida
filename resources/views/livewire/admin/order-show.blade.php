@@ -9,6 +9,28 @@
 
     @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror
 
+    {{-- Confirm with the buyer before any merchant ships (docs/15-pre-launch.md, part 20.3). --}}
+    @if ($confirm)
+        <section class="pbox pconfirm" aria-labelledby="confirm-title">
+            <h2 id="confirm-title">{{ __('orders.confirm.title') }}</h2>
+            <p class="muted">{{ __('orders.confirm.hint') }}</p>
+            <p @class(['phistory', 'danger' => $confirm['cancelled'] + $confirm['returned'] > 0])>
+                @if ($confirm['all'] === 0)
+                    {{ __('orders.confirm.history_none') }}
+                @else
+                    <a class="link" href="{{ route('admin.orders', ['q' => $order->phone]) }}">{{ __('orders.confirm.history', ['all' => $confirm['all'], 'cancelled' => $confirm['cancelled'], 'returned' => $confirm['returned']]) }}</a>
+                @endif
+            </p>
+            <div class="pactions">
+                @if ($confirm['whatsapp'])
+                    <a class="btn line" href="{{ $confirm['whatsapp'] }}" target="_blank" rel="noopener">{{ __('orders.confirm.whatsapp') }}</a>
+                @endif
+                <button class="btn" type="button" wire:click="confirmOrder" wire:loading.attr="disabled">{{ __('orders.confirm.done') }}</button>
+                <button class="btn line danger" type="button" wire:click="cancelUnreachable" wire:loading.attr="disabled" wire:confirm="{{ __('orders.confirm.unreachable_confirm') }}">{{ __('orders.confirm.unreachable') }}</button>
+            </div>
+        </section>
+    @endif
+
     {{-- The order, delivery and payment (part 9). --}}
     <section class="pbox">
         <h2>{{ __('panel.orders.delivery') }}</h2>
@@ -60,6 +82,10 @@
             <dt>{{ __('panel.orders.subtotal') }}</dt><dd><x-amount :stored="$order->subtotal" /></dd>
             <dt>{{ __('panel.orders.shipping') }}</dt><dd><x-amount :stored="$order->shipping_total" /></dd>
             <dt>{{ __('panel.orders.tax') }}</dt><dd><x-amount :stored="$order->tax_total" /></dd>
+            @if (\App\Support\Amount::milli((string) $order->discount_total) > 0)
+                {{-- The store pays the coupon (docs/15-pre-launch.md, part 21.6). --}}
+                <dt>{{ __('admin.orders.coupon', ['code' => $order->coupon_code]) }}</dt><dd>−<x-amount :stored="(string) $order->discount_total" /></dd>
+            @endif
             <dt><strong>{{ __('admin.orders.total') }}</strong></dt><dd><strong><x-amount :stored="$order->total" /></strong></dd>
             @if ($order->liveTotal() !== $order->total)
                 <dt>{{ __('store.orders.due') }}</dt><dd><x-amount :stored="$order->liveTotal()" /></dd>

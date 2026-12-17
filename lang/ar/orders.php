@@ -4,12 +4,29 @@
 return [
     'status' => [
         'new' => 'تم استلام الطلب',
+        'confirmed' => 'تم تأكيد الطلب',
         'shipped' => 'تم الشحن',
         'delivered' => 'تم التوصيل',
         'cancelled' => 'ملغي',
         'returned' => 'مرتجع',
     ],
 
+    'status_label' => 'الحالة',
+    // Confirming cash-on-delivery orders with the buyer (docs/15-pre-launch.md, part 20).
+    'unreachable_reason' => 'تعذّر التواصل معك لتأكيد الطلب.',
+    'confirm' => [
+        'title' => 'تأكيد الطلب',
+        'hint' => 'تواصل مع المشتري قبل أن يشحن التجار. لا يرى التاجر الطلب حتى تؤكده.',
+        'whatsapp' => 'راسل المشتري على واتساب',
+        'message' => 'مرحباً :name، معك طلبات فريدة. استلمنا طلبك رقم :number بمبلغ :total، والتوصيل إلى :city. هل تؤكد الطلب؟',
+        'done' => 'تم التأكيد',
+        'unreachable' => 'إلغاء: تعذّر التواصل',
+        'unreachable_confirm' => 'سيُلغى الطلب، ويرى المشتري السبب: تعذّر التواصل معك لتأكيد الطلب. هل تريد المتابعة؟',
+        'confirmed' => 'تم تأكيد الطلب، وأُبلغ التجار.',
+        'cancelled' => 'أُلغي الطلب لتعذر التواصل.',
+        'history' => 'طلبات سابقة بنفس الرقم: :all، منها :cancelled ملغية و:returned مرتجعة.',
+        'history_none' => 'لا توجد طلبات سابقة بنفس الرقم.',
+    ],
     'shipment' => 'شحنة :n',
     'cancel_reason' => 'سبب الإلغاء: :reason',
     'cancelled_by_buyer' => 'أُلغي بطلب من المشتري.',
@@ -22,6 +39,7 @@ return [
 
     // Shipment buttons in both panels (part 3).
     'moves' => [
+        'confirm' => 'تم التأكيد',
         'ship' => 'تم الشحن',
         'deliver' => 'تم التوصيل',
         'cancel' => 'إلغاء الشحنة',
@@ -46,6 +64,7 @@ return [
         'delivered_part' => ['title' => 'وصلت شحنة من طلبك رقم :number', 'text' => 'وصلت شحنة من طلبك رقم :number.'],
         'cancelled_part' => ['title' => 'أُلغيت شحنة من طلبك رقم :number', 'text' => 'أُلغيت شحنة من طلبك رقم :number. السبب: :reason'],
         'cancelled_all' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number كما طلبت.'],
+        'cancelled_unreachable' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number لأننا لم نتمكن من التواصل معك لتأكيده.'],
         'merchant_new' => ['title' => 'لديك طلب جديد رقم :number', 'text' => 'لديك طلب جديد رقم :number. افتح لوحتك وجهّزه.'],
         'merchant_cancelled' => ['title' => 'ألغى المشتري الطلب رقم :number', 'text' => 'ألغى المشتري الطلب رقم :number، فلا تشحنه.'],
         // Decisions on the merchant's account and products (D-108, D-148). Reasons stay in the panel.

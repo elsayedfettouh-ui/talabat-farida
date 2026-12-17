@@ -7,8 +7,11 @@ use App\Cart\Cart;
 use App\Cart\CartReview;
 use App\Catalog\Catalog;
 use App\Enums\PaymentMethod;
+use App\Models\Coupon;
 use App\Models\Governorate;
 use App\Orders\CartChanged;
+use App\Orders\CouponRefused;
+use App\Orders\Coupons;
 use App\Orders\PlaceOrder;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
@@ -59,6 +62,13 @@ class Checkout extends Component
     /** The buyer read the terms and agrees (docs/15-pre-launch.md, part 13.4, D-331). Never ticked by default. */
     public bool $terms = false;
 
+    /** The code typed in the review step (docs/15-pre-launch.md, part 21.5). */
+    public string $couponInput = '';
+
+    /** The code applied, checked on the server; the discount is worked out again on every render. */
+    #[Locked]
+    public ?string $coupon = null;
+
     /** Price or stock messages found when confirming. */
     #[Locked]
     public array $notices = [];
@@ -74,6 +84,39 @@ class Checkout extends Component
         }
 
         $this->goTo($this->step + 1, force: true);
+    }
+
+    /** A code from a ?coupon= link waits in the session; the review step applies it, or says why it cannot. */
+    public function mount(): void
+    {
+        $this->couponInput = (string) session(Coupons::SESSION, '');
+    }
+
+    public function applyCoupon(Catalog $catalog, Cart $cart): void
+    {
+        $this->resetErrorBag('coupon');
+        $code = Coupons::normalize($this->couponInput);
+        if ($code === '') {
+            return;
+        }
+        try {
+            app(Coupons::class)->check($code, $cart->review($catalog)->totalMinor, $this->phone !== '' ? $this->phone : null);
+            $this->coupon = $code;
+            $this->couponInput = $code;
+            session()->put(Coupons::SESSION, $code);
+        } catch (CouponRefused $e) {
+            $this->coupon = null;
+            session()->forget(Coupons::SESSION);
+            $this->addError('coupon', $e->getMessage());
+        }
+    }
+
+    public function removeCoupon(): void
+    {
+        $this->coupon = null;
+        $this->couponInput = '';
+        session()->forget(Coupons::SESSION);
+        $this->resetErrorBag('coupon');
     }
 
     /** @return list<string> Methods that work now (D-131). */
@@ -94,6 +137,10 @@ class Checkout extends Component
         }
         $this->step = $step;
         $this->reached = max($this->reached, $step);
+        // The phone is known now, so "once per phone" can be checked (part 21.5).
+        if ($step === 3 && $this->coupon === null && $this->couponInput !== '') {
+            $this->applyCoupon(app(Catalog::class), app(Cart::class));
+        }
         $this->dispatch('step-changed');
     }
 
@@ -138,8 +185,15 @@ class Checkout extends Component
         }
 
         try {
-            $order = $orders->place($review->to($governorate), $customer, PaymentMethod::from($this->pay), $buyer->user()?->id, $governorate);
+            $order = $orders->place($this->withCoupon($review)->to($governorate), $customer, PaymentMethod::from($this->pay), $buyer->user()?->id, $governorate);
             RateLimiter::hit($key, self::ORDERS_WINDOW);
+        } catch (CouponRefused $e) {
+            // The order is not placed; the buyer stays on the review with the message (part 21.5).
+            $this->coupon = null;
+            session()->forget(Coupons::SESSION);
+            $this->addError('coupon', $e->getMessage());
+
+            return;
         } catch (CartChanged) {
             // Someone took the stock or a price changed in the meantime (docs/06-orders.md, part 5).
             session()->flash('toast', __('store.checkout.changed'));
@@ -147,6 +201,7 @@ class Checkout extends Component
             return $this->redirect(url('/cart'));
         }
         $cart->clear();
+        session()->forget(Coupons::SESSION);
 
         return $this->redirect(url('/checkout/done'));
     }
@@ -154,10 +209,21 @@ class Checkout extends Component
     public function render(Catalog $catalog, Cart $cart, Customer $buyer): View
     {
         return view('livewire.checkout', [
-            'review' => $cart->review($catalog)->to(Governorate::openNamed($this->city)),
+            'review' => $this->withCoupon($cart->review($catalog))->to(Governorate::openNamed($this->city)),
             'governorates' => Governorate::forCheckout(),
             'guest' => ! $buyer->check(),
         ]);
+    }
+
+    /** The review with the applied coupon's discount, worked out from the products as they are now. */
+    private function withCoupon(CartReview $review): CartReview
+    {
+        if ($this->coupon === null) {
+            return $review;
+        }
+        $coupon = Coupon::query()->where('code', $this->coupon)->first();
+
+        return $coupon ? $review->withCoupon($coupon->code, Coupons::discount($coupon, $review->totalMinor)) : $review;
     }
 
     private function mustGoBack(CartReview $review): bool

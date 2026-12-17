@@ -19,6 +19,8 @@ use Illuminate\Support\Carbon;
 /**
  * Demo orders for local only (docs/06-orders.md, part 13), placed the way checkout places
  * them: one from two merchants, one cancelled with a reason, one returned and one delivered.
+ * All but the last are confirmed with the buyer first, as the store does before merchants ship
+ * (docs/15-pre-launch.md, part 20); 1005 waits for that.
  * All for the demo buyer's email, so they show in that account after Google sign-in with it.
  */
 class DemoOrdersSeeder extends Seeder
@@ -35,6 +37,7 @@ class DemoOrdersSeeder extends Seeder
         // Oldest first, so the numbers follow the dates.
         // 1001: delivered three days ago, then returned; the stock stays as it is (D-125).
         $returned = $this->place(['TF-003' => 1], 8);
+        $this->confirm($returned, 7);
         $part = $returned->merchantOrders->first();
         $this->move($part, S::Shipped, 6);
         $this->move($part, S::Delivered, 3);
@@ -43,18 +46,21 @@ class DemoOrdersSeeder extends Seeder
 
         // 1002: cancelled by the merchant with the reason the buyer sees.
         $cancelled = $this->place(['TF-006' => 2], 5);
+        $this->confirm($cancelled, 5);
         $this->move($cancelled->merchantOrders->first(), S::Cancelled, 4, 'نفدت الكمية عندنا');
 
         // 1003: delivered yesterday, so it shows in the report.
         $delivered = $this->place(['TF-009' => 3], 4);
+        $this->confirm($delivered, 3);
         $this->move($delivered->merchantOrders->first(), S::Shipped, 2);
         $this->move($delivered->merchantOrders->first(), S::Delivered, 1);
 
-        // 1004: from two merchants; the store's part is shipped, the merchant's part is new.
+        // 1004: from two merchants, confirmed; the store's part is shipped, the merchant's part waits to ship.
         $two = $this->place(array_filter(['TF-001' => 1, $kettle => 1]), 3);
+        $this->confirm($two, 3);
         $this->move($two->merchantOrders->first(), S::Shipped, 2);
 
-        // 1005: new, placed today.
+        // 1005: new, placed today, waiting for the store to confirm it with the buyer.
         $this->place(['TF-002' => 1], 0);
     }
 
@@ -86,6 +92,13 @@ class DemoOrdersSeeder extends Seeder
     private function move(MerchantOrder $part, S $to, int $daysAgo, ?string $reason = null): void
     {
         $this->travel($daysAgo, fn () => app(Transitions::class)->move($part->fresh(), $part->fresh()->status, $to, Transitions::MERCHANT, $reason));
+    }
+
+    /** Confirmed with the buyer some days ago. Transitions::confirmOrder logs it under a signed-in super admin, so the demo sets it directly. */
+    private function confirm(Order $order, int $daysAgo): void
+    {
+        $order->merchantOrders()->update(['status' => S::Confirmed->value, 'confirmed_at' => now()->subDays($daysAgo)]);
+        $order->load('merchantOrders');
     }
 
     /** Run a step as if it happened some days ago, so the dates on the timeline differ. */

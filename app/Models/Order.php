@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Order extends Model
 {
+    protected $attributes = ['discount_total' => '0.000'];
+
     protected $fillable = [
         'number', 'name', 'phone', 'email', 'city', 'area', 'address', 'note', 'payment_method', 'payment_status', 'payment_expires_at',
         'currency', 'subtotal', 'shipping_total', 'tax_total', 'total',
@@ -34,7 +36,14 @@ class Order extends Model
             'shipping_total' => 'decimal:3',
             'tax_total' => 'decimal:3',
             'total' => 'decimal:3',
+            'discount_total' => 'decimal:3',
         ];
+    }
+
+    /** The coupon used, if any; coupon_code keeps the code as it was (docs/15-pre-launch.md, part 21.3). */
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     public function customer(): BelongsTo
@@ -88,15 +97,16 @@ class Order extends Model
     public function cancellableByBuyer(): bool
     {
         return $this->merchantOrders->isNotEmpty()
-            && $this->merchantOrders->every(fn (MerchantOrder $m) => $m->status === MerchantOrderStatus::New);
+            && $this->merchantOrders->every(fn (MerchantOrder $m) => in_array($m->status, MerchantOrderStatus::BEFORE_SHIPPING, true));
     }
 
     /** What the buyer pays now: cancelled and returned shipments are left out. */
     public function liveTotal(): string
     {
+        // Each live shipment less its share of the coupon (part 21.3).
         return Amount::add('0', ...$this->merchantOrders
             ->reject(fn (MerchantOrder $m) => in_array($m->status, [MerchantOrderStatus::Cancelled, MerchantOrderStatus::Returned], true))
-            ->map(fn (MerchantOrder $m) => $m->total)->all());
+            ->map(fn (MerchantOrder $m) => $m->due())->all());
     }
 
     /** Shipping as the buyer saw it, tax included (D-137). */
@@ -105,10 +115,10 @@ class Order extends Model
         return Amount::add('0', ...$this->merchantOrders->map(fn (MerchantOrder $m) => $m->shippingShown())->all());
     }
 
-    /** Products with their tax, without shipping. */
+    /** Products with their tax, without shipping, before the coupon. */
     public function itemsShown(): string
     {
-        return Amount::sub($this->total, $this->shippingShown());
+        return Amount::sub(Amount::add($this->total, (string) $this->discount_total), $this->shippingShown());
     }
 
     public function address(): string

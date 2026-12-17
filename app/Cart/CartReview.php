@@ -17,6 +17,11 @@ final class CartReview
 {
     private ?Governorate $governorate = null;
 
+    /** The coupon applied at checkout, and its discount in minor units (docs/15-pre-launch.md, part 21.5). */
+    private ?string $coupon = null;
+
+    private int $discount = 0;
+
     /**
      * @param  list<CartLine>  $lines
      * @param  list<string>  $notices  Messages about price or stock changes.
@@ -55,6 +60,26 @@ final class CartReview
         $copy->governorate = $governorate;
 
         return $copy;
+    }
+
+    /** The same cart with a coupon's discount off the products. */
+    public function withCoupon(?string $code, int $discountMinor): self
+    {
+        $copy = clone $this;
+        $copy->coupon = $code;
+        $copy->discount = $code === null ? 0 : min($discountMinor, $this->totalMinor);
+
+        return $copy;
+    }
+
+    public function coupon(): ?string
+    {
+        return $this->coupon;
+    }
+
+    public function discountMinor(): int
+    {
+        return $this->discount;
     }
 
     /** True once a governorate is chosen, so shipping can be shown. */
@@ -101,8 +126,9 @@ final class CartReview
         return $tax;
     }
 
+    /** What the buyer pays: products less the coupon, plus shipping. */
     public function grandMinor(): int
     {
-        return $this->totalMinor + $this->shippingMinor();
+        return $this->totalMinor - $this->discount + $this->shippingMinor();
     }
 }

@@ -67,6 +67,10 @@ class OrdersTest extends TestCase
         if ($who === Transitions::ADMIN && ! Auth::guard('admin')->check()) {
             $this->admin();
         }
+        // Nothing ships before the store confirms it with the buyer (docs/15-pre-launch.md, part 20).
+        if ($to === S::Shipped && $part->fresh()->status === S::New) {
+            $this->confirm($part);
+        }
 
         return app(Transitions::class)->move($part->fresh(), $part->fresh()->status, $to, $who, $reason);
     }
@@ -142,9 +146,12 @@ class OrdersTest extends TestCase
         $this->assertCount(2, $order->merchantOrders);
         $this->assertSame(11, ProductVariant::query()->where('sku', 'TF-001')->value('qty'));
         $this->assertSame(9, ProductVariant::query()->where('sku', 'TF-POT')->value('qty'));
-        // The buyer and each merchant get a message (part 7).
-        $this->assertCount(3, $mail->sent);
+        // The buyer gets a message; the merchants once the store confirms it (part 7, docs/15-pre-launch.md, part 20.5).
+        $this->assertCount(1, $mail->sent);
         $this->assertStringContainsString('1001', $mail->sent[0][1]);
+        $this->admin();
+        app(Transitions::class)->confirmOrder($order);
+        $this->assertCount(3, $mail->sent);
 
         ProductVariant::query()->where('sku', 'TF-001')->update(['price' => '200.00']);
         $this->assertSame('149.000', $order->fresh()->merchantOrders->first()->items->first()->unit_price);
@@ -185,7 +192,7 @@ class OrdersTest extends TestCase
         $texts = fn (string $key) => array_values(array_filter($mail->sent, fn ($m) => $m[1] === __('orders.notify.'.$key.'.text', ['number' => 1001])));
 
         $this->move($first, S::Shipped);
-        $this->move($first, S::New); // correction
+        $this->move($first, S::Confirmed); // correction
         $this->move($first, S::Shipped);
         $this->move($first, S::Delivered);
         $this->move($first, S::Shipped); // correction
@@ -215,13 +222,23 @@ class OrdersTest extends TestCase
                 $this->assertSame(S::New, $part->fresh()->status);
             }
         }
+        // Nothing ships before the store confirms it with the buyer (docs/15-pre-launch.md, part 20).
+        foreach ([Transitions::MERCHANT, Transitions::ADMIN] as $who) {
+            try {
+                app(Transitions::class)->move($part->fresh(), S::New, S::Shipped, $who);
+                $this->fail('Shipped before the confirm by '.$who);
+            } catch (StaleState) {
+                $this->assertSame(S::New, $part->fresh()->status);
+            }
+        }
+        $this->assertSame([S::Cancelled], Transitions::next($part->fresh(), Transitions::ADMIN), 'confirming is the order box, not a shipment button');
 
         $this->move($part, S::Shipped, Transitions::MERCHANT);
         $this->assertNotNull($part->fresh()->shipped_at);
 
-        // A page that still shows "new" is refused, and nothing changes.
+        // A page that still shows "confirmed" is refused, and nothing changes.
         try {
-            app(Transitions::class)->move($part->fresh(), S::New, S::Shipped, Transitions::ADMIN);
+            app(Transitions::class)->move($part->fresh(), S::Confirmed, S::Shipped, Transitions::ADMIN);
             $this->fail('Moved from a stale page');
         } catch (StaleState $e) {
             $this->assertSame(__('orders.changed'), $e->getMessage());
@@ -229,8 +246,8 @@ class OrdersTest extends TestCase
 
         // Only the admin steps back, and the date goes with it.
         $this->assertSame([S::Delivered], Transitions::next($part->fresh(), Transitions::MERCHANT));
-        $this->assertSame([S::Delivered, S::Cancelled, S::New], Transitions::next($part->fresh(), Transitions::ADMIN));
-        $this->move($part, S::New);
+        $this->assertSame([S::Delivered, S::Cancelled, S::Confirmed], Transitions::next($part->fresh(), Transitions::ADMIN));
+        $this->move($part, S::Confirmed);
         $this->assertNull($part->fresh()->shipped_at);
     }
 
@@ -278,10 +295,11 @@ class OrdersTest extends TestCase
         $this->taxedMerchant();
         $order = $this->placeOrder(['TF-001' => 1, 'TF-POT' => 1]);
         [, $pot] = $order->merchantOrders->all();
+        $this->confirm($order);
 
         $this->move($pot, S::Shipped);
         Livewire::test(CancelOrder::class, ['number' => 1001])->call('cancel')->assertHasErrors('cancel');
-        $this->move($pot, S::New);
+        $this->move($pot, S::Confirmed);
 
         $mail->sent = [];
         Livewire::test(CancelOrder::class, ['number' => 1001])->call('cancel')->assertHasNoErrors();
@@ -379,7 +397,12 @@ class OrdersTest extends TestCase
 
         $numbers = fn ($test) => $test->viewData('orders')->pluck('number')->all();
         $this->assertSame([1003, 1002, 1001], $numbers(Livewire::test(OrderList::class)));
+        // 1001 waits for the store to confirm it; then it is ready to ship (docs/15-pre-launch.md, part 20.6).
+        $this->assertSame([1001], $numbers(Livewire::test(OrderList::class)->set('tab', 'pending')));
+        $this->assertSame([], $numbers(Livewire::test(OrderList::class)->set('tab', 'new')));
+        $this->confirm($a);
         $this->assertSame([1001], $numbers(Livewire::test(OrderList::class)->set('tab', 'new')));
+        $this->assertSame([], $numbers(Livewire::test(OrderList::class)->set('tab', 'pending')));
         $this->assertSame([1002], $numbers(Livewire::test(OrderList::class)->set('tab', 'shipped')));
         $this->assertSame([1003], $numbers(Livewire::test(OrderList::class)->set('tab', 'cancelled')));
         $this->assertSame([1002], $numbers(Livewire::test(OrderList::class)->set('q', '٠١٠٢٢')));
@@ -424,18 +447,21 @@ class OrdersTest extends TestCase
     public function test_merchant_sees_only_their_shipment(): void
     {
         $pots = $this->taxedMerchant();
-        $this->placeOrder(['TF-001' => 1, 'TF-POT' => 2]);
-        $this->placeOrder(['TF-006' => 1]); // 1002 has nothing from this merchant.
+        $this->confirm($this->placeOrder(['TF-001' => 1, 'TF-POT' => 2]));
+        $this->confirm($this->placeOrder(['TF-006' => 1])); // 1002 has nothing from this merchant.
+        // 1003 is from this merchant, but waits for the store to confirm it, so the merchant does not see it (D-412).
+        $this->placeOrder(['TF-POT' => 1]);
         $this->asMerchant($pots->users()->sole());
 
         $this->get('/merchant')->assertOk()->assertSee('طلبات جديدة');
-        $this->get('/merchant/orders')->assertOk()->assertSee('1001')->assertDontSee('1002');
+        $this->get('/merchant/orders')->assertOk()->assertSee('1001')->assertDontSee('1002')->assertDontSee('1003');
         $this->get('/merchant/orders/1001')->assertOk()
             ->assertSee('سارة أحمد')->assertSee('01051234567')->assertSee('قدر كبير')->assertSee('366.92')
             ->assertDontSee('قدر طبخ بغطاء')->assertDontSee('595.72');
         $this->get('/merchant/orders/1001/print')->assertOk()->assertSee('قدر كبير')->assertDontSee('قدر طبخ بغطاء');
         $this->get('/merchant/orders/1002')->assertNotFound();
         $this->get('/merchant/orders/1002/print')->assertNotFound();
+        $this->get('/merchant/orders/1003')->assertNotFound();
         $this->get('/merchant/reports')->assertOk();
     }
 
@@ -443,18 +469,19 @@ class OrdersTest extends TestCase
     {
         $pots = $this->taxedMerchant();
         $part = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
+        $this->confirm($part);
 
         $viewer = $this->staff($pots, ['orders']);
         $this->asMerchant($viewer);
         $this->get('/merchant/orders/1001')->assertOk()->assertDontSee(__('orders.moves.ship'));
-        Livewire::test(MerchantOrderShow::class, ['part' => $part])->call('move', $part->id, 'new', 'shipped')->assertForbidden();
+        Livewire::test(MerchantOrderShow::class, ['part' => $part])->call('move', $part->id, 'confirmed', 'shipped')->assertForbidden();
         $this->get('/merchant/reports')->assertForbidden();
 
         $viewer->forceFill(['permissions' => ['orders', 'order_status']])->save();
         $this->asMerchant($viewer->fresh());
         Livewire::test(MerchantOrderShow::class, ['part' => $part])
             ->assertSee(__('orders.moves.ship'))
-            ->call('move', $part->id, 'new', 'cancelled')
+            ->call('move', $part->id, 'confirmed', 'cancelled')
             ->set('reason', 'نفدت الكمية عندنا')
             ->call('confirmReason')
             ->assertHasNoErrors();
@@ -472,7 +499,7 @@ class OrdersTest extends TestCase
 
         $orders = Order::query()->with('merchantOrders')->orderBy('number')->get();
         $this->assertSame([1001, 1002, 1003, 1004, 1005], $orders->pluck('number')->all());
-        $this->assertSame([[S::Returned], [S::Cancelled], [S::Delivered], [S::Shipped, S::New], [S::New]],
+        $this->assertSame([[S::Returned], [S::Cancelled], [S::Delivered], [S::Shipped, S::Confirmed], [S::New]],
             $orders->map(fn (Order $o) => $o->merchantOrders->pluck('status')->all())->all());
         // Cash on delivery only at launch (D-217), shipped to Cairo.
         $this->assertTrue($orders->every(fn (Order $o) => $o->payment_status->value === 'on_delivery' && $o->city === 'القاهرة'));

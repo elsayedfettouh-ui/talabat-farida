@@ -5,15 +5,19 @@ namespace Tests\Concerns;
 use App\Cart\Cart;
 use App\Catalog\Catalog;
 use App\Enums\CommissionType;
+use App\Enums\MerchantOrderStatus;
 use App\Enums\MerchantStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\ProductStatus;
 use App\Mail\StoreMessage;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Governorate;
 use App\Models\Merchant;
+use App\Models\MerchantOrder;
 use App\Models\Order;
 use App\Models\Product;
+use App\Orders\Coupons;
 use App\Orders\PlaceOrder;
 use Illuminate\Support\Facades\Mail;
 
@@ -26,7 +30,7 @@ trait MakesOrders
      * @param  array<string, int>  $lines  SKU => quantity
      * @param  bool  $forget  Leave this browser without access to the order, like another buyer.
      */
-    protected function placeOrder(array $lines, string $phone = '01051234567', ?int $customerId = null, bool $forget = false, PaymentMethod $pay = PaymentMethod::Cod, string $email = 'sara@example.test', string $governorate = 'الجيزة'): Order
+    protected function placeOrder(array $lines, string $phone = '01051234567', ?int $customerId = null, bool $forget = false, PaymentMethod $pay = PaymentMethod::Cod, string $email = 'sara@example.test', string $governorate = 'الجيزة', ?string $coupon = null): Order
     {
         $this->app->forgetScopedInstances();
         $cart = app(Cart::class);
@@ -36,7 +40,13 @@ trait MakesOrders
         }
 
         $where = Governorate::openNamed($governorate);
-        $order = app(PlaceOrder::class)->place($cart->review(app(Catalog::class))->to($where), [
+        $review = $cart->review(app(Catalog::class))->to($where);
+        // A coupon as checkout applies it (docs/15-pre-launch.md, part 21.5).
+        if ($coupon !== null) {
+            $found = Coupon::query()->where('code', $coupon)->first();
+            $review = $review->withCoupon($coupon, $found ? Coupons::discount($found, $review->totalMinor) : 0);
+        }
+        $order = app(PlaceOrder::class)->place($review, [
             'name' => 'سارة أحمد', 'phone' => $phone, 'email' => $email, 'city' => $governorate, 'area' => 'الروضة', 'address' => 'شارع 12، مبنى 4', 'note' => '',
         ], $pay, $customerId, $where);
 
@@ -47,6 +57,16 @@ trait MakesOrders
         $this->app->forgetScopedInstances();
 
         return $order;
+    }
+
+    /**
+     * The store confirmed the order with the buyer (docs/15-pre-launch.md, part 20), set directly:
+     * no log, and no "new order" to the merchants. Tests of that step use Transitions::confirmOrder.
+     */
+    protected function confirm(Order|MerchantOrder $what): void
+    {
+        $parts = $what instanceof Order ? $what->merchantOrders()->getQuery() : MerchantOrder::query()->whereKey($what->id);
+        $parts->where('status', MerchantOrderStatus::New->value)->update(['status' => MerchantOrderStatus::Confirmed->value, 'confirmed_at' => now()]);
     }
 
     /**

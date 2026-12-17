@@ -38,6 +38,8 @@ return [
             'commission' => 'عمولة :amount',
             'shipping' => 'وشحن :amount',
             'return' => 'مرتجع طلب :number',
+            'coupon' => 'خصم كوبون طلب :number يتحمله المتجر',
+            'coupon_return' => 'عكس خصم كوبون طلب :number (مرتجع)',
             'to_merchant' => 'تحويل إلى التاجر',
             'from_merchant' => 'استلام من التاجر',
             'to_merchant_you' => 'تحويل إليك',

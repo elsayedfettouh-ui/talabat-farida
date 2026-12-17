@@ -86,6 +86,7 @@ class PermissionsTest extends TestCase
     {
         $merchant = $this->taxedMerchant();
         $order = $this->placeOrder(['TF-POT' => 1]);
+        $this->confirm($order); // the merchant sees it once the store confirms it (docs/15-pre-launch.md, part 20)
         $product = $merchant->products()->sole();
         $other = $merchant->users()->create(['name' => 'موظف ثاني', 'email' => 'other@example.test', 'phone' => '01058888888', 'password' => 'secret123', 'permissions' => ['products']]);
         $other->forceFill(['is_primary' => false])->save();

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Cart\Cart;
 use App\Catalog\Catalog;
+use App\Support\Money;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -34,11 +35,18 @@ class AddToCart extends Component
             return;
         }
 
-        $want = $cart->quantity($product->sku) + max(1, $qty);
+        $before = $cart->quantity($product->sku);
+        $want = $before + max(1, $qty);
         $cart->set($product->sku, min($want, $product->qty));
         $cart->seen($product->sku, $product->price);
 
         $this->dispatch('cart-updated');
+        // For the measurement tools, sent only if the buyer agreed (docs/15-pre-launch.md, part 22.4). No merchant name.
+        $added = min($want, $product->qty) - $before;
+        if ($added > 0) {
+            $this->dispatch('track', name: 'add_to_cart', value: Money::format(Money::toMinor($product->price) * $added),
+                items: [['id' => $product->sku, 'name' => $product->name, 'price' => $product->price, 'qty' => $added]]);
+        }
         $this->dispatch('toast', message: $want > $product->qty
             ? __('store.cart.limited', ['qty' => $product->qty])
             : __('store.cart.added', ['name' => $product->name]));

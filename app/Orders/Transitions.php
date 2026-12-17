@@ -27,15 +27,24 @@ final class Transitions
     /** The return window after delivery (D-125). */
     public const RETURN_DAYS = 7;
 
-    /** [from, to, who] — the table in docs/06-orders.md, part 3. */
+    /**
+     * [from, to, who] — the table in docs/06-orders.md, part 3, with the confirm step of
+     * docs/15-pre-launch.md, part 20.2 (D-407): nothing ships before the store confirms it.
+     */
     public const TABLE = [
-        [S::New, S::Shipped, self::MERCHANT], [S::New, S::Shipped, self::ADMIN],
+        [S::New, S::Confirmed, self::ADMIN],
+        [S::Confirmed, S::Shipped, self::MERCHANT], [S::Confirmed, S::Shipped, self::ADMIN],
         [S::Shipped, S::Delivered, self::MERCHANT], [S::Shipped, S::Delivered, self::ADMIN],
         [S::New, S::Cancelled, self::CUSTOMER], [S::New, S::Cancelled, self::MERCHANT],
-        [S::New, S::Cancelled, self::ADMIN], [S::Shipped, S::Cancelled, self::ADMIN],
+        [S::New, S::Cancelled, self::ADMIN],
+        [S::Confirmed, S::Cancelled, self::CUSTOMER], [S::Confirmed, S::Cancelled, self::MERCHANT],
+        [S::Confirmed, S::Cancelled, self::ADMIN], [S::Shipped, S::Cancelled, self::ADMIN],
         [S::Delivered, S::Returned, self::ADMIN],
-        [S::Shipped, S::New, self::ADMIN], [S::Delivered, S::Shipped, self::ADMIN],
+        [S::Confirmed, S::New, self::ADMIN], [S::Shipped, S::Confirmed, self::ADMIN], [S::Delivered, S::Shipped, self::ADMIN],
     ];
+
+    /** The reason shown to the buyer when the store could not reach them (D-408). */
+    public const UNREACHABLE = 'unreachable';
 
     public function __construct(private readonly Notify $notify) {}
 
@@ -55,7 +64,8 @@ final class Transitions
     {
         $moves = [];
         foreach (self::TABLE as [$f, $t, $w]) {
-            if ($f === $part->status && $w === $who && $who !== self::CUSTOMER
+            // Confirming is for the whole order at once, from its own box (part 20.3).
+            if ($f === $part->status && $w === $who && $who !== self::CUSTOMER && ! ($f === S::New && $t === S::Confirmed)
                 && ($t !== S::Returned || self::inReturnWindow($part))) {
                 $moves[] = $t;
             }
@@ -121,7 +131,7 @@ final class Transitions
      */
     private function tell(MerchantOrder $part, S $from, S $to): ?string
     {
-        if ($to === S::Shipped && $from === S::New && ! $part->buyer_told_shipped_at) {
+        if ($to === S::Shipped && $from === S::Confirmed && ! $part->buyer_told_shipped_at) {
             $part->buyer_told_shipped_at = now();
 
             return 'shipped';
@@ -138,26 +148,90 @@ final class Transitions
     /** The buyer cancels the whole order while nothing has shipped (D-124). @throws StaleState */
     public function cancelByBuyer(Order $order): void
     {
-        DB::transaction(function () use ($order) {
+        $seen = DB::transaction(function () use ($order) {
             $parts = MerchantOrder::query()->where('order_id', $order->id)->orderBy('id')->lockForUpdate()->get();
-            if ($parts->isEmpty() || $parts->contains(fn (MerchantOrder $p) => $p->status !== S::New)) {
+            if ($parts->isEmpty() || $parts->contains(fn (MerchantOrder $p) => ! in_array($p->status, S::BEFORE_SHIPPING, true))) {
                 throw new StaleState(__('orders.not_allowed'));
             }
+            // Merchants hear of it only for shipments they were shown (D-412).
+            $seen = $parts->filter(fn (MerchantOrder $p) => $p->confirmed_at !== null)->pluck('id')->all();
             foreach ($parts as $part) {
-                $this->apply($part, S::New, S::Cancelled, self::CUSTOMER, null);
+                $this->apply($part, $part->status, S::Cancelled, self::CUSTOMER, null);
             }
+
+            return $seen;
         });
 
-        $this->notify->cancelledByBuyer($order->fresh('merchantOrders.merchant'));
+        $this->notify->cancelledByBuyer($order->fresh('merchantOrders.merchant'), $seen);
+    }
+
+    /**
+     * The super admin confirms the order with the buyer: every "new" shipment becomes
+     * "confirmed" at once, and only then do their merchants hear of it (part 20.3, D-405, D-412).
+     *
+     * @throws StaleState
+     */
+    public function confirmOrder(Order $order): void
+    {
+        $parts = $this->newParts($order, function ($parts) use ($order) {
+            foreach ($parts as $part) {
+                $this->apply($part, S::New, S::Confirmed, self::ADMIN, null);
+            }
+            Audit::record('order.confirm', $order, [__('orders.status_label') => [S::New->label(), S::Confirmed->label()]]);
+        });
+
+        $this->notify->confirmed($order->fresh('merchantOrders.merchant'), $parts);
+    }
+
+    /** The store could not reach the buyer: every "new" shipment is cancelled with that reason (D-408). @throws StaleState */
+    public function cancelUnreachable(Order $order): void
+    {
+        $reason = __('orders.unreachable_reason');
+        $this->newParts($order, function ($parts) use ($order, $reason) {
+            foreach ($parts as $part) {
+                $this->apply($part, S::New, S::Cancelled, self::ADMIN, $reason);
+            }
+            Audit::record('order.unreachable', $order, [__('orders.status_label') => [S::New->label(), S::Cancelled->label()]], $reason);
+        });
+
+        $this->notify->unreachable($order->fresh());
+    }
+
+    /**
+     * Locks the order's shipments and runs $change on its "new" ones; none means someone acted first.
+     *
+     * @param  callable(\Illuminate\Support\Collection<int, MerchantOrder>): void  $change
+     * @return list<int> The ids of the shipments changed.
+     *
+     * @throws StaleState
+     */
+    private function newParts(Order $order, callable $change): array
+    {
+        return DB::transaction(function () use ($order, $change) {
+            $parts = MerchantOrder::query()->where('order_id', $order->id)->orderBy('id')->lockForUpdate()->get()
+                ->filter(fn (MerchantOrder $p) => $p->status === S::New)->values();
+            if ($parts->isEmpty()) {
+                throw new StaleState(__('orders.changed'));
+            }
+            if (! Order::query()->whereKey($order->id)->firstOrFail()->payment_status->shownToMerchants()) {
+                throw new StaleState(__('orders.not_allowed'));
+            }
+            $change($parts);
+
+            return $parts->pluck('id')->all();
+        });
     }
 
     private function apply(MerchantOrder $part, S $from, S $to, string $who, ?string $reason): void
     {
         $part->status = $to;
         match (true) {
-            $to === S::Shipped && $from === S::New => $part->shipped_at = now(),
+            $to === S::Confirmed && $from === S::New => $part->confirmed_at = now(),
+            $to === S::Shipped && $from === S::Confirmed => $part->shipped_at = now(),
             $to === S::Delivered => $part->delivered_at = now(),
-            $to === S::New => $part->shipped_at = null,
+            // Back to "new": the merchant stops seeing it until it is confirmed again (D-412).
+            $to === S::New => $part->confirmed_at = null,
+            $to === S::Confirmed && $from === S::Shipped => $part->shipped_at = null,
             $to === S::Shipped && $from === S::Delivered => $part->delivered_at = null,
             default => null,
         };
@@ -197,7 +271,8 @@ final class Transitions
         return match (true) {
             $to === S::Cancelled => 'cancel',
             $to === S::Returned => 'return',
-            $to === S::Shipped && $from === S::New => 'ship',
+            $to === S::Confirmed && $from === S::New => 'confirm',
+            $to === S::Shipped && $from === S::Confirmed => 'ship',
             $to === S::Delivered => 'deliver',
             default => 'back',
         };
