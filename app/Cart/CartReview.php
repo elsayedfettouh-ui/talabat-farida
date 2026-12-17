@@ -63,6 +63,12 @@ final class CartReview
         return $copy;
     }
 
+    /** The governorate shipping is priced for, if any. */
+    public function governorate(): ?Governorate
+    {
+        return $this->governorate;
+    }
+
     /** The same cart with a coupon's discount off the products. */
     public function withCoupon(?string $code, int $discountMinor): self
     {

@@ -5,7 +5,7 @@
 @php($count = count($review->shipments()))
 <dl>
     <dt>{{ __('store.cart.products') }}</dt><dd><x-price :amount="\App\Support\Money::format($review->totalMinor)" /></dd>
-    <dt>{{ __('store.cart.shipping') }}@if ($count > 1) <span class="small muted">({{ __('store.cart.shipments', ['n' => $count]) }})</span>@endif</dt>
+    <dt>{{ __('store.cart.shipping') }}@if (! $checkout && $review->governorate()) ({{ $review->governorate()->name }})@endif@if ($count > 1) <span class="small muted">({{ __('store.cart.shipments', ['n' => $count]) }})</span>@endif</dt>
     @if ($review->freeShipping())
         <dd class="free">{{ __('store.free_shipping.free') }}</dd>
     @elseif ($review->shippingKnown())

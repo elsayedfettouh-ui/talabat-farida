@@ -90,7 +90,7 @@
                 @php($services = \App\Content\Content::services())
                 <ul class="assure">
                     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span><strong>{{ $services[1][0] }}:</strong> {{ $services[1][1] }}</span></li>
-                    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg><span><strong>{{ __('store.cart.shipping') }}:</strong> {{ __('store.cart.shipping_later') }}</span></li>
+                    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg><livewire:shipping-estimate :taxed="$product->taxed" /></li>
                     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h11a5 5 0 0 1 0 10H8"/><path d="m8 6-4 4 4 4"/></svg><span><strong>{{ $services[2][0] }}:</strong> {{ $services[2][1] }}</span></li>
                 </ul>
 

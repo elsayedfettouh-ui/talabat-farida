@@ -108,6 +108,16 @@ return [
         'blocked' => 'احذف المنتجات غير المتوفرة لتكمل.',
     ],
 
+    // Shipping on the product page (docs/15-pre-launch.md, part 24.2).
+    'ship_estimate' => [
+        'label' => 'الشحن:',
+        'choose' => 'اختر محافظتك',
+        'to' => 'الشحن إلى :name: :fee',
+        'days' => '، والتوصيل خلال :days',
+        'end' => '.',
+        'note' => 'إذا كانت سلتك فيها منتجات تُشحن من أماكن مختلفة، يُحسب الشحن لكل شحنة.',
+    ],
+
     // Free shipping above an amount (docs/15-pre-launch.md, part 23.5).
     'free_shipping' => [
         'banner' => 'شحن مجاني للطلبات من',

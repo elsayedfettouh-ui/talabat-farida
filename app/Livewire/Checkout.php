@@ -10,6 +10,7 @@ use App\Enums\PaymentMethod;
 use App\Models\Coupon;
 use App\Models\Governorate;
 use App\Orders\CartChanged;
+use App\Orders\ChosenGovernorate;
 use App\Orders\CouponRefused;
 use App\Orders\Coupons;
 use App\Orders\FreeShipping;
@@ -91,10 +92,18 @@ class Checkout extends Component
         $this->goTo($this->step + 1, force: true);
     }
 
+    /** A governorate chosen here is kept too, for the product pages and the cart (part 24.3). */
+    public function updatedCity(): void
+    {
+        ChosenGovernorate::put($this->city);
+    }
+
     /** A code from a ?coupon= link waits in the session; the review step applies it, or says why it cannot. */
     public function mount(): void
     {
         $this->couponInput = (string) session(Coupons::SESSION, '');
+        // Starts with the governorate chosen on a product page (docs/15-pre-launch.md, part 24.3).
+        $this->city = ChosenGovernorate::get()?->name ?? '';
     }
 
     public function applyCoupon(Catalog $catalog, Cart $cart): void

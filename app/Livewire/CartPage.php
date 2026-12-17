@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Cart\Cart;
 use App\Catalog\Catalog;
+use App\Orders\ChosenGovernorate;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -35,7 +36,8 @@ class CartPage extends Component
 
     public function render(Catalog $catalog, Cart $cart): View
     {
-        $review = $cart->review($catalog);
+        // Shipping to the governorate chosen on a product page, if any (docs/15-pre-launch.md, part 24.3).
+        $review = $cart->review($catalog)->to(ChosenGovernorate::get());
         if ($review->notices) {
             $this->dispatch('cart-updated');
         }

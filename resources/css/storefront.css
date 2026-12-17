@@ -232,3 +232,9 @@
 .store .tools.promo { background: var(--ink); border-block-end: 0; color: #fff; }
 .store .tools.promo .wrap { justify-content: center; text-align: center; }
 .store .tools.promo bdi { font-weight: 700; color: var(--tag); }
+
+/* Shipping on the product page (docs/15-pre-launch.md, part 24.2), in the list next to the button. */
+.store .ship-est { display: grid; gap: 4px; flex: 1; }
+.store .ship-row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.store .ship-select { inline-size: auto; min-inline-size: 180px; min-block-size: 40px; padding-block: 6px; }
+.store .ship-out:empty { display: none; }
