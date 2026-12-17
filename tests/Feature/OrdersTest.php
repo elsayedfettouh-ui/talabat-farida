@@ -457,7 +457,9 @@ class OrdersTest extends TestCase
         $this->asMerchant($pots->users()->sole());
 
         $this->get('/merchant')->assertOk()->assertSee('طلبات جديدة');
-        $this->get('/merchant/orders')->assertOk()->assertSee('1001')->assertDontSee('1002')->assertDontSee('1003');
+        // By their links: a bare number can turn up inside the page's random tokens.
+        $this->get('/merchant/orders')->assertOk()->assertSee(route('merchant.orders.show', 1001))
+            ->assertDontSee(route('merchant.orders.show', 1002))->assertDontSee(route('merchant.orders.show', 1003));
         $this->get('/merchant/orders/1001')->assertOk()
             ->assertSee('سارة أحمد')->assertSee('01051234567')->assertSee('قدر كبير')->assertSee('366.92')
             ->assertDontSee('قدر طبخ بغطاء')->assertDontSee('595.72');

@@ -51,7 +51,8 @@ class OrderConfirmTest extends TestCase
         $this->assertSame(['sara@example.test'], array_column($mail->sent, 0), 'only the buyer hears of a new order');
 
         $this->asMerchant($pots);
-        $this->get('/merchant/orders')->assertOk()->assertDontSee('1001');
+        // By its link: a bare "1001" can turn up inside the page's random tokens.
+        $this->get('/merchant/orders')->assertOk()->assertDontSee(route('merchant.orders.show', 1001));
         $this->get('/merchant/orders/1001')->assertNotFound();
         $this->get('/merchant/orders/1001/print')->assertNotFound();
         Livewire::test(MerchantOrderList::class)->set('tab', 'new')->assertViewHas('current', S::Confirmed);
