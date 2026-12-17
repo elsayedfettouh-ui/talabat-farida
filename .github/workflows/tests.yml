@@ -6,6 +6,8 @@ name: tests
 on:
   push:
   pull_request:
+  # "Run workflow" on the Actions page: the only way production deploys (D-438).
+  workflow_dispatch:
 
 jobs:
   tests:
@@ -83,7 +85,7 @@ jobs:
   # site's Forge deploy hook, kept in GitHub secrets. Until a hook is set, its job is skipped.
   deploy-staging:
     needs: tests
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -94,10 +96,11 @@ jobs:
           if [ -z "$HOOK" ]; then echo "FORGE_STAGING_DEPLOY_URL is not set yet; skipping."; exit 0; fi
           curl -fsS -X POST "$HOOK"
 
-  # Waits for your approval: the "production" environment in GitHub lists you as its reviewer.
+  # Never on a push: only when you press "Run workflow" on main (D-438). The "production" environment
+  # in GitHub should also list you under Required reviewers, so the run waits for your approval too.
   deploy-production:
     needs: deploy-staging
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: production

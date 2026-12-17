@@ -3739,3 +3739,11 @@
 - **الاختيار:** 1 ("اعتمد ونفّذ").
 - **السبب:** ما انذكر.
 - **الأثر:** الجزء 25 (زر "أضف إلى السلة" الثابت على الجوال) في [15-pre-launch.md](15-pre-launch.md) بيتنفذ.
+
+## D-438: النشر على production بضغطة منك بس
+- **التاريخ:** 2026-12-17
+- **القسم:** 11
+- **الخيارات اللي انعرضت:** (1) `deploy-production` في `tests.yml` ما يشتغلش مع الـ push خالص، ويشتغل بس بـ "Run workflow" على `main`. (2) الملف يفضل زي ما هو، والاعتماد على "Required reviewers" في بيئة `production` على GitHub.
+- **الاختيار:** 1 ("عدّل الملف").
+- **السبب:** الـ run رقم 36 بيّن إن `deploy-production` اشتغل بعد الـ push من غير ما يستنى موافقة، لأن بيئة `production` في GitHub ما فيها مراجع. ولو رابط `FORGE_PRODUCTION_DEPLOY_URL` اتسجل، كان أي push هيرفع على production، وده عكس قاعدة "الـ production ما يصير إلا بموافقتي الصريحة".
+- **الأثر:** `.github/workflows/tests.yml`: إضافة `workflow_dispatch`، و`deploy-staging` بيشتغل مع الـ push ومع "Run workflow"، و`deploy-production` مع "Run workflow" بس. التفاصيل في [11-deployment.md](11-deployment.md). إعداد "Required reviewers" لسه عليك في GitHub.

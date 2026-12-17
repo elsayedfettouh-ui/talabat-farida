@@ -119,18 +119,19 @@ $FORGE_PHP artisan queue:restart
 ( flock -w 10 9 || exit 1; echo 'Restarting FPM...'; sudo -S service $FORGE_PHP_FPM reload ) 9>/tmp/fpmlock
 ```
 
-**`.github/workflows/tests.yml`** ينضاف له شغلتين بعد `tests`، على الدفع لفرع `main` بس:
+**`.github/workflows/tests.yml`** فيه شغلتين بعد `tests`، على فرع `main` بس:
 | الشغلة | متى | وش تسوي |
 |---|---|---|
-| `deploy-staging` | بعد نجاح `tests` | `curl -fsS -X POST "$FORGE_STAGING_DEPLOY_URL"` |
-| `deploy-production` | بعد `deploy-staging`، وبيئة GitHub اسمها `production` فيها موافقة منك | `curl -fsS -X POST "$FORGE_PRODUCTION_DEPLOY_URL"` |
+| `deploy-staging` | بعد نجاح `tests`، مع كل push على `main` ومع "Run workflow" | `curl -fsS -X POST "$FORGE_STAGING_DEPLOY_URL"` |
+| `deploy-production` | بس لما تضغط "Run workflow" على `main` في صفحة Actions، بعد `deploy-staging` ([D-438](decisions.md)). وما يشتغل مع أي push | `curl -fsS -X POST "$FORGE_PRODUCTION_DEPLOY_URL"` |
 
 - الرابطين من Forge (Deployments ← Deploy hook)، وينحطون في GitHub ← Settings ← Secrets بنفس الأسماء. ما ينكتبون في الكود.
 - لين يتجهز production، رابطه ما ينحط، وشغلة `deploy-production` تتخطى بدون فشل. ونفس الشي لـ staging لين ينحط رابطه.
 - الترتيب مهم: أول تسوي بيئة `production` في GitHub (Settings ← Environments) وتحط نفسك في "Required reviewers"، وبعدها تحط `FORGE_PRODUCTION_DEPLOY_URL` كـ secret داخل البيئة نفسها، مو secret عام. كذا الرابط ما يوصله إلا شغل وافقت عليه.
-- النشر على production يحتاج ضغطة "Approve" منك في GitHub كل مرة.
+- النشر على production يبدأ بضغطة "Run workflow" منك ([D-438](decisions.md))، وبعدها ضغطة "Approve" لو بيئة `production` فيها "Required reviewers". يعني حتى لو الإعداد ده اتنسى، الـ push لوحده ما ينشر على production.
+- **2026-12-17:** الـ run رقم 36 بيّن إن `deploy-production` اشتغل بعد الـ push على طول من غير ما ينتظر موافقة، يعني بيئة `production` في GitHub لسه ما فيها "Required reviewers". وغالباً ما نشر شي لأن الشغلة خلصت في 3 ثواني، بس السجل ما ينفتح إلا بتسجيل دخول فما تأكدت.
 
-**مثال:** ترفع commit على `main` ← الاختبارات تنجح ← staging ينشر في دقيقتين تقريباً ← GitHub يوقف ينتظر موافقتك على production.
+**مثال:** ترفع commit على `main` ← الاختبارات تنجح ← staging ينشر في دقيقتين تقريباً، وبس. ولما تبغى production: Actions ← tests ← Run workflow على `main` ← الاختبارات ← staging ← GitHub يوقف ينتظر موافقتك ← production.
 
 ### 5. تجربة staging ("نختبر اللي سويناه")
 | # | وش نجرب | المتوقع |
