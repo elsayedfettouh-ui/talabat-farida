@@ -15,15 +15,18 @@ use App\Livewire\Merchant\OrderShow as MerchantOrderShow;
 use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Customer;
+use App\Models\Governorate;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
 use App\Models\MerchantUser;
 use App\Models\Order;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Orders\CartChanged;
 use App\Orders\PlaceOrder;
 use App\Orders\SalesReport as Report;
 use App\Orders\Transitions;
+use App\Payments\Payouts;
 use App\Support\Amount;
 use Database\Seeders\DemoMerchantsSeeder;
 use Database\Seeders\DemoOrdersSeeder;
@@ -97,17 +100,17 @@ class OrdersTest extends TestCase
     public function test_shipping_to_the_store_is_owed_by_a_cash_on_delivery_merchant(): void
     {
         // The super admin gives shipping to the store (D-232): saved on each new shipment.
-        \App\Models\Setting::write('shipping_fee_to', 'store');
+        Setting::write('shipping_fee_to', 'store');
         $this->taxedMerchant();
         $part = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
 
         $this->assertSame('store', $part->shipping_fee_to);
         $this->assertSame('57.000', $part->storeShipping());
         // Net = total − commission − shipping kept by the store.
-        $this->assertSame(\App\Support\Amount::sub(\App\Support\Amount::sub($part->total, $part->commission_total), '57.000'), $part->net());
+        $this->assertSame(Amount::sub(Amount::sub($part->total, $part->commission_total), '57.000'), $part->net());
 
         // A later change of the setting does not touch this shipment.
-        \App\Models\Setting::write('shipping_fee_to', 'merchant');
+        Setting::write('shipping_fee_to', 'merchant');
         $this->assertSame('store', $part->fresh()->shipping_fee_to);
     }
 
@@ -116,9 +119,9 @@ class OrdersTest extends TestCase
         // Cash on delivery (D-217): the merchant kept 226.86, so it owes the commission 14.90,
         // plus Giza's 57.00 with tax when shipping goes to the store (D-232, docs/07-payments-shipping.md, part 10).
         $merchant = $this->taxedMerchant();
-        \App\Models\Setting::write('shipping_fee_to', 'store');
+        Setting::write('shipping_fee_to', 'store');
         $toStore = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
-        \App\Models\Setting::write('shipping_fee_to', 'merchant');
+        Setting::write('shipping_fee_to', 'merchant');
         $toMerchant = $this->placeOrder(['TF-POT' => 1])->merchantOrders->sole();
         foreach ([$toStore, $toMerchant] as $part) {
             $this->move($part, S::Shipped);
@@ -126,13 +129,13 @@ class OrdersTest extends TestCase
         }
 
         // Both count on the delivery day (D-280), and all of it is still in the return window (D-288).
-        $statement = \App\Payments\Payouts::statement($merchant);
+        $statement = Payouts::statement($merchant);
         $this->assertSame(['71.900', '14.900'], array_column($statement['rows'], 'debit'));
         $this->assertSame(['-71.900', '-86.800'], array_column($statement['rows'], 'balance'));
         $this->assertSame(['-86.800', '-86.800'], [$statement['balance'], $statement['waiting']]);
 
         $this->travel(Transitions::RETURN_DAYS + 1)->days();
-        $statement = \App\Payments\Payouts::statement($merchant->fresh());
+        $statement = Payouts::statement($merchant->fresh());
         $this->assertSame(['-86.800', '0.000'], [$statement['balance'], $statement['waiting']]);
     }
 
@@ -174,7 +177,7 @@ class OrdersTest extends TestCase
 
         $this->expectException(CartChanged::class);
         try {
-            $giza = \App\Models\Governorate::openNamed('الجيزة');
+            $giza = Governorate::openNamed('الجيزة');
             app(PlaceOrder::class)->place($late->to($giza), ['name' => 'ثاني', 'phone' => '01000000009', 'email' => 'second@example.test', 'city' => 'الجيزة', 'area' => 'حي', 'address' => 'شارع 1', 'note' => ''], PaymentMethod::Cod, null, $giza);
         } finally {
             $this->assertSame(1, Order::query()->count());

@@ -115,6 +115,12 @@ class Order extends Model
         return Amount::add('0', ...$this->merchantOrders->map(fn (MerchantOrder $m) => $m->shippingShown())->all());
     }
 
+    /** True when the order shipped free (docs/15-pre-launch.md, part 23.5). */
+    public function shipsFree(): bool
+    {
+        return $this->merchantOrders->contains(fn (MerchantOrder $m) => $m->shipsFree());
+    }
+
     /** Products with their tax, without shipping, before the coupon. */
     public function itemsShown(): string
     {

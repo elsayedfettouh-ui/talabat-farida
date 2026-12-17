@@ -108,6 +108,14 @@ return [
         'blocked' => 'احذف المنتجات غير المتوفرة لتكمل.',
     ],
 
+    // Free shipping above an amount (docs/15-pre-launch.md, part 23.5).
+    'free_shipping' => [
+        'banner' => 'شحن مجاني للطلبات من',
+        'free' => 'مجاني',
+        'reached' => 'الشحن مجاني لطلبك.',
+        'missing' => 'باقي :amount وتحصل على شحن مجاني.',
+    ],
+
     // The cookie consent bar (docs/15-pre-launch.md, part 22.3).
     'consent' => [
         'text' => 'نستخدم ملفات تعريف الارتباط لقياس الزيارات وتحسين الإعلانات. توافق على ذلك؟',

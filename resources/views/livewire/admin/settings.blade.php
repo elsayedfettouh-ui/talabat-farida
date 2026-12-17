@@ -67,6 +67,13 @@
                     <small class="muted" id="h-carrier">{{ __('admin.settings.shipping_carrier_hint') }}</small>
                     <span class="error">@error('shipping_carrier'){{ $message }}@enderror</span>
                 </div>
+                {{-- Free shipping above an amount (docs/15-pre-launch.md, part 23.2, D-423): empty turns it off. --}}
+                <div>
+                    <label for="s-free">{{ __('admin.settings.free_shipping_from', ['currency' => \App\Support\Currency::symbol()]) }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                    <input class="input" id="s-free" type="text" inputmode="decimal" dir="ltr" wire:model="free_shipping_from" aria-describedby="h-free e-free" @error('free_shipping_from') aria-invalid="true" @enderror>
+                    <small class="muted" id="h-free">{{ __('admin.settings.free_shipping_hint') }}</small>
+                    <span class="error" id="e-free">@error('free_shipping_from'){{ $message }}@enderror</span>
+                </div>
             </div>
         </section>
 

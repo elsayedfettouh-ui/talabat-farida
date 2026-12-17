@@ -1,7 +1,7 @@
 {{-- An order's totals for the buyer, everything tax included (D-130, D-137). --}}
 <dl>
     <dt>{{ __('store.cart.products') }}</dt><dd><x-amount :stored="$order->itemsShown()" /></dd>
-    <dt>{{ __('store.cart.shipping') }}</dt><dd><x-amount :stored="$order->shippingShown()" /></dd>
+    <dt>{{ __('store.cart.shipping') }}</dt>@if ($order->shipsFree())<dd class="free">{{ __('store.free_shipping.free') }}</dd>@else<dd><x-amount :stored="$order->shippingShown()" /></dd>@endif
     @if (\App\Support\Amount::milli((string) $order->discount_total) > 0)
         <dt>{{ __('store.coupon.line', ['code' => $order->coupon_code]) }}</dt><dd class="disc">−<x-amount :stored="(string) $order->discount_total" /></dd>
     @endif

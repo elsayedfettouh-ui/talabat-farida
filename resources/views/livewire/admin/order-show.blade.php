@@ -80,7 +80,7 @@
         <h2>{{ __('admin.orders.totals') }}</h2>
         <dl class="psums">
             <dt>{{ __('panel.orders.subtotal') }}</dt><dd><x-amount :stored="$order->subtotal" /></dd>
-            <dt>{{ __('panel.orders.shipping') }}</dt><dd><x-amount :stored="$order->shipping_total" /></dd>
+            <dt>{{ __('panel.orders.shipping') }}</dt>@if ($order->shipsFree())<dd>{{ __('store.free_shipping.free') }}</dd>@else<dd><x-amount :stored="$order->shipping_total" /></dd>@endif
             <dt>{{ __('panel.orders.tax') }}</dt><dd><x-amount :stored="$order->tax_total" /></dd>
             @if (\App\Support\Amount::milli((string) $order->discount_total) > 0)
                 {{-- The store pays the coupon (docs/15-pre-launch.md, part 21.6). --}}

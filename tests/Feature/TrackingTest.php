@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Cart\Cart;
-use App\Livewire\Admin\Settings;
 use App\Livewire\AddToCart;
+use App\Livewire\Admin\Settings;
 use App\Models\Admin;
 use App\Models\Setting;
 use App\Support\Tracking;

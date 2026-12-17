@@ -56,7 +56,13 @@
 
 <dl class="psums">
     <dt>{{ __('panel.orders.subtotal') }}</dt><dd><x-amount :stored="$part->subtotal" /></dd>
-    <dt>{{ __('panel.orders.shipping') }}</dt><dd><x-amount :stored="$part->shipping_fee" /></dd>
+    <dt>{{ __('panel.orders.shipping') }}</dt>
+    @if ($part->shipsFree())
+        {{-- Free for the buyer; when the merchant keeps the shipping, the store pays it in the statement (docs/15-pre-launch.md, part 23.5). --}}
+        <dd>{{ __('panel.orders.ship_free') }}@if ($part->freeShippingOwed()) <span class="small muted">{{ __($admin ? 'panel.orders.ship_free_owed_admin' : 'panel.orders.ship_free_owed', ['amount' => \App\Support\Money::fromStored((string) $part->shipping_waived).' '.\App\Support\Currency::symbol()]) }}</span>@endif</dd>
+    @else
+        <dd><x-amount :stored="$part->shipping_fee" /></dd>
+    @endif
     <dt>{{ __('panel.orders.tax') }}</dt><dd><x-amount :stored="$part->tax_total" /></dd>
     <dt><strong>{{ __('panel.orders.total') }}</strong></dt><dd><strong><x-amount :stored="$part->total" /></strong></dd>
     @if ($part->hasDiscount())

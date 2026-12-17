@@ -40,6 +40,8 @@ return [
             'return' => 'مرتجع طلب :number',
             'coupon' => 'خصم كوبون طلب :number يتحمله المتجر',
             'coupon_return' => 'عكس خصم كوبون طلب :number (مرتجع)',
+            'free_shipping' => 'شحن مجاني طلب :number يتحمله المتجر',
+            'free_shipping_return' => 'عكس شحن مجاني طلب :number (مرتجع)',
             'to_merchant' => 'تحويل إلى التاجر',
             'from_merchant' => 'استلام من التاجر',
             'to_merchant_you' => 'تحويل إليك',

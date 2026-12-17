@@ -226,3 +226,9 @@
   .store .consent-acts .btn { flex: 1; }
 }
 @media print { .store .consent { display: none; } }
+
+/* Free shipping above an amount (docs/15-pre-launch.md, part 23.5): the same bar as the notices above the header,
+   centred and solid, with the amount in bold. */
+.store .tools.promo { background: var(--ink); border-block-end: 0; color: #fff; }
+.store .tools.promo .wrap { justify-content: center; text-align: center; }
+.store .tools.promo bdi { font-weight: 700; color: var(--tag); }

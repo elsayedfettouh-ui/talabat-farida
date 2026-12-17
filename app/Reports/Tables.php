@@ -37,7 +37,7 @@ final class Tables
         $report = SalesReport::build($from, $to, $view === 'merchants' ? 'merchant' : $by, $merchantId);
         $low = $view === 'merchants' ? LowStock::counts() : [];
         $first = $view === 'merchants' ? ($forMerchant ? [] : [__('panel.report.merchant')]) : [__('panel.report.by.'.$by)];
-        $columns = $forMerchant ? self::SALES_COLUMNS : [...self::SALES_COLUMNS, 'discount'];
+        $columns = $forMerchant ? self::SALES_COLUMNS : [...self::SALES_COLUMNS, 'discount', 'shipping_waived'];
         $headings = [...$first, ...array_map(fn ($c) => __('panel.report.'.$c), $columns)];
         if ($view === 'merchants') {
             array_push($headings, __('stock.low.out'), __('stock.low.low'));
@@ -148,7 +148,7 @@ final class Tables
             Cell::num($r['returned']), Cell::money($r['returned_amount']), Cell::money($r['net_after']), Cell::pct($r['cancel_rate']), Cell::pct($r['return_rate']),
         ];
 
-        return $forMerchant ? $cells : [...$cells, Cell::money($r['discount'])];
+        return $forMerchant ? $cells : [...$cells, Cell::money($r['discount']), Cell::money($r['shipping_waived'])];
     }
 
     private static function products(string $title, Carbon $from, Carbon $to, ?int $merchantId, bool $forMerchant): array

@@ -35,6 +35,11 @@ final class Payouts
 
     public const COUPON_RETURN = 'coupon_return';
 
+    /** Free shipping the store pays a merchant who keeps the shipping fee (part 23.3), and its reversal on a return. */
+    public const FREE_SHIPPING = 'free_shipping';
+
+    public const FREE_SHIPPING_RETURN = 'free_shipping_return';
+
     /**
      * The whole statement, or between two Cairo days with the balance before and after them.
      *
@@ -147,17 +152,25 @@ final class Payouts
                 ];
             }
             // Cash: the merchant collected the total less the coupon, so the store owes it the coupon's share (part 21.4).
-            if (! $card && $part->hasDiscount()) {
-                $discount = Amount::milli((string) $part->discount);
-                $coupon = ['part' => $part, 'payout' => null, 'commission' => null, 'shipping' => null];
-                $entries[] = $coupon + [
-                    'date' => $part->delivered_at->display()->toDateString(), 'kind' => self::COUPON, 'at' => $part->delivered_at->getTimestamp(),
-                    'amount' => $discount, 'window' => $part->status === S::Delivered && $part->delivered_at->greaterThan($cut),
+            // And when the buyer shipped free, the shipping the merchant keeps (docs/15-pre-launch.md, part 23.3, D-419).
+            $owed = [
+                [self::COUPON, self::COUPON_RETURN, $part->hasDiscount(), (string) $part->discount],
+                [self::FREE_SHIPPING, self::FREE_SHIPPING_RETURN, $part->freeShippingOwed(), (string) $part->shipping_waived],
+            ];
+            foreach ($owed as [$kind, $back, $due, $stored]) {
+                if ($card || ! $due) {
+                    continue;
+                }
+                $milli = Amount::milli($stored);
+                $credit = ['part' => $part, 'payout' => null, 'commission' => null, 'shipping' => null];
+                $entries[] = $credit + [
+                    'date' => $part->delivered_at->display()->toDateString(), 'kind' => $kind, 'at' => $part->delivered_at->getTimestamp(),
+                    'amount' => $milli, 'window' => $part->status === S::Delivered && $part->delivered_at->greaterThan($cut),
                 ];
                 if ($part->status === S::Returned && $part->returned_at) {
-                    $entries[] = $coupon + [
-                        'date' => $part->returned_at->display()->toDateString(), 'kind' => self::COUPON_RETURN, 'at' => $part->returned_at->getTimestamp(),
-                        'amount' => -$discount, 'window' => false,
+                    $entries[] = $credit + [
+                        'date' => $part->returned_at->display()->toDateString(), 'kind' => $back, 'at' => $part->returned_at->getTimestamp(),
+                        'amount' => -$milli, 'window' => false,
                     ];
                 }
             }
@@ -184,7 +197,7 @@ final class Payouts
         if ($row['kind'] === self::RETURN) {
             return __('payments.payouts.ledger.return', ['number' => $number]);
         }
-        if (in_array($row['kind'], [self::COUPON, self::COUPON_RETURN], true)) {
+        if (in_array($row['kind'], [self::COUPON, self::COUPON_RETURN, self::FREE_SHIPPING, self::FREE_SHIPPING_RETURN], true)) {
             return __('payments.payouts.ledger.'.$row['kind'], ['number' => $number]);
         }
         if ($row['kind'] === self::DELIVERY) {

@@ -12,6 +12,7 @@ use App\Models\Governorate;
 use App\Orders\CartChanged;
 use App\Orders\CouponRefused;
 use App\Orders\Coupons;
+use App\Orders\FreeShipping;
 use App\Orders\PlaceOrder;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
@@ -72,6 +73,10 @@ class Checkout extends Component
     /** Price or stock messages found when confirming. */
     #[Locked]
     public array $notices = [];
+
+    /** The free shipping amount the buyer last saw, so a change before "confirm" sends them back to the cart (part 23.4). */
+    #[Locked]
+    public ?string $freeFrom = null;
 
     public function next(): void
     {
@@ -183,6 +188,11 @@ class Checkout extends Component
         if (! $governorate) {
             return $this->goTo(1);
         }
+        if (FreeShipping::stored() !== $this->freeFrom) {
+            session()->flash('toast', __('store.checkout.changed'));
+
+            return $this->redirect(url('/cart'));
+        }
 
         try {
             $order = $orders->place($this->withCoupon($review)->to($governorate), $customer, PaymentMethod::from($this->pay), $buyer->user()?->id, $governorate);
@@ -208,6 +218,8 @@ class Checkout extends Component
 
     public function render(Catalog $catalog, Cart $cart, Customer $buyer): View
     {
+        $this->freeFrom = FreeShipping::stored();
+
         return view('livewire.checkout', [
             'review' => $this->withCoupon($cart->review($catalog))->to(Governorate::openNamed($this->city)),
             'governorates' => Governorate::forCheckout(),

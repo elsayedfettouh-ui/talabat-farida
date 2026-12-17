@@ -16,14 +16,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class MerchantOrder extends Model
 {
-    protected $fillable = ['subtotal', 'shipping_fee', 'shipping_tax', 'shipping_fee_to', 'tax_total', 'commission_total', 'total'];
+    protected $fillable = ['subtotal', 'shipping_fee', 'shipping_tax', 'shipping_waived', 'shipping_fee_to', 'tax_total', 'commission_total', 'total'];
 
     /** Who keeps the shipping fee, saved with each shipment when ordered (D-232). */
     public const SHIPPING_TO_MERCHANT = 'merchant';
 
     public const SHIPPING_TO_STORE = 'store';
 
-    protected $attributes = ['status' => 'new', 'discount' => '0.000'];
+    protected $attributes = ['status' => 'new', 'discount' => '0.000', 'shipping_waived' => '0.000'];
 
     protected function casts(): array
     {
@@ -43,6 +43,7 @@ class MerchantOrder extends Model
             'commission_total' => 'decimal:3',
             'total' => 'decimal:3',
             'discount' => 'decimal:3',
+            'shipping_waived' => 'decimal:3',
         ];
     }
 
@@ -86,6 +87,18 @@ class MerchantOrder extends Model
     public function hasDiscount(): bool
     {
         return Amount::milli((string) ($this->discount ?? '0.000')) > 0;
+    }
+
+    /** True when the buyer did not pay this shipment's shipping (docs/15-pre-launch.md, part 23.3). */
+    public function shipsFree(): bool
+    {
+        return Amount::milli((string) ($this->shipping_waived ?? '0.000')) > 0;
+    }
+
+    /** The store pays the merchant the free shipping: only when the merchant keeps the shipping fee (D-419). */
+    public function freeShippingOwed(): bool
+    {
+        return $this->shipsFree() && $this->shipping_fee_to === self::SHIPPING_TO_MERCHANT;
     }
 
     /** The shipping the store keeps, tax included: all of it when the super admin chose the store (D-232), else zero. */

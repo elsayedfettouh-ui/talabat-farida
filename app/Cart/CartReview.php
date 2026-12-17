@@ -4,6 +4,7 @@ namespace App\Cart;
 
 use App\Models\Governorate;
 use App\Models\Setting;
+use App\Orders\FreeShipping;
 use App\Orders\Pricing;
 use App\Support\Money;
 
@@ -82,10 +83,28 @@ final class CartReview
         return $this->discount;
     }
 
-    /** True once a governorate is chosen, so shipping can be shown. */
+    /** The products less the coupon: what free shipping is measured on (docs/15-pre-launch.md, part 23.2). */
+    public function productsAfterDiscountMinor(): int
+    {
+        return $this->totalMinor - $this->discount;
+    }
+
+    /** True when the order reaches the free shipping amount: every shipment ships free (D-417, D-418). */
+    public function freeShipping(): bool
+    {
+        return ! $this->isEmpty() && FreeShipping::applies($this->productsAfterDiscountMinor());
+    }
+
+    /** How much more for free shipping; 0 when reached or when the offer is off. */
+    public function freeShippingMissingMinor(): int
+    {
+        return $this->isEmpty() ? 0 : FreeShipping::missingMinor($this->productsAfterDiscountMinor());
+    }
+
+    /** True once a governorate is chosen, or when shipping is free anyway, so shipping can be shown. */
     public function shippingKnown(): bool
     {
-        return $this->governorate !== null;
+        return $this->governorate !== null || $this->freeShipping();
     }
 
     /** One shipment's shipping before tax, in minor units. */
@@ -97,13 +116,17 @@ final class CartReview
     /** Tax on one shipment's shipping: only for merchants who charge tax (D-173). */
     public function shipmentTaxMinor(array $lines): int
     {
+        if ($this->freeShipping()) {
+            return 0;
+        }
+
         return $lines[0]->product->taxed ? Pricing::tax($this->feeMinor(), (string) Setting::read('tax_rate', '0.00')) : 0;
     }
 
     /** One shipment's shipping, tax included. */
     public function shipmentMinor(array $lines): int
     {
-        return $this->feeMinor() + $this->shipmentTaxMinor($lines);
+        return $this->freeShipping() ? 0 : $this->feeMinor() + $this->shipmentTaxMinor($lines);
     }
 
     /** Shipping of every shipment, tax included; zero until a governorate is chosen. */

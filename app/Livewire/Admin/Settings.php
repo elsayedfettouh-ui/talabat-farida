@@ -12,6 +12,7 @@ use App\Models\MerchantOrder;
 use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Models\Setting;
+use App\Orders\FreeShipping;
 use App\Stock\LowStock;
 use App\Support\Currency;
 use App\Support\Digits;
@@ -54,6 +55,9 @@ class Settings extends Component
     public string $shipping_fee_to = MerchantOrder::SHIPPING_TO_MERCHANT;
 
     public string $shipping_carrier = '';
+
+    /** Free shipping for orders from this amount; empty turns it off (docs/15-pre-launch.md, part 23.2, D-423). */
+    public string $free_shipping_from = '';
 
     public string $contact_email = '';
 
@@ -102,6 +106,7 @@ class Settings extends Component
             'vat_number' => (string) $owner->vat_number,
             'shipping_fee_to' => (string) Setting::read('shipping_fee_to', MerchantOrder::SHIPPING_TO_MERCHANT),
             'shipping_carrier' => (string) Setting::read('shipping_carrier', ''),
+            'free_shipping_from' => FreeShipping::stored() === null ? '' : Money::fromStored(FreeShipping::stored()),
             'contact_email' => (string) Setting::read('contact_email', ''),
             'contact_phone' => (string) Setting::read('contact_phone', ''),
             'contact_whatsapp' => (string) Setting::read('contact_whatsapp', ''),
@@ -118,6 +123,7 @@ class Settings extends Component
     {
         $this->vat_number = trim($this->vat_number);
         $this->shipping_carrier = trim($this->shipping_carrier);
+        $this->free_shipping_from = trim(Digits::western($this->free_shipping_from));
         $this->contact_email = mb_strtolower(trim($this->contact_email));
         $this->contact_phone = preg_replace('/\s+/', '', Digits::western($this->contact_phone));
         $this->contact_whatsapp = WhatsApp::clean($this->contact_whatsapp);
@@ -137,6 +143,7 @@ class Settings extends Component
             'vat_number' => [Rule::requiredIf($this->tax_enabled), 'nullable', 'regex:/^\d{9}$/'],
             'shipping_fee_to' => ['required', Rule::in([MerchantOrder::SHIPPING_TO_MERCHANT, MerchantOrder::SHIPPING_TO_STORE])],
             'shipping_carrier' => ['nullable', 'string', 'max:100'],
+            'free_shipping_from' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/', 'numeric', 'gt:0'],
             'contact_email' => ['nullable', 'email:rfc', 'max:191'],
             // An Egyptian mobile: 11 digits starting with 01, like the checkout phone.
             'contact_phone' => ['nullable', 'regex:/^01\d{9}$/'],
@@ -182,6 +189,7 @@ class Settings extends Component
             }
             Setting::write('shipping_fee_to', $this->shipping_fee_to);
             Setting::write('shipping_carrier', $this->shipping_carrier === '' ? null : $this->shipping_carrier);
+            Setting::write(FreeShipping::KEY, $this->free_shipping_from === '' ? null : Money::toStored($this->free_shipping_from));
             Setting::write('contact_email', $this->contact_email === '' ? null : $this->contact_email);
             Setting::write('contact_phone', $this->contact_phone === '' ? null : $this->contact_phone);
             Setting::write('contact_whatsapp', $this->contact_whatsapp === '' ? null : $this->contact_whatsapp);
@@ -261,6 +269,7 @@ class Settings extends Component
             'vat_number' => __('admin.settings.owner_vat'),
             'shipping_fee_to' => __('admin.settings.shipping_fee_to'),
             'shipping_carrier' => __('admin.settings.shipping_carrier'),
+            'free_shipping_from' => __('admin.settings.free_shipping_label'),
             'contact_email' => __('admin.settings.contact_email'),
             'contact_phone' => __('admin.settings.contact_phone'),
             'contact_whatsapp' => __('admin.settings.contact_whatsapp'),

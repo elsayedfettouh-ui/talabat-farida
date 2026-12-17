@@ -6,6 +6,7 @@ use App\Admin\Audit;
 use App\Enums\CouponType;
 use App\Models\Coupon;
 use App\Orders\Coupons as CouponRules;
+use App\Support\Currency;
 use App\Support\Digits;
 use App\Support\Money;
 use Carbon\Carbon;
@@ -84,8 +85,8 @@ class Coupons extends Component
             // The code stays once an order used it (part 21.6).
             'code' => $locked ? [Rule::in([$current->code])] : ['required', 'regex:'.Coupon::CODE, Rule::unique('coupons', 'code')->ignore($this->editing)],
             'type' => ['required', Rule::enum(CouponType::class)],
-            'value' => ['required', 'regex:/^\d{1,9}(\.\d{1,'.\App\Support\Currency::decimals().'})?$/', 'numeric', ...($this->type === CouponType::Percent->value ? ['min:1', 'max:100'] : ['gt:0'])],
-            'min_order' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.\App\Support\Currency::decimals().'})?$/'],
+            'value' => ['required', 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/', 'numeric', ...($this->type === CouponType::Percent->value ? ['min:1', 'max:100'] : ['gt:0'])],
+            'min_order' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/'],
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'ends_at' => ['nullable', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
             'max_uses' => ['nullable', 'integer', 'min:1', 'max:1000000'],

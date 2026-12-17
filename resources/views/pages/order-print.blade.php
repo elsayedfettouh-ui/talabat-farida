@@ -43,7 +43,7 @@
                                 <td class="num">{{ \App\Support\Money::fromStored($item->line_total) }}</td>
                             </tr>
                         @endforeach
-                        <tr><td colspan="4">{{ __('store.cart.shipping') }}</td><td class="num">{{ \App\Support\Money::fromStored($part->shippingShown()) }}</td></tr>
+                        <tr><td colspan="4">{{ __('store.cart.shipping') }}</td><td class="num">{{ $part->shipsFree() ? __('store.free_shipping.free') : \App\Support\Money::fromStored($part->shippingShown()) }}</td></tr>
                     </tbody>
                 </table>
             </section>

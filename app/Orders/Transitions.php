@@ -9,6 +9,7 @@ use App\Models\MerchantOrder;
 use App\Models\Order;
 use App\Models\StockMovement;
 use App\Stock\Stock;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -200,7 +201,7 @@ final class Transitions
     /**
      * Locks the order's shipments and runs $change on its "new" ones; none means someone acted first.
      *
-     * @param  callable(\Illuminate\Support\Collection<int, MerchantOrder>): void  $change
+     * @param  callable(Collection<int, MerchantOrder>): void  $change
      * @return list<int> The ids of the shipments changed.
      *
      * @throws StaleState

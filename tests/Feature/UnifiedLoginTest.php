@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Livewire\Admin\TwoFactorChallenge;
 use App\Livewire\Login;
 use App\Models\Admin;
-use App\Models\Customer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Livewire\Livewire;

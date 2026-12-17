@@ -105,6 +105,12 @@ final class PlaceOrder
                 $discounts = Coupons::split($discount, $products);
             }
 
+            // Free shipping on the products less the coupon, as the buyer saw it (docs/15-pre-launch.md, part 23.2, 23.4).
+            $free = FreeShipping::applies(array_sum($products) - array_sum($discounts));
+            if ($free !== $review->freeShipping()) {
+                throw new CartChanged;
+            }
+
             $order = new Order(['city' => $governorate->name, 'email' => mb_strtolower($details['email'])] + $details + [
                 'number' => $this->nextNumber(),
                 'payment_method' => $pay,
@@ -122,7 +128,7 @@ final class PlaceOrder
 
             $sums = ['subtotal' => 0, 'shipping_total' => 0, 'tax_total' => 0];
             foreach (array_values($groups) as $i => $group) {
-                $part = $this->part($order, $group['merchant'], $group['rate'], $group['lines'], (string) $governorate->shipping_fee, $shippingTo, $discounts[$i]);
+                $part = $this->part($order, $group['merchant'], $group['rate'], $group['lines'], (string) $governorate->shipping_fee, $shippingTo, $discounts[$i], $free);
                 $sums['subtotal'] += Amount::milli($part->subtotal);
                 $sums['shipping_total'] += Amount::milli($part->shipping_fee);
                 $sums['tax_total'] += Amount::milli($part->tax_total);
@@ -155,15 +161,18 @@ final class PlaceOrder
     }
 
     /** @param  list<array{variant: ProductVariant, product: Product, qty: int, unit: int, tax: int}>  $lines */
-    private function part(Order $order, Merchant $merchant, string $rate, array $lines, string $fee, string $shippingTo, int $discount = 0): MerchantOrder
+    private function part(Order $order, Merchant $merchant, string $rate, array $lines, string $fee, string $shippingTo, int $discount = 0, bool $free = false): MerchantOrder
     {
+        // A free shipment keeps the price it would have cost, for the merchant's statement and the report (part 23.3).
+        $waived = $free ? $fee : '0.000';
+        $fee = $free ? '0.000' : $fee;
         $shipping = Money::toMinor(Money::fromStored($fee));
         $shippingTax = Pricing::tax($shipping, $rate);
 
         $part = new MerchantOrder;
         $part->order()->associate($order);
         $part->merchant()->associate($merchant);
-        $part->fill(['subtotal' => '0', 'shipping_fee' => $fee, 'shipping_tax' => $this->stored($shippingTax), 'shipping_fee_to' => $shippingTo, 'tax_total' => '0', 'total' => '0']);
+        $part->fill(['subtotal' => '0', 'shipping_fee' => $fee, 'shipping_tax' => $this->stored($shippingTax), 'shipping_waived' => $waived, 'shipping_fee_to' => $shippingTo, 'tax_total' => '0', 'total' => '0']);
         $part->save();
 
         $subtotal = $tax = $commission = 0;

@@ -45,6 +45,6 @@
                 :images="array_filter([\App\Support\ProductPicture::smallUrl($path)])" :art="\App\Support\ProductPicture::art($path) ?? 'basket'"
                 :total="\App\Support\Money::fromStored($item->line_total)" />
         @endforeach
-        <p class="shipfee small muted">{{ __('store.cart.shipping') }} <x-amount :stored="$part->shippingShown()" /></p>
+        <p class="shipfee small muted">{{ __('store.cart.shipping') }} @if ($part->shipsFree()){{ __('store.free_shipping.free') }}@else<x-amount :stored="$part->shippingShown()" />@endif</p>
     </section>
 @endforeach

@@ -10,7 +10,6 @@ use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Coupon;
 use App\Models\Merchant;
-use App\Models\MerchantOrder;
 use App\Models\Order;
 use App\Orders\CouponRefused;
 use App\Orders\Coupons;
