@@ -37,10 +37,10 @@
                             @endif
                             <div class="prow-acts">
                                 @if ($r->status !== \App\Models\ProductRating::APPROVED)
-                                    <button class="link" type="button" wire:click="approve({{ $r->id }})" wire:loading.attr="disabled">{{ __('ratings.admin.approve') }}</button>
+                                    <button class="link" type="button" wire:click="approve({{ $r->id }})" data-confirm="{{ __('confirm.rating_publish') }}" wire:loading.attr="disabled">{{ __('ratings.admin.approve') }}</button>
                                 @endif
                                 @if ($r->status !== \App\Models\ProductRating::REJECTED)
-                                    <button class="link danger" type="button" wire:click="reject({{ $r->id }})" wire:loading.attr="disabled">{{ __('ratings.admin.reject') }}</button>
+                                    <button class="link danger" type="button" wire:click="reject({{ $r->id }})" data-confirm-danger data-confirm-yes="{{ __('confirm.rating_reject_yes') }}" data-confirm="{{ __('confirm.rating_reject') }}" wire:loading.attr="disabled">{{ __('ratings.admin.reject') }}</button>
                                 @endif
                             </div>
                         </td>

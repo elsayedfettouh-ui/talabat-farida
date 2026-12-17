@@ -9,6 +9,7 @@ use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * A discount code the store pays for (docs/15-pre-launch.md, part 21.2; D-394 to D-400).
@@ -16,6 +17,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Coupon extends Model
 {
+    // Deleting sends it to the trash (docs/15-pre-launch.md, part 33).
+    use SoftDeletes;
+
     /** Letters, digits and dashes, stored in capitals. */
     public const CODE = '/^[A-Z0-9-]{3,30}$/';
 

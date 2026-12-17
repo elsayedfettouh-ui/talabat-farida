@@ -13,7 +13,7 @@
                 <form wire:submit="importSheet('{{ $type }}')" class="import-upload" novalidate>
                     <label class="sr" for="f-{{ $type }}">{{ __('import.choose', ['name' => __('import.'.$type.'.title')]) }}</label>
                     <input class="input" id="f-{{ $type }}" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" wire:model="{{ $key }}" aria-describedby="e-{{ $type }}" @error($key) aria-invalid="true" @enderror>
-                    <button class="btn" type="submit" wire:loading.attr="disabled" wire:target="importSheet, {{ $key }}">{{ __('import.upload') }}</button>
+                    <button class="btn" type="submit" data-confirm="{{ __('confirm.import') }}" wire:loading.attr="disabled" wire:target="importSheet, {{ $key }}">{{ __('import.upload') }}</button>
                 </form>
             </div>
             <span class="error" id="e-{{ $type }}">@error($key){{ $message }}@enderror</span>

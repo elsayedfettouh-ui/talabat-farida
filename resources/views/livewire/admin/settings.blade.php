@@ -152,7 +152,7 @@
         </section>
 
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
         </div>
     </form>
 
@@ -169,9 +169,9 @@
             <span class="error" id="e-share" role="alert">@error('shareUpload'){{ $message }}@enderror</span>
         </div>
         <div class="pactions">
-            <button class="btn" type="button" wire:click="saveShareImage" wire:loading.attr="disabled" @disabled(! $shareUpload)>{{ __('admin.settings.share_save') }}</button>
+            <button class="btn" type="button" wire:click="saveShareImage" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled" @disabled(! $shareUpload)>{{ __('admin.settings.share_save') }}</button>
             @if ($shareCustom)
-                <button class="btn line" type="button" wire:click="resetShareImage" wire:confirm="{{ __('admin.settings.share_reset_confirm') }}">{{ __('admin.settings.share_reset') }}</button>
+                <button class="btn line" type="button" wire:click="resetShareImage" data-confirm="{{ __('admin.settings.share_reset_confirm') }}">{{ __('admin.settings.share_reset') }}</button>
             @endif
         </div>
     </section>

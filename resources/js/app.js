@@ -1,5 +1,7 @@
 // Meta Pixel and Google Analytics after the buyer agrees (docs/15-pre-launch.md, part 22).
 import './tracking';
+// Confirm before saving, adding, deleting or signing out (docs/15-pre-launch.md, part 32).
+import './confirm';
 
 // Mobile categories menu (docs/05-storefront.md, part 9).
 const menu = document.getElementById('menu');

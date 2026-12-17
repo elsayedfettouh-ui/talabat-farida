@@ -25,8 +25,8 @@
                 @if ($confirm['whatsapp'])
                     <a class="btn line" href="{{ $confirm['whatsapp'] }}" target="_blank" rel="noopener">{{ __('orders.confirm.whatsapp') }}</a>
                 @endif
-                <button class="btn" type="button" wire:click="confirmOrder" wire:loading.attr="disabled">{{ __('orders.confirm.done') }}</button>
-                <button class="btn line danger" type="button" wire:click="cancelUnreachable" wire:loading.attr="disabled" wire:confirm="{{ __('orders.confirm.unreachable_confirm') }}">{{ __('orders.confirm.unreachable') }}</button>
+                <button class="btn" type="button" wire:click="confirmOrder" data-confirm="{{ __('confirm.order_confirm') }}" wire:loading.attr="disabled">{{ __('orders.confirm.done') }}</button>
+                <button class="btn line danger" type="button" wire:click="cancelUnreachable" wire:loading.attr="disabled" data-confirm-danger data-confirm="{{ __('orders.confirm.unreachable_confirm') }}">{{ __('orders.confirm.unreachable') }}</button>
             </div>
         </section>
     @endif
@@ -46,7 +46,7 @@
                     @endforeach
                 </div>
                 <div class="pactions">
-                    <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+                    <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
                     <button class="btn line" type="button" wire:click="closeEdit">{{ __('admin.cancel') }}</button>
                 </div>
             </form>

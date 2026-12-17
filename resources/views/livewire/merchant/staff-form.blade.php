@@ -45,7 +45,7 @@
         </fieldset>
 
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ $staffId ? __('admin.save') : __('merchant.staff.add') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ $staffId ? __('confirm.save') : __('confirm.staff_add') }}" wire:loading.attr="disabled">{{ $staffId ? __('admin.save') : __('merchant.staff.add') }}</button>
         </div>
     </form>
 
@@ -57,7 +57,7 @@
             <input class="input" id="st-new" type="password" dir="ltr" autocomplete="new-password" wire:model="new_password" @error('new_password') aria-invalid="true" @enderror aria-describedby="e-st-new">
             <span class="error" id="e-st-new">@error('new_password'){{ $message }}@enderror</span>
             <div class="pactions">
-                <button class="btn line" type="submit" wire:loading.attr="disabled">{{ __('merchant.staff.reset') }}</button>
+                <button class="btn line" type="submit" data-confirm="{{ __('confirm.staff_reset') }}" wire:loading.attr="disabled">{{ __('merchant.staff.reset') }}</button>
             </div>
         </form>
     @endif

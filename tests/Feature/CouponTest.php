@@ -234,8 +234,10 @@ class CouponTest extends TestCase
 
         $unused = $this->coupon(['code' => 'SPARE']);
         Livewire::test(CouponsScreen::class)->call('delete', $unused->id)->assertHasNoErrors();
-        $this->assertNull($unused->fresh());
-        $this->get('/admin/logs')->assertSee('مسح كوبون');
+        // It goes to the trash (docs/15-pre-launch.md, part 33).
+        $this->assertNull(Coupon::query()->find($unused->id));
+        $this->assertTrue($unused->fresh()->trashed());
+        $this->get('/admin/logs')->assertSee('حذف كوبون');
     }
 
     private function fill($test)

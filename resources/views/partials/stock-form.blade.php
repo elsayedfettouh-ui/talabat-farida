@@ -25,6 +25,6 @@
         </div>
     </div>
     <div class="pactions">
-        <button class="btn" type="submit" wire:loading.attr="disabled" wire:target="{{ $action }}">{{ $button }}</button>
+        <button class="btn" type="submit" data-confirm="{{ __('confirm.stock_'.$action) }}" wire:loading.attr="disabled" wire:target="{{ $action }}">{{ $button }}</button>
     </div>
 </form>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Money moved between the store owner and a merchant, written by the super admin
@@ -11,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class MerchantPayout extends Model
 {
+    // Deleting sends it to the trash (docs/15-pre-launch.md, part 33).
+    use SoftDeletes;
+
     public const TO_MERCHANT = 'to_merchant';
 
     public const FROM_MERCHANT = 'from_merchant';

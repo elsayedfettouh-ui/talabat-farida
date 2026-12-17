@@ -26,9 +26,9 @@
             <a class="btn" href="{{ route('merchant.products.edit', $product) }}">{{ $product->status === $S::Rejected ? __('merchant.products.resend') : __('merchant.products.edit') }}</a>
         @endif
         @if ($product->pendingRevision)
-            <button class="btn line" type="button" wire:click="withdraw" wire:confirm="{{ __('merchant.products.withdraw_confirm') }}">{{ __('merchant.products.withdraw') }}</button>
+            <button class="btn line" type="button" wire:click="withdraw" data-confirm="{{ __('merchant.products.withdraw_confirm') }}">{{ __('merchant.products.withdraw') }}</button>
         @endif
-        <button class="btn line danger" type="button" wire:click="delete" wire:confirm="{{ __('merchant.products.delete_confirm', ['name' => $product->name]) }}">{{ __('merchant.products.delete') }}</button>
+        <button class="btn line danger" type="button" wire:click="delete" data-confirm-danger data-confirm-yes="{{ __('confirm.delete') }}" data-confirm="{{ __('merchant.products.delete_confirm', ['name' => $product->name]) }}">{{ __('merchant.products.delete') }}</button>
     </div>
 
     <section class="pbox">

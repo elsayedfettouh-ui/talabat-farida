@@ -32,7 +32,7 @@
         </div>
         <p class="muted small">{{ __('merchant.store.contact_hint') }}</p>
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
         </div>
     </form>
 
@@ -48,7 +48,7 @@
             <p class="note">{{ __('merchant.changes.waiting', ['date' => $pending->updated_at->display()->format('Y-m-d')]) }}</p>
             @include('livewire.merchant.partials.change-rows', ['request' => $pending, 'merchant' => $merchant])
             <div class="pactions">
-                <button class="btn line" type="button" wire:click="withdraw" wire:confirm="{{ __('merchant.changes.withdraw_confirm') }}">{{ __('merchant.changes.withdraw') }}</button>
+                <button class="btn line" type="button" wire:click="withdraw" data-confirm="{{ __('merchant.changes.withdraw_confirm') }}">{{ __('merchant.changes.withdraw') }}</button>
             </div>
         @elseif ($rejected)
             <p class="preason"><strong>{{ __('merchant.changes.rejected') }}:</strong> {{ $rejected->rejection_reason }}</p>

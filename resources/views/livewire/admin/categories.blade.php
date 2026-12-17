@@ -25,7 +25,7 @@
                         <td class="num">{{ $c->products_count }}</td>
                         <td class="nowrap">
                             <button class="link" type="button" wire:click="edit({{ $c->id }})">{{ __('admin.categories.edit') }}</button>
-                            <button class="link danger" type="button" wire:click="delete({{ $c->id }})" wire:confirm="{{ __('admin.categories.delete_confirm', ['name' => $c->name]) }}">{{ __('admin.categories.delete') }}</button>
+                            <button class="link danger" type="button" wire:click="delete({{ $c->id }})" data-confirm-danger data-confirm-yes="{{ __('confirm.delete') }}" data-confirm="{{ __('admin.categories.delete_confirm', ['name' => $c->name]) }}">{{ __('admin.categories.delete') }}</button>
                         </td>
                     </tr>
                 @endforeach
@@ -65,7 +65,7 @@
             </div>
         </div>
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ $editing ? __('admin.save') : __('admin.categories.add') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ $editing ? __('confirm.save') : __('confirm.category_add') }}" wire:loading.attr="disabled">{{ $editing ? __('admin.save') : __('admin.categories.add') }}</button>
             @if ($editing)
                 <button class="btn line" type="button" wire:click="startNew">{{ __('admin.cancel') }}</button>
             @endif

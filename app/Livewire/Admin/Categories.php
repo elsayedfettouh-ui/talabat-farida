@@ -76,7 +76,10 @@ class Categories extends Component
             'slug' => ['required', 'max:100', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('categories', 'slug')->ignore($this->editing)],
             'art' => ['nullable', Rule::in(array_keys(Art::SHAPES))],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
-        ], [], [
+        ], [
+            // The link of a category in the trash stays taken (docs/15-pre-launch.md, part 33).
+            'slug.unique' => Category::onlyTrashed()->where('slug', $this->slug)->exists() ? __('trash.slug_in_trash') : __('validation.unique', ['attribute' => __('admin.categories.slug')]),
+        ], [
             'name' => __('admin.categories.name'),
             'slug' => __('admin.categories.slug'),
             'art' => __('admin.categories.art'),

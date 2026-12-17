@@ -63,6 +63,7 @@
                     'content' => ['admin.content', 'admin.content*', null, 'text'],
                     'settings' => ['admin.settings', 'admin.settings', null, 'sliders'],
                     'logs' => ['admin.logs', 'admin.logs', null, 'clock'],
+                    'trash' => ['admin.trash', 'admin.trash', null, 'trash'],
                 ];
                 $groups = [
                     '' => ['home', 'orders'],
@@ -70,7 +71,7 @@
                     'ours' => ['store', 'categories', 'low_stock', 'import'],
                     'money' => ['reports', 'payouts', 'coupons'],
                     ' ' => ['customers'],
-                    'settings' => ['shipping', 'content', 'settings', 'logs'],
+                    'settings' => ['shipping', 'content', 'settings', 'logs', 'trash'],
                 ];
                 $end = [];
                 $allowed = fn ($key) => true;
@@ -111,7 +112,7 @@
                         @if ($me)
                             <span>{{ $me->merchant->trade_name }} — {{ $me->name }}</span>
                         @endif
-                        <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit">{{ __('panel.logout') }}</button></form>
+                        <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit" data-confirm="{{ __('confirm.logout') }}" data-confirm-yes="{{ __('confirm.logout_yes') }}">{{ __('panel.logout') }}</button></form>
                     </div>
                 @endif
             </nav>
@@ -129,6 +130,7 @@
             @yield('content')
         </main>
     @endif
+    <x-confirm-box />
     <div class="toast" id="toast" role="status" aria-live="polite" @if (session('toast')) data-flash="{{ session('toast') }}" @endif></div>
 </body>
 </html>

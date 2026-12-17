@@ -41,7 +41,7 @@
                 </div>
             </div>
             <div class="pactions">
-                <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+                <button class="btn" type="submit" data-confirm="{{ __('confirm.payout_add') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
                 <button class="btn line" type="button" wire:click="closeAdd">{{ __('admin.cancel') }}</button>
             </div>
         </form>
@@ -63,7 +63,7 @@
                             <td><bdi>{{ $m->reference }}</bdi></td>
                             <td>{{ $m->note }}</td>
                             <td>{{ $m->admin?->name }}</td>
-                            <td><button type="button" class="link danger" wire:click="delete({{ $m->id }})" wire:confirm="{{ __('admin.payouts.delete_confirm') }}">{{ __('admin.payouts.delete') }}</button></td>
+                            <td><button type="button" class="link danger" wire:click="delete({{ $m->id }})" data-confirm-danger data-confirm-yes="{{ __('confirm.delete') }}" data-confirm="{{ __('admin.payouts.delete_confirm') }}">{{ __('admin.payouts.delete') }}</button></td>
                         </tr>
                     @empty
                         <tr><td colspan="7" class="muted">{{ __('admin.none') }}</td></tr>

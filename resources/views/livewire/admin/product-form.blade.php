@@ -143,7 +143,7 @@
         @endif
 
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.product.save') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ __('confirm.product_save') }}" wire:loading.attr="disabled">{{ __('admin.product.save') }}</button>
         </div>
     </form>
 </div>

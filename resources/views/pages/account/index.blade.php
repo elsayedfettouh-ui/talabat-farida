@@ -13,7 +13,7 @@
             </div>
             <form method="post" action="{{ route('logout') }}">
                 @csrf
-                <button class="btn" type="submit">{{ __('store.account.logout') }}</button>
+                <button class="btn" type="submit" data-confirm="{{ __('confirm.logout') }}" data-confirm-yes="{{ __('confirm.logout_yes') }}">{{ __('store.account.logout') }}</button>
             </form>
         </div>
 

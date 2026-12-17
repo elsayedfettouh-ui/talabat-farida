@@ -32,9 +32,9 @@
                             <td><span @class(['pbadge', 'pending' => $state === 'scheduled', 'rejected' => in_array($state, ['ended', 'used_up', 'paused'], true)])>{{ __('admin.coupons.states.'.$state) }}</span></td>
                             <td class="prow-acts">
                                 <button class="link" type="button" wire:click="edit({{ $c->id }})">{{ __('admin.coupons.edit') }}</button>
-                                <button class="link" type="button" wire:click="toggle({{ $c->id }})">{{ __($c->is_active ? 'admin.coupons.pause' : 'admin.coupons.resume') }}</button>
+                                <button class="link" type="button" wire:click="toggle({{ $c->id }})" data-confirm="{{ __($c->is_active ? 'confirm.coupon_pause' : 'confirm.coupon_resume', ['code' => $c->code]) }}">{{ __($c->is_active ? 'admin.coupons.pause' : 'admin.coupons.resume') }}</button>
                                 @if ($c->using_orders_count === 0)
-                                    <button class="link danger" type="button" wire:click="delete({{ $c->id }})" wire:confirm="{{ __('admin.coupons.delete_confirm', ['code' => $c->code]) }}">{{ __('admin.coupons.delete') }}</button>
+                                    <button class="link danger" type="button" wire:click="delete({{ $c->id }})" data-confirm-danger data-confirm-yes="{{ __('confirm.delete') }}" data-confirm="{{ __('admin.coupons.delete_confirm', ['code' => $c->code]) }}">{{ __('admin.coupons.delete') }}</button>
                                 @endif
                             </td>
                         </tr>
@@ -93,7 +93,7 @@
             </div>
         </div>
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ $editing ? __('admin.save') : __('admin.coupons.add') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ $editing ? __('confirm.save') : __('confirm.coupon_add') }}" wire:loading.attr="disabled">{{ $editing ? __('admin.save') : __('admin.coupons.add') }}</button>
             @if ($editing)
                 <button class="btn line" type="button" wire:click="startNew">{{ __('admin.cancel') }}</button>
             @endif

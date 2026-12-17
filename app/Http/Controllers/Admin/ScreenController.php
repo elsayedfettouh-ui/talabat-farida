@@ -233,6 +233,11 @@ class ScreenController extends Controller
         return $this->screen('ratings.admin.title', 'admin.ratings');
     }
 
+    public function trash(): View
+    {
+        return $this->screen('trash.title', 'admin.trash');
+    }
+
     public function import(): View
     {
         return $this->screen('import.title', 'admin.import');

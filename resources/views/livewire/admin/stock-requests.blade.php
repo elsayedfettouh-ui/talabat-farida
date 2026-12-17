@@ -19,7 +19,7 @@
             <small class="muted" id="reason-hint">{{ __('admin.reason_hint') }}</small>
             <span class="error" id="e-reason">@error('reason'){{ $message }}@enderror</span>
             <div class="pactions">
-                <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('stock.requests.reject') }}</button>
+                <button class="btn" type="submit" data-confirm-danger data-confirm-yes="{{ __('stock.requests.reject') }}" data-confirm="{{ __('confirm.with_reason', ['action' => __('stock.requests.reject')]) }}" wire:loading.attr="disabled">{{ __('stock.requests.reject') }}</button>
                 <button class="btn line" type="button" wire:click="cancel">{{ __('admin.cancel') }}</button>
             </div>
         </form>
@@ -52,7 +52,7 @@
                         <td>
                             @if ($r->status === \App\Models\StockRequest::PENDING)
                                 <div class="prow-acts">
-                                    <button class="link" type="button" wire:click="approve({{ $r->id }})" wire:loading.attr="disabled">{{ __('stock.requests.approve') }}</button>
+                                    <button class="link" type="button" wire:click="approve({{ $r->id }})" data-confirm="{{ __('confirm.stock_approve') }}" wire:loading.attr="disabled">{{ __('stock.requests.approve') }}</button>
                                     <button class="link danger" type="button" wire:click="startReject({{ $r->id }})">{{ __('stock.requests.reject') }}</button>
                                 </div>
                             @else

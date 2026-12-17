@@ -25,10 +25,10 @@
             @include('livewire.admin.partials.commission')
             <div class="pactions">
                 @if ($product->status === $S::Pending)
-                    <button class="btn" type="button" wire:click="approve" wire:loading.attr="disabled">{{ __('admin.products.approve') }}</button>
+                    <button class="btn" type="button" wire:click="approve" data-confirm="{{ __('confirm.product_approve') }}" wire:loading.attr="disabled">{{ __('admin.products.approve') }}</button>
                     <button class="btn line danger" type="button" wire:click="ask('reject')">{{ __('admin.products.reject') }}</button>
                 @else
-                    <button class="btn" type="button" wire:click="saveCommission" wire:loading.attr="disabled">{{ __('admin.commission_save') }}</button>
+                    <button class="btn" type="button" wire:click="saveCommission" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.commission_save') }}</button>
                     @if ($product->pendingRevision)
                         <button class="btn line" type="button" disabled>{{ __('admin.products.edit') }}</button>
                     @else
@@ -37,7 +37,7 @@
                     @if ($product->status === $S::Approved)
                         <button class="btn line danger" type="button" wire:click="ask('suspend')">{{ __('admin.products.suspend') }}</button>
                     @else
-                        <button class="btn" type="button" wire:click="reactivate" wire:loading.attr="disabled">{{ __('admin.products.reactivate') }}</button>
+                        <button class="btn" type="button" wire:click="reactivate" data-confirm="{{ __('confirm.product_reactivate') }}" wire:loading.attr="disabled">{{ __('admin.products.reactivate') }}</button>
                     @endif
                 @endif
             </div>

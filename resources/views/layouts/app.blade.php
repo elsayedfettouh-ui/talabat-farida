@@ -37,6 +37,7 @@
         <script type="application/json" id="tf-tracking">@json($tracking)</script>
         <x-consent-bar :open="$tracking['choice'] === null" />
     @endif
+    <x-confirm-box />
     <div class="toast" id="toast" role="status" aria-live="polite" @if (session('toast')) data-flash="{{ session('toast') }}" @endif></div>
 </body>
 </html>

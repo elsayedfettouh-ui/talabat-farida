@@ -14,6 +14,6 @@
             <label for="p-password2">{{ __('panel.password_confirm') }}</label>
             <input class="input" id="p-password2" type="password" wire:model="password_confirmation" autocomplete="new-password">
         </div>
-        <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('panel.merchant.password_title') }}</button>
+        <button class="btn" type="submit" data-confirm="{{ __('confirm.password') }}" wire:loading.attr="disabled">{{ __('panel.merchant.password_title') }}</button>
     </form>
 </div>

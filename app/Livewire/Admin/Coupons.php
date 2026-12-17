@@ -93,6 +93,8 @@ class Coupons extends Component
         ], [
             'code.in' => __('admin.coupons.code_locked'),
             'code.regex' => __('admin.coupons.code_hint'),
+            // The code of a coupon in the trash stays taken (docs/15-pre-launch.md, part 33).
+            'code.unique' => Coupon::onlyTrashed()->where('code', $this->code)->exists() ? __('trash.code_in_trash') : __('validation.unique', ['attribute' => __('admin.coupons.code')]),
         ], [
             'code' => __('admin.coupons.code'),
             'type' => __('admin.coupons.type'),

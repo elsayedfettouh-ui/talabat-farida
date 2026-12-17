@@ -11,7 +11,7 @@
             @php($verb = \App\Orders\Transitions::verb($part->status, $to))
             <button type="button" @class(['btn', 'line' => in_array($verb, ['cancel', 'return', 'back'], true), 'danger' => in_array($verb, ['cancel', 'return'], true)])
                 wire:click="move({{ $part->id }}, '{{ $part->status->value }}', '{{ $to->value }}')" wire:loading.attr="disabled"
-                @if ($verb === 'back') wire:confirm="{{ __('orders.back_confirm', ['status' => $to->label()]) }}" @endif>
+                @if ($verb === 'back') data-confirm="{{ __('orders.back_confirm', ['status' => $to->label()]) }}" @elseif (! in_array($verb, ['cancel', 'return'], true)) data-confirm="{{ __('confirm.move', ['status' => $to->label()]) }}" @endif>
                 {{ __('orders.moves.'.$verb, ['status' => $to->label()]) }}
             </button>
         @endforeach

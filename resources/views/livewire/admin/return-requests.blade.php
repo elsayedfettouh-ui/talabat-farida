@@ -19,7 +19,7 @@
             <small class="muted" id="reason-hint">{{ __('returns.admin.reason_hint') }}</small>
             <span class="error" id="e-reason">@error('reason'){{ $message }}@enderror</span>
             <div class="pactions">
-                <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('returns.admin.reject') }}</button>
+                <button class="btn" type="submit" data-confirm-danger data-confirm-yes="{{ __('returns.admin.reject') }}" data-confirm="{{ __('confirm.with_reason', ['action' => __('returns.admin.reject')]) }}" wire:loading.attr="disabled">{{ __('returns.admin.reject') }}</button>
                 <button class="btn line" type="button" wire:click="cancel">{{ __('admin.cancel') }}</button>
             </div>
         </form>
@@ -53,7 +53,7 @@
                             @if ($r->status === \App\Models\ReturnRequest::PENDING)
                                 <div class="prow-acts">
                                     @if ($inWindow($r))
-                                        <button class="link" type="button" wire:click="approve({{ $r->id }})" wire:confirm="{{ __('returns.admin.approve') }}؟" wire:loading.attr="disabled">{{ __('returns.admin.approve') }}</button>
+                                        <button class="link" type="button" wire:click="approve({{ $r->id }})" data-confirm="{{ __('returns.admin.approve') }}؟" wire:loading.attr="disabled">{{ __('returns.admin.approve') }}</button>
                                     @else
                                         <span class="muted">{{ __('returns.admin.late') }}</span>
                                     @endif

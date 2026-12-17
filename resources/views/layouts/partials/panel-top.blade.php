@@ -16,7 +16,7 @@
                 @if ($bell)
                     <livewire:notification-bell :area="$bell" />
                 @endif
-                <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit">{{ __('panel.logout') }}</button></form>
+                <form method="post" action="{{ $logout }}">@csrf<button class="btn line" type="submit" data-confirm="{{ __('confirm.logout') }}" data-confirm-yes="{{ __('confirm.logout_yes') }}">{{ __('panel.logout') }}</button></form>
             </div>
         @endif
     </div>

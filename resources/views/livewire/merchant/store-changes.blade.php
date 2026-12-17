@@ -51,7 +51,7 @@
         </section>
 
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('merchant.changes.send') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ __('confirm.changes_send') }}" wire:loading.attr="disabled">{{ __('merchant.changes.send') }}</button>
         </div>
     </form>
 </div>

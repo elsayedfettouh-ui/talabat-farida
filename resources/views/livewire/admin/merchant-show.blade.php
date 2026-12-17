@@ -11,12 +11,12 @@
     {{-- Buttons for the current status (part 2.3). --}}
     <div class="pactions">
         @if ($merchant->status === $S::Pending)
-            <button class="btn" type="button" wire:click="approve" wire:loading.attr="disabled">{{ __('admin.merchants.approve') }}</button>
+            <button class="btn" type="button" wire:click="approve" data-confirm="{{ __('confirm.merchant_approve') }}" wire:loading.attr="disabled">{{ __('admin.merchants.approve') }}</button>
             <button class="btn line danger" type="button" wire:click="ask('reject')">{{ __('admin.merchants.reject') }}</button>
         @elseif ($merchant->status === $S::Approved)
             <button class="btn line danger" type="button" wire:click="ask('suspend')">{{ __('admin.merchants.suspend') }}</button>
         @elseif ($merchant->status === $S::Suspended)
-            <button class="btn" type="button" wire:click="reactivate" wire:loading.attr="disabled">{{ __('admin.merchants.reactivate') }}</button>
+            <button class="btn" type="button" wire:click="reactivate" data-confirm="{{ __('confirm.merchant_reactivate') }}" wire:loading.attr="disabled">{{ __('admin.merchants.reactivate') }}</button>
         @else
             <p class="note">{{ __('admin.merchants.rejected_note') }}</p>
         @endif
@@ -47,7 +47,7 @@
                 </ul>
             @endif
             <div class="pactions">
-                <button class="btn" type="button" wire:click="approveChange" wire:loading.attr="disabled">{{ __('admin.changes.approve') }}</button>
+                <button class="btn" type="button" wire:click="approveChange" data-confirm="{{ __('confirm.change_approve') }}" wire:loading.attr="disabled">{{ __('admin.changes.approve') }}</button>
                 <button class="btn line danger" type="button" wire:click="ask('rejectChange')">{{ __('admin.changes.reject') }}</button>
             </div>
             @if ($asking === 'rejectChange')

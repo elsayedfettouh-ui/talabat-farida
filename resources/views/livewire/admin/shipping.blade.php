@@ -28,7 +28,7 @@
                             </td>
                             <td><label class="check"><input type="checkbox" wire:model="is_active"> {{ __('admin.shipping.open') }}</label></td>
                             <td class="nowrap">
-                                <button class="btn small" type="button" wire:click="save" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+                                <button class="btn small" type="button" data-confirm="{{ __('confirm.save') }}" wire:click="save" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
                                 <button class="link" type="button" wire:click="cancel">{{ __('admin.cancel') }}</button>
                             </td>
                         @else

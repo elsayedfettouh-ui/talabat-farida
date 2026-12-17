@@ -161,6 +161,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/customers', [ScreenController::class, 'customers'])->name('customers');
         Route::get('/customers/{customer}', [ScreenController::class, 'customer'])->name('customers.show');
         Route::get('/logs', [ScreenController::class, 'logs'])->name('logs');
+        // The trash (docs/15-pre-launch.md, part 33).
+        Route::get('/trash', [ScreenController::class, 'trash'])->name('trash');
         Route::get('/shipping', [ScreenController::class, 'shipping'])->name('shipping');
         Route::get('/settings', [ScreenController::class, 'settings'])->name('settings');
         // The editable store texts (docs/15-pre-launch.md, part 13).

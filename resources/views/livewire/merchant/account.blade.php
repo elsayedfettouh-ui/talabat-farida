@@ -16,7 +16,7 @@
             </div>
         </div>
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
         </div>
     </form>
 

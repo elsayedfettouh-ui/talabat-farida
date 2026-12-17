@@ -55,7 +55,7 @@
         <section class="pbox">
             @include('livewire.admin.partials.commission')
             <div class="pactions">
-                <button class="btn" type="button" wire:click="approve" wire:loading.attr="disabled">{{ __('admin.revision.approve') }}</button>
+                <button class="btn" type="button" wire:click="approve" data-confirm="{{ __('confirm.revision_approve') }}" wire:loading.attr="disabled">{{ __('admin.revision.approve') }}</button>
                 <button class="btn line" type="button" wire:click="ask('reject')">{{ __('admin.revision.reject') }}</button>
             </div>
         </section>

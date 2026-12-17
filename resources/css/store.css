@@ -307,3 +307,16 @@ button.link { padding: 0; }
 .terms p, .terms li { line-height: 1.9; }
 .terms ul { padding-inline-start: var(--s5); list-style: disc; display: grid; gap: var(--s2); }
 
+
+/* The confirm box (docs/15-pre-launch.md, part 32): one for the store and the panels, centred, with a dim ground. */
+.cbox { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 32px); overflow: auto; border: 0; border-radius: 12px; padding: 24px; width: min(420px, calc(100vw - 32px)); background: #fff; color: var(--ink, #0f172a); box-shadow: 0 12px 32px -8px rgb(15 23 42 / .25), 0 4px 8px -4px rgb(15 23 42 / .10); }
+.cbox::backdrop { background: rgb(15 23 42 / .45); }
+.cbox p { margin: 0 0 20px; font-size: 17px; font-weight: 600; line-height: 1.6; }
+.cbox-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cbox-acts .btn { flex: 1 1 140px; }
+.cbox .btn.danger, .panel .cbox .btn.danger { background: var(--danger, #b42318); color: #fff; }
+.cbox .btn.danger:hover:not(:disabled) { background: #8f1c13; color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .cbox[open] { animation: cbox-in .18s cubic-bezier(.23, 1, .32, 1); }
+  @keyframes cbox-in { from { opacity: 0; transform: scale(.96); } }
+}

@@ -55,7 +55,7 @@
                         <div class="prow-acts">
                             @if ($s > 0)<button class="link" type="button" wire:click="moveSection({{ $s }}, -1)">{{ __('admin.content.up') }}</button>@endif
                             @if ($s < count($sections) - 1)<button class="link" type="button" wire:click="moveSection({{ $s }}, 1)">{{ __('admin.content.down') }}</button>@endif
-                            <button class="link danger" type="button" wire:click="removeSection({{ $s }})" wire:confirm="{{ __('admin.content.remove_section_confirm') }}">{{ __('admin.content.remove_section') }}</button>
+                            <button class="link danger" type="button" wire:click="removeSection({{ $s }})" data-confirm-danger data-confirm-yes="{{ __('confirm.delete') }}" data-confirm="{{ __('admin.content.remove_section_confirm') }}">{{ __('admin.content.remove_section') }}</button>
                         </div>
                     </div>
                     <div>
@@ -97,7 +97,7 @@
         @endif
 
         <div class="pactions">
-            <button class="btn" type="submit" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+            <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
             <button class="btn line" type="button" x-data x-on:click="{{ $open('preview()') }}">{{ __('admin.content.preview') }}</button>
         </div>
     </form>
@@ -123,7 +123,7 @@
                             <td class="nowrap">
                                 <button class="link" type="button" x-data x-on:click="{{ $open('view('.$v->version.')') }}">{{ __('admin.content.view') }}</button>
                                 @if ($v->version !== $loaded)
-                                    <button class="link" type="button" wire:click="restore({{ $v->version }})" wire:confirm="{{ __('admin.content.restore_confirm', ['n' => $v->version]) }}">{{ __('admin.content.restore') }}</button>
+                                    <button class="link" type="button" wire:click="restore({{ $v->version }})" data-confirm="{{ __('admin.content.restore_confirm', ['n' => $v->version]) }}">{{ __('admin.content.restore') }}</button>
                                 @endif
                             </td>
                         </tr>

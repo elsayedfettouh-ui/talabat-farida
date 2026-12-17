@@ -88,7 +88,7 @@
                         <td class="num">{{ $p->variants->sum('qty') }}</td>
                         <td class="num">{{ $p->updated_at->display()->format('Y-m-d') }}</td>
                         @if ($store)
-                            <td><button class="link danger" type="button" wire:click="delete({{ $p->id }})" wire:confirm="{{ __('admin.store.delete_confirm', ['name' => $p->name]) }}">{{ __('admin.store.delete') }}</button></td>
+                            <td><button class="link danger" type="button" wire:click="delete({{ $p->id }})" data-confirm-danger data-confirm-yes="{{ __('confirm.delete') }}" data-confirm="{{ __('admin.store.delete_confirm', ['name' => $p->name]) }}">{{ __('admin.store.delete') }}</button></td>
                         @endif
                     </tr>
                 @empty
