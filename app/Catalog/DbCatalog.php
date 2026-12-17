@@ -7,6 +7,7 @@ use App\Models\Product as ProductModel;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Orders\Pricing;
+use App\Orders\Ratings;
 use App\Support\Money;
 use App\Support\ProductPicture;
 
@@ -18,10 +19,14 @@ use App\Support\ProductPicture;
  */
 final class DbCatalog extends ListCatalog
 {
+    /** @var array<int, array{0: int, 1: int}> Approved ratings by product id, read once per load. */
+    private array $ratings = [];
+
     protected function load(): array
     {
         $categories = CategoryModel::query()->orderBy('sort_order')->orderBy('id')->get();
         $rate = (string) Setting::read('tax_rate', '0.00');
+        $this->ratings = Ratings::summary();
 
         $products = ProductModel::query()
             ->visible()
@@ -86,6 +91,8 @@ final class DbCatalog extends ListCatalog
             merchantId: $p->merchant_id,
             // Integer check, no float: a rate of 0 adds nothing to 100.00 (D-173).
             taxed: Pricing::tax(10000, $rate) > 0,
+            ratingCount: $this->ratings[$p->id][0] ?? 0,
+            ratingTenths: $this->ratings[$p->id][1] ?? 0,
         );
 
         return $product->withVariant($default->sku);

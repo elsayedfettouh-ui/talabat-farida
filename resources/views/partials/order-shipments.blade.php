@@ -1,7 +1,8 @@
 {{--
     The buyer's view of an order's shipments (docs/06-orders.md, part 8, D-126): each one with its
     own steps and dates, its cancel reason, its lines and shipping. Never the merchant's name (D-036).
-    $order with merchantOrders.items.product.images loaded; $timeline: show the steps.
+    $order with merchantOrders.items.product.images loaded; $timeline: show the steps;
+    $afterSale: a delivered shipment offers a return request and ratings (docs/15-pre-launch.md, parts 29 and 30).
 --}}
 @php($many = $order->merchantOrders->count() > 1)
 @foreach ($order->merchantOrders as $n => $part)
@@ -46,5 +47,8 @@
                 :total="\App\Support\Money::fromStored($item->line_total)" />
         @endforeach
         <p class="shipfee small muted">{{ __('store.cart.shipping') }} @if ($part->shipsFree()){{ __('store.free_shipping.free') }}@else<x-amount :stored="$part->shippingShown()" />@endif</p>
+        @if (($afterSale ?? false) && $status === \App\Enums\MerchantOrderStatus::Delivered)
+            <livewire:shipment-after-sale :number="$order->number" :part-id="$part->id" :key="'as-'.$part->id" />
+        @endif
     </section>
 @endforeach

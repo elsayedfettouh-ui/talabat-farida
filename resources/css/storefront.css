@@ -263,3 +263,39 @@
 }
 @media (prefers-reduced-motion: reduce) { .store .buybar { transition: none; } }
 @media print { .store .buybar { display: none !important; } }
+
+/* Ratings, return requests and the wishlist (docs/15-pre-launch.md, parts 29 to 31). */
+.store .stars { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.store .stars-row { position: relative; display: inline-block; color: #d4d4d4; letter-spacing: 1px; line-height: 1; white-space: nowrap; direction: ltr; }
+.store .stars-on { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: hidden; color: #e8a200; }
+.store .card .crate { margin-block-start: 2px; }
+.store .pdrate { display: inline-block; margin-block-end: var(--s2); text-decoration: none; color: var(--ink); }
+.store .rlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); max-width: 760px; }
+.store .rlist li { border-block-end: 1px solid var(--line); padding-block-end: var(--s3); }
+.store .rlist .rtop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.store .rlist p { margin: 6px 0 0; }
+.store .aftersale { display: grid; gap: var(--s2); margin-block-start: var(--s2); }
+.store .aftersale:empty { display: none; }
+.store .asform { display: grid; gap: var(--s2); border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s3); }
+.store .asform h3 { font: 700 18px/1.4 var(--display); color: var(--c1); margin: 0; }
+.store .asgroup { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.store .asform legend, .store .asform .opts legend { font: 600 15px/1.5 var(--body); color: var(--ink); margin-block-end: 4px; padding: 0; }
+.store .asform .opts { gap: var(--s2); }
+.store .asrates { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.store .asrates li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.store .asrates li .asform { flex: 1 1 100%; }
+/* Five stars from right to left: picking one lights it and the ones before it. */
+.store .starpick { border: 0; margin: 0; padding: 0; }
+.store .starrow { display: inline-flex; flex-direction: row-reverse; gap: 2px; }
+.store .starpick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.store .starpick label { font-size: 32px; line-height: 1; color: #d4d4d4; cursor: pointer; padding: 2px; }
+.store .starpick input:checked ~ label, .store .starpick label:hover, .store .starpick label:hover ~ label { color: #e8a200; }
+.store .starpick input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.store .card { position: relative; }
+.store .wish { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; z-index: 1; margin: 0; }
+.store .card.off .wish { inset-block-start: 48px; }
+.store .wish button, .store .wishbtn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; padding: 0; }
+.store .wish button[aria-pressed="true"] svg, .store .wishline button[aria-pressed="true"] svg { fill: #d11f3a; stroke: #d11f3a; }
+.store .wishline { margin-block-start: var(--s2); }
+.store .wishline button { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.store .wishgone { display: grid; gap: var(--s2); align-content: start; border: 1px dashed var(--line); border-radius: var(--r2); padding: var(--s3); }

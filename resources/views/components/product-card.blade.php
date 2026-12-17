@@ -15,7 +15,13 @@
             <span class="disc num">{{ __('store.discount', ['n' => $product->discount]) }}</span>
         @endif
     </a>
+    @if ($product->id)
+        <x-wish :id="$product->id" :name="$product->name" />
+    @endif
     <h3><a href="{{ $url }}">{{ $product->name }}</a></h3>
+    @if ($product->ratingCount)
+        <x-stars class="crate" :value="$product->ratingTenths" :count="$product->ratingCount" />
+    @endif
     {{-- The cheapest variant in stock; "from" when the variants differ in price (D-138). --}}
     <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" />@if ($product->comparePrice) <del class="was"><span class="sr">{{ __('store.was') }}</span><x-price :amount="$product->comparePrice" /></del>@endif</p>
     @if (! $product->inStock())

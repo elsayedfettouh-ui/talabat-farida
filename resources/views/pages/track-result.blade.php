@@ -13,7 +13,7 @@
                 </div>
                 <x-status-badge :status="$order->status()->value" />
             </div>
-            @include('partials.order-shipments', ['timeline' => true])
+            @include('partials.order-shipments', ['timeline' => true, 'afterSale' => true])
             @include('partials.order-payment')
             <div class="co-acts">
                 @if ($mine)

@@ -9,6 +9,7 @@
             <div>
                 <h1 tabindex="-1">{{ __('store.account.title') }}</h1>
                 <p>{{ __('store.account.email') }} <bdi>{{ $email }}</bdi></p>
+                <p><a class="link" href="{{ route('account.wishlist') }}">{{ __('store.wishlist.title') }}</a> <span class="muted num">({{ app(\App\Account\Wishlist::class)->count() }})</span></p>
             </div>
             <form method="post" action="{{ route('logout') }}">
                 @csrf

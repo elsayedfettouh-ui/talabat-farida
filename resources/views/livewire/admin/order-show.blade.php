@@ -100,6 +100,9 @@
                 <h2>{{ $many ? __('orders.shipment', ['n' => $n + 1]).' — ' : '' }}{{ $part->merchant->trade_name }}</h2>
                 <x-order-badge :status="$part->status" />
             </div>
+            @if (in_array($part->id, $returnsWaiting, true))
+                <p class="note">{{ __('returns.admin.on_order') }} <a class="link" href="{{ route('admin.returns') }}">{{ __('returns.admin.open') }}</a></p>
+            @endif
             @include('partials.panel-shipment', ['admin' => true])
             @include('livewire.partials.shipment-actions', ['who' => \App\Orders\Transitions::ADMIN])
 

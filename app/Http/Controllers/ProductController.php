@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Catalog\Catalog;
 use App\Catalog\Product;
+use App\Models\ProductRating;
 use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,9 @@ class ProductController extends Controller
             'product' => $product,
             'category' => $catalog->category($product->category),
             'related' => array_slice($others, 0, 4),
+            // The newest approved buyer ratings (docs/15-pre-launch.md, part 30).
+            'ratings' => $product->ratingCount ? ProductRating::query()->where('product_id', $product->id)
+                ->where('status', ProductRating::APPROVED)->latest('decided_at')->latest('id')->limit(20)->get() : collect(),
         ]);
     }
 }

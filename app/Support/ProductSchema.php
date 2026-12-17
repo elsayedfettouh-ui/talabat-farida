@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Catalog\Product;
 use App\Catalog\Variant;
+use App\Orders\Ratings;
 use Illuminate\Support\Str;
 
 /**
@@ -49,6 +50,14 @@ final class ProductSchema
             'image' => ShareImage::product($product->sharePath)['url'],
             'url' => $url,
             'offers' => $offers,
+            // Approved buyer ratings, when there are any (docs/15-pre-launch.md, part 30, D-464).
+            'aggregateRating' => $product->ratingCount > 0 ? [
+                '@type' => 'AggregateRating',
+                'ratingValue' => Ratings::format($product->ratingTenths),
+                'reviewCount' => $product->ratingCount,
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ] : null,
         ], fn ($value) => $value !== null);
     }
 

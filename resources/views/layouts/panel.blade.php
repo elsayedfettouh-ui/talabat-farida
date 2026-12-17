@@ -49,6 +49,8 @@
                     'merchants' => ['admin.merchants', 'admin.merchants*', null, 'store'],
                     'products' => ['admin.products', 'admin.products*', null, 'review'],
                     'stock_requests' => ['admin.stock-requests', 'admin.stock-requests', null, 'transfer'],
+                    'returns' => ['admin.returns', 'admin.returns', null, 'orders'],
+                    'ratings' => ['admin.ratings', 'admin.ratings', null, 'review'],
                     'store' => ['admin.store.products', 'admin.store.*', null, 'tag'],
                     'categories' => ['admin.categories', 'admin.categories', null, 'grid'],
                     'low_stock' => ['admin.low-stock', 'admin.low-stock', null, 'alert'],
@@ -64,7 +66,7 @@
                 ];
                 $groups = [
                     '' => ['home', 'orders'],
-                    'review' => ['merchants', 'products', 'stock_requests'],
+                    'review' => ['merchants', 'products', 'stock_requests', 'returns', 'ratings'],
                     'ours' => ['store', 'categories', 'low_stock', 'import'],
                     'money' => ['reports', 'payouts', 'coupons'],
                     ' ' => ['customers'],

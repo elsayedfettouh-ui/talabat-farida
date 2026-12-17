@@ -20,6 +20,8 @@ return [
         'new_order' => 'طلب جديد رقم :number',
         'merchant_cancelled' => 'ألغى :name شحنة من الطلب رقم :number',
         'stock_request' => 'طلب مخزون من :name بانتظار الموافقة: :sku',
+        'return_request' => 'طلب إرجاع جديد للطلب رقم :number',
+        'new_rating' => 'تقييم جديد بانتظار المراجعة: :name',
     ],
 
     // Merchant texts with no email of their own.

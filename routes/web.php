@@ -19,6 +19,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TrackController;
+use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AdminIdleTimeout;
 use App\Http\Middleware\EnsureMerchantReady;
 use App\Http\Middleware\MerchantCan;
@@ -37,6 +38,9 @@ Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
 Route::get('/auth/google', [GoogleController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
 Route::get('/account', [AccountController::class, 'index'])->name('account');
+// The wishlist (docs/15-pre-launch.md, part 31).
+Route::get('/account/wishlist', [WishlistController::class, 'index'])->name('account.wishlist');
+Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->whereNumber('product')->middleware('throttle:60,1')->name('wishlist.toggle');
 Route::get('/account/orders/{no}', [AccountController::class, 'order'])->where('no', '[0-9]{1,12}')->name('account.order');
 // In-site notifications of each area (docs/15-pre-launch.md, part 9).
 Route::get('/account/notifications', [NotificationController::class, 'index'])->defaults('area', 'account')->name('account.notifications');
@@ -139,6 +143,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/stock/{variant}', [ScreenController::class, 'stock'])->whereNumber('variant')->name('stock');
         Route::get('/stock/{variant}/export', [ExportController::class, 'stock'])->whereNumber('variant')->name('stock.export');
         Route::get('/stock-requests', [ScreenController::class, 'stockRequests'])->name('stock-requests');
+        // Buyers' return requests and ratings (docs/15-pre-launch.md, parts 29 and 30).
+        Route::get('/returns', [ScreenController::class, 'returns'])->name('returns');
+        Route::get('/ratings', [ScreenController::class, 'ratings'])->name('ratings');
         Route::get('/merchants', [ScreenController::class, 'merchants'])->name('merchants');
         Route::get('/merchants/{merchant}', [ScreenController::class, 'merchant'])->name('merchants.show');
         Route::get('/merchants/{merchant}/documents/{type}', [ScreenController::class, 'document'])->name('merchants.document');

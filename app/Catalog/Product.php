@@ -43,6 +43,9 @@ final class Product
         public readonly array $thumbs = [],
         // The first photo's path, for the link preview picture (docs/15-pre-launch.md, part 16.4).
         public readonly ?string $sharePath = null,
+        // Approved buyer ratings: how many, and the average in tenths, 43 = 4.3 (docs/15-pre-launch.md, part 30).
+        public readonly int $ratingCount = 0,
+        public readonly int $ratingTenths = 0,
     ) {}
 
     /**
@@ -110,6 +113,8 @@ final class Product
             discount: $v->discount,
             thumbs: $this->thumbs,
             sharePath: $this->sharePath,
+            ratingCount: $this->ratingCount,
+            ratingTenths: $this->ratingTenths,
         );
     }
 

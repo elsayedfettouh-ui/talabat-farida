@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Account\Wishlist;
 use App\Backups\AlertOwner;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Products and categories from the store tables (docs/03-database.md, D-079).
         $this->app->scoped(Catalog::class, DbCatalog::class);
+        $this->app->scoped(Wishlist::class);
 
         // `php artisan serve` drops TEMP and TMP, so on Windows PHP had no folder for uploads
         // and every file reached the forms empty (docs/10-testing.md, BUG-009, D-208).

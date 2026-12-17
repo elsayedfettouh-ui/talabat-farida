@@ -67,6 +67,10 @@ return [
         'cancelled_unreachable' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number لأننا لم نتمكن من التواصل معك لتأكيده.'],
         'merchant_new' => ['title' => 'لديك طلب جديد رقم :number', 'text' => 'لديك طلب جديد رقم :number. افتح لوحتك وجهّزه.'],
         'merchant_cancelled' => ['title' => 'ألغى المشتري الطلب رقم :number', 'text' => 'ألغى المشتري الطلب رقم :number، فلا تشحنه.'],
+        // Returns (docs/15-pre-launch.md, part 29, D-460).
+        'merchant_returned' => ['title' => 'شحنة مرتجعة من الطلب رقم :number', 'text' => 'سُجّلت شحنتك من الطلب رقم :number مرتجعة. التفاصيل في لوحتك.'],
+        'return_approved' => ['title' => 'قبلنا طلب الإرجاع للطلب رقم :number', 'text' => 'قبلنا طلب إرجاع شحنة من طلبك رقم :number. سنتواصل معك على واتساب أو بالهاتف لترتيب الاستلام.'],
+        'return_rejected' => ['title' => 'لم نقبل طلب الإرجاع للطلب رقم :number', 'text' => 'لم نقبل طلب إرجاع شحنة من طلبك رقم :number. السبب: :reason'],
         // Decisions on the merchant's account and products (D-108, D-148). Reasons stay in the panel.
         'merchant' => [
             'approved' => ['title' => 'قُبل متجرك', 'text' => 'قُبل متجرك، ويمكنك الآن الدخول إلى لوحتك وإضافة منتجاتك.'],

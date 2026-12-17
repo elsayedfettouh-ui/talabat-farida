@@ -54,6 +54,9 @@
             @endif
             <div class="pd-info">
                 <h1>{{ $product->name }}</h1>
+                @if ($product->ratingCount)
+                    <a class="pdrate" href="#ratings"><x-stars :value="$product->ratingTenths" :count="$product->ratingCount" /></a>
+                @endif
                 <p>
                     <span class="price num"><span x-text="sel ? sel.price : '—'">{{ $product->price }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span>
                     {{-- The price before the discount and the percent off follow the chosen variant (D-242, D-243). --}}
@@ -87,6 +90,9 @@
                 @else
                     <div class="buyrow"><button class="btn hot" type="button" disabled>{{ __('store.card.out') }}</button></div>
                 @endif
+                @if ($product->id)
+                    <x-wish :id="$product->id" :name="$product->name" line />
+                @endif
 
                 {{-- Payment, shipping and returns next to the button, in the store's existing words (docs/17-redesign.md, part 10, F16). --}}
                 @php($services = \App\Content\Content::services())
@@ -104,6 +110,20 @@
                 </dl>
             </div>
         </div>
+
+        @if ($ratings->isNotEmpty())
+            <section class="block" id="ratings" aria-labelledby="ratings-title">
+                <div class="head"><h2 id="ratings-title">{{ __('ratings.heading') }}</h2><x-stars :value="$product->ratingTenths" :count="$product->ratingCount" /></div>
+                <ul class="rlist">
+                    @foreach ($ratings as $r)
+                        <li>
+                            <div class="rtop"><x-stars :value="$r->stars * 10" /> <strong>{{ $r->name ?? __('ratings.buyer') }}</strong> <span class="small muted">{{ __('ratings.bought') }}</span> <span class="small muted num">{{ $r->created_at->display()->format('Y/m/d') }}</span></div>
+                            @if ($r->comment)<p>{{ $r->comment }}</p>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
         @if ($related)
             <section class="block">

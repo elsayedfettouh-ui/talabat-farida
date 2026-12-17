@@ -8,6 +8,7 @@ use App\Enums\MerchantOrderStatus as S;
 use App\Livewire\Concerns\MovesShipments;
 use App\Models\MerchantOrder;
 use App\Models\Order;
+use App\Models\ReturnRequest;
 use App\Orders\Transitions;
 use App\Support\Currency;
 use App\Support\Digits;
@@ -152,6 +153,10 @@ class OrderShow extends Component
     {
         $this->order->loadMissing(['merchantOrders.items', 'merchantOrders.merchant', 'customer']);
 
-        return view('livewire.admin.order-show', ['confirm' => $this->confirmBox()]);
+        return view('livewire.admin.order-show', [
+            'confirm' => $this->confirmBox(),
+            // Shipments with a buyer's return request waiting (docs/15-pre-launch.md, part 29).
+            'returnsWaiting' => ReturnRequest::query()->where('order_id', $this->order->id)->where('status', ReturnRequest::PENDING)->pluck('merchant_order_id')->map(fn ($id) => (int) $id)->all(),
+        ]);
     }
 }

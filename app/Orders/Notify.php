@@ -7,6 +7,7 @@ use App\Mail\StoreMessage;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
 use App\Models\Order;
+use App\Models\ReturnRequest;
 use App\Notifications\Inbox;
 use App\Support\Currency;
 use App\Support\Money;
@@ -77,6 +78,22 @@ final class Notify
     {
         $this->send($merchant->email, 'merchant.'.$event, $replace, url('/merchant'), __('mail.panel'));
         $this->inbox->merchantDecision($merchant, $event, $replace, $product);
+    }
+
+    /** The shipment became "returned": its merchant gets an email and the bell (part 29, D-460). */
+    public function returnedToMerchant(MerchantOrder $part): void
+    {
+        $order = $part->order;
+        $this->send($part->merchant->email, 'merchant_returned', ['number' => $order->number], url('/merchant/orders/'.$order->number), __('mail.panel'));
+        $this->toMerchantOrder($part->merchant, 'merchant_returned', $order);
+    }
+
+    /** The store decided on a buyer's return request: return_approved or return_rejected (part 29). */
+    public function returnDecision(ReturnRequest $request, string $key): void
+    {
+        $order = $request->order;
+        $this->send($order->email, $key, ['number' => $order->number, 'reason' => (string) $request->reject_reason], route('track', $order->number), __('mail.track'));
+        $this->toBuyerInbox($order, $key);
     }
 
     /** @param  list<int>  $seen  Shipments their merchants were shown; the others they never saw (D-412). */

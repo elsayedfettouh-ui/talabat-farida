@@ -18,15 +18,15 @@ class PanelNavTest extends TestCase
 
         $this->assertSeeInOrderHtml($html, [
             'الرئيسية', 'الطلبات',
-            'المراجعة', 'التجار', 'مراجعة المنتجات', 'طلبات المخزون',
+            'المراجعة', 'التجار', 'مراجعة المنتجات', 'طلبات المخزون', 'طلبات الإرجاع', 'التقييمات',
             'منتجاتنا', 'منتجات طلبات فريدة', 'التصنيفات', 'نقص المخزون', 'الرفع من Excel',
             'المالية', 'التقارير', 'المستحقات', 'الكوبونات',
             'المشترون',
             'إعدادات المتجر', 'الشحن', 'النصوص', 'الإعدادات', 'السجل',
         ]);
         $this->assertStringContainsString('href="'.route('admin.low-stock').'"', $html);
-        $this->assertSame(17, substr_count($this->menu($html), '<li><a href='));
-        $this->assertSame(17 + 1, substr_count($this->menu($html), '<svg class="ic"'), 'Every item has its icon, and the close button one more.');
+        $this->assertSame(19, substr_count($this->menu($html), '<li><a href='));
+        $this->assertSame(19 + 1, substr_count($this->menu($html), '<svg class="ic"'), 'Every item has its icon, and the close button one more.');
     }
 
     public function test_the_open_page_is_marked_in_the_menu(): void

@@ -22,6 +22,8 @@ return [
         'stock_requests' => 'طلبات المخزون',
         'low_stock' => 'نقص المخزون',
         'coupons' => 'الكوبونات',
+        'returns' => 'طلبات الإرجاع',
+        'ratings' => 'التقييمات',
         'close' => 'إغلاق القائمة',
         // Menu groups (docs/19-panels-redesign-2.md, part 6, D-369).
         'groups' => [
@@ -361,7 +363,7 @@ return [
         'from' => 'من',
         'to' => 'إلى',
         // One group per action prefix: a missing one hides its rows from the filter (BUG-007).
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'coupon' => 'الكوبونات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون', 'content' => 'النصوص'],
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'coupon' => 'الكوبونات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون', 'content' => 'النصوص', 'rating' => 'التقييمات'],
         'actions' => [
             'merchant.approve' => 'موافقة على تاجر',
             'merchant.reject' => 'رفض تاجر',
@@ -411,6 +413,9 @@ return [
             'stock.out' => 'صرف مخزون',
             'stock.approve' => 'موافقة على طلب مخزون',
             'stock.reject' => 'رفض طلب مخزون',
+            'order.return_rejected' => 'رفض طلب إرجاع',
+            'rating.approve' => 'نشر تقييم',
+            'rating.reject' => 'رفض تقييم',
         ],
         'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'coupon' => 'كوبون', 'setting' => 'الإعدادات', 'order' => 'طلب', 'customer' => 'مشترٍ', 'content' => 'النصوص'],
     ],

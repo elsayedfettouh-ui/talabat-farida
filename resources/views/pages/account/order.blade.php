@@ -17,7 +17,7 @@
         </div>
         <div class="odetail">
             <div>
-                @include('partials.order-shipments', ['timeline' => true])
+                @include('partials.order-shipments', ['timeline' => true, 'afterSale' => true])
                 <div class="rev" style="margin-top:20px"><div><h3>{{ __('store.checkout.delivery') }}</h3>{{ $order->name }}<br><bdi>{{ $order->phone }}</bdi><br>{{ $order->address() }}@if ($order->note)<br>{{ $order->note }}@endif</div></div>
                 @include('partials.order-payment')
             </div>

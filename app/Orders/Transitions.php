@@ -121,6 +121,10 @@ final class Transitions
             'cancelled' => $this->notify->cancelledBySeller($part, $who === self::MERCHANT),
             default => null,
         };
+        // The merchant hears of every return, by request or by hand (docs/15-pre-launch.md, part 29, D-460).
+        if ($to === S::Returned) {
+            $this->notify->returnedToMerchant($part);
+        }
 
         return $part;
     }

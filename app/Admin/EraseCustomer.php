@@ -6,6 +6,8 @@ use App\Enums\MerchantOrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\ProductRating;
+use App\Models\WishlistItem;
 use App\Notifications\Inbox;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -47,6 +49,9 @@ final class EraseCustomer
                 'note' => null,
             ]);
 
+            // Their ratings lose the first name, and their wishlist goes (docs/15-pre-launch.md, parts 30 and 31).
+            ProductRating::query()->whereIn('order_id', $orders->modelKeys())->update(['name' => null]);
+            WishlistItem::query()->where('customer_id', $customer->id)->delete();
             $customer->addresses()->delete();
             Inbox::forget($customer);
             $customer->forceFill(['name' => null, 'phone' => null, 'email' => null, 'google_id' => null])->save();
