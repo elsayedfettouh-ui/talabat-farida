@@ -6,10 +6,12 @@
     {{-- The price and the start of the description (D-358). --}}
     <x-share-tags :title="$product->name" :image="\App\Support\ShareImage::product($product->sharePath)"
         :description="\Illuminate\Support\Str::limit($product->price.' '.\App\Support\Currency::symbol().' · '.\Illuminate\Support\Str::squish($product->description), 154, '…')" />
+    {{-- Product data for search engines (docs/15-pre-launch.md, part 27). --}}
+    <script type="application/ld+json">{!! \App\Support\ProductSchema::json($product) !!}</script>
 @endpush
 
 {{-- The floating WhatsApp button asks about this product, with its link (docs/15-pre-launch.md, part 17.5). --}}
-@php($whatsappText = __('store.wa_float.product', ['name' => $product->name])."\n".url()->current())
+@php($whatsappText = \App\Content\Content::whatsappProduct($product->name, url()->current()))
 
 @section('content')
     @php($categoryUrl = $category ? url('/c/'.$category->slug) : null)

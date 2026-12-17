@@ -22,8 +22,6 @@ return [
     // The floating WhatsApp button (docs/15-pre-launch.md, part 17).
     'wa_float' => [
         'label' => 'تواصل معنا على واتساب',
-        'general' => 'مرحباً، لدي استفسار عن متجر طلبات فريدة.',
-        'product' => 'مرحباً، لدي استفسار عن هذا المنتج: :name',
     ],
 
     'footer' => [
@@ -204,6 +202,8 @@ return [
         'title' => 'استلمنا طلبك',
         'number' => 'رقم طلبك:',
         'keep' => 'ستحتاجه مع رقم هاتفك لتتابع الطلب.',
+        // Every cash order is confirmed with the buyer first (docs/15-pre-launch.md, parts 20 and 26).
+        'confirm' => 'سنتواصل معك على واتساب أو بالهاتف لتأكيد الطلب، ثم نرسل إليك رسالة عند شحنه.',
         'continue' => 'تابع التسوق',
         'track' => 'تتبع الطلب',
         'view' => 'عرض الطلب',

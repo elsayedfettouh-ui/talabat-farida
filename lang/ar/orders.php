@@ -57,7 +57,7 @@ return [
 
     // Emails, each with a title (the subject) and a text (docs/14-egypt.md, part 4). The buyer's never name a merchant (D-036).
     'notify' => [
-        'placed' => ['title' => 'استلمنا طلبك رقم :number', 'text' => 'استلمنا طلبك رقم :number بمبلغ :total، والدفع عند الاستلام. سنرسل إليك رسالة عند شحنه.'],
+        'placed' => ['title' => 'استلمنا طلبك رقم :number', 'text' => 'استلمنا طلبك رقم :number بمبلغ :total، والدفع عند الاستلام. سنتواصل معك على واتساب أو بالهاتف لتأكيد الطلب، ثم نرسل إليك رسالة عند شحنه.'],
         'shipped' => ['title' => 'شُحن طلبك رقم :number', 'text' => 'شُحن طلبك رقم :number وهو في الطريق إليك.'],
         'shipped_part' => ['title' => 'شُحنت شحنة من طلبك رقم :number', 'text' => 'شُحنت شحنة من طلبك رقم :number وهي في الطريق إليك.'],
         'delivered' => ['title' => 'وصل طلبك رقم :number', 'text' => 'وصل طلبك رقم :number. شكراً لشرائك منا.'],

@@ -19,7 +19,7 @@ use Livewire\Component;
 class ContentEdit extends Component
 {
     /** Fields a page may leave empty. The rest would leave a hole in the store. */
-    public const OPTIONAL = ['shipping.after_table', 'shipping.note', 'contact.note'];
+    public const OPTIONAL = ['shipping.after_table', 'shipping.note', 'contact.note', 'whatsapp.general', 'whatsapp.product'];
 
     public string $key = '';
 

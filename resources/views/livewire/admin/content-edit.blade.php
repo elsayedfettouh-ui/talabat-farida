@@ -25,7 +25,7 @@
                         @else
                             <input class="input" id="c-{{ $field }}" type="text" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror>
                         @endif
-                        <small class="muted" id="h-{{ $field }}">{{ __('admin.content.max', ['n' => $max]) }}</small>
+                        <small class="muted" id="h-{{ $field }}">{{ __('admin.content.max', ['n' => $max]) }}@if (\Illuminate\Support\Facades\Lang::has('admin.content.field_hints.'.$key.'.'.$field)) {{ __('admin.content.field_hints.'.$key.'.'.$field) }}@endif</small>
                         <span class="error">@error('fields.'.$field){{ $message }}@enderror</span>
                     </div>
                 @endforeach

@@ -43,6 +43,8 @@ final class Content
             'service_4_title' => 60, 'service_4_text' => 120,
         ], 'intro' => false, 'sections' => false],
         'footer' => ['fields' => ['about' => 300], 'intro' => false, 'sections' => false],
+        // The floating WhatsApp button's two messages (docs/15-pre-launch.md, part 28; D-444 to D-446).
+        'whatsapp' => ['fields' => ['general' => 300, 'product' => 300], 'intro' => false, 'sections' => false],
     ];
 
     /** The store pages a section may link to (D-339): link => route name. */
@@ -65,6 +67,20 @@ final class Content
     public static function field(string $key, string $field): string
     {
         return self::get($key)['fields'][$field] ?? '';
+    }
+
+    /** The floating button's message on store pages; an empty field falls back to the first text (part 28.2). */
+    public static function whatsappGeneral(): string
+    {
+        return self::field('whatsapp', 'general') ?: self::defaults()['whatsapp']['fields']['general'];
+    }
+
+    /** On a product page: the message, then the product's name, then its link on a line of its own (D-446). */
+    public static function whatsappProduct(string $name, string $url): string
+    {
+        $text = self::field('whatsapp', 'product') ?: self::defaults()['whatsapp']['fields']['product'];
+
+        return $text.' '.$name."\n".$url;
     }
 
     /** The version number in use: what an order or a store agrees to (D-336). */

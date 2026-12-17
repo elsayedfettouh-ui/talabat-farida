@@ -3,5 +3,5 @@
      Shown only when /admin/settings has a WhatsApp number. The product page passes its own message. --}}
 @php($number = \App\Models\Setting::read('contact_whatsapp'))
 @if ($number)
-    <a class="wa-float" href="{{ \App\Support\WhatsApp::link($number, $text ?: __('store.wa_float.general')) }}" target="_blank" rel="noopener" aria-label="{{ __('store.wa_float.label') }}" title="{{ __('store.wa_float.label') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.6 8.6 0 1 1 8 19.3z"/><path d="M9 8.6c0 3.3 2.9 6.2 6.2 6.4l1.1-1.6-1.9-.9-.8.8a4.4 4.4 0 0 1-2.4-2.4l.8-.8-.9-1.9z"/></svg></a>
+    <a class="wa-float" href="{{ \App\Support\WhatsApp::link($number, $text ?: \App\Content\Content::whatsappGeneral()) }}" target="_blank" rel="noopener" aria-label="{{ __('store.wa_float.label') }}" title="{{ __('store.wa_float.label') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.6 8.6 0 1 1 8 19.3z"/><path d="M9 8.6c0 3.3 2.9 6.2 6.2 6.4l1.1-1.6-1.9-.9-.8.8a4.4 4.4 0 0 1-2.4-2.4l.8-.8-.9-1.9z"/></svg></a>
 @endif
