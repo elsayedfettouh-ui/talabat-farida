@@ -14,7 +14,8 @@ class HomeController extends Controller
         $home = require resource_path('mock/home.php');
         $products = $catalog->products();
 
-        $newest = array_slice($products, 0, $home['new_count']);
+        // Picked in /admin/content/home, else the number in the file (part 40, D-494).
+        $newest = array_slice($products, 0, HomePicks::newCount());
         $shown = array_map(fn ($p) => $p->sku, $newest);
 
         // Picked in /admin/content/home, else the slug in the file; null when the picked category was deleted (part 39).

@@ -10,11 +10,12 @@
         <span class="muted">{{ __('admin.content.version_n', ['n' => $loaded]) }}</span>
     </div>
 
-    {{-- The banner's products, the featured product and the essentials category, each with its own save, above the texts (docs/15-pre-launch.md, parts 37 to 39). --}}
+    {{-- The banner's products, the featured product, the essentials category and the "new" count, each with its own save, above the texts (docs/15-pre-launch.md, parts 37 to 40). --}}
     @if ($key === 'home')
         <livewire:admin.home-products kind="hero" wire:key="pick-hero" />
         <livewire:admin.home-products kind="featured" wire:key="pick-featured" />
         <livewire:admin.home-category wire:key="pick-essentials" />
+        <livewire:admin.home-new-count wire:key="pick-new-count" />
     @endif
 
     <form wire:submit="save" novalidate>

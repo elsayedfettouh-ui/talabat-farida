@@ -398,6 +398,7 @@ return [
             'content.hero' => 'تغيير منتجات البنر',
             'content.featured' => 'تغيير المنتج المميز',
             'content.essentials' => 'تغيير تصنيف الأساسيات',
+            'content.new_count' => 'تغيير عدد منتجات وصل حديثاً',
             'shipping.update' => 'تعديل شحن محافظة',
             'order.confirm' => 'تأكيد طلب مع المشتري',
             'order.unreachable' => 'إلغاء طلب لتعذر التواصل',
@@ -593,6 +594,17 @@ return [
         'is_open' => 'مفتوحة',
         'is_closed' => 'مغلقة',
         'edit' => 'تعديل',
+    ],
+    // How many products the "new" section on the home page shows (docs/15-pre-launch.md, part 40, D-494).
+    'new_count' => [
+        'title' => 'عدد منتجات وصل حديثاً',
+        'hint' => 'يعرض القسم أحدث المنتجات الظاهرة في المتجر تلقائياً. إذا كانت المنتجات أقل من العدد يعرض الموجود.',
+        'label' => 'العدد',
+        'option' => ':n منتجات',
+        'option_many' => ':n منتجاً',
+        'note' => 'قسم الأساسيات لا يكرر المنتجات الظاهرة هنا، فكلما زاد العدد قد تقل منتجاته.',
+        'invalid' => 'اختر عدداً من القائمة.',
+        'save' => 'احفظ العدد',
     ],
     // The category of the essentials section on the home page (docs/15-pre-launch.md, part 39, D-493).
     'essentials' => [

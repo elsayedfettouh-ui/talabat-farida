@@ -9,9 +9,10 @@ use App\Models\Setting;
 use InvalidArgumentException;
 
 /**
- * The products the super admin picks for the home page, in order (docs/15-pre-launch.md, parts 37 and 38):
- * the banner's products (up to five, D-485) and the featured product (one, D-491), and the essentials
- * category (part 39, D-493). Until a pick is saved, each keeps what resources/mock/home.php names, as before.
+ * What the super admin picks for the home page (docs/15-pre-launch.md, parts 37 to 40): the banner's
+ * products in order (up to five, D-485), the featured product (one, D-491), the essentials category
+ * (D-493) and how many "new" products show (D-494). Until a pick is saved, each keeps what
+ * resources/mock/home.php names, as before.
  */
 final class HomePicks
 {
@@ -92,6 +93,32 @@ final class HomePicks
         $id = self::essentialsId();
 
         return $id === null ? self::home()['essentials'] : Category::query()->whereKey($id)->value('slug');
+    }
+
+    /** Where the number of "new" products is kept, and the numbers the super admin may pick (part 40, D-494). */
+    public const NEW_COUNT_KEY = 'home_new_count';
+
+    public const NEW_COUNTS = [4, 8, 12, 16];
+
+    /** The picked number of "new" products, or null when the super admin never picked one. */
+    public static function newCountPicked(): ?int
+    {
+        $value = Setting::read(self::NEW_COUNT_KEY);
+
+        return $value === null ? null : (int) $value;
+    }
+
+    /** The number of "new" products the store shows: the pick, else the number in the file. */
+    public static function newCount(): int
+    {
+        $picked = self::newCountPicked();
+
+        return in_array($picked, self::NEW_COUNTS, true) ? $picked : (int) self::home()['new_count'];
+    }
+
+    public static function saveNewCount(int $count): void
+    {
+        Setting::write(self::NEW_COUNT_KEY, (string) $count);
     }
 
     private static function home(): array
