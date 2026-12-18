@@ -58,14 +58,14 @@
 
 | المتغير | القسم |
 |---|---|
-| `APP_KEY` | تشفير الجلسات والكوكيز. ما يتغير بعد الإطلاق، لأن تغييره يطلّع كل الناس |
+| `APP_KEY` | تشفير الجلسات والكوكيز، والـ IBAN وطلبات تغيير بيانات التاجر في قاعدة البيانات ([15-pre-launch.md](15-pre-launch.md) الجزء 36). **لو ضاع، الـ IBAN المشفر بيضيع للأبد.** لو لازم يتغير: المفتاح القديم يتحط في `APP_PREVIOUS_KEYS` عشان يفضل يفك اللي اتشفر بيه |
 | `DB_PASSWORD` | قاعدة البيانات |
 | `MOYASAR_SECRET_KEY`، `MOYASAR_WEBHOOK_SECRET` | الدفع ([07-payments-shipping.md](07-payments-shipping.md)) |
 | `TAQNYAT_TOKEN` | الرسائل |
 | `BACKUP_ARCHIVE_PASSWORD`، و `BACKUP_S3_KEY` و `BACKUP_S3_SECRET` | النسخ الاحتياطي (الجزء 5) |
 
 - على الخادم: صلاحية `.env` تكون `600` (صاحب الملف بس يقراه)، وتنضاف لقائمة النشر.
-- تحتفظ أنت بنسخة من `.env` و `BACKUP_ARCHIVE_PASSWORD` في مدير كلمات سر ([D-155](decisions.md)، [D-156](decisions.md)). بدونهم النسخ الاحتياطية ما تنفتح.
+- تحتفظ أنت بنسخة من `.env` (وفيه `APP_KEY`) و `BACKUP_ARCHIVE_PASSWORD` في مدير كلمات سر ([D-155](decisions.md)، [D-156](decisions.md)). بدونهم النسخ الاحتياطية ما تنفتح.
 - مفاتيح live للدفع على غير production توقف البطاقة تلقائي ([07-payments-shipping.md](07-payments-shipping.md)، الجزء 3).
 
 ### 4. قائمة الفحص

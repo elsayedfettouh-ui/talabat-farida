@@ -32,6 +32,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -320,16 +321,20 @@ class MerchantPanelTest extends TestCase
             ->call('submit')->assertHasNoErrors()->assertRedirect('/merchant/store');
         $request = MerchantChangeRequest::sole();
         $this->assertSame(['iban' => 'EG800002000156789012345180002'], $request->data);
+        // Both are encrypted at rest (docs/15-pre-launch.md, part 36).
+        $this->assertStringNotContainsString('EG80', DB::table('merchant_change_requests')->value('data'));
+        $this->assertStringNotContainsString('EG38', DB::table('merchants')->where('id', $this->merchant->id)->value('iban'));
         $this->assertSame('EG380019000500000000263180002', $this->merchant->fresh()->iban);
         Livewire::test(StoreData::class)->assertSee('EG800002000156789012345180002')->assertSee('iban-new.pdf');
 
-        // The super admin approves: the IBAN and the file change, the old file is deleted, the log keeps both.
+        // The super admin approves: the IBAN and the file change, the old file is deleted, the log keeps both masked (D-482).
         $this->admin();
         Livewire::test(MerchantShow::class, ['merchant' => $this->merchant])->assertSee('طلب تعديل بيانات قيد المراجعة')->call('approveChange')->assertHasNoErrors();
         $this->assertSame('EG800002000156789012345180002', $this->merchant->fresh()->iban);
         $this->assertSame('iban-new.pdf', $this->merchant->documents()->where('type', 'iban')->value('original_name'));
         Storage::disk('local')->assertMissing('merchant-documents/1/old.pdf');
-        $this->assertSame(['EG380019000500000000263180002', 'EG800002000156789012345180002'], AdminLog::where('action', 'merchant.change_approve')->sole()->changes['الآيبان']);
+        $this->assertSame(['EG38•••••0002', 'EG80•••••0002'], AdminLog::where('action', 'merchant.change_approve')->sole()->changes['الآيبان']);
+        Livewire::test(MerchantShow::class, ['merchant' => $this->merchant->fresh()])->assertSee('EG800002000156789012345180002');
     }
 
     public function test_a_change_request_is_rejected_or_withdrawn(): void

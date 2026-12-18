@@ -25,7 +25,8 @@ class MerchantChangeRequest extends Model
     protected function casts(): array
     {
         return [
-            'data' => 'array',
+            // The whole request, IBAN included, AES-256 with APP_KEY (docs/15-pre-launch.md, part 36, D-481).
+            'data' => 'encrypted:array',
             'documents' => 'array',
             'status' => ReviewStatus::class,
             'reviewed_at' => 'datetime',

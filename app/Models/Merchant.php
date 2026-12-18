@@ -34,6 +34,8 @@ class Merchant extends Model
             'terms_version' => 'integer',
             'tax_enabled' => 'boolean',
             'is_owner' => 'boolean',
+            // AES-256 with APP_KEY (docs/15-pre-launch.md, part 36, D-481).
+            'iban' => 'encrypted',
         ];
     }
 

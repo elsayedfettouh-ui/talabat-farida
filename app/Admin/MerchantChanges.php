@@ -6,6 +6,7 @@ use App\Enums\ReviewStatus;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
 use App\Orders\Notify;
+use App\Support\Iban;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -23,7 +24,10 @@ final class MerchantChanges
             $merchant->load('documents');
             $changes = [];
             foreach ($fresh->rows($merchant) as $row) {
-                $changes[$row['label']] = [$row['old'], $row['new']];
+                // The log keeps the IBAN masked (docs/15-pre-launch.md, part 36, D-482).
+                $changes[$row['label']] = $row['label'] === __('admin.merchants.iban')
+                    ? [Iban::mask($row['old']), Iban::mask($row['new'])]
+                    : [$row['old'], $row['new']];
             }
 
             $merchant->forceFill(array_intersect_key($fresh->data, array_flip(MerchantChangeRequest::FIELDS)))->save();
