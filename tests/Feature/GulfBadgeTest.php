@@ -40,7 +40,7 @@ class GulfBadgeTest extends TestCase
         $this->assertSame(['لا', 'نعم'], AdminLog::query()->where('action', 'store_product.update')->latest('id')->first()->changes['وارد من الخليج']);
         $this->app->forgetScopedInstances();
         $this->get('/products/'.$product->id)->assertOk()->assertSee('class="gulf pdgulf"', false)->assertSee('وارد من الخليج');
-        $this->get('/products')->assertSee('class="gulf cgulf"', false);
+        $this->get('/products')->assertSee('class="gulf cgulf"', false)->assertSee('<span class="sr"> (وارد من الخليج)</span>', false);
 
         Livewire::test(ProductForm::class, ['product' => $product->fresh()])->assertSet('from_gulf', true)
             ->set('from_gulf', false)->call('save')->assertHasNoErrors();

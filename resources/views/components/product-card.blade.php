@@ -14,14 +14,15 @@
         @if ($product->discount)
             <span class="disc num">{{ __('store.discount', ['n' => $product->discount]) }}</span>
         @endif
+        {{-- Bottom left of the picture (docs/15-pre-launch.md, part 35.4); the name carries the text for screen readers. --}}
+        @if ($product->fromGulf)
+            <x-gulf-badge class="cgulf" />
+        @endif
     </a>
     @if ($product->id)
         <x-wish :id="$product->id" :name="$product->name" />
     @endif
-    <h3><a href="{{ $url }}">{{ $product->name }}</a></h3>
-    @if ($product->fromGulf)
-        <x-gulf-badge class="cgulf" />
-    @endif
+    <h3><a href="{{ $url }}">{{ $product->name }}</a>@if ($product->fromGulf)<span class="sr"> ({{ __('store.gulf') }})</span>@endif</h3>
     @if ($product->ratingCount)
         <x-stars class="crate" :value="$product->ratingTenths" :count="$product->ratingCount" />
     @endif

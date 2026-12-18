@@ -300,8 +300,10 @@
 .store .wishline button { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
 .store .wishgone { display: grid; gap: var(--s2); align-content: start; border: 1px dashed var(--line); border-radius: var(--r2); padding: var(--s3); }
 
-/* The "وارد من الخليج" mark (docs/15-pre-launch.md, part 35): a quiet outlined tag under the name. */
+/* The "وارد من الخليج" mark (docs/15-pre-launch.md, part 35.4): a tag on the bottom left of the picture. */
 .store .gulf { display: inline-flex; align-items: center; gap: 4px; width: fit-content; padding: 2px 10px; border: 1px solid #0f5132; border-radius: 999px; background: #eaf5ee; color: #0f5132; font-size: 13px; font-weight: 600; line-height: 1.6; }
 .store .gulf svg { flex: none; }
-.store .card .cgulf { margin-block-start: 4px; }
-.store .pdgulf { display: flex; margin-block: 2px var(--s2); font-size: 14px; }
+.store .pic .gulf { position: absolute; inset-block-end: 10px; inset-inline-end: 10px; box-shadow: 0 1px 3px rgb(15 23 42 / .18); }
+.store .pic .gulf svg { width: 14px; height: 14px; }
+.store .card .cgulf { font-size: 12px; padding-inline: 8px; }
+.store .pd .pdgulf { inset-block-end: 14px; inset-inline-end: 14px; font-size: 14px; }

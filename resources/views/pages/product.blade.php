@@ -40,6 +40,10 @@
                         @foreach ($product->images as $n => $src)
                             <img src="{{ $src }}" alt="{{ $n === 0 ? $product->name : '' }}" x-show="i === {{ $n }}" @if ($n > 0) style="display:none" loading="lazy" @endif>
                         @endforeach
+                        {{-- Bottom left of the picture (docs/15-pre-launch.md, part 35.4). --}}
+                        @if ($product->fromGulf)
+                            <x-gulf-badge class="pdgulf" />
+                        @endif
                     </div>
                     @if (count($product->images) > 1)
                         <ul class="gthumbs">
@@ -50,13 +54,10 @@
                     @endif
                 </div>
             @else
-                <div class="pic"><x-art :name="$product->art" /></div>
+                <div class="pic"><x-art :name="$product->art" />@if ($product->fromGulf)<x-gulf-badge class="pdgulf" />@endif</div>
             @endif
             <div class="pd-info">
                 <h1>{{ $product->name }}</h1>
-                @if ($product->fromGulf)
-                    <x-gulf-badge class="pdgulf" />
-                @endif
                 @if ($product->ratingCount)
                     <a class="pdrate" href="#ratings"><x-stars :value="$product->ratingTenths" :count="$product->ratingCount" /></a>
                 @endif
