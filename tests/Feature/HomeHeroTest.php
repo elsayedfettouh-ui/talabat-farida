@@ -3,11 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\ProductStatus;
-use App\Livewire\Admin\HeroProducts;
+use App\Livewire\Admin\HomeProducts;
 use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Product;
-use App\Support\HomeHero;
+use App\Support\HomePicks;
 use Livewire\Livewire;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
@@ -53,7 +53,7 @@ class HomeHeroTest extends TestCase
     public function test_the_banner_shows_the_picked_products_in_order_and_skips_a_hidden_one(): void
     {
         [$a, $b, $c] = $this->products(3);
-        HomeHero::save([$c->id, $a->id, $b->id]);
+        HomePicks::save('hero', [$c->id, $a->id, $b->id]);
         $b->forceFill(['status' => ProductStatus::Suspended])->save();
 
         $banner = $this->banner($this->get('/')->assertOk()->getContent());
@@ -70,7 +70,7 @@ class HomeHeroTest extends TestCase
     public function test_one_picked_product_keeps_the_banner_still(): void
     {
         [$a] = $this->products(1);
-        HomeHero::save([$a->id]);
+        HomePicks::save('hero', [$a->id]);
 
         $banner = $this->banner($this->get('/')->getContent());
 
@@ -85,7 +85,7 @@ class HomeHeroTest extends TestCase
 
         $this->get('/admin/content/home')->assertOk()->assertSee(__('admin.hero.title'));
 
-        $form = Livewire::test(HeroProducts::class)
+        $form = Livewire::test(HomeProducts::class, ['kind' => 'hero'])
             ->set('ids', [])
             ->set('q', $b->name)
             ->assertSee($b->name)
@@ -97,12 +97,12 @@ class HomeHeroTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        $this->assertSame([$c->id, $a->id], HomeHero::ids());
+        $this->assertSame([$c->id, $a->id], HomePicks::ids('hero'));
         $log = AdminLog::where('action', 'content.hero')->sole();
         $this->assertStringContainsString($c->name, json_encode($log->changes, JSON_UNESCAPED_UNICODE));
 
         $form->set('ids', [])->call('save')->assertHasErrors(['ids']);
-        $this->assertSame([$c->id, $a->id], HomeHero::ids());
+        $this->assertSame([$c->id, $a->id], HomePicks::ids('hero'));
     }
 
     public function test_the_picker_takes_five_shown_products_at_most(): void
@@ -112,7 +112,7 @@ class HomeHeroTest extends TestCase
         $hidden = $products[5];
         $hidden->forceFill(['status' => ProductStatus::Suspended])->save();
 
-        $form = Livewire::test(HeroProducts::class)->set('ids', []);
+        $form = Livewire::test(HomeProducts::class, ['kind' => 'hero'])->set('ids', []);
         $form->call('add', $hidden->id)->assertSet('ids', []);
         foreach (array_slice($products, 0, 5) as $p) {
             $form->call('add', $p->id);
@@ -124,10 +124,10 @@ class HomeHeroTest extends TestCase
     {
         $this->signIn();
         [$a, $b] = $this->products(2);
-        HomeHero::save([$a->id, $b->id]);
+        HomePicks::save('hero', [$a->id, $b->id]);
         $b->forceFill(['status' => ProductStatus::Suspended])->save();
 
-        Livewire::test(HeroProducts::class)->assertSet('ids', [$a->id, $b->id])->assertSee(__('admin.hero.not_shown'));
+        Livewire::test(HomeProducts::class, ['kind' => 'hero'])->assertSet('ids', [$a->id, $b->id])->assertSee(__('admin.hero.not_shown'));
     }
 
     public function test_only_the_super_admin_opens_the_picker(): void

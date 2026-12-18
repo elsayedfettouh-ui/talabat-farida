@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Catalog\Catalog;
 use App\Catalog\Filters;
+use App\Support\HomePicks;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
@@ -20,7 +21,8 @@ class HomeController extends Controller
             'home' => $home,
             'categories' => $catalog->categories(),
             'newest' => $newest,
-            'featured' => $catalog->find($home['featured']['sku']),
+            // Picked in /admin/content/home, else the SKU in the file; hidden when the store no longer shows it (part 38, D-492).
+            'featured' => HomePicks::products('featured', $catalog, $home['featured']['sku'])[0] ?? null,
             // The category section skips what "new" already shows, and hides when nothing is left (D-304).
             'essentials' => array_values(array_filter(
                 $catalog->products(new Filters(categories: [$home['essentials']])),

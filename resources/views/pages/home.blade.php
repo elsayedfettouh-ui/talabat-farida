@@ -9,7 +9,7 @@
     {{-- The hero products and the first photo of each category are picked here, not in the controller (Q-182, D-309). --}}
     @php
         $catalog = app(\App\Catalog\Catalog::class);
-        $heroes = \App\Support\HomeHero::products($catalog, $home['hero']);
+        $heroes = \App\Support\HomePicks::products('hero', $catalog, $home['hero']);
         $turns = count($heroes) > 1;
         $text = \App\Content\Content::get('home')['fields'];
         $categoryPhotos = collect($catalog->products())->filter(fn ($p) => $p->images)->groupBy('category')->map(fn ($group) => $group->first()->thumbs()[0])->all();
@@ -17,7 +17,7 @@
     <main>
         {{-- A light text panel with the price tag beside a large product photo, then the categories as photo tiles (D-302). --}}
         {{-- Up to five products take turns every few seconds: the title stays, the photo and the price tag change (docs/15-pre-launch.md, part 37, D-485 to D-489). --}}
-        <section class="wrap ch" @if ($turns) data-hero data-seconds="{{ \App\Support\HomeHero::SECONDS }}" @endif>
+        <section class="wrap ch" @if ($turns) data-hero data-seconds="{{ \App\Support\HomePicks::SECONDS }}" @endif>
             <div class="ch-txt">
                 <h1>{{ $text['hero_title'] }}</h1>
                 <p>{{ $text['hero_text'] }}</p>

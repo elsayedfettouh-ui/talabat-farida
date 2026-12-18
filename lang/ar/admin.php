@@ -396,6 +396,7 @@ return [
             'content.updated' => 'تعديل نصوص صفحة',
             'content.restored' => 'استرجاع نسخة نصوص',
             'content.hero' => 'تغيير منتجات البنر',
+            'content.featured' => 'تغيير المنتج المميز',
             'shipping.update' => 'تعديل شحن محافظة',
             'order.confirm' => 'تأكيد طلب مع المشتري',
             'order.unreachable' => 'إلغاء طلب لتعذر التواصل',
@@ -591,6 +592,17 @@ return [
         'is_open' => 'مفتوحة',
         'is_closed' => 'مغلقة',
         'edit' => 'تعديل',
+    ],
+    // The featured product under "new" on the home page (docs/15-pre-launch.md, part 38, D-491 and D-492).
+    // The search and list texts are shared with 'hero'.
+    'featured' => [
+        'title' => 'المنتج المميز',
+        'hint' => 'منتج واحد يظهر تحت "وصل حديثاً" بصورته الأولى، مع العنوان والنص المكتوبين في خانتي المنتج المميز بالأسفل. إذا توقف ظهوره في المتجر يختفي القسم.',
+        'add_named' => 'اختر :name منتجاً مميزاً',
+        'remove_named' => 'أزل :name من المنتج المميز',
+        'full' => 'تم اختيار المنتج. أزله لتختار غيره.',
+        'empty' => 'اختر منتجاً.',
+        'save' => 'احفظ المنتج المميز',
     ],
     // The products that take turns on the home banner (docs/15-pre-launch.md, part 37, D-484 to D-489).
     'hero' => [
