@@ -328,7 +328,7 @@ return [
         'terms_version' => 'النسخة :n',
         'terms_before' => 'قبل إضافة الشروط',
         'edit_details' => 'تعديل بيانات التوصيل',
-        'fields' => ['name' => 'الاسم', 'phone' => 'الهاتف', 'city' => 'المحافظة', 'area' => 'الحي', 'address' => 'العنوان'],
+        'fields' => ['name' => 'الاسم', 'phone' => 'الهاتف', 'city' => 'المحافظة', 'area' => 'المدينة', 'address' => 'العنوان'],
     ],
 
     'reports' => [
