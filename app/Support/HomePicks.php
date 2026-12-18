@@ -4,13 +4,14 @@ namespace App\Support;
 
 use App\Catalog\Catalog;
 use App\Catalog\Product;
+use App\Models\Category;
 use App\Models\Setting;
 use InvalidArgumentException;
 
 /**
  * The products the super admin picks for the home page, in order (docs/15-pre-launch.md, parts 37 and 38):
- * the banner's products (up to five, D-485) and the featured product (one, D-491). Until a pick is saved,
- * each keeps the SKU in resources/mock/home.php, as before.
+ * the banner's products (up to five, D-485) and the featured product (one, D-491), and the essentials
+ * category (part 39, D-493). Until a pick is saved, each keeps what resources/mock/home.php names, as before.
  */
 final class HomePicks
 {
@@ -64,9 +65,38 @@ final class HomePicks
     /** The SKU in resources/mock/home.php that each pick falls back to. */
     public static function fallbackSku(string $kind): string
     {
-        $home = require resource_path('mock/home.php');
+        $home = self::home();
 
         return $kind === 'featured' ? $home['featured']['sku'] : $home['hero'];
+    }
+
+    /** Where the essentials category is kept: its id, so renaming the category or its link changes nothing (part 39). */
+    public const ESSENTIALS_KEY = 'home_essentials';
+
+    /** The picked essentials category id, or null when the super admin never picked one. */
+    public static function essentialsId(): ?int
+    {
+        $value = Setting::read(self::ESSENTIALS_KEY);
+
+        return $value === null ? null : (int) $value;
+    }
+
+    public static function saveEssentials(int $id): void
+    {
+        Setting::write(self::ESSENTIALS_KEY, (string) $id);
+    }
+
+    /** The essentials category's slug, or null when the picked one was deleted (the section then hides). */
+    public static function essentialsSlug(): ?string
+    {
+        $id = self::essentialsId();
+
+        return $id === null ? self::home()['essentials'] : Category::query()->whereKey($id)->value('slug');
+    }
+
+    private static function home(): array
+    {
+        return require resource_path('mock/home.php');
     }
 
     private static function kind(string $kind): array

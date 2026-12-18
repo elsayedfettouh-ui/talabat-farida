@@ -397,6 +397,7 @@ return [
             'content.restored' => 'استرجاع نسخة نصوص',
             'content.hero' => 'تغيير منتجات البنر',
             'content.featured' => 'تغيير المنتج المميز',
+            'content.essentials' => 'تغيير تصنيف الأساسيات',
             'shipping.update' => 'تعديل شحن محافظة',
             'order.confirm' => 'تأكيد طلب مع المشتري',
             'order.unreachable' => 'إلغاء طلب لتعذر التواصل',
@@ -592,6 +593,17 @@ return [
         'is_open' => 'مفتوحة',
         'is_closed' => 'مغلقة',
         'edit' => 'تعديل',
+    ],
+    // The category of the essentials section on the home page (docs/15-pre-launch.md, part 39, D-493).
+    'essentials' => [
+        'title' => 'تصنيف الأساسيات',
+        'hint' => 'منتجات هذا التصنيف تظهر في الرئيسية تحت المنتج المميز، من غير المنتجات الظاهرة في "وصل حديثاً". إذا لم يبقَ منها شيء يختفي القسم.',
+        'label' => 'التصنيف',
+        'choose' => 'اختر تصنيفاً',
+        'title_note' => 'عنوان القسم لا يتغير مع التصنيف. إذا غيّرت التصنيف فعدّل خانة ":field" بالأسفل.',
+        'deleted' => 'التصنيف المختار محذوف، والقسم لا يظهر في المتجر الآن. اختر تصنيفاً آخر.',
+        'invalid' => 'اختر تصنيفاً من القائمة.',
+        'save' => 'احفظ التصنيف',
     ],
     // The featured product under "new" on the home page (docs/15-pre-launch.md, part 38, D-491 and D-492).
     // The search and list texts are shared with 'hero'.
