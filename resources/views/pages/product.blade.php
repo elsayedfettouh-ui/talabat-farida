@@ -54,6 +54,9 @@
             @endif
             <div class="pd-info">
                 <h1>{{ $product->name }}</h1>
+                @if ($product->fromGulf)
+                    <x-gulf-badge class="pdgulf" />
+                @endif
                 @if ($product->ratingCount)
                     <a class="pdrate" href="#ratings"><x-stars :value="$product->ratingTenths" :count="$product->ratingCount" /></a>
                 @endif

@@ -45,6 +45,13 @@
                 <input class="input num" id="f-weight" type="text" inputmode="decimal" dir="ltr" wire:model="weight" @error('weight') aria-invalid="true" @enderror aria-describedby="e-weight">
                 <span class="error" id="e-weight">@error('weight'){{ $message }}@enderror</span>
             </div>
+            {{-- The super admin only (docs/15-pre-launch.md, part 35, D-474). --}}
+            @unless ($forMerchant)
+                <div>
+                    <label class="check"><input type="checkbox" wire:model="from_gulf" aria-describedby="h-gulf"> {{ __('admin.product.from_gulf') }}</label>
+                    <small class="muted" id="h-gulf">{{ __('admin.product.from_gulf_hint') }}</small>
+                </div>
+            @endunless
         </section>
 
         {{-- Images: 1 to 8, the first is the card picture (D-068). --}}

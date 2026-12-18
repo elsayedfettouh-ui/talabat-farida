@@ -31,6 +31,7 @@ class Product extends Model
         return [
             'weight' => 'decimal:3',
             'has_variants' => 'boolean',
+            'from_gulf' => 'boolean',
             'status' => ProductStatus::class,
             'approved_at' => 'datetime',
             'commission_type' => CommissionType::class,

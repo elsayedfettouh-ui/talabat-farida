@@ -75,8 +75,9 @@ section.block { padding-block: var(--s8) 0; }
 .off .pic svg { filter: grayscale(1); opacity: .45; }
 .disc { display: inline-block; background: var(--gold); color: var(--on2); border-radius: 8px; padding: 2px 10px; font-size: 14px; font-weight: 700; vertical-align: middle; }
 .pic .disc { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; }
-.was { color: var(--muted); margin-inline-start: 8px; text-decoration: line-through; }
-.was .price { font-size: .8em; font-weight: 500; color: var(--muted); }
+/* The price before the discount: red and struck through (docs/15-pre-launch.md, part 34). */
+.was { color: var(--danger); margin-inline-start: 8px; text-decoration: line-through; text-decoration-color: var(--danger); text-decoration-thickness: 1.5px; }
+.was .price { font-size: .8em; font-weight: 700; color: var(--danger); }
 .flag { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; background: var(--c1); color: #fff; border-radius: 8px; padding: 2px 10px; font-size: 14px; font-weight: 600; }
 .card h3 { font-size: 16px; font-weight: 500; margin-block-start: var(--s3); }
 .card h3 a:hover { text-decoration: underline; text-underline-offset: 5px; }

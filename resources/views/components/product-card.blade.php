@@ -19,6 +19,9 @@
         <x-wish :id="$product->id" :name="$product->name" />
     @endif
     <h3><a href="{{ $url }}">{{ $product->name }}</a></h3>
+    @if ($product->fromGulf)
+        <x-gulf-badge class="cgulf" />
+    @endif
     @if ($product->ratingCount)
         <x-stars class="crate" :value="$product->ratingTenths" :count="$product->ratingCount" />
     @endif

@@ -93,6 +93,7 @@ final class DbCatalog extends ListCatalog
             taxed: Pricing::tax(10000, $rate) > 0,
             ratingCount: $this->ratings[$p->id][0] ?? 0,
             ratingTenths: $this->ratings[$p->id][1] ?? 0,
+            fromGulf: (bool) $p->from_gulf,
         );
 
         return $product->withVariant($default->sku);

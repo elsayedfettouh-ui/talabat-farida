@@ -20,9 +20,9 @@ final class ProductEditor
      * @param  array  $data  ProductData shape; 'images' is replaced by $images.
      * @param  list<array{id: ?int, path: ?string, file: ?UploadedFile}>  $images  In display order.
      */
-    public static function saveStore(?Product $product, array $data, array $images): Product
+    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null): Product
     {
-        return self::save($product, $data, $images, null);
+        return self::save($product, $data, $images, null, fromGulf: $fromGulf);
     }
 
     /**
@@ -36,9 +36,9 @@ final class ProductEditor
         return self::save($product, $data, $images, null, $product === null);
     }
 
-    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission): Product
+    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission, ?bool $fromGulf = null): Product
     {
-        return self::save($product, $data, $images, $commission);
+        return self::save($product, $data, $images, $commission, fromGulf: $fromGulf);
     }
 
     /** Soft delete one of the owner's products; old orders keep pointing at it (D-065). */
@@ -53,11 +53,12 @@ final class ProductEditor
         });
     }
 
-    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false): Product
+    /** @param  ?bool  $fromGulf  The "وارد من الخليج" mark (part 35); null leaves it as it is. */
+    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null): Product
     {
         $stored = [];
         try {
-            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, &$stored) {
+            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, &$stored) {
                 $isNew = $product === null;
                 if ($isNew) {
                     $product = new Product;
@@ -99,6 +100,13 @@ final class ProductEditor
                         $changes[__('admin.commission')] = [$old, $new];
                     }
                     $product->forceFill(['commission_type' => $commission->type, 'commission_value' => $commission->value])->save();
+                }
+
+                if ($fromGulf !== null && $fromGulf !== $product->from_gulf) {
+                    if (! $isNew) {
+                        $changes[__('store.gulf')] = [__($product->from_gulf ? 'admin.yes' : 'admin.no'), __($fromGulf ? 'admin.yes' : 'admin.no')];
+                    }
+                    $product->forceFill(['from_gulf' => $fromGulf])->save();
                 }
 
                 $action = $commission ? 'product.update' : ($isNew ? 'store_product.create' : 'store_product.update');

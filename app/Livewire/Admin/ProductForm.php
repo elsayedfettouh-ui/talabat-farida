@@ -83,6 +83,9 @@ class ProductForm extends Component
 
     public string $commission_value = '';
 
+    /** "وارد من الخليج" (docs/15-pre-launch.md, part 35): the super admin's form only, never the merchant's (D-474). */
+    public bool $from_gulf = false;
+
     public function mount(?Product $product = null, bool $forMerchant = false): void
     {
         $this->forMerchant = $forMerchant;
@@ -94,6 +97,7 @@ class ProductForm extends Component
 
         $this->productId = $product->id;
         $this->merchantProduct = ! $forMerchant && ! $product->merchant->is_owner;
+        $this->from_gulf = (bool) $product->from_gulf;
         // The merchant goes on from the edit that waits for review, if any (docs/13-merchant.md, part 3.4).
         $data = $forMerchant ? ($product->pendingRevision()->first()?->data ?? ProductData::from($product)) : ProductData::from($product);
 
@@ -309,8 +313,8 @@ class ProductForm extends Component
         }
         try {
             $product = $this->merchantProduct
-                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value))
-                : ProductEditor::saveStore($product, $data, $images);
+                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value), $this->from_gulf)
+                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf);
         } catch (StaleState $e) {
             $this->addError('state', $this->merchantProduct ? __('admin.product.blocked') : $e->getMessage());
 

@@ -50,6 +50,8 @@ return [
     // The price before the discount (D-242 to D-244): the percent badge and a label for screen readers.
     'discount' => 'خصم :n%',
     'was' => 'السعر قبل الخصم',
+    // The super admin's mark on Gulf goods (docs/15-pre-launch.md, part 35, D-476).
+    'gulf' => 'وارد من الخليج',
 
     'card' => [
         'add' => 'أضف إلى السلة',
