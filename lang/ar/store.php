@@ -358,5 +358,10 @@ return [
         'all_products' => 'كل المنتجات',
         'see_details' => 'شاهد التفاصيل',
         'see_all' => 'عرض الكل',
+        // The banner's controls when several products take turns (docs/15-pre-launch.md, part 37, D-489).
+        'hero_controls' => 'منتجات الواجهة',
+        'hero_go' => 'اعرض المنتج :n من :m: :name',
+        'hero_pause' => 'إيقاف تبديل المنتجات',
+        'hero_play' => 'تشغيل تبديل المنتجات',
     ],
 ];

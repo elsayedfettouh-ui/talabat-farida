@@ -74,3 +74,58 @@ document.addEventListener('keydown', (event) => {
 });
 // Back to a computer width: the menu is no longer a drawer.
 window.matchMedia('(min-width: 1025px)').addEventListener('change', (event) => event.matches && drawer.close(false));
+
+// The home banner's products take turns (docs/15-pre-launch.md, part 37, D-486 to D-489): every few
+// seconds, never while the pointer or the keyboard is on it or the tab is hidden, and never on its own
+// under reduced motion. The pause button stops it for good, until pressed again.
+const startHero = (root) => {
+    if (root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const tags = [...root.querySelectorAll('.ch-tags .tag')];
+    const photos = [...root.querySelectorAll('.ch-slide')];
+    const dots = [...root.querySelectorAll('[data-go]')];
+    const toggle = root.querySelector('[data-hero-toggle]');
+    const live = root.querySelector('.ch-tags');
+    const ms = (Number(root.dataset.seconds) || 6) * 1000;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let at = 0;
+    let timer = null;
+    let stopped = reduce.matches;
+    let held = false;
+
+    const show = (n) => {
+        at = (n + tags.length) % tags.length;
+        tags.forEach((tag, i) => { tag.classList.toggle('is-on', i === at); tag.inert = i !== at; });
+        photos.forEach((photo, i) => photo.classList.toggle('is-on', i === at));
+        dots.forEach((dot, i) => dot.setAttribute('aria-current', i === at ? 'true' : 'false'));
+    };
+    const run = () => {
+        clearInterval(timer);
+        timer = !stopped && !held && !document.hidden ? setInterval(() => show(at + 1), ms) : null;
+    };
+    const stop = (value) => {
+        stopped = value;
+        if (toggle) {
+            toggle.dataset.state = value ? 'stopped' : 'running';
+            toggle.setAttribute('aria-label', value ? toggle.dataset.play : toggle.dataset.pause);
+            toggle.hidden = reduce.matches;
+        }
+        // Read the new product aloud only when it changes because the buyer asked.
+        live?.setAttribute('aria-live', value ? 'polite' : 'off');
+        run();
+    };
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); run(); }));
+    toggle?.addEventListener('click', () => stop(!stopped));
+    root.addEventListener('mouseenter', () => { if (hover.matches) { held = true; run(); } });
+    root.addEventListener('mouseleave', () => { held = false; run(); });
+    root.addEventListener('focusin', () => { held = true; run(); });
+    root.addEventListener('focusout', (event) => { if (!root.contains(event.relatedTarget)) { held = false; run(); } });
+    document.addEventListener('visibilitychange', run);
+    reduce.addEventListener('change', (event) => stop(event.matches));
+    stop(stopped);
+};
+const startHeroes = () => document.querySelectorAll('[data-hero]').forEach(startHero);
+startHeroes();
+document.addEventListener('livewire:navigated', startHeroes);

@@ -6,32 +6,53 @@
 @endpush
 
 @section('content')
-    {{-- The hero product and the first photo of each category are picked here, not in the controller (Q-182, D-309). --}}
+    {{-- The hero products and the first photo of each category are picked here, not in the controller (Q-182, D-309). --}}
     @php
         $catalog = app(\App\Catalog\Catalog::class);
-        $hero = $catalog->find($home['hero']);
+        $heroes = \App\Support\HomeHero::products($catalog, $home['hero']);
+        $turns = count($heroes) > 1;
         $text = \App\Content\Content::get('home')['fields'];
         $categoryPhotos = collect($catalog->products())->filter(fn ($p) => $p->images)->groupBy('category')->map(fn ($group) => $group->first()->thumbs()[0])->all();
     @endphp
     <main>
         {{-- A light text panel with the price tag beside a large product photo, then the categories as photo tiles (D-302). --}}
-        <section class="wrap ch">
+        {{-- Up to five products take turns every few seconds: the title stays, the photo and the price tag change (docs/15-pre-launch.md, part 37, D-485 to D-489). --}}
+        <section class="wrap ch" @if ($turns) data-hero data-seconds="{{ \App\Support\HomeHero::SECONDS }}" @endif>
             <div class="ch-txt">
                 <h1>{{ $text['hero_title'] }}</h1>
                 <p>{{ $text['hero_text'] }}</p>
-                @if ($hero)
-                    <a class="tag" href="{{ $hero->url() }}"><x-price :amount="$hero->price" /> <small>{{ $hero->name }}</small></a>
+                @if ($heroes)
+                    <div class="ch-tags" @if ($turns) aria-live="off" @endif>
+                        @foreach ($heroes as $i => $hero)
+                            <a @class(['tag', 'is-on' => $i === 0]) href="{{ $hero->url() }}" @if ($i > 0) inert @endif><x-price :amount="$hero->price" /> <small>{{ $hero->name }}</small></a>
+                        @endforeach
+                    </div>
                 @endif
                 <x-button :href="url('/products')">{{ __('store.home.shop_now') }}</x-button>
             </div>
-            @if ($hero)
-                <a class="ch-ph" href="{{ $hero->url() }}" tabindex="-1" aria-hidden="true">
-                    @if ($hero->images)
-                        <img src="{{ $hero->images[0] }}" alt="" fetchpriority="high">
-                    @else
-                        <x-art :name="$hero->art" />
+            @if ($heroes)
+                <div class="ch-ph">
+                    @foreach ($heroes as $i => $hero)
+                        <a @class(['ch-slide', 'is-on' => $i === 0]) href="{{ $hero->url() }}" tabindex="-1" aria-hidden="true">
+                            @if ($hero->images)
+                                <img src="{{ $hero->images[0] }}" alt="" @if ($i === 0) fetchpriority="high" @else fetchpriority="low" loading="lazy" @endif>
+                            @else
+                                <x-art :name="$hero->art" />
+                            @endif
+                        </a>
+                    @endforeach
+                    @if ($turns)
+                        <div class="ch-ctl" role="group" aria-label="{{ __('store.home.hero_controls') }}">
+                            @foreach ($heroes as $i => $hero)
+                                <button class="ch-dot" type="button" data-go="{{ $i }}" aria-current="{{ $i === 0 ? 'true' : 'false' }}" aria-label="{{ __('store.home.hero_go', ['n' => $i + 1, 'm' => count($heroes), 'name' => $hero->name]) }}"></button>
+                            @endforeach
+                            <button class="ch-toggle" type="button" data-hero-toggle data-pause="{{ __('store.home.hero_pause') }}" data-play="{{ __('store.home.hero_play') }}" aria-label="{{ __('store.home.hero_pause') }}">
+                                <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14"/></svg>
+                                <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z"/></svg>
+                            </button>
+                        </div>
                     @endif
-                </a>
+                </div>
             @endif
         </section>
 

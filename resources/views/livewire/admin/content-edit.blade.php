@@ -10,6 +10,11 @@
         <span class="muted">{{ __('admin.content.version_n', ['n' => $loaded]) }}</span>
     </div>
 
+    {{-- The banner's products have their own save, above the texts (docs/15-pre-launch.md, part 37, D-484). --}}
+    @if ($key === 'home')
+        <livewire:admin.hero-products />
+    @endif
+
     <form wire:submit="save" novalidate>
         @error('stale') <p class="error" role="alert">{{ $message }}</p> @enderror
         @error('body') <p class="error" role="alert">{{ $message }}</p> @enderror

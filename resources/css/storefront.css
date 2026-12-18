@@ -74,11 +74,27 @@
 .store .ch h1 { font-size: clamp(34px, 3.8vw, 54px); font-weight: 800; line-height: 1.15; }
 .store .ch p { margin-block-start: var(--s3); font-size: 19px; color: #333; max-width: 36ch; text-wrap: pretty; }
 .store .ch .tag { margin-block: var(--s5) var(--s4); display: inline-flex; align-items: baseline; gap: 8px; }
+/* Several products take turns (docs/15-pre-launch.md, part 37): the tags and photos sit on one spot and fade. */
+.store .ch-tags { display: grid; justify-items: start; margin-block: var(--s5) var(--s4); }
+.store .ch .ch-tags .tag { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+.store .ch .ch-tags .tag.is-on { opacity: 1; visibility: visible; transition: opacity .5s ease; }
 .store .ch .tag .price { background: none; padding: 0; font-size: 28px; }
 .store .ch .tag small { font-weight: 600; font-size: 15px; }
 .store .ch .tag:hover small { text-decoration: underline; text-underline-offset: 4px; }
 .store .ch .btn { min-height: 52px; padding-inline: 30px; }
-.store .ch-ph { display: block; background: #dcdcdc; overflow: hidden; border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.store .ch-ph { position: relative; display: block; background: #dcdcdc; overflow: hidden; border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.store .ch-slide { position: absolute; inset: 0; display: block; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+.store .ch-slide.is-on { opacity: 1; pointer-events: auto; }
+.store .ch-ctl { position: absolute; inset-block-end: 12px; inset-inline: 0; margin-inline: auto; width: max-content; display: flex; align-items: center; padding-inline: 4px; border-radius: 999px; background: rgb(255 255 255 / .92); box-shadow: 0 1px 4px rgb(0 0 0 / .18); }
+.store .ch-ctl button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.store .ch-dot::before { content: ""; width: 10px; height: 10px; border-radius: 999px; border: 2px solid var(--ink); transition: width .2s ease, background-color .2s ease; }
+.store .ch-dot[aria-current="true"]::before { width: 22px; background: var(--ink); }
+.store .ch-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.store .ch-toggle .i-play { display: none; fill: currentColor; }
+.store .ch-toggle[data-state="stopped"] .i-pause { display: none; }
+.store .ch-toggle[data-state="stopped"] .i-play { display: block; }
+.store .ch-ctl button:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .store .ch-dot:hover::before { background: rgb(0 0 0 / .25); } .store .ch-dot[aria-current="true"]:hover::before { background: var(--ink); } }
 .store .ch-ph img { width: 100%; height: 100%; object-fit: cover; }
 .store .ch-ph svg { width: 60%; margin: 10% auto; }
 
@@ -158,7 +174,8 @@
   .store .ch h1 { font-size: 28px; }
   .store .ccats + .block { padding-block-start: var(--s5); }
   .store .ch p { font-size: 16px; }
-  .store .ch .tag { margin-block: var(--s3); }
+  .store .ch .tag, .store .ch-tags { margin-block: var(--s3); }
+  .store .ch-ctl { inset-block-end: 6px; }
   .store .ch .tag .price { font-size: 22px; }
   .store .ch .btn { min-height: 48px; }
   .store .ccats { display: flex; overflow-x: auto; margin-inline: -16px; padding: 0 16px 6px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; }
