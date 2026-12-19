@@ -20,7 +20,8 @@ use Illuminate\Support\Collection;
  *     owes the commission, and the shipping when the super admin gives shipping to the store (D-232), as a
  *     debit. Paid online (old orders only): the store owes its net, as a credit;
  *   - a return reverses that line on its return day;
- *   - money sent to the merchant is a debit, money received from it a credit.
+ *   - money sent to the merchant is a debit, money received from it a credit;
+ *   - an adjustment, written by hand with its reason, is a debit or a credit with no money moved (D-496).
  * Balance = credits − debits: above zero the store owes the merchant, below zero the merchant owes the store.
  * The store's own shipments are never here.
  */
@@ -181,7 +182,7 @@ final class Payouts
             $entries[] = [
                 'date' => $payout->paid_on->toDateString(), 'kind' => $payout->direction, 'at' => PHP_INT_MAX - 1_000_000_000 + $payout->id,
                 'part' => null, 'payout' => $payout, 'commission' => null, 'shipping' => null,
-                'amount' => $payout->direction === MerchantPayout::TO_MERCHANT ? -$milli : $milli, 'window' => false,
+                'amount' => $payout->isDebit() ? -$milli : $milli, 'window' => false,
             ];
         }
 

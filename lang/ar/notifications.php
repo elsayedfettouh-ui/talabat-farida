@@ -29,6 +29,8 @@ return [
         'product_reactivated' => 'عاد منتج ":name" إلى الظهور',
         'payout_to' => 'سُجّل تحويل إليك بمبلغ :amount',
         'payout_from' => 'سُجّل استلام منك بمبلغ :amount',
+        'payout_adjust_debit' => 'سُجّلت تسوية بالخصم منك بمبلغ :amount',
+        'payout_adjust_credit' => 'سُجّلت تسوية بالإضافة لك بمبلغ :amount',
         'stock_approved' => 'قُبل طلب المخزون: :sku',
         'stock_rejected' => 'رُفض طلب المخزون: :sku',
     ],

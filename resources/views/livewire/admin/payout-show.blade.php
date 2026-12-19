@@ -14,10 +14,14 @@
             <h2>{{ __('admin.payouts.add') }}</h2>
             <fieldset class="opts">
                 <legend>{{ __('admin.payouts.direction') }}</legend>
-                @foreach ([\App\Models\MerchantPayout::TO_MERCHANT, \App\Models\MerchantPayout::FROM_MERCHANT] as $dir)
-                    <label class="opt"><input type="radio" name="direction" value="{{ $dir }}" wire:model="direction"> <span>{{ __('admin.payouts.directions.'.$dir) }}</span></label>
+                @foreach (\App\Models\MerchantPayout::DIRECTIONS as $dir)
+                    <label class="opt"><input type="radio" name="direction" value="{{ $dir }}" wire:model.live="direction"> <span>{{ __('admin.payouts.directions.'.$dir) }}</span></label>
                 @endforeach
             </fieldset>
+            @php($adjustment = \App\Models\MerchantPayout::isAdjustment($direction))
+            @if ($adjustment)
+                <p class="muted">{{ __('admin.payouts.adjust_hint') }}</p>
+            @endif
             <div class="pgrid">
                 <div>
                     <label for="p-amount">{{ __('admin.payouts.amount') }}</label>
@@ -35,8 +39,12 @@
                     <span class="error" id="e-ref">@error('reference'){{ $message }}@enderror</span>
                 </div>
                 <div>
-                    <label for="p-note">{{ __('admin.payouts.note') }} <span class="muted">{{ __('admin.optional') }}</span></label>
-                    <input class="input" id="p-note" type="text" maxlength="255" wire:model="note" aria-describedby="e-note">
+                    @if ($adjustment)
+                        <label for="p-note">{{ __('admin.payouts.reason') }}</label>
+                    @else
+                        <label for="p-note">{{ __('admin.payouts.note') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                    @endif
+                    <input class="input" id="p-note" type="text" maxlength="255" wire:model="note" aria-describedby="e-note" @if ($adjustment) required @endif @error('note') aria-invalid="true" @enderror>
                     <span class="error" id="e-note">@error('note'){{ $message }}@enderror</span>
                 </div>
             </div>

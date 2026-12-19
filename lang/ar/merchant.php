@@ -184,6 +184,6 @@ return [
     // The merchant's own statement (docs/07-payments-shipping.md, part 10).
     'payouts' => [
         'title' => 'المستحقات',
-        'directions' => ['to_merchant' => 'تحويل إليك', 'from_merchant' => 'تحويل منك'],
+        'directions' => ['to_merchant' => 'تحويل إليك', 'from_merchant' => 'تحويل منك', 'adjust_debit' => 'تسوية بالخصم منك', 'adjust_credit' => 'تسوية بالإضافة لك'],
     ],
 ];

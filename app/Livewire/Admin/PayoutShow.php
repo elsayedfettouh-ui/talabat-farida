@@ -21,8 +21,9 @@ use Livewire\Component;
 
 /**
  * One merchant's statement, and the money moved to or from it, written by hand
- * (D-149, D-151, docs/07-payments-shipping.md, part 10). A wrong movement is deleted
- * after a confirm, and both are logged.
+ * (D-149, D-151, docs/07-payments-shipping.md, part 10), or an adjustment with its reason
+ * (D-496, docs/15-pre-launch.md, part 42). A wrong movement is deleted after a confirm,
+ * and both are logged.
  */
 class PayoutShow extends Component
 {
@@ -71,18 +72,20 @@ class PayoutShow extends Component
     {
         $this->amount = trim(Digits::western($this->amount));
         [$this->reference, $this->note] = [trim($this->reference), trim($this->note)];
+        $adjustment = MerchantPayout::isAdjustment($this->direction);
         $this->validate([
-            'direction' => ['required', Rule::in([MerchantPayout::TO_MERCHANT, MerchantPayout::FROM_MERCHANT])],
+            'direction' => ['required', Rule::in(MerchantPayout::DIRECTIONS)],
             'amount' => ['required', 'regex:/^\d{1,9}(\.\d{1,2})?$/', 'not_regex:/^0+(\.0+)?$/'],
             'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now()->display()->format('Y-m-d')],
             'reference' => ['nullable', 'string', 'max:100'],
-            'note' => ['nullable', 'string', 'max:255'],
+            // An adjustment moves no money, so its reason is what explains it (D-497).
+            'note' => [$adjustment ? 'required' : 'nullable', 'string', 'max:255'],
         ], [], [
             'direction' => __('admin.payouts.direction'),
             'amount' => __('admin.payouts.amount'),
             'paid_on' => __('admin.payouts.paid_on'),
             'reference' => __('admin.payouts.reference'),
-            'note' => __('admin.payouts.note'),
+            'note' => __($adjustment ? 'admin.payouts.reason' : 'admin.payouts.note'),
         ]);
 
         $payout = DB::transaction(function () {
@@ -96,9 +99,11 @@ class PayoutShow extends Component
             $payout->merchant()->associate($this->merchant);
             $payout->admin()->associate(Auth::guard('admin')->user());
             $payout->save();
-            Audit::record('payout.created', $this->merchant, [
-                __('admin.payouts.directions.'.$payout->direction) => [null, Money::fromStored($payout->amount)],
-            ], $payout->reference);
+            $changes = [__('admin.payouts.directions.'.$payout->direction) => [null, Money::fromStored($payout->amount)]];
+            if (MerchantPayout::isAdjustment($payout->direction)) {
+                $changes[__('admin.payouts.reason')] = [null, $payout->note];
+            }
+            Audit::record('payout.created', $this->merchant, $changes, $payout->reference);
 
             return $payout;
         });
@@ -106,7 +111,11 @@ class PayoutShow extends Component
         // The merchant's accounts with the payouts page see it (docs/15-pre-launch.md, part 9.2).
         app(Inbox::class)->merchant(
             $this->merchant,
-            'notifications.merchant.'.($payout->direction === MerchantPayout::TO_MERCHANT ? 'payout_to' : 'payout_from'),
+            'notifications.merchant.'.match ($payout->direction) {
+                MerchantPayout::TO_MERCHANT => 'payout_to',
+                MerchantPayout::FROM_MERCHANT => 'payout_from',
+                default => 'payout_'.$payout->direction,
+            },
             ['amount' => Money::fromStored($payout->amount).' '.Currency::symbol()],
             route('merchant.payouts', absolute: false),
             MerchantPermission::Reports->value,
