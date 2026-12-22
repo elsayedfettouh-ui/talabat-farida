@@ -1,7 +1,7 @@
 # القسم 11: النشر
-> الحالة: مؤجل ([D-192](decisions.md)) — آخر تحديث: 2026-12-06
+> الحالة: مؤجل ([D-192](decisions.md)) — آخر تحديث: 2026-12-22
 >
-> الرفع يتقرر بعد ما تخلص الاختبار على جهازك. اللي تحت (الاستضافة و Forge و Oracle و Postmark) ينراجع وقتها ويمكن يتغير.
+> الرفع يتقرر بعد ما تخلص الاختبار على جهازك. اللي تحت (الاستضافة و Forge و Oracle) ينراجع وقتها ويمكن يتغير.
 >
 > **مصر:** مفاتيح Google وإيميل الإرسال MAIL_FROM_ADDRESS وعامل الـ queue للإيميلات اتغيروا في [14-egypt.md](14-egypt.md) ([D-216](decisions.md) إلى [D-239](decisions.md)). اللي هنا عن السعودية قديم في الأجزاء دي.
 
@@ -23,7 +23,7 @@
 | رموز الدخول | على staging في السجل، و production يحتاج تقنيات ([D-180](decisions.md)) |
 | الدفع | عند الاستلام بس، Moyasar موقوف ([D-174](decisions.md)) |
 | النسخ الاحتياطي | Oracle Object Storage جدة، bucket لكل بيئة، وشغال على staging كمان ([D-181](decisions.md)، [D-188](decisions.md)) |
-| التنبيهات | إيميل لـ `ALERT_MAIL_TO` عن طريق Postmark، والنسخ بالإيميل والجوال ([D-183](decisions.md)، [D-189](decisions.md)، [D-190](decisions.md)) |
+| التنبيهات | إيميل لـ `ALERT_MAIL_TO` عن طريق Resend، والنسخ بالإيميل والجوال ([D-183](decisions.md)، [D-499](decisions.md)، [D-190](decisions.md)) |
 | المزامنة الأولى | انشالت ([D-184](decisions.md)) |
 
 ### 2. شكل البيئتين
@@ -71,7 +71,11 @@
 2. User ← Customer Secret Keys ← Generate: يطلع مفتاح وسر، تحطهم في `.env` الخادم بس.
 3. الـ namespace من صفحة Tenancy.
 
-**3.5 Postmark** ([D-189](decisions.md)): Server جديد، وتوثيق دومين الإرسال (سجلات DKIM و Return-Path عند مسجل الدومين)، ومفتاح الـ Server API.
+**3.5 Resend** ([D-499](decisions.md)):
+1. حساب بالخطة المجانية: 3,000 إيميل شهرياً، وبحد 100 في اليوم.
+2. Domains ← Add Domain: دومين الإرسال، وتنحط سجلات الـ DNS (SPF و DKIM) زي ما تطلع في لوحة Resend بالضبط عند مسجل الدومين. التوثيق غالباً في 15 دقيقة، وممكن ياخذ 72 ساعة.
+3. API Keys: مفتاح لكل بيئة، تحطه في `.env` الخادم بس (`MAIL_PASSWORD`).
+4. `MAIL_FROM_ADDRESS` لازم يكون على الدومين الموثق نفسه.
 
 **3.6 `.env` على الخادم** (من Forge ← Environment). أنت تحط القيم، وهذي الأسماء:
 | المتغير | staging |
@@ -84,7 +88,8 @@
 | `DB_DATABASE`، `DB_USERNAME`، `DB_PASSWORD` | من Forge |
 | `SESSION_SECURE_COOKIE` | `true` |
 | `QUEUE_CONNECTION`، `CACHE_STORE`، `SESSION_DRIVER` | `database` |
-| `MAIL_MAILER`، `POSTMARK_API_KEY`، `MAIL_FROM_ADDRESS`، `MAIL_FROM_NAME` | `postmark`، والباقي منك |
+| `MAIL_MAILER`، `MAIL_HOST`، `MAIL_PORT`، `MAIL_USERNAME` | `smtp`، `smtp.resend.com`، `587`، `resend` |
+| `MAIL_PASSWORD`، `MAIL_FROM_ADDRESS`، `MAIL_FROM_NAME` | منك: مفتاح Resend من 3.5، وإيميل واسم المرسل |
 | `ALERT_MAIL_TO` | إيميل التنبيهات |
 | `SMS_DRIVER` | `log` (production: `taqnyat` مع `TAQNYAT_TOKEN` و `TAQNYAT_SENDER`) |
 | `MOYASAR_*` | فاضية ([D-174](decisions.md)) |
@@ -184,7 +189,7 @@ $FORGE_PHP artisan queue:restart
 
 ### 9. اللي يحتاجك
 - اسم الدومين ([Q-06](open-questions.md)).
-- فتح الحسابات بنفسك لأن فيها بطاقة دفع وكلمات سر: Oracle Cloud، و Laravel Forge، و Postmark.
+- فتح الحسابات بنفسك لأن فيها بطاقة دفع وكلمات سر: Oracle Cloud، و Laravel Forge، و Resend.
 - الدخول على مسجل الدومين لسجلات الـ DNS والـ DKIM.
 - GitHub: الـ secrets في الجزء 4، وبيئة `production` وأنت فيها الموافق.
 - كل كلمات السر والمفاتيح في `.env` على الخادم، وأنت تحطها.
@@ -211,7 +216,7 @@ $FORGE_PHP artisan queue:restart
 | `tests/Feature/` | الإيميل ينرسل مع الجوال، ولو واحد فشل الثاني ينرسل. والـ seeder يحط البيانات على staging وما يحطها على production |
 
 ## القرارات المرتبطة
-[D-030](decisions.md)، [D-154](decisions.md) إلى [D-159](decisions.md)، [D-166](decisions.md)، [D-174](decisions.md) إلى [D-192](decisions.md).
+[D-030](decisions.md)، [D-154](decisions.md) إلى [D-159](decisions.md)، [D-166](decisions.md)، [D-174](decisions.md) إلى [D-192](decisions.md)، [D-499](decisions.md).
 
 ## المهام
 - [x] الأسئلة (D-176 إلى D-190).

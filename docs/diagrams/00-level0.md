@@ -9,7 +9,7 @@ flowchart LR
   M["التاجر وموظفينه"]
   A["السوبر أدمن"]
   G["Google<br/>دخول المشتري"]
-  E["خدمة الإيميل<br/>Postmark"]
+  E["خدمة الإيميل<br/>Resend"]
   W["واتساب<br/>روابط wa.me"]
   T["Meta Pixel و GA4"]
   S["محركات البحث"]

@@ -59,7 +59,7 @@
 - [ ] `MAIL_FROM_ADDRESS` فاضي على جهاز التطوير، فالمرسل طالع `hello@example.com` من القيمة الاحتياطية في `config/mail.php`.
 
 ### 6. الإعدادات الخارجية (أنت تحطها في `.env`، وأنا أكتب أسماء المتغيرات بس)
-- [ ] **الإيميل الحقيقي:** `MAIL_MAILER` و `MAIL_HOST` و `MAIL_PORT` و `MAIL_USERNAME` و `MAIL_PASSWORD` و `MAIL_FROM_ADDRESS` و `MAIL_FROM_NAME`. والقرار Postmark لكل الإيميلات ([D-246](decisions.md)): `MAIL_MAILER=postmark` و `POSTMARK_TOKEN` و `MAIL_FROM_ADDRESS` و `MAIL_FROM_NAME`. ومعاه سجلات SPF و DKIM عند مسجل الدومين، عشان الإيميل مايروحش Spam.
+- [ ] **الإيميل الحقيقي:** Resend بالخطة المجانية لكل الإيميلات ([D-499](decisions.md))، والمتغيرات والخطوات في [11-deployment.md](11-deployment.md) الجزء 3.5 و 3.6. ومعاه سجلات SPF و DKIM عند مسجل الدومين، عشان الإيميل مايروحش Spam. **2026-12-22:** تجربة من جهاز التطوير بمفتاح حقيقي وعنوان `onboarding@resend.dev` وصلت صندوق صاحب المشروع. باقي توثيق الدومين، وتغيير `MAIL_FROM_ADDRESS`، والقيم على الخادم.
 - [ ] **الدخول بـ Google:** `GOOGLE_CLIENT_ID` و `GOOGLE_CLIENT_SECRET` و `GOOGLE_REDIRECT_URI`، من Google Cloud Console (OAuth client من نوع Web application). عنوان الرجوع لكل بيئة: `https://<الدومين>/auth/google/callback`، وعلى جهاز التطوير `http://localhost:8000/auth/google/callback`. **قبل staging و production:** secret جديد والقديم يتحذف، لأن الحالي ظهر في صورة في المحادثة، وصاحب المشروع قبله للتجربة على جهاز التطوير بس (2026-12-22). **تجربة 2026-12-22 على جهاز التطوير:** دخول مشتري بحساب Google حقيقي نجح وانحفظ حسابه.
 
 ### 7. الاستضافة (القسم 11، [11-deployment.md](11-deployment.md))
@@ -77,6 +77,7 @@
 - الفاتورة الإلكترونية المصرية ([D-219](decisions.md)، [Q-115](open-questions.md)).
 - بوابة الدفع الإلكتروني ([D-217](decisions.md)).
 - تطبيق موبايل وباقي اللي برا النطاق ([Q-17](open-questions.md)).
+- رسائل واتساب من المتجر: تأكيد الطلب وخروج الشحنة ([D-500](decisions.md)).
 
 ### 9. الإشعارات جوه الموقع (سؤالك 2026-12-11)
 - **القرار:** إشعارات جوه الموقع بس ([D-247](decisions.md)). الإيميلات الموجودة للمشتري والتاجر تفضل زي ما هي، وإيميلات الإدارة تتقرر بعدين.
@@ -2091,7 +2092,8 @@
 - [D-247](decisions.md) و [D-249](decisions.md) إلى [D-254](decisions.md) و [D-256](decisions.md) و [D-257](decisions.md): الإشعارات جوه الموقع.
 - [D-248](decisions.md): ترتيب الشغل، و [D-255](decisions.md): اعتماد الأجزاء 1 و 2 و 3.
 - [D-012](decisions.md): ألوان الهوية ولون الخصم.
-- [D-189](decisions.md): Postmark مزود الإيميل.
+- [D-499](decisions.md): Resend مزود الإيميل (بدل Postmark في [D-189](decisions.md)).
+- [D-500](decisions.md): رسائل واتساب بعد الإطلاق.
 - [D-219](decisions.md)، [D-217](decisions.md): المؤجل لبعد الإطلاق.
 - [D-221](decisions.md): البيانات داخل مصر.
 - [D-222](decisions.md) و [D-234](decisions.md): اللهجة المصرية (هتتلغي بالجزء 1).

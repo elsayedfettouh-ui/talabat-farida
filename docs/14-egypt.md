@@ -55,7 +55,7 @@
 - نفس نصوص الرسائل الحالية في `lang/ar/orders.php`، والمشتري ما يشوف اسم التاجر ([D-036](decisions.md)).
 - قالب إيميل واحد عربي من اليمين للشمال، فيه اللوجو، وزر "تتبع طلبك" في رسائل المشتري.
 - الإيميلات تتبعت من الـ queue، والإيميل اللي يفشل ينكتب في السجل وما يوقفش الطلب.
-- على جهاز التطوير `MAIL_MAILER=log`، فالإيميلات تتكتب في `storage/logs/laravel.log`. وعلى الخادم `MAIL_MAILER=postmark` و `POSTMARK_API_KEY` ([D-189](decisions.md)).
+- على جهاز التطوير `MAIL_MAILER=log`، فالإيميلات تتكتب في `storage/logs/laravel.log`. وعلى الخادم Resend ([D-499](decisions.md)، [11-deployment.md](11-deployment.md) الجزء 3.6).
 - **حقل الإيميل في صفحة الدفع:** يظهر للضيف بس، وإجباري ([D-237](decisions.md)). المشتري الداخل بـ Google ياخد إيميل Google.
 - **اللي يتشال:** `SmsSender` و `LogSmsSender` و `TaqnyatSmsSender` و `PhoneCodes`، وإعدادات `services.sms` و `services.taqnyat`، ومتغيراتهم في `.env.example`.
 
