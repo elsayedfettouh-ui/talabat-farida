@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Merchant;
 
+use App\Account\MerchantGoogle;
 use App\Auth\CodeNotSent;
 use App\Auth\CodeResult;
 use App\Auth\EmailCodes;
@@ -9,15 +10,18 @@ use App\Auth\Throttle;
 use App\Content\Content;
 use App\Enums\DocumentType;
 use App\Enums\MerchantStatus;
+use App\Http\Controllers\GoogleController;
 use App\Models\Governorate;
 use App\Models\Merchant;
 use App\Models\MerchantUser;
 use App\Notifications\Inbox;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Locked;
@@ -29,7 +33,8 @@ use Livewire\WithFileUploads;
  * New merchant sign-up in three steps (docs/12-accounts.md, part 4): data, email check
  * with a code sent by email (docs/14-egypt.md, part 3, D-224), then PDF files (D-044, D-066).
  * The same form lets a rejected merchant fix and resend (D-086); phone, email and
- * password are not changed there.
+ * password are not changed there. With a Google account the email is already confirmed, so
+ * the code and the password are skipped (docs/15-pre-launch.md, part 43, D-501).
  */
 class Register extends Component
 {
@@ -77,6 +82,10 @@ class Register extends Component
     #[Locked]
     public string $verified = '';
 
+    /** The Google account signing up; empty for a sign-up by email. */
+    #[Locked]
+    public string $googleId = '';
+
     #[Locked]
     public bool $resubmit = false;
 
@@ -89,7 +98,19 @@ class Register extends Component
                 $this->{$field} = (string) $merchant->{$field};
             }
             $this->tax_enabled = $merchant->tax_enabled;
+        } elseif ($google = app(MerchantGoogle::class)->signUp()) {
+            $this->googleId = $google['id'];
+            $this->email = $this->verified = $google['email'];
+            $this->contact_name = $google['name'];
         }
+    }
+
+    /** Signs up by email instead of the Google account. */
+    public function withoutGoogle(MerchantGoogle $google): void
+    {
+        $google->forget();
+        $this->reset('googleId', 'email', 'verified');
+        $this->go('data');
     }
 
     public function next(EmailCodes $codes): void
@@ -171,6 +192,8 @@ class Register extends Component
         return view('livewire.merchant.register', [
             'current' => $this->resubmit ? $this->merchant()->documents->keyBy(fn ($d) => $d->type->value) : collect(),
             'governorates' => Governorate::query()->orderBy('sort_order')->orderBy('id')->pluck('name'),
+            'google' => GoogleController::configured(),
+            'steps' => $this->googleId !== '' ? Arr::except(__('panel.merchant.steps'), 'email') : __('panel.merchant.steps'),
         ]);
     }
 
@@ -183,10 +206,11 @@ class Register extends Component
                 'name' => $this->contact_name,
                 'email' => $this->email,
                 'phone' => $this->phone,
-                'password' => $this->password,
+                // Nobody knows this one: the merchant sets a password later if wanted (D-501).
+                'password' => $this->googleId !== '' ? Str::random(40) : $this->password,
             ]);
             $user->merchant()->associate($merchant);
-            $user->forceFill(['is_primary' => true])->save();
+            $user->forceFill(['is_primary' => true, 'google_id' => $this->googleId ?: null])->save();
             $merchant->forceFill(['terms_accepted_at' => now(), 'terms_version' => Content::version('merchant_terms')])->save();
 
             $this->storeFiles($merchant);
@@ -195,6 +219,7 @@ class Register extends Component
         });
 
         app(Inbox::class)->admins('notifications.admin.new_merchant', ['name' => $user->merchant->trade_name], route('admin.merchants.show', $user->merchant_id, absolute: false));
+        app(MerchantGoogle::class)->forget();
         Auth::guard('merchant')->login($user, true);
         session()->flash('toast', __('panel.merchant.sent'));
 
@@ -300,7 +325,8 @@ class Register extends Component
         $this->cr_number = Digits::western($this->cr_number);
         $this->vat_number = Digits::western($this->vat_number);
         $this->iban = strtoupper(preg_replace('/\s+/', '', Digits::western($this->iban)));
-        $this->email = mb_strtolower($this->email);
+        // The Google email stays as Google confirmed it, whatever the browser sends.
+        $this->email = $this->googleId !== '' ? $this->verified : mb_strtolower($this->email);
     }
 
     /** @return array<string, mixed> */
@@ -320,8 +346,10 @@ class Register extends Component
             $rules += [
                 'phone' => ['required', 'regex:'.Digits::PHONE_PATTERN, Rule::unique('merchant_users', 'phone')],
                 'email' => ['required', 'email', 'max:191', Rule::unique('merchant_users', 'email')],
-                'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
             ];
+            if ($this->googleId === '') {
+                $rules['password'] = ['required', 'confirmed', Password::min(8)->letters()->numbers()];
+            }
         }
 
         return $rules;

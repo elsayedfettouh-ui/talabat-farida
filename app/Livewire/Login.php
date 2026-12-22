@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Auth\AdminPending;
 use App\Auth\Throttle;
+use App\Http\Controllers\GoogleController;
 use App\Models\Admin;
 use App\Models\MerchantUser;
 use Illuminate\Contracts\View\View;
@@ -15,7 +16,8 @@ use Livewire\Component;
 /**
  * One sign-in page (docs/12-accounts.md, part 9, docs/14-egypt.md, part 2): buyers sign in
  * with Google (D-223), and merchant accounts, staff and the admin with email and password
- * (D-195, D-202, D-224). A password that fits both an admin and a merchant picks one (D-203).
+ * (D-195, D-202, D-224); merchants and staff may use Google too (docs/15-pre-launch.md,
+ * part 43, D-501), the admin never. A password that fits both an admin and a merchant picks one (D-203).
  */
 class Login extends Component
 {
@@ -121,7 +123,7 @@ class Login extends Component
     public function render(): View
     {
         return view('livewire.login', [
-            'google' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
+            'google' => GoogleController::configured(),
         ]);
     }
 

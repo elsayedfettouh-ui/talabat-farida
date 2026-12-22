@@ -2,17 +2,35 @@
     <h1 tabindex="-1">{{ __($resubmit ? 'panel.merchant.resubmit_title' : 'panel.merchant.register_title') }}</h1>
     @unless ($resubmit)
         <ol class="psteps">
-            @foreach (__('panel.merchant.steps') as $key => $label)
+            @foreach ($steps as $key => $label)
                 <li @if ($key === $step) aria-current="step" @endif>{{ $loop->iteration }}. {{ $label }}</li>
             @endforeach
         </ol>
     @endunless
 
+    {{-- Google confirms the email, so the code and the password are skipped (docs/15-pre-launch.md, part 43). --}}
+    @if ($step === 'data' && ! $resubmit)
+        @if ($googleId !== '')
+            <div class="note">
+                <p>{{ __('panel.merchant.google_using') }} <bdi>{{ $email }}</bdi></p>
+                <p>{{ __('panel.merchant.google_note') }}</p>
+                <div class="alt"><button type="button" wire:click="withoutGoogle">{{ __('panel.merchant.google_other') }}</button></div>
+            </div>
+        @elseif ($google)
+            <form method="get" action="{{ route('auth.google') }}">
+                <input type="hidden" name="as" value="merchant">
+                <input type="hidden" name="remember" value="1">
+                <x-google-button>{{ __('panel.merchant.google') }}</x-google-button>
+            </form>
+            <p class="muted">{{ __('panel.merchant.google_or') }}</p>
+        @endif
+    @endif
+
     @if ($step === 'data')
         <form id="coform" wire:submit="next" novalidate>
             <div class="pgrid">
                 @foreach (['trade_name' => 'text', 'contact_name' => 'text', 'phone' => 'tel', 'email' => 'email', 'cr_number' => 'text', 'iban' => 'text', 'city' => 'text', 'vat_number' => 'text'] as $field => $type)
-                    @php($locked = $resubmit && in_array($field, ['phone', 'email'], true))
+                    @php($locked = ($resubmit && in_array($field, ['phone', 'email'], true)) || ($googleId !== '' && $field === 'email'))
                     <div>
                         <label for="r-{{ $field }}">{{ __('validation.attributes.'.$field) }}</label>
                         @if ($field === 'city')
@@ -38,7 +56,7 @@
                 </div>
                 @if ($resubmit)
                     <p class="note full">{{ __('panel.merchant.locked') }}</p>
-                @else
+                @elseif ($googleId === '')
                     <div>
                         <label for="r-password">{{ __('panel.password') }}</label>
                         <input class="input" id="r-password" type="password" wire:model="password" autocomplete="new-password" aria-describedby="e-password h-password" @error('password') aria-invalid="true" @enderror>

@@ -120,7 +120,8 @@ class Account extends Component
         Throttle::clear($key);
 
         $this->validate(['pending' => [Rule::unique('merchant_users', 'email')->ignore($user->id)]], [], ['pending' => __('merchant.account.new_email')]);
-        $user->fill(['email' => $this->pending])->save();
+        // The Google account of the old email no longer signs in; the new one links itself (D-502).
+        $user->fill(['email' => $this->pending])->forceFill(['google_id' => null])->save();
         $this->pending = '';
         $this->new_email = '';
         $this->code = '';

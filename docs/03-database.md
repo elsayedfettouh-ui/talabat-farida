@@ -142,6 +142,7 @@
 | الحقل | النوع | null | الافتراضي | ملاحظة |
 |---|---|---|---|---|
 | `merchant_id` | FK → merchants | لا | | index |
+| `google_id` | varchar(64) | نعم | null | unique، حساب Google المربوط ([D-502](decisions.md)) |
 | `name` | varchar(100) | لا | | |
 | `email` | varchar(191) | لا | | unique، للدخول بالإيميل وكلمة السر |
 | `phone` | varchar(20) | لا | | unique، للدخول بالجوال والرمز ([D-037](decisions.md)) |

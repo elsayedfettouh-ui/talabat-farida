@@ -23,6 +23,12 @@ return [
         'login_link' => 'سجّل الدخول',
         'register_title' => 'تسجيل تاجر جديد',
         'resubmit_title' => 'عدّل الطلب وأرسله مرة أخرى',
+        // Sign-up with Google: no code and no password (docs/15-pre-launch.md, part 43).
+        'google' => 'سجّل بحساب Google',
+        'google_or' => 'أو أدخل بياناتك هنا:',
+        'google_using' => 'تسجّل بحساب Google:',
+        'google_note' => 'لا تحتاج إلى كلمة مرور أو رمز تأكيد. ستدخل إلى لوحتك بحساب Google نفسه.',
+        'google_other' => 'استخدم بريداً آخر',
         'steps' => ['data' => 'البيانات', 'email' => 'تأكيد البريد الإلكتروني', 'files' => 'الملفات'],
         'tax_enabled' => 'أريد تفعيل الضريبة على منتجاتي',
         'tax_hint' => 'إذا فعّلتها، يصبح رقم التسجيل الضريبي والبطاقة الضريبية إلزاميين.',
