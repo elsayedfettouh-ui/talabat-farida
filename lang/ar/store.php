@@ -51,7 +51,7 @@ return [
     'discount' => 'خصم :n%',
     'was' => 'السعر قبل الخصم',
     // The super admin's mark on Gulf goods (docs/15-pre-launch.md, part 35, D-476).
-    'gulf' => 'وارد من الخليج',
+    'gulf' => 'وارد الخليج',
 
     'card' => [
         'add' => 'أضف إلى السلة',

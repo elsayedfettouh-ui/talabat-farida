@@ -46,7 +46,7 @@ final class Product
         // Approved buyer ratings: how many, and the average in tenths, 43 = 4.3 (docs/15-pre-launch.md, part 30).
         public readonly int $ratingCount = 0,
         public readonly int $ratingTenths = 0,
-        // The super admin's "وارد من الخليج" mark (docs/15-pre-launch.md, part 35).
+        // The super admin's "وارد الخليج" mark (docs/15-pre-launch.md, part 35).
         public readonly bool $fromGulf = false,
     ) {}
 

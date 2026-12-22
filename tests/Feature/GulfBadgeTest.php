@@ -15,7 +15,7 @@ use Livewire\Livewire;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** The "وارد من الخليج" mark (docs/15-pre-launch.md, part 35, D-474 to D-478). */
+/** The "وارد الخليج" mark (docs/15-pre-launch.md, part 35, D-474 to D-478). */
 class GulfBadgeTest extends TestCase
 {
     use MakesOrders;
@@ -29,18 +29,18 @@ class GulfBadgeTest extends TestCase
     public function test_the_admin_marks_a_store_product_and_the_store_shows_it(): void
     {
         $product = Product::query()->visible()->whereHas('merchant', fn ($q) => $q->where('is_owner', true))->orderBy('id')->firstOrFail();
-        $this->get('/products/'.$product->id)->assertOk()->assertDontSee('وارد من الخليج');
+        $this->get('/products/'.$product->id)->assertOk()->assertDontSee('وارد الخليج');
 
         $this->admin();
-        $this->get('/admin/store/products/'.$product->id.'/edit')->assertOk()->assertSee('وارد من الخليج');
+        $this->get('/admin/store/products/'.$product->id.'/edit')->assertOk()->assertSee('وارد الخليج');
         Livewire::test(ProductForm::class, ['product' => $product])->assertSet('from_gulf', false)
             ->set('from_gulf', true)->call('save')->assertHasNoErrors();
 
         $this->assertTrue($product->fresh()->from_gulf);
-        $this->assertSame(['لا', 'نعم'], AdminLog::query()->where('action', 'store_product.update')->latest('id')->first()->changes['وارد من الخليج']);
+        $this->assertSame(['لا', 'نعم'], AdminLog::query()->where('action', 'store_product.update')->latest('id')->first()->changes['وارد الخليج']);
         $this->app->forgetScopedInstances();
-        $this->get('/products/'.$product->id)->assertOk()->assertSee('class="gulf pdgulf"', false)->assertSee('وارد من الخليج');
-        $this->get('/products')->assertSee('class="gulf cgulf"', false)->assertSee('<span class="sr"> (وارد من الخليج)</span>', false);
+        $this->get('/products/'.$product->id)->assertOk()->assertSee('class="gulf pdgulf"', false)->assertSee('وارد الخليج');
+        $this->get('/products')->assertSee('class="gulf cgulf"', false)->assertSee('<span class="sr"> (وارد الخليج)</span>', false);
 
         Livewire::test(ProductForm::class, ['product' => $product->fresh()])->assertSet('from_gulf', true)
             ->set('from_gulf', false)->call('save')->assertHasNoErrors();
@@ -59,7 +59,7 @@ class GulfBadgeTest extends TestCase
 
         $this->actingAs(Merchant::query()->find($merchant->id)->users()->sole(), 'merchant');
         Livewire::test(ProductForm::class, ['product' => $product->fresh(), 'forMerchant' => true])
-            ->assertDontSee('وارد من الخليج')->assertSet('from_gulf', true)
+            ->assertDontSee('وارد الخليج')->assertSet('from_gulf', true)
             ->set('from_gulf', false)->set('description', 'وصف جديد')->call('save')->assertHasNoErrors();
 
         // The merchant's edit waits for review and, once approved, leaves the mark alone.

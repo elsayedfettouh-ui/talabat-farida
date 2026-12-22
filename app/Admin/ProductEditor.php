@@ -53,7 +53,7 @@ final class ProductEditor
         });
     }
 
-    /** @param  ?bool  $fromGulf  The "وارد من الخليج" mark (part 35); null leaves it as it is. */
+    /** @param  ?bool  $fromGulf  The "وارد الخليج" mark (part 35); null leaves it as it is. */
     private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null): Product
     {
         $stored = [];

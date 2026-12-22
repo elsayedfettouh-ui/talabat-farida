@@ -83,7 +83,7 @@ class ProductForm extends Component
 
     public string $commission_value = '';
 
-    /** "وارد من الخليج" (docs/15-pre-launch.md, part 35): the super admin's form only, never the merchant's (D-474). */
+    /** "وارد الخليج" (docs/15-pre-launch.md, part 35): the super admin's form only, never the merchant's (D-474). */
     public bool $from_gulf = false;
 
     public function mount(?Product $product = null, bool $forMerchant = false): void
