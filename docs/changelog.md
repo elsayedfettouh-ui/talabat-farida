@@ -282,3 +282,6 @@
 
 ## 2026-12-19
 - القسم 15، الجزء 42 (2026-12-19): التسوية في كشف حساب التاجر. نوعين جداد في "تسجيل حركة" في `/admin/payouts`: "تسوية بالخصم من التاجر" (مدين) و"تسوية بالإضافة للتاجر" (دائن)، من غير تحويل مبلغ، والسبب إجباري ويظهر للتاجر في كشفه وفي Excel وفي الإشعار، ويتسجل في سجل الإدارة (D-496 و D-497، Q-338 إلى Q-340). شركة الشحن والتحصيل زي ما هما (D-498، Q-341 و Q-342). ما فيش migration. الملفات: `app/Models/MerchantPayout.php`، `app/Payments/Payouts.php`، `app/Livewire/Admin/PayoutShow.php`، `resources/views/livewire/admin/payout-show.blade.php`، `lang/ar/admin.php`، `lang/ar/merchant.php`، `lang/ar/payments.php`، `lang/ar/notifications.php`، `tests/Feature/PayoutAdjustmentTest.php`، `docs/15-pre-launch.md`، `docs/16-reports.md`، `docs/decisions.md`، `docs/open-questions.md`، `docs/00-index.md`، `docs/changelog.md`.
+
+## 2026-12-22
+- تحديث أمان لمكتبات PHP بموافقة صاحب المشروع: 37 مكتبة، منها `laravel/framework` 13.49.0 و `livewire/livewire` 4.4.13 و `guzzlehttp/guzzle` 8.8.1 و `phpseclib/phpseclib` 4.0.5 و `phpoffice/phpspreadsheet` 5.13.0 و symfony 8.2.2. كان `composer audit` بيطلع 52 تنبيه في 10 مكتبات، وبعد التحديث مفيهوش تنبيهات. 649 اختبار ناجحين على SQLite و MySQL، والمتجر اتفتح على local لحد صفحة الدفع من غير أخطاء. الملفات: `composer.lock`، `docs/changelog.md`.
