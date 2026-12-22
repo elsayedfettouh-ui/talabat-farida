@@ -63,7 +63,7 @@
 - [ ] **الدخول بـ Google:** `GOOGLE_CLIENT_ID` و `GOOGLE_CLIENT_SECRET` و `GOOGLE_REDIRECT_URI`، من Google Cloud Console (OAuth client من نوع Web application). عنوان الرجوع لكل بيئة: `https://<الدومين>/auth/google/callback`، وعلى جهاز التطوير `http://localhost:8000/auth/google/callback`. **قبل staging و production:** secret جديد والقديم يتحذف، لأن الحالي ظهر في صورة في المحادثة، وصاحب المشروع قبله للتجربة على جهاز التطوير بس (2026-12-22). **تجربة 2026-12-22 على جهاز التطوير:** دخول مشتري بحساب Google حقيقي نجح وانحفظ حسابه.
 
 ### 7. الاستضافة (القسم 11، [11-deployment.md](11-deployment.md))
-- [ ] تحديث [11-deployment.md](11-deployment.md) لمصر: لسه فيه تقنيات و Moyasar والرياض وجدة. البيانات بقت داخل مصر ([D-221](decisions.md))، ومزود الخادم وتخزين النسخ لسه ماتحددوش.
+- [x] تحديث [11-deployment.md](11-deployment.md) لمصر و Hostinger ([D-505](decisions.md) إلى [D-508](decisions.md))، 2026-12-22.
 - [ ] الدومين ([Q-06](open-questions.md)).
 - [ ] الـ queue worker شغال على طول. في التجربة مكانش شغال، والإيميلات فضلت مستنية لحد ما شغلته بإيدي.
 - [ ] الـ scheduler كل دقيقة (`schedule:run`) عشان النسخ الاحتياطي.
@@ -2095,7 +2095,7 @@
 - [D-499](decisions.md): Resend مزود الإيميل (بدل Postmark في [D-189](decisions.md)).
 - [D-500](decisions.md): رسائل واتساب بعد الإطلاق.
 - [D-219](decisions.md)، [D-217](decisions.md): المؤجل لبعد الإطلاق.
-- [D-221](decisions.md): البيانات داخل مصر.
+- [D-505](decisions.md): الاستضافة على Hostinger، والبيانات خارج مصر (بدل [D-221](decisions.md)).
 - [D-222](decisions.md) و [D-234](decisions.md): اللهجة المصرية (هتتلغي بالجزء 1).
 - [D-258](decisions.md) و [D-259](decisions.md): "من نحن" وشروط البيع للتاجر.
 - [D-260](decisions.md) لحد [D-273](decisions.md): الرفع من Excel.

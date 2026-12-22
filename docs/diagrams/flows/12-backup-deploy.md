@@ -45,12 +45,12 @@ flowchart TB
     direction TB
     G1["tests: pint<br/>والاختبارات على SQLite<br/>وعلى MySQL"]
     G2{"نجحت؟"}
-    G3["deploy-staging<br/>FORGE_STAGING_DEPLOY_URL"]
+    G3["deploy-staging<br/>SSH بـ STAGING_DEPLOY_KEY"]
     G4{"اتشغل بـ Run workflow؟"}
-    G5["deploy-production<br/>environment: production<br/>FORGE_PRODUCTION_DEPLOY_URL"]
+    G5["deploy-production<br/>environment: production<br/>SSH بـ PRODUCTION_DEPLOY_KEY"]
     G6["وقف، مفيش نشر"]
   end
-  subgraph FOR["Forge والسيرفر"]
+  subgraph FOR["خادم Hostinger"]
     direction TB
     F1["staging يتحدث"]
     F2["production يتحدث"]
@@ -70,5 +70,5 @@ flowchart TB
 
 ## ملاحظات
 - **production:** ما بيتنشرش من push أبداً، بس من زر "Run workflow" على main ([D-438](../../decisions.md)). والموافقة قبله محتاجة "Required reviewers" للـ environment على GitHub، ودي لسه عليك.
-- **روابط Forge:** في GitHub secrets بس، ومش مكتوبة في الكود.
+- **مفاتيح النشر:** في GitHub secrets بس، ومش مكتوبة في الكود. الرسمة على خطة [D-506](../../decisions.md)، والملف نفسه لسه بينادي رابط Forge لحد ما يتعدل.
 - **الكود:** `routes/console.php`، `config/backup.php`، `.github/workflows/tests.yml`.

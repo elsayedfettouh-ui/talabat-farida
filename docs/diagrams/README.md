@@ -29,7 +29,7 @@
 | 09 | [الإشعارات والإيميلات](flows/09-notifications.md) | النظام والكل |
 | 10 | [تعديل النصوص](flows/10-content.md) | الإدارة، النظام |
 | 11 | [رفع البيانات من Excel](flows/11-excel-import.md) | الإدارة، النظام |
-| 12 | [النسخ الاحتياطي والنشر](flows/12-backup-deploy.md) | الـ scheduler، GitHub، Forge |
+| 12 | [النسخ الاحتياطي والنشر](flows/12-backup-deploy.md) | الـ scheduler، GitHub، خادم Hostinger |
 
 ## الحالات
 [03-states.md](03-states.md): الشحنة، والتاجر، والمنتج، وتعديل المنتج، والدفع.

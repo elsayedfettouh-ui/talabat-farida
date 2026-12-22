@@ -24,7 +24,7 @@
 | 15 | 18 إعادة تصميم اللوحات وصفحة الطباعة ([18-panels-redesign.md](18-panels-redesign.md)) | منجز، وآخر قرار [D-327](decisions.md) |
 | 16 | 19 إعادة تصميم اللوحات، المرحلة الثانية (الكحلي والذهبي، والحواف والظلال، والقائمة بمجموعات ودرج على الجوال، [19-panels-redesign-2.md](19-panels-redesign-2.md)) | منجز (من غير فحص الطباعة بالعين وصور قبل وبعد)، والقرارات [D-367](decisions.md) إلى [D-381](decisions.md) |
 | 17 | 20 مخططات المشروع (Level 0 وسير العمليات، [20-diagrams.md](20-diagrams.md)) | منجز 2026-12-17، اتعمل قبل ما القسم 15 يخلص ([D-455](decisions.md))، والمخططات في [diagrams/README.md](diagrams/README.md) |
-| 18 | 11 النشر | مؤجل: الاختبار على local أول، وطريقة الرفع تتقرر بعدين ([D-192](decisions.md)) |
+| 18 | 11 النشر | مسودة: الخطة على Hostinger بدون Forge، وتنتظر الخادم والدومين ([D-505](decisions.md) إلى [D-508](decisions.md)) |
 | - | 02 مصدر البيانات | ملغي حالياً ([D-030](decisions.md)) |
 | - | 04 مزامنة المنتجات | ملغي حالياً ([D-030](decisions.md)) |
 
@@ -39,7 +39,7 @@
 - [07-payments-shipping.md](07-payments-shipping.md): الدفع والشحن والرسائل (منجز).
 - [09-security.md](09-security.md): الأمان والنسخ الاحتياطي (منجز).
 - [10-testing.md](10-testing.md): الاختبار (منجز).
-- [11-deployment.md](11-deployment.md): النشر (مؤجل).
+- [11-deployment.md](11-deployment.md): النشر على Hostinger (مسودة).
 - [14-egypt.md](14-egypt.md): التحويل لمصر (منجز).
 - [15-pre-launch.md](15-pre-launch.md): اللي باقي قبل الإطلاق (قيد التنفيذ).
 - [16-reports.md](16-reports.md): التقارير والحسابات (منجز).
