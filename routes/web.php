@@ -20,7 +20,9 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TrackController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Middleware\AdminCan;
 use App\Http\Middleware\AdminIdleTimeout;
+use App\Http\Middleware\EnsureAdminReady;
 use App\Http\Middleware\EnsureMerchantReady;
 use App\Http\Middleware\MerchantCan;
 use Illuminate\Support\Facades\Route;
@@ -124,57 +126,86 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/two-factor', [AdminController::class, 'challenge'])->name('two-factor');
     });
 
-    // Panel screens (docs/08-admin.md, part 2).
-    Route::middleware(['auth:admin', AdminIdleTimeout::class])->group(function () {
+    // Panel screens (docs/08-admin.md, part 2). auth.session signs a staff account out when its password
+    // is reset. AdminCan names the permission of each page, "primary" for the super admin only (part 6.1, D-509).
+    Route::middleware(['auth:admin', 'auth.session', AdminIdleTimeout::class, EnsureAdminReady::class])->group(function () {
         Route::get('/', [ScreenController::class, 'home'])->name('home');
-        Route::get('/orders', [ScreenController::class, 'orders'])->name('orders');
-        Route::get('/orders/{order:number}', [ScreenController::class, 'order'])->whereNumber('order')->name('orders.show');
-        Route::get('/orders/{order:number}/print', [ScreenController::class, 'orderPrint'])->whereNumber('order')->name('orders.print');
-        Route::get('/reports', [ScreenController::class, 'reports'])->name('reports');
-        Route::get('/payouts', [ScreenController::class, 'payouts'])->name('payouts');
-        // Discount coupons (docs/15-pre-launch.md, part 21.6).
-        Route::get('/coupons', [ScreenController::class, 'coupons'])->name('coupons');
-        Route::get('/payouts/{merchant}', [ScreenController::class, 'payout'])->whereNumber('merchant')->name('payouts.show');
-        // Reports, statements and item cards (docs/16-reports.md).
-        Route::get('/reports/export', [ExportController::class, 'sales'])->name('reports.export');
-        Route::get('/payouts/{merchant}/export', [ExportController::class, 'statement'])->whereNumber('merchant')->name('payouts.export');
-        Route::get('/low-stock', [ScreenController::class, 'lowStock'])->name('low-stock');
-        Route::get('/low-stock/export', [ExportController::class, 'lowStock'])->name('low-stock.export');
-        Route::get('/stock/{variant}', [ScreenController::class, 'stock'])->whereNumber('variant')->name('stock');
-        Route::get('/stock/{variant}/export', [ExportController::class, 'stock'])->whereNumber('variant')->name('stock.export');
-        Route::get('/stock-requests', [ScreenController::class, 'stockRequests'])->name('stock-requests');
-        // Buyers' return requests and ratings (docs/15-pre-launch.md, parts 29 and 30).
-        Route::get('/returns', [ScreenController::class, 'returns'])->name('returns');
-        Route::get('/ratings', [ScreenController::class, 'ratings'])->name('ratings');
-        Route::get('/merchants', [ScreenController::class, 'merchants'])->name('merchants');
-        Route::get('/merchants/{merchant}', [ScreenController::class, 'merchant'])->name('merchants.show');
-        Route::get('/merchants/{merchant}/documents/{type}', [ScreenController::class, 'document'])->name('merchants.document');
-        Route::get('/merchants/{merchant}/changes/{change}/{type}', [ScreenController::class, 'changeDocument'])->whereNumber('change')->name('merchants.change-document');
-        Route::get('/products', [ScreenController::class, 'products'])->name('products');
-        Route::get('/products/{product}', [ScreenController::class, 'product'])->name('products.show');
-        Route::get('/products/{product}/revision', [ScreenController::class, 'revision'])->name('products.revision');
-        Route::get('/products/{product}/edit', [ScreenController::class, 'productEdit'])->name('products.edit');
-        Route::get('/store/products', [ScreenController::class, 'storeProducts'])->name('store.products');
-        Route::get('/store/products/create', [ScreenController::class, 'storeCreate'])->name('store.products.create');
-        Route::get('/store/products/{product}/edit', [ScreenController::class, 'storeEdit'])->name('store.products.edit');
-        Route::get('/categories', [ScreenController::class, 'categories'])->name('categories');
-        Route::get('/customers', [ScreenController::class, 'customers'])->name('customers');
-        Route::get('/customers/{customer}', [ScreenController::class, 'customer'])->name('customers.show');
-        Route::get('/logs', [ScreenController::class, 'logs'])->name('logs');
-        // The trash (docs/15-pre-launch.md, part 33).
-        Route::get('/trash', [ScreenController::class, 'trash'])->name('trash');
-        Route::get('/shipping', [ScreenController::class, 'shipping'])->name('shipping');
-        Route::get('/settings', [ScreenController::class, 'settings'])->name('settings');
-        // The editable store texts (docs/15-pre-launch.md, part 13).
-        Route::get('/content', [ScreenController::class, 'content'])->name('content');
-        Route::get('/content/{key}', [ScreenController::class, 'contentEdit'])->name('content.edit');
-        Route::get('/content/{key}/preview', ContentPreviewController::class)->name('content.preview');
-        // Excel sheets (docs/15-pre-launch.md, part 11).
-        Route::get('/import', [ScreenController::class, 'import'])->name('import');
-        Route::get('/import/{type}', [ScreenController::class, 'importSheet'])->name('import.download');
+        Route::get('/password', [AdminController::class, 'password'])->name('password');
         Route::get('/notifications', [NotificationController::class, 'index'])->defaults('area', 'admin')->name('notifications');
         Route::get('/notifications/{id}', [NotificationController::class, 'open'])->defaults('area', 'admin')->name('notifications.open');
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
+
+        Route::middleware(AdminCan::class.':orders')->group(function () {
+            Route::get('/orders', [ScreenController::class, 'orders'])->name('orders');
+            Route::get('/orders/{order:number}', [ScreenController::class, 'order'])->whereNumber('order')->name('orders.show');
+            Route::get('/orders/{order:number}/print', [ScreenController::class, 'orderPrint'])->whereNumber('order')->name('orders.print');
+            // Buyers' return requests (docs/15-pre-launch.md, part 29).
+            Route::get('/returns', [ScreenController::class, 'returns'])->name('returns');
+        });
+
+        // Reports, statements and item cards (docs/16-reports.md).
+        Route::middleware(AdminCan::class.':money')->group(function () {
+            Route::get('/reports', [ScreenController::class, 'reports'])->name('reports');
+            Route::get('/reports/export', [ExportController::class, 'sales'])->name('reports.export');
+            Route::get('/payouts', [ScreenController::class, 'payouts'])->name('payouts');
+            Route::get('/payouts/{merchant}', [ScreenController::class, 'payout'])->whereNumber('merchant')->name('payouts.show');
+            Route::get('/payouts/{merchant}/export', [ExportController::class, 'statement'])->whereNumber('merchant')->name('payouts.export');
+        });
+
+        // The item card asks for "store" or "review", by whose product it is (StockCard::allow()).
+        Route::get('/stock/{variant}', [ScreenController::class, 'stock'])->whereNumber('variant')->name('stock');
+        Route::get('/stock/{variant}/export', [ExportController::class, 'stock'])->whereNumber('variant')->name('stock.export');
+
+        Route::middleware(AdminCan::class.':store')->group(function () {
+            Route::get('/store/products', [ScreenController::class, 'storeProducts'])->name('store.products');
+            Route::get('/store/products/create', [ScreenController::class, 'storeCreate'])->name('store.products.create');
+            Route::get('/store/products/{product}/edit', [ScreenController::class, 'storeEdit'])->name('store.products.edit');
+            Route::get('/categories', [ScreenController::class, 'categories'])->name('categories');
+            Route::get('/low-stock', [ScreenController::class, 'lowStock'])->name('low-stock');
+            Route::get('/low-stock/export', [ExportController::class, 'lowStock'])->name('low-stock.export');
+            // Excel sheets (docs/15-pre-launch.md, part 11).
+            Route::get('/import', [ScreenController::class, 'import'])->name('import');
+            Route::get('/import/{type}', [ScreenController::class, 'importSheet'])->name('import.download');
+        });
+
+        Route::middleware(AdminCan::class.':review')->group(function () {
+            Route::get('/merchants', [ScreenController::class, 'merchants'])->name('merchants');
+            Route::get('/merchants/{merchant}', [ScreenController::class, 'merchant'])->name('merchants.show');
+            Route::get('/merchants/{merchant}/documents/{type}', [ScreenController::class, 'document'])->name('merchants.document');
+            Route::get('/merchants/{merchant}/changes/{change}/{type}', [ScreenController::class, 'changeDocument'])->whereNumber('change')->name('merchants.change-document');
+            Route::get('/products', [ScreenController::class, 'products'])->name('products');
+            Route::get('/products/{product}', [ScreenController::class, 'product'])->name('products.show');
+            Route::get('/products/{product}/revision', [ScreenController::class, 'revision'])->name('products.revision');
+            Route::get('/products/{product}/edit', [ScreenController::class, 'productEdit'])->name('products.edit');
+            Route::get('/stock-requests', [ScreenController::class, 'stockRequests'])->name('stock-requests');
+            // Buyers' ratings (docs/15-pre-launch.md, part 30).
+            Route::get('/ratings', [ScreenController::class, 'ratings'])->name('ratings');
+        });
+
+        Route::middleware(AdminCan::class.':customers')->group(function () {
+            Route::get('/customers', [ScreenController::class, 'customers'])->name('customers');
+            Route::get('/customers/{customer}', [ScreenController::class, 'customer'])->name('customers.show');
+        });
+
+        Route::middleware(AdminCan::class.':shop')->group(function () {
+            Route::get('/shipping', [ScreenController::class, 'shipping'])->name('shipping');
+            // Discount coupons (docs/15-pre-launch.md, part 21.6).
+            Route::get('/coupons', [ScreenController::class, 'coupons'])->name('coupons');
+            // The editable store texts (docs/15-pre-launch.md, part 13).
+            Route::get('/content', [ScreenController::class, 'content'])->name('content');
+            Route::get('/content/{key}', [ScreenController::class, 'contentEdit'])->name('content.edit');
+            Route::get('/content/{key}/preview', ContentPreviewController::class)->name('content.preview');
+        });
+
+        Route::middleware(AdminCan::class.':primary')->group(function () {
+            Route::get('/staff', [ScreenController::class, 'staff'])->name('staff');
+            Route::get('/staff/create', [ScreenController::class, 'staffCreate'])->name('staff.create');
+            Route::get('/staff/{staff}/edit', [ScreenController::class, 'staffEdit'])->whereNumber('staff')->name('staff.edit');
+            Route::get('/settings', [ScreenController::class, 'settings'])->name('settings');
+            Route::get('/logs', [ScreenController::class, 'logs'])->name('logs');
+            // The trash (docs/15-pre-launch.md, part 33).
+            Route::get('/trash', [ScreenController::class, 'trash'])->name('trash');
+        });
     });
 });
 

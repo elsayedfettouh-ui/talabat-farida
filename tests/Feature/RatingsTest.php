@@ -25,7 +25,7 @@ class RatingsTest extends TestCase
 
     private function admin(): Admin
     {
-        $admin = Admin::query()->firstOrCreate(['email' => 'boss@example.test'], ['name' => 'المدير', 'password' => 'secret123']);
+        $admin = Admin::query()->firstWhere('email', 'boss@example.test') ?? Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
 
         return $admin;

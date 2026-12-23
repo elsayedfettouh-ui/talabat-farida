@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Governorate;
 use App\Support\Currency;
 use App\Support\Money;
@@ -17,6 +18,10 @@ use Livewire\Component;
  */
 class Shipping extends Component
 {
+    use AdminScreen;
+
+    public const NEEDS = 'shop';
+
     public ?int $editing = null;
 
     public string $shipping_fee = '';

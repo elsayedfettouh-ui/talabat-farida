@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Admin\Concerns\PanelTable;
 use App\Models\Admin;
 use App\Models\AdminLog;
@@ -13,7 +14,10 @@ use Livewire\Component;
 /** The audit log, newest first, to read only (docs/08-admin.md, part 2.11, D-107). */
 class LogList extends Component
 {
+    use AdminScreen;
     use PanelTable;
+
+    public const NEEDS = 'primary';
 
     #[Url(except: '')]
     public string $admin = '';
@@ -43,7 +47,7 @@ class LogList extends Component
 
         return view('livewire.admin.log-list', [
             'logs' => $logs,
-            'admins' => Admin::query()->orderBy('name')->get(['id', 'name']),
+            'admins' => Admin::withTrashed()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 }

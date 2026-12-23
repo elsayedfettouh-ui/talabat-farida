@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Merchant;
@@ -22,7 +23,10 @@ use Livewire\WithPagination;
  */
 class Trash extends Component
 {
+    use AdminScreen;
     use WithPagination;
+
+    public const NEEDS = 'primary';
 
     public const TABS = ['products', 'categories', 'coupons', 'payouts'];
 

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Admin\Audit;
 use App\Admin\StaleState;
 use App\Enums\MerchantOrderStatus as S;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Concerns\MovesShipments;
 use App\Models\MerchantOrder;
 use App\Models\Order;
@@ -25,7 +26,10 @@ use Livewire\Component;
  */
 class OrderShow extends Component
 {
+    use AdminScreen;
     use MovesShipments;
+
+    public const NEEDS = 'orders';
 
     public const DETAILS = ['name', 'phone', 'city', 'area', 'address'];
 

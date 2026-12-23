@@ -5,6 +5,7 @@ namespace App\Merchant;
 use App\Admin\ProductData;
 use App\Admin\ProductReview;
 use App\Admin\StaleState;
+use App\Enums\AdminPermission;
 use App\Enums\ProductStatus;
 use App\Models\MerchantUser;
 use App\Models\Product;
@@ -87,9 +88,9 @@ final class ProductSubmit
         // still waits sends nothing new (docs/15-pre-launch.md, part 9.2).
         $inbox = app(Inbox::class);
         if (in_array($result, [self::CREATED, self::RESENT], true)) {
-            $inbox->admins('notifications.admin.new_product', ['name' => $product->name], route('admin.products.show', $product->id, absolute: false));
+            $inbox->admins('notifications.admin.new_product', ['name' => $product->name], route('admin.products.show', $product->id, absolute: false), AdminPermission::Review);
         } elseif ($result === self::REVISION && $fresh) {
-            $inbox->admins('notifications.admin.new_revision', ['name' => $product->name], route('admin.products.revision', $product->id, absolute: false));
+            $inbox->admins('notifications.admin.new_revision', ['name' => $product->name], route('admin.products.revision', $product->id, absolute: false), AdminPermission::Review);
         }
 
         return [$product, $result];

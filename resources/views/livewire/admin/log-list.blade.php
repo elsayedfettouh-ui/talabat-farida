@@ -45,6 +45,7 @@
                             'setting' => route('admin.settings'),
                             'content' => route('admin.content'),
                             'order' => route('admin.orders.show', $log->subject_id),
+                            'staff' => route('admin.staff'),
                             default => null,
                         };
                     @endphp

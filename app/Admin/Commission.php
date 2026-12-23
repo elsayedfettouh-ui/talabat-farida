@@ -24,6 +24,11 @@ final class Commission
         return new self(CommissionType::from($type), Money::toStored($value));
     }
 
+    public function label(): string
+    {
+        return self::text($this->type, $this->value);
+    }
+
     /** Text for screens and the log, e.g. "10%" or "5.00 ج.م". */
     public static function text(?CommissionType $type, ?string $value): string
     {

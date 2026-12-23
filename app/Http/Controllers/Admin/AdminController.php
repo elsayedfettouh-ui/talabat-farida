@@ -35,6 +35,16 @@ class AdminController extends Controller
         return view('panel.admin.page', ['title' => 'panel.admin.challenge_title', 'component' => 'admin.two-factor-challenge']);
     }
 
+    /** A staff account changes its first password before anything else (docs/08-admin.md, part 6.1, D-509). */
+    public function password(Request $request): View|RedirectResponse
+    {
+        if (! $request->user('admin')->must_change_password) {
+            return redirect()->route('admin.home');
+        }
+
+        return view('panel.admin.page', ['title' => 'panel.merchant.password_title', 'component' => 'admin.password']);
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         Auth::guard('admin')->logout();

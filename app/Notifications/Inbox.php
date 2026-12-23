@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\AdminPermission;
 use App\Enums\MerchantPermission;
 use App\Models\Admin;
 use App\Models\Customer;
@@ -37,10 +38,15 @@ final class Inbox
     /** Area of the site => its guard. */
     public const AREAS = ['admin' => 'admin', 'merchant' => 'merchant', 'account' => 'customer'];
 
-    /** Every admin account. $key is a full lang key. */
-    public function admins(string $key, array $params, string $url): void
+    /**
+     * The super admin and the staff with the permission; without one, the super admin only
+     * (docs/08-admin.md, part 6.1, D-509). $key is a full lang key.
+     */
+    public function admins(string $key, array $params, string $url, ?AdminPermission $permission = null): void
     {
-        $this->write(Admin::query()->get(['id']), $key, $params, $url, null);
+        $admins = Admin::query()->get(['id', 'is_primary', 'permissions'])
+            ->filter(fn (Admin $a) => $a->is_primary || ($permission && $a->allows($permission)));
+        $this->write($admins, $key, $params, $url, $permission?->value);
     }
 
     /** The store's accounts that may see it (D-254): staff by permission, the primary account always. */
@@ -77,7 +83,7 @@ final class Inbox
             ->where('type', self::TYPE)
             ->where('notifiable_type', $user->getMorphClass())
             ->where('notifiable_id', $user->getKey());
-        if ($user instanceof MerchantUser && ! $user->is_primary) {
+        if (($user instanceof MerchantUser || $user instanceof Admin) && ! $user->is_primary) {
             $query->whereIn('permission', $user->permissions ?? []);
         }
 
@@ -89,7 +95,10 @@ final class Inbox
     {
         $guard = self::AREAS[$area] ?? null;
 
-        return $guard ? Auth::guard($guard)->user() : null;
+        $user = $guard ? Auth::guard($guard)->user() : null;
+
+        // A suspended staff account, or one with a first password, sees nothing yet (D-509).
+        return $user instanceof Admin && ! $user->ready() ? null : $user;
     }
 
     public static function text(DatabaseNotification $notification): string

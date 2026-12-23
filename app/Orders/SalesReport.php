@@ -161,7 +161,7 @@ final class SalesReport
             }
         }
 
-        $merchants = Merchant::withTrashed()->whereIn('id', array_unique(array_column($rows, 'merchant_id')))->get(['id', 'trade_name'])->keyBy('id');
+        $merchants = Merchant::withTrashed()->whereIn('id', array_unique(array_column($rows, 'merchant_id')))->get(['id', 'trade_name', 'is_owner'])->keyBy('id');
         usort($rows, fn ($a, $b) => [$b['amount'], $a['sku']] <=> [$a['amount'], $b['sku']]);
 
         return array_map(fn ($r) => [

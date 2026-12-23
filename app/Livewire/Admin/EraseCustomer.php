@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\EraseCustomer as Eraser;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Customer;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -12,6 +13,10 @@ use RuntimeException;
 /** The "remove personal data" button and its confirm box on a buyer's page (D-160, docs/09-security.md, part 7). */
 class EraseCustomer extends Component
 {
+    use AdminScreen;
+
+    public const NEEDS = 'primary';
+
     #[Locked]
     public int $customerId;
 

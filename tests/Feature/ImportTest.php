@@ -36,7 +36,7 @@ class ImportTest extends TestCase
         Storage::fake('public');
         // Photos keep their original on the private disk (docs/15-pre-launch.md, part 15.3).
         Storage::fake('local');
-        $admin = Admin::query()->create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
     }
 

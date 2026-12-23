@@ -37,6 +37,6 @@ class ProductRevision extends Model
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(Admin::class, 'reviewed_by');
+        return $this->belongsTo(Admin::class, 'reviewed_by')->withTrashed();
     }
 }

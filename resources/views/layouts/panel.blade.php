@@ -43,27 +43,29 @@
                 $end = ['account', 'terms'];
                 $allowed = fn ($key) => ! $items[$key][2] || \App\Http\Middleware\MerchantCan::allows($me, $items[$key][2]);
             } else {
+                // Only what this account may open (docs/08-admin.md, part 6.1, D-509).
                 $items = [
                     'home' => ['admin.home', 'admin.home', null, 'home'],
-                    'orders' => ['admin.orders', 'admin.orders*', null, 'orders'],
-                    'merchants' => ['admin.merchants', 'admin.merchants*', null, 'store'],
-                    'products' => ['admin.products', 'admin.products*', null, 'review'],
-                    'stock_requests' => ['admin.stock-requests', 'admin.stock-requests', null, 'transfer'],
-                    'returns' => ['admin.returns', 'admin.returns', null, 'orders'],
-                    'ratings' => ['admin.ratings', 'admin.ratings', null, 'review'],
-                    'store' => ['admin.store.products', 'admin.store.*', null, 'tag'],
-                    'categories' => ['admin.categories', 'admin.categories', null, 'grid'],
-                    'low_stock' => ['admin.low-stock', 'admin.low-stock', null, 'alert'],
-                    'import' => ['admin.import', 'admin.import', null, 'upload'],
-                    'reports' => ['admin.reports', 'admin.reports', null, 'chart'],
-                    'payouts' => ['admin.payouts', 'admin.payouts*', null, 'wallet'],
-                    'coupons' => ['admin.coupons', 'admin.coupons', null, 'tag'],
-                    'customers' => ['admin.customers', 'admin.customers*', null, 'users'],
-                    'shipping' => ['admin.shipping', 'admin.shipping', null, 'truck'],
-                    'content' => ['admin.content', 'admin.content*', null, 'text'],
-                    'settings' => ['admin.settings', 'admin.settings', null, 'sliders'],
-                    'logs' => ['admin.logs', 'admin.logs', null, 'clock'],
-                    'trash' => ['admin.trash', 'admin.trash', null, 'trash'],
+                    'orders' => ['admin.orders', 'admin.orders*', 'orders', 'orders'],
+                    'merchants' => ['admin.merchants', 'admin.merchants*', 'review', 'store'],
+                    'products' => ['admin.products', 'admin.products*', 'review', 'review'],
+                    'stock_requests' => ['admin.stock-requests', 'admin.stock-requests', 'review', 'transfer'],
+                    'returns' => ['admin.returns', 'admin.returns', 'orders', 'orders'],
+                    'ratings' => ['admin.ratings', 'admin.ratings', 'review', 'review'],
+                    'store' => ['admin.store.products', 'admin.store.*', 'store', 'tag'],
+                    'categories' => ['admin.categories', 'admin.categories', 'store', 'grid'],
+                    'low_stock' => ['admin.low-stock', 'admin.low-stock', 'store', 'alert'],
+                    'import' => ['admin.import', 'admin.import', 'store', 'upload'],
+                    'reports' => ['admin.reports', 'admin.reports', 'money', 'chart'],
+                    'payouts' => ['admin.payouts', 'admin.payouts*', 'money', 'wallet'],
+                    'coupons' => ['admin.coupons', 'admin.coupons', 'shop', 'tag'],
+                    'customers' => ['admin.customers', 'admin.customers*', 'customers', 'users'],
+                    'shipping' => ['admin.shipping', 'admin.shipping', 'shop', 'truck'],
+                    'content' => ['admin.content', 'admin.content*', 'shop', 'text'],
+                    'settings' => ['admin.settings', 'admin.settings', 'primary', 'sliders'],
+                    'staff' => ['admin.staff', 'admin.staff*', 'primary', 'user'],
+                    'logs' => ['admin.logs', 'admin.logs', 'primary', 'clock'],
+                    'trash' => ['admin.trash', 'admin.trash', 'primary', 'trash'],
                 ];
                 $groups = [
                     '' => ['home', 'orders'],
@@ -71,10 +73,10 @@
                     'ours' => ['store', 'categories', 'low_stock', 'import'],
                     'money' => ['reports', 'payouts', 'coupons'],
                     ' ' => ['customers'],
-                    'settings' => ['shipping', 'content', 'settings', 'logs', 'trash'],
+                    'settings' => ['shipping', 'content', 'settings', 'staff', 'logs', 'trash'],
                 ];
                 $end = [];
-                $allowed = fn ($key) => true;
+                $allowed = fn ($key) => ! $items[$key][2] || \App\Http\Middleware\AdminCan::may($items[$key][2]);
             }
             $lang = $nav === 'merchant' ? 'merchant' : 'admin';
         @endphp

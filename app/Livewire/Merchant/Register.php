@@ -8,6 +8,7 @@ use App\Auth\CodeResult;
 use App\Auth\EmailCodes;
 use App\Auth\Throttle;
 use App\Content\Content;
+use App\Enums\AdminPermission;
 use App\Enums\DocumentType;
 use App\Enums\MerchantStatus;
 use App\Http\Controllers\GoogleController;
@@ -218,7 +219,7 @@ class Register extends Component
             return $user;
         });
 
-        app(Inbox::class)->admins('notifications.admin.new_merchant', ['name' => $user->merchant->trade_name], route('admin.merchants.show', $user->merchant_id, absolute: false));
+        app(Inbox::class)->admins('notifications.admin.new_merchant', ['name' => $user->merchant->trade_name], route('admin.merchants.show', $user->merchant_id, absolute: false), AdminPermission::Review);
         app(MerchantGoogle::class)->forget();
         Auth::guard('merchant')->login($user, true);
         session()->flash('toast', __('panel.merchant.sent'));
@@ -239,7 +240,7 @@ class Register extends Component
             $this->storeFiles($merchant);
         });
 
-        app(Inbox::class)->admins('notifications.admin.merchant_resubmitted', ['name' => $merchant->trade_name], route('admin.merchants.show', $merchant->id, absolute: false));
+        app(Inbox::class)->admins('notifications.admin.merchant_resubmitted', ['name' => $merchant->trade_name], route('admin.merchants.show', $merchant->id, absolute: false), AdminPermission::Review);
         session()->flash('toast', __('panel.merchant.resent'));
 
         return $this->redirect(route('merchant.status'));

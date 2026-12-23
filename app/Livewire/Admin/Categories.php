@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Category;
 use App\Support\Art;
 use Illuminate\Contracts\View\View;
@@ -17,6 +18,10 @@ use Livewire\Component;
  */
 class Categories extends Component
 {
+    use AdminScreen;
+
+    public const NEEDS = 'store';
+
     public ?int $editing = null;
 
     public string $name = '';

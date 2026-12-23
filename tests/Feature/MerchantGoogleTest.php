@@ -155,7 +155,7 @@ class MerchantGoogleTest extends TestCase
     public function test_the_same_email_goes_where_the_button_was_pressed_and_never_to_the_admin(): void
     {
         $this->merchantUser();
-        Admin::create(['name' => 'المدير', 'email' => 'pots@example.test', 'password' => 'secret123']);
+        Admin::createPrimary(['name' => 'المدير', 'email' => 'pots@example.test', 'password' => 'secret123']);
 
         $this->google('pots@example.test', as: 'buyer')->assertRedirect('/account');
         $this->assertTrue(Auth::guard('customer')->check());
@@ -169,7 +169,7 @@ class MerchantGoogleTest extends TestCase
 
     public function test_an_admin_only_email_does_not_open_the_admin_panel(): void
     {
-        Admin::create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         $this->google('boss@example.test')->assertRedirect('/merchant/register');
         $this->assertFalse(Auth::guard('admin')->check());
         $this->get('/admin')->assertRedirect('/login');

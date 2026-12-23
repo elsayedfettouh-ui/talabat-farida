@@ -26,7 +26,7 @@ class PanelMenuFootTest extends TestCase
 
     public function test_the_admin_menu_ends_with_sign_out_only(): void
     {
-        $admin = Admin::create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         $html = $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()])->get('/admin')->assertOk()->getContent();
 
         $foot = $this->foot($html);

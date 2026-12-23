@@ -56,7 +56,7 @@ class AdminSeeder extends Seeder
             return;
         }
 
-        Admin::create(['name' => $name, 'email' => $email, 'password' => $password]);
+        Admin::createPrimary(['name' => $name, 'email' => $email, 'password' => $password]);
         $this->command?->info("انشأ حساب الأدمن {$email}. أول دخول من /admin/login يطلب تفعيل الرمز الثاني.");
     }
 }

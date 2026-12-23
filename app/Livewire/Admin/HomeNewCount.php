@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Support\HomePicks;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,10 @@ use Livewire\Component;
  */
 class HomeNewCount extends Component
 {
+    use AdminScreen;
+
+    public const NEEDS = 'shop';
+
     public int $count = 8;
 
     public function mount(): void

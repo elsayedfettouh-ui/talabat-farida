@@ -7,6 +7,7 @@ use App\Admin\Commission;
 use App\Admin\OwnerStore;
 use App\Enums\CommissionType;
 use App\Enums\ReviewStatus;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Governorate;
 use App\Models\MerchantOrder;
 use App\Models\ProductRevision;
@@ -38,7 +39,10 @@ use Livewire\WithFileUploads;
  */
 class Settings extends Component
 {
+    use AdminScreen;
     use WithFileUploads;
+
+    public const NEEDS = 'primary';
 
     public string $currency = '';
 

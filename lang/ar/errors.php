@@ -18,4 +18,7 @@ return [
     // A merchant staff account without the page's permission (docs/13-merchant.md, part 2).
     'merchant_need' => 'ليست لديك صلاحية :what. اطلبها من صاحب الحساب.',
     'merchant_primary' => 'هذه الصفحة لصاحب الحساب فقط.',
+    // A staff account of the admin panel without it (docs/08-admin.md, part 6.1, D-509).
+    'admin_need' => 'ليست لديك صلاحية ":what". اطلبها من صاحب المتجر.',
+    'admin_primary' => 'هذه الصفحة لصاحب المتجر فقط.',
 ];

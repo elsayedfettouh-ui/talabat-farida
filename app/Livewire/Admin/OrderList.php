@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\MerchantOrderStatus as S;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Admin\Concerns\PanelTable;
 use App\Models\Merchant;
 use App\Models\MerchantOrder;
@@ -19,7 +20,10 @@ use Livewire\Component;
  */
 class OrderList extends Component
 {
+    use AdminScreen;
     use PanelTable;
+
+    public const NEEDS = 'orders';
 
     // "pending": waiting for the store to confirm with the buyer; "new": confirmed, not shipped yet (docs/15-pre-launch.md, part 20.3).
     public const TABS = ['all', 'pending', 'new', 'shipped', 'delivered', 'cancelled', 'returned'];

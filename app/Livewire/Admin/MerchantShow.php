@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Admin\MerchantChanges;
 use App\Admin\MerchantReview;
 use App\Admin\StaleState;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Admin\Concerns\AsksReason;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
@@ -18,7 +19,10 @@ use Livewire\Component;
  */
 class MerchantShow extends Component
 {
+    use AdminScreen;
     use AsksReason;
+
+    public const NEEDS = 'review';
 
     public Merchant $merchant;
 

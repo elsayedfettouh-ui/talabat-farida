@@ -3,6 +3,8 @@
     commission, totals and the merchant's net. $part with items loaded; $order; $admin: the
     return reason shows in the admin panel only.
 --}}
+{{-- In the admin panel the commission and the net need "money" (docs/08-admin.md, part 6.1, D-509). --}}
+@php($money = ! $admin || \App\Http\Middleware\AdminCan::may('money'))
 <dl class="pdl">
     <div><dt>{{ __('orders.status.new') }}</dt><dd class="num">{{ $order->created_at->display()->format('Y-m-d H:i') }}</dd></div>
     @if ($part->shipped_at)
@@ -34,7 +36,7 @@
                 <th>{{ __('panel.orders.qty') }}</th>
                 <th>{{ __('panel.orders.unit') }}</th>
                 <th>{{ __('panel.orders.tax') }}</th>
-                <th>{{ __('panel.orders.commission') }}</th>
+                @if ($money)<th>{{ __('panel.orders.commission') }}</th>@endif
                 <th>{{ __('panel.orders.line_total') }}</th>
             </tr>
         </thead>
@@ -46,7 +48,7 @@
                     <td class="num">{{ $item->qty }}</td>
                     <td class="nowrap"><x-amount :stored="$item->unitShown()" /></td>
                     <td class="nowrap"><x-amount :stored="$item->tax_amount" /></td>
-                    <td class="nowrap"><x-amount :stored="$item->commission_amount" /></td>
+                    @if ($money)<td class="nowrap"><x-amount :stored="$item->commission_amount" /></td>@endif
                     <td class="nowrap"><x-amount :stored="$item->line_total" /></td>
                 </tr>
             @endforeach
@@ -69,6 +71,8 @@
         {{-- The merchant collects less; the store pays the coupon's share back in the statement (docs/15-pre-launch.md, part 21.6). No code here. --}}
         <dt><strong>{{ __('panel.orders.due') }}</strong></dt><dd><strong><x-amount :stored="$part->due()" /></strong> <span class="small muted">{{ __('panel.orders.due_note', ['amount' => \App\Support\Money::fromStored((string) $part->discount)]) }}</span></dd>
     @endif
-    <dt>{{ __('panel.orders.commission') }}</dt><dd><x-amount :stored="$part->commission_total" /></dd>
-    <dt><strong>{{ __('panel.orders.net') }}</strong></dt><dd><strong><x-amount :stored="$part->net()" /></strong></dd>
+    @if ($money)
+        <dt>{{ __('panel.orders.commission') }}</dt><dd><x-amount :stored="$part->commission_total" /></dd>
+        <dt><strong>{{ __('panel.orders.net') }}</strong></dt><dd><strong><x-amount :stored="$part->net()" /></strong></dd>
+    @endif
 </dl>

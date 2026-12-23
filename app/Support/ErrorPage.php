@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\MerchantStatus;
+use App\Http\Middleware\AdminCan;
 use App\Http\Middleware\MerchantCan;
 use Illuminate\Http\Request;
 
@@ -38,22 +39,27 @@ final class ErrorPage
         if ($where === 'merchant' && $signedIn?->merchant?->status === MerchantStatus::Approved) {
             $page['nav'] = 'merchant';
             $page['logout'] = route('merchant.logout');
-            if ($code === 403 && ($need = self::merchantNeed($request))) {
+            if ($code === 403 && ($need = self::need($request, MerchantCan::class))) {
                 $page['text'] = $need === 'primary' ? __('errors.merchant_primary')
                     : __('errors.merchant_need', ['what' => __('admin.permissions.'.$need)]);
             }
         } elseif ($where === 'admin' && $signedIn) {
-            $page['nav'] = true;
+            // The menu only for an account the panel is open to (docs/08-admin.md, part 6.1, D-509).
+            $page['nav'] = $signedIn->ready();
             $page['logout'] = route('admin.logout');
+            if ($code === 403 && ($need = self::need($request, AdminCan::class))) {
+                $page['text'] = $need === 'primary' ? __('errors.admin_primary')
+                    : __('errors.admin_need', ['what' => __('admin.staff.areas.'.$need)]);
+            }
         }
 
         return $page;
     }
 
-    /** The permission the merchant page asked for, from its MerchantCan middleware. */
-    private static function merchantNeed(Request $request): ?string
+    /** The permission the panel page asked for, from its MerchantCan or AdminCan middleware. */
+    private static function need(Request $request, string $class): ?string
     {
-        $prefix = MerchantCan::class.':';
+        $prefix = $class.':';
         foreach ($request->route()?->gatherMiddleware() ?? [] as $middleware) {
             if (is_string($middleware) && str_starts_with($middleware, $prefix)) {
                 return substr($middleware, strlen($prefix));

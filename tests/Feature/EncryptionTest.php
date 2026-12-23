@@ -40,7 +40,7 @@ class EncryptionTest extends TestCase
         $merchant = $this->taxedMerchant();
         DB::table('merchants')->where('id', $merchant->id)->update(['iban' => 'EG380019000500000000263180002']);
         DB::table('merchant_change_requests')->insert(['merchant_id' => $merchant->id, 'data' => '{"iban":"EG800002000156789012345180002"}', 'documents' => '[]', 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
-        $admin = Admin::query()->create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         DB::table('admin_logs')->insert(['admin_id' => $admin->id, 'action' => 'merchant.change_approve', 'subject_type' => 'merchant', 'subject_id' => $merchant->id, 'changes' => json_encode(['الآيبان' => ['EG380019000500000000263180002', 'EG800002000156789012345180002']], JSON_UNESCAPED_UNICODE), 'created_at' => now()]);
 
         $migration->encryptRows();

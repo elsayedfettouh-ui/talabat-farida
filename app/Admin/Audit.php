@@ -2,6 +2,7 @@
 
 namespace App\Admin;
 
+use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Category;
 use App\Models\Coupon;
@@ -14,12 +15,12 @@ use Illuminate\Support\Facades\Auth;
 use LogicException;
 
 /**
- * Writes one line of the audit log for the signed-in super admin (docs/08-admin.md, part 5, D-107).
+ * Writes one line of the audit log for the signed-in admin account (docs/08-admin.md, part 5, D-107).
  * Called inside the same transaction as the action, so no action goes unlogged.
  */
 final class Audit
 {
-    public const SUBJECTS = [Merchant::class => 'merchant', Product::class => 'product', Category::class => 'category', Coupon::class => 'coupon', Order::class => 'order', Customer::class => 'customer'];
+    public const SUBJECTS = [Admin::class => 'staff', Merchant::class => 'merchant', Product::class => 'product', Category::class => 'category', Coupon::class => 'coupon', Order::class => 'order', Customer::class => 'customer'];
 
     /**
      * @param  Model|string|null  $subject  A merchant, product or category, or "setting".

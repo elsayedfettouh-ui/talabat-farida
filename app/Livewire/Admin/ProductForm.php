@@ -7,7 +7,9 @@ use App\Admin\ProductData;
 use App\Admin\ProductEditor;
 use App\Admin\StaleState;
 use App\Enums\MerchantStatus;
+use App\Http\Middleware\AdminCan;
 use App\Http\Middleware\MerchantCan;
+use App\Livewire\Admin\Concerns\PicksCommission;
 use App\Merchant\ProductSubmit;
 use App\Models\Category;
 use App\Models\MerchantUser;
@@ -34,6 +36,7 @@ use Livewire\WithFileUploads;
  */
 class ProductForm extends Component
 {
+    use PicksCommission;
     use WithFileUploads;
 
     public const MAX_IMAGES = 8;
@@ -79,12 +82,16 @@ class ProductForm extends Component
     /** @var list<TemporaryUploadedFile> The files just picked in the file field. */
     public array $newPhotos = [];
 
-    public string $commission_type = '';
-
-    public string $commission_value = '';
-
     /** "وارد الخليج" (docs/15-pre-launch.md, part 35): the super admin's form only, never the merchant's (D-474). */
     public bool $from_gulf = false;
+
+    /** On every request; the merchant's own form is checked in merchantUser() (docs/08-admin.md, part 6.1, D-509). */
+    public function booted(): void
+    {
+        if (! $this->forMerchant) {
+            AdminCan::check($this->merchantProduct ? 'review' : 'store');
+        }
+    }
 
     public function mount(?Product $product = null, bool $forMerchant = false): void
     {
@@ -280,6 +287,7 @@ class ProductForm extends Component
             $rules['options.*.values'] = ['required', 'string', 'max:1000'];
         }
         if ($this->merchantProduct) {
+            $this->guardCommission(Product::query()->findOrFail($this->productId));
             $rules += Commission::rules($this->commission_type);
         }
 

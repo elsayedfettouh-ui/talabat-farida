@@ -106,7 +106,7 @@ class TrackingTest extends TestCase
 
     public function test_the_settings_take_only_well_formed_ids(): void
     {
-        $admin = Admin::query()->create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
 
         Livewire::test(Settings::class)->set('meta_pixel_id', '12345abc')->set('ga4_id', 'UA-1234')->call('save')

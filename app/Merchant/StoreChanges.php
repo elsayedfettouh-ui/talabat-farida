@@ -3,6 +3,7 @@
 namespace App\Merchant;
 
 use App\Admin\StaleState;
+use App\Enums\AdminPermission;
 use App\Enums\ReviewStatus;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
@@ -66,7 +67,7 @@ final class StoreChanges
 
         // A new request tells the admins; changing one that waits sends nothing new (docs/15-pre-launch.md, part 9.2).
         if ($request->wasRecentlyCreated) {
-            app(Inbox::class)->admins('notifications.admin.change_request', ['name' => $request->merchant->trade_name], route('admin.merchants.show', $request->merchant_id, absolute: false));
+            app(Inbox::class)->admins('notifications.admin.change_request', ['name' => $request->merchant->trade_name], route('admin.merchants.show', $request->merchant_id, absolute: false), AdminPermission::Review);
         }
 
         return $request;

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\StaleState;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\ReturnRequest;
 use App\Orders\ReturnRequests as Requests;
 use App\Orders\Transitions;
@@ -17,7 +18,10 @@ use Livewire\WithPagination;
  */
 class ReturnRequests extends Component
 {
+    use AdminScreen;
     use WithPagination;
+
+    public const NEEDS = 'orders';
 
     #[Url(except: ReturnRequest::PENDING)]
     public string $tab = ReturnRequest::PENDING;

@@ -11,6 +11,9 @@ use App\Enums\ReviewStatus;
 use App\Http\Controllers\Controller;
 use App\Imports\Sheet;
 use App\Imports\Workbook;
+use App\Livewire\Admin\Import;
+use App\Livewire\Admin\StockCard;
+use App\Models\Admin;
 use App\Models\Customer;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
@@ -213,7 +216,8 @@ class ScreenController extends Controller
 
     public function stock(int $variant): View
     {
-        $variant = ProductVariant::withTrashed()->with('product')->findOrFail($variant);
+        $variant = ProductVariant::withTrashed()->with('product.merchant')->findOrFail($variant);
+        StockCard::allow($variant);
 
         return $this->screen('stock.title', 'admin.stock-card', ['variant' => $variant], $variant->sku);
     }
@@ -247,8 +251,27 @@ class ScreenController extends Controller
     public function importSheet(string $type): StreamedResponse
     {
         abort_unless(in_array($type, Sheet::TYPES, true), 404);
+        abort_unless(in_array($type, Import::types(), true), 403);
 
         return Workbook::download(Sheet::for($type));
+    }
+
+    /** The staff accounts of this panel (docs/08-admin.md, part 6.1, D-509). */
+    public function staff(): View
+    {
+        return $this->screen('admin.staff.title', 'admin.staff-list');
+    }
+
+    public function staffCreate(): View
+    {
+        return $this->screen('admin.staff.new', 'admin.staff-form');
+    }
+
+    public function staffEdit(Admin $staff): View
+    {
+        abort_if($staff->is_primary, 404);
+
+        return $this->screen('admin.staff.title', 'admin.staff-form', ['staff' => $staff], $staff->name);
     }
 
     private function merchantProduct(Product $product): void

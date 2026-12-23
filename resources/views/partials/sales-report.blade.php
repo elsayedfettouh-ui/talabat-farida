@@ -1,7 +1,7 @@
 {{--
     The sales reports for both panels (docs/16-reports.md, part 2): the view, the days and the table.
     $table from App\Reports\Tables::sales() or null when the days are wrong; $current: the view;
-    $merchants: the stores to pick from (admin only, else null); $export; $lowUrl: the low stock list.
+    $merchants: the stores to pick from (admin only, else null); $export; $lowUrl: the low stock list, or null.
 --}}
 <div class="ptools noprint">
     <div class="ptabs-row" role="tablist" aria-label="{{ __('panel.report.view') }}">
@@ -27,7 +27,9 @@
                 </select>
             </label>
         @endif
-        <a class="link" href="{{ $lowUrl }}">{{ __('panel.report.low_link') }}</a>
+        @if ($lowUrl)
+            <a class="link" href="{{ $lowUrl }}">{{ __('panel.report.low_link') }}</a>
+        @endif
     </div>
 </div>
 <p class="muted small noprint">{{ __('panel.report.note') }}</p>

@@ -6,9 +6,11 @@ use App\Account\Wishlist;
 use App\Backups\AlertOwner;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
+use App\Http\Middleware\AdminCan;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
@@ -39,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
         // Livewire requests re-run the page's session check too, so a staff account whose
         // password was reset is signed out there as well (docs/13-merchant.md, part 6).
         Livewire::addPersistentMiddleware([AuthenticateSession::class]);
+
+        // @may('money') in the admin panel's views: only what this account may open (docs/08-admin.md, part 6.1, D-509).
+        Blade::if('may', fn (string $what) => AdminCan::may($what));
 
         // Shown times are in Cairo time, stored ones stay UTC (D-136): $date->display()->format(...).
         Carbon::macro('display', fn () => $this->copy()->setTimezone(config('app.display_timezone')));

@@ -33,7 +33,11 @@
             <ul class="plist">
                 @foreach ($orders as $o)
                     <li>
-                        <a class="link" href="{{ route('admin.orders.show', $o->number) }}">{{ __('admin.orders.order_no') }} <bdi class="num">{{ $o->number }}</bdi></a>
+                        @may('orders')
+                            <a class="link" href="{{ route('admin.orders.show', $o->number) }}">{{ __('admin.orders.order_no') }} <bdi class="num">{{ $o->number }}</bdi></a>
+                        @else
+                            <span>{{ __('admin.orders.order_no') }} <bdi class="num">{{ $o->number }}</bdi></span>
+                        @endmay
                         <span class="num">{{ $o->created_at->display()->format('Y-m-d') }}</span>
                         <x-amount :stored="$o->total" />
                         <x-order-badge :status="$o->status()" />
@@ -42,5 +46,7 @@
             </ul>
         @endif
     </section>
-    <livewire:admin.erase-customer :customer="$customer" />
+    @may('primary')
+        <livewire:admin.erase-customer :customer="$customer" />
+    @endmay
 @endsection

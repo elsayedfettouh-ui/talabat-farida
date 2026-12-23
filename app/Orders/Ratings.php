@@ -3,6 +3,7 @@
 namespace App\Orders;
 
 use App\Admin\StaleState;
+use App\Enums\AdminPermission;
 use App\Enums\MerchantOrderStatus as S;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -48,7 +49,7 @@ final class Ratings
                 'status' => ProductRating::PENDING,
             ]);
         });
-        $this->inbox->admins('notifications.admin.new_rating', ['name' => $rating->product->name], route('admin.ratings', absolute: false));
+        $this->inbox->admins('notifications.admin.new_rating', ['name' => $rating->product->name], route('admin.ratings', absolute: false), AdminPermission::Review);
 
         return $rating;
     }

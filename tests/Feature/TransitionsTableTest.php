@@ -69,7 +69,7 @@ class TransitionsTableTest extends TestCase
             'delivered_at' => in_array($from, [S::Delivered, S::Returned], true) ? now()->subHour() : null,
         ])->save();
         if ($who === Transitions::ADMIN) {
-            $admin = Admin::query()->create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+            $admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
             $this->actingAs($admin, 'admin');
         }
         $before = $part->fresh()->getAttributes();

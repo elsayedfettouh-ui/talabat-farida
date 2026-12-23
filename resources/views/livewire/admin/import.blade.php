@@ -3,7 +3,7 @@
     <h1 tabindex="-1">{{ __('import.title') }}</h1>
     <p class="muted small">{{ __('import.intro') }}</p>
 
-    @foreach (\App\Imports\Sheet::TYPES as $type)
+    @foreach ($types as $type)
         @php($key = 'files.'.$type)
         <section class="pbox" wire:key="card-{{ $type }}" aria-labelledby="h-{{ $type }}">
             <h2 id="h-{{ $type }}">{{ __('import.'.$type.'.title') }}</h2>

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
 use App\Catalog\Catalog;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Product;
 use App\Support\HomePicks;
 use Illuminate\Contracts\View\View;
@@ -19,6 +20,10 @@ use Livewire\Component;
  */
 class HomeProducts extends Component
 {
+    use AdminScreen;
+
+    public const NEEDS = 'shop';
+
     #[Locked]
     public string $kind = 'hero';
 

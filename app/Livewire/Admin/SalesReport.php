@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Concerns\DateRange;
 use App\Models\Merchant;
 use App\Reports\Tables;
@@ -12,7 +13,10 @@ use Livewire\Component;
 /** The sales reports by merchant, by day or month, and by product (docs/16-reports.md, part 2). */
 class SalesReport extends Component
 {
+    use AdminScreen;
     use DateRange;
+
+    public const NEEDS = 'money';
 
     #[Url(except: 'merchants')]
     public string $view = 'merchants';

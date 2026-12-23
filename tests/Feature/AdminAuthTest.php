@@ -17,7 +17,7 @@ class AdminAuthTest extends TestCase
 {
     private function admin(): Admin
     {
-        return Admin::create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        return Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
     }
 
     private function passwordStep(): void

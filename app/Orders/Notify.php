@@ -2,6 +2,7 @@
 
 namespace App\Orders;
 
+use App\Enums\AdminPermission;
 use App\Enums\MerchantPermission;
 use App\Mail\StoreMessage;
 use App\Models\Merchant;
@@ -32,7 +33,7 @@ final class Notify
             'total' => Money::fromStored($order->total).' '.Currency::symbol(),
         ], route('track', $order->number), __('mail.track'));
         // Merchants hear of it once the store confirms it with the buyer (docs/15-pre-launch.md, part 20.5, D-412).
-        $this->inbox->admins('notifications.admin.new_order', ['number' => $order->number], route('admin.orders.show', $order->number, absolute: false));
+        $this->inbox->admins('notifications.admin.new_order', ['number' => $order->number], route('admin.orders.show', $order->number, absolute: false), AdminPermission::Orders);
     }
 
     /** @param  list<int>  $partIds  The shipments just confirmed: their merchants get "new order". */
@@ -69,7 +70,7 @@ final class Notify
         $this->send($order->email, 'cancelled_part', ['number' => $order->number, 'reason' => $part->cancel_reason], route('track', $order->number), __('mail.track'));
         $this->toBuyerInbox($order, 'cancelled_part');
         if ($byMerchant) {
-            $this->inbox->admins('notifications.admin.merchant_cancelled', ['name' => $part->merchant->trade_name, 'number' => $order->number], route('admin.orders.show', $order->number, absolute: false));
+            $this->inbox->admins('notifications.admin.merchant_cancelled', ['name' => $part->merchant->trade_name, 'number' => $order->number], route('admin.orders.show', $order->number, absolute: false), AdminPermission::Orders);
         }
     }
 

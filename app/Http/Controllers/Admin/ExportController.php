@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Livewire\Admin\LowStock;
+use App\Livewire\Admin\StockCard;
 use App\Models\Merchant;
 use App\Models\ProductVariant;
 use App\Orders\SalesReport;
@@ -37,12 +39,13 @@ class ExportController extends Controller
     {
         $merchant = ctype_digit((string) $request->query('merchant')) ? (int) $request->query('merchant') : null;
 
-        return Workbook::download(Tables::lowStock($merchant, false), 'talabat-low-stock-'.now()->display()->format('Y-m-d'));
+        return Workbook::download(Tables::lowStock(LowStock::scope($merchant), false), 'talabat-low-stock-'.now()->display()->format('Y-m-d'));
     }
 
     public function stock(Request $request, int $variant): StreamedResponse
     {
         $variant = ProductVariant::withTrashed()->with('product.merchant')->findOrFail($variant);
+        StockCard::allow($variant);
         [$from, $to] = self::range($request);
 
         return Workbook::download(Tables::stockCard($variant, $from, $to, false), self::name('stock-'.$variant->sku, $from, $to));

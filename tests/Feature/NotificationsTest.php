@@ -52,7 +52,7 @@ class NotificationsTest extends TestCase
 
     private function admin(string $email = 'boss@example.test'): Admin
     {
-        return Admin::query()->firstOrCreate(['email' => $email], ['name' => 'المدير', 'password' => 'secret123']);
+        return Admin::query()->firstWhere('email', $email) ?? Admin::createPrimary(['name' => 'المدير', 'email' => $email, 'password' => 'secret123']);
     }
 
     private function asAdmin(Admin $admin): void

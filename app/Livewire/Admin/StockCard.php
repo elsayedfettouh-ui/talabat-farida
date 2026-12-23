@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Http\Middleware\AdminCan;
 use App\Livewire\Concerns\DateRange;
 use App\Models\ProductVariant;
 use App\Models\StockMovement;
@@ -33,6 +34,17 @@ class StockCard extends Component
     public string $qty = '';
 
     public string $reason = '';
+
+    /** On every request: the store's own item, or a merchant's (docs/08-admin.md, part 6.1, D-509). */
+    public function booted(): void
+    {
+        self::allow($this->variant());
+    }
+
+    public static function allow(ProductVariant $variant): void
+    {
+        AdminCan::check($variant->product->merchant->is_owner ? 'store' : 'review');
+    }
 
     public function mount(ProductVariant $variant): void
     {

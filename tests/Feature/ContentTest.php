@@ -24,7 +24,7 @@ class ContentTest extends TestCase
 
     private function signIn(): Admin
     {
-        $admin = Admin::create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
 
         return $admin;

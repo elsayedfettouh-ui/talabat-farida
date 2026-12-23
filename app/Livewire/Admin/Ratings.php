@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\ProductRating;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,10 @@ use Livewire\WithPagination;
  */
 class Ratings extends Component
 {
+    use AdminScreen;
     use WithPagination;
+
+    public const NEEDS = 'review';
 
     #[Url(except: ProductRating::PENDING)]
     public string $tab = ProductRating::PENDING;

@@ -34,7 +34,7 @@ class MerchantTermsTest extends TestCase
 
     public function test_the_admin_sees_when_a_store_accepted_the_terms(): void
     {
-        $admin = Admin::query()->firstOrCreate(['email' => 'boss@example.test'], ['name' => 'المدير', 'password' => 'secret123']);
+        $admin = Admin::query()->firstWhere('email', 'boss@example.test') ?? Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
         $old = $this->taxedMerchant();
         $new = $old->replicate();

@@ -37,7 +37,7 @@ class UnifiedLoginTest extends TestCase
 
     private function admin(string $email = 'boss@example.test', bool $twoFactor = true): Admin
     {
-        $admin = Admin::create(['name' => 'المدير', 'email' => $email, 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['name' => 'المدير', 'email' => $email, 'password' => 'secret123']);
         if ($twoFactor) {
             $admin->forceFill(['two_factor_secret' => app(Google2FA::class)->generateSecretKey(32), 'two_factor_recovery_codes' => ['AAAA-1111'], 'two_factor_confirmed_at' => now()])->save();
         }

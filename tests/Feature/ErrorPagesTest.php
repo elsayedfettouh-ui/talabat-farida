@@ -54,7 +54,7 @@ class ErrorPagesTest extends TestCase
 
     public function test_a_missing_admin_page_keeps_the_admin_menu(): void
     {
-        $admin = Admin::create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
 
         $this->actingAs($admin, 'admin')->get('/admin/orders/99999')->assertNotFound()
             ->assertSee('لم نجد الصفحة')->assertSee('href="'.route('admin.home').'"', false)

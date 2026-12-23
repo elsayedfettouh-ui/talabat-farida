@@ -2,6 +2,7 @@
 
 namespace App\Reports;
 
+use App\Http\Middleware\AdminCan;
 use App\Models\Merchant;
 use App\Models\ProductVariant;
 use App\Orders\SalesReport;
@@ -161,7 +162,10 @@ final class Tables
 
         $rows = [];
         foreach (SalesReport::products($from, $to, $merchantId) as $r) {
-            $cells = [Cell::text($r['product']), Cell::text($r['variant']), Cell::text($r['sku'], route($forMerchant ? 'merchant.stock' : 'admin.stock', $r['variant_id']))];
+            // In the admin panel the item card opens only for whoever may see that product (docs/08-admin.md, part 6.1, D-509).
+            $open = $forMerchant || AdminCan::may($r['merchant']?->is_owner ? 'store' : 'review');
+            $url = $open ? route($forMerchant ? 'merchant.stock' : 'admin.stock', $r['variant_id']) : null;
+            $cells = [Cell::text($r['product']), Cell::text($r['variant']), Cell::text($r['sku'], $url)];
             if (! $forMerchant) {
                 $cells[] = Cell::text($r['merchant']?->trade_name);
             }

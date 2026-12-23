@@ -30,7 +30,7 @@
                         <td class="num nowrap">{{ $r->stars }} / 5</td>
                         <td>{{ $r->comment }}</td>
                         <td>{{ $r->name ?? '—' }}</td>
-                        <td><a class="link num" href="{{ route('admin.orders.show', $r->order->number) }}">{{ $r->order->number }}</a></td>
+                        <td>@may('orders')<a class="link num" href="{{ route('admin.orders.show', $r->order->number) }}">{{ $r->order->number }}</a>@else<span class="num">{{ $r->order->number }}</span>@endmay</td>
                         <td>
                             @if ($r->decided_at)
                                 <span class="num nowrap">{{ $r->decided_at->display()->format('Y-m-d') }}</span> — {{ $r->admin?->name }}<br>

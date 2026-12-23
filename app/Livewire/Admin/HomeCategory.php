@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Category;
 use App\Support\HomePicks;
 use Illuminate\Contracts\View\View;
@@ -15,6 +16,10 @@ use Livewire\Component;
  */
 class HomeCategory extends Component
 {
+    use AdminScreen;
+
+    public const NEEDS = 'shop';
+
     public ?int $categoryId = null;
 
     public function mount(): void

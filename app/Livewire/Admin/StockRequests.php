@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
 use App\Enums\MerchantPermission;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\StockMovement;
 use App\Models\StockRequest;
 use App\Notifications\Inbox;
@@ -22,7 +23,10 @@ use Livewire\WithPagination;
  */
 class StockRequests extends Component
 {
+    use AdminScreen;
     use WithPagination;
+
+    public const NEEDS = 'review';
 
     #[Url(except: StockRequest::PENDING)]
     public string $tab = StockRequest::PENDING;

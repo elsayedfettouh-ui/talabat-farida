@@ -77,7 +77,7 @@ class WhatsAppFloatTest extends TestCase
     {
         Setting::write('contact_whatsapp', '01012345678');
 
-        $admin = Admin::create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
         $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
         $this->get('/admin/settings')->assertOk()->assertDontSee('wa-float', false);
 

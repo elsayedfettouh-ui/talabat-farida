@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\MerchantStatus;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Admin\Concerns\PanelTable;
 use App\Models\Merchant;
 use Illuminate\Contracts\View\View;
@@ -12,7 +13,10 @@ use Livewire\Component;
 /** Merchants by status, with search (docs/08-admin.md, part 2.2). The owner's store is not listed. */
 class MerchantList extends Component
 {
+    use AdminScreen;
     use PanelTable;
+
+    public const NEEDS = 'review';
 
     #[Url]
     public string $status = 'pending';

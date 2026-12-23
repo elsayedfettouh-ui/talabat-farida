@@ -52,7 +52,7 @@
                         <tr wire:key="l-{{ $i }}">
                             <td class="num nowrap">{{ $row['date'] }}</td>
                             <td>
-                                @if ($row['part'] && $links)
+                                @if ($row['part'] && $links && ($merchantView || \App\Http\Middleware\AdminCan::may('orders')))
                                     <a class="link" href="{{ $merchantView ? route('merchant.orders.show', $row['part']->order->number) : route('admin.orders.show', $row['part']->order->number) }}">{{ \App\Payments\Payouts::details($row, $merchantView) }}</a>
                                 @else
                                     {{ \App\Payments\Payouts::details($row, $merchantView) }}

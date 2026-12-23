@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
 use App\Content\Content;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\ContentVersion;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +19,10 @@ use Livewire\Component;
  */
 class ContentEdit extends Component
 {
+    use AdminScreen;
+
+    public const NEEDS = 'shop';
+
     /** Fields a page may leave empty. The rest would leave a hole in the store. */
     public const OPTIONAL = ['shipping.after_table', 'shipping.note', 'contact.note', 'whatsapp.general', 'whatsapp.product'];
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Merchant;
 
+use App\Enums\AdminPermission;
 use App\Enums\MerchantPermission;
 use App\Livewire\Admin\StockCard as AdminCard;
 use App\Livewire\Concerns\DateRange;
@@ -64,7 +65,7 @@ class StockCard extends Component
             'merchant_user_id' => $user->id,
             'status' => StockRequest::PENDING,
         ]);
-        app(Inbox::class)->admins('notifications.admin.stock_request', ['name' => $variant->product->merchant->trade_name, 'sku' => $variant->sku], route('admin.stock-requests', absolute: false));
+        app(Inbox::class)->admins('notifications.admin.stock_request', ['name' => $variant->product->merchant->trade_name, 'sku' => $variant->sku], route('admin.stock-requests', absolute: false), AdminPermission::Review);
 
         [$this->qty, $this->reason] = ['', ''];
         $this->dispatch('toast', message: __('stock.add.sent'));

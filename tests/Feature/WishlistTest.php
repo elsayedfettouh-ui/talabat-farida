@@ -93,7 +93,7 @@ class WishlistTest extends TestCase
         $buyer = $this->buyer();
         $this->postJson('/wishlist/'.$this->product()->id)->assertOk();
 
-        $this->actingAs(Admin::query()->create(['email' => 'boss@example.test', 'name' => 'المدير', 'password' => 'secret123']), 'admin');
+        $this->actingAs(Admin::createPrimary(['email' => 'boss@example.test', 'name' => 'المدير', 'password' => 'secret123']), 'admin');
         EraseCustomer::run($buyer);
 
         $this->assertSame(0, WishlistItem::query()->count());

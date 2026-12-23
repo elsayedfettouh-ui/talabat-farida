@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Admin\Concerns\PanelTable;
 use App\Models\Customer;
 use App\Support\Digits;
@@ -12,7 +13,10 @@ use Livewire\Component;
 /** Buyers, to read only, with search by email or phone (docs/08-admin.md, part 2.10, D-105, docs/14-egypt.md, part 2). */
 class CustomerList extends Component
 {
+    use AdminScreen;
     use PanelTable;
+
+    public const NEEDS = 'customers';
 
     #[Url(except: '')]
     public string $q = '';

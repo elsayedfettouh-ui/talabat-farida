@@ -1,6 +1,6 @@
 <div>
     <h1 tabindex="-1">{{ __('admin.shipping.title') }}</h1>
-    <p class="muted small">{{ __('admin.shipping.hint') }} <a class="link" href="{{ route('admin.settings') }}" wire:navigate>{{ __('admin.nav.settings') }}</a></p>
+    <p class="muted small">{{ __('admin.shipping.hint') }} @may('primary')<a class="link" href="{{ route('admin.settings') }}" wire:navigate>{{ __('admin.nav.settings') }}</a>@endmay</p>
 
     <div class="ptable">
         <table>

@@ -3,10 +3,12 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
+use App\Http\Middleware\AdminCan;
 use App\Imports\BadSheet;
 use App\Imports\ProductSheet;
 use App\Imports\Sheet;
 use App\Imports\Workbook;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
@@ -20,7 +22,10 @@ use Livewire\WithFileUploads;
  */
 class Import extends Component
 {
+    use AdminScreen;
     use WithFileUploads;
+
+    public const NEEDS = 'store';
 
     public const MAX_KB = 2048;
 
@@ -55,6 +60,7 @@ class Import extends Component
     public function importSheet(string $type): void
     {
         abort_unless(in_array($type, Sheet::TYPES, true), 404);
+        abort_unless(in_array($type, self::types(), true), 403);
         $this->reset('problems', 'more', 'summary', 'drafts');
         $this->done = $type;
         $key = 'files.'.$type;
@@ -102,8 +108,14 @@ class Import extends Component
         $this->dispatch('toast', message: __('admin.saved'));
     }
 
+    /** The sheets this account may use: shipping prices need "shop" too (docs/08-admin.md, part 6.1, D-509). @return list<string> */
+    public static function types(): array
+    {
+        return array_values(array_filter(Sheet::TYPES, fn (string $type) => $type !== 'shipping' || AdminCan::may('shop')));
+    }
+
     public function render(): View
     {
-        return view('livewire.admin.import');
+        return view('livewire.admin.import', ['types' => self::types()]);
     }
 }

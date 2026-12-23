@@ -45,7 +45,7 @@ class AdminPanelTest extends TestCase
         parent::setUp();
         Storage::fake('public');
         Storage::fake('local');
-        $this->admin = Admin::create(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
+        $this->admin = Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']);
     }
 
     private function signIn(): void

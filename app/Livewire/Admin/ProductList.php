@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Admin\ProductEditor;
 use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
+use App\Http\Middleware\AdminCan;
 use App\Livewire\Admin\Concerns\PanelTable;
 use App\Models\Category;
 use App\Models\Merchant;
@@ -39,6 +40,12 @@ class ProductList extends Component
 
     #[Url(except: '')]
     public string $category = '';
+
+    /** On every request: the store's own products, or the merchants' (docs/08-admin.md, part 6.1, D-509). */
+    public function booted(): void
+    {
+        AdminCan::check($this->store ? 'store' : 'review');
+    }
 
     public function delete(int $id): void
     {

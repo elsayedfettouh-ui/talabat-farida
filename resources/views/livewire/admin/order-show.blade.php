@@ -62,7 +62,11 @@
                 @endif
                 <div><dt>{{ __('admin.orders.account') }}</dt><dd>
                     @if ($order->customer)
-                        <a class="link" href="{{ route('admin.customers.show', $order->customer) }}"><bdi class="num">{{ $order->customer->phone }}</bdi></a>
+                        @may('customers')
+                            <a class="link" href="{{ route('admin.customers.show', $order->customer) }}"><bdi class="num">{{ $order->customer->phone }}</bdi></a>
+                        @else
+                            <bdi class="num">{{ $order->customer->phone }}</bdi>
+                        @endmay
                     @else
                         {{ __('admin.orders.guest') }}
                     @endif

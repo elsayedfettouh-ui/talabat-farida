@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
 use App\Enums\CouponType;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Coupon;
 use App\Orders\Coupons as CouponRules;
 use App\Support\Currency;
@@ -23,6 +24,10 @@ use Livewire\Component;
  */
 class Coupons extends Component
 {
+    use AdminScreen;
+
+    public const NEEDS = 'shop';
+
     #[Locked]
     public ?int $editing = null;
 

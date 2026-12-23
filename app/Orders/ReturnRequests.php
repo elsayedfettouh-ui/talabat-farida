@@ -4,6 +4,7 @@ namespace App\Orders;
 
 use App\Admin\Audit;
 use App\Admin\StaleState;
+use App\Enums\AdminPermission;
 use App\Enums\MerchantOrderStatus as S;
 use App\Models\MerchantOrder;
 use App\Models\Order;
@@ -55,7 +56,7 @@ final class ReturnRequests
                 'status' => ReturnRequest::PENDING,
             ]);
         });
-        $this->inbox->admins('notifications.admin.return_request', ['number' => $order->number], route('admin.returns', absolute: false));
+        $this->inbox->admins('notifications.admin.return_request', ['number' => $order->number], route('admin.returns', absolute: false), AdminPermission::Orders);
 
         return $request;
     }

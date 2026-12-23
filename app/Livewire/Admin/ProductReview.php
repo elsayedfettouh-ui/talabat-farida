@@ -6,7 +6,10 @@ use App\Admin\Commission;
 use App\Admin\ProductReview as Review;
 use App\Admin\StaleState;
 use App\Enums\ProductStatus;
+use App\Http\Middleware\AdminCan;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Admin\Concerns\AsksReason;
+use App\Livewire\Admin\Concerns\PicksCommission;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -17,17 +20,17 @@ use Livewire\Component;
  */
 class ProductReview extends Component
 {
+    use AdminScreen;
     use AsksReason;
+    use PicksCommission;
+
+    public const NEEDS = 'review';
 
     public Product $product;
 
-    public string $commission_type = '';
-
-    public string $commission_value = '';
-
     public function mount(): void
     {
-        $this->fillCommission();
+        $this->fillCommission($this->product);
     }
 
     public function approve(): void
@@ -55,6 +58,7 @@ class ProductReview extends Component
 
     public function saveCommission(): void
     {
+        AdminCan::check('money');
         $commission = $this->commission();
         $this->run(fn () => Review::setCommission($this->product, $commission), 'admin.products.commission_saved');
     }
@@ -66,22 +70,13 @@ class ProductReview extends Component
 
     private function commission(): Commission
     {
+        $this->guardCommission($this->product);
         $this->validate(Commission::rules($this->commission_type), [], [
             'commission_type' => __('admin.commission_type'),
             'commission_value' => __('admin.commission_value'),
         ]);
 
         return Commission::fromInput($this->commission_type, $this->commission_value);
-    }
-
-    private function fillCommission(): void
-    {
-        if ($this->product->commission_type && $this->product->commission_value !== null) {
-            $this->commission_type = $this->product->commission_type->value;
-            $this->commission_value = Commission::inputValue($this->product->commission_type, $this->product->commission_value);
-        } else {
-            [$this->commission_type, $this->commission_value] = Commission::defaults();
-        }
     }
 
     private function run(callable $action, string $done): void

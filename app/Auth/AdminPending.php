@@ -26,7 +26,8 @@ final class AdminPending
             return null;
         }
 
-        return Admin::find($pending['id']);
+        // A staff account suspended between the two steps does not go on (D-509).
+        return Admin::query()->whereNull('suspended_at')->find($pending['id']);
     }
 
     public static function forget(): void

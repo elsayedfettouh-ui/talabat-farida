@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
 use App\Enums\MerchantPermission;
+use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Concerns\DateRange;
 use App\Models\Merchant;
 use App\Models\MerchantPayout;
@@ -27,7 +28,10 @@ use Livewire\Component;
  */
 class PayoutShow extends Component
 {
+    use AdminScreen;
     use DateRange;
+
+    public const NEEDS = 'money';
 
     public Merchant $merchant;
 

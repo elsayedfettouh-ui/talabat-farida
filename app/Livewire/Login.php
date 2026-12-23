@@ -66,7 +66,7 @@ class Login extends Component
             && $choice['email'] === $this->email;
 
         if ($fresh) {
-            if ($as === 'admin' && $admin = Admin::query()->find($choice['admin'])) {
+            if ($as === 'admin' && $admin = Admin::query()->whereNull('suspended_at')->find($choice['admin'])) {
                 return $this->asAdmin($admin);
             }
             if ($as === 'merchant' && $merchant = MerchantUser::query()->find($choice['merchant'])) {
@@ -110,6 +110,16 @@ class Login extends Component
         }
         Throttle::clear($key);
         $this->password = '';
+
+        // A suspended staff account hears it only after its right password (docs/08-admin.md, part 6.1, D-509).
+        if ($admin?->suspended_at) {
+            $admin = null;
+            if (! $merchant) {
+                $this->addError('email', __('panel.admin.suspended'));
+
+                return;
+            }
+        }
 
         if ($admin && $merchant) {
             session()->put('login.choice', [

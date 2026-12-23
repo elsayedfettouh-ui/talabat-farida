@@ -28,7 +28,9 @@
                     <button class="btn" type="button" wire:click="approve" data-confirm="{{ __('confirm.product_approve') }}" wire:loading.attr="disabled">{{ __('admin.products.approve') }}</button>
                     <button class="btn line danger" type="button" wire:click="ask('reject')">{{ __('admin.products.reject') }}</button>
                 @else
-                    <button class="btn" type="button" wire:click="saveCommission" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.commission_save') }}</button>
+                    @may('money')
+                        <button class="btn" type="button" wire:click="saveCommission" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.commission_save') }}</button>
+                    @endmay
                     @if ($product->pendingRevision)
                         <button class="btn line" type="button" disabled>{{ __('admin.products.edit') }}</button>
                     @else

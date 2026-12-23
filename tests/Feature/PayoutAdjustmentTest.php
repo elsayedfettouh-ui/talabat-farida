@@ -22,7 +22,7 @@ class PayoutAdjustmentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $admin = Admin::query()->create(['email' => 'boss@example.test', 'name' => 'المدير', 'password' => 'secret123']);
+        $admin = Admin::createPrimary(['email' => 'boss@example.test', 'name' => 'المدير', 'password' => 'secret123']);
         $this->actingAs($admin, 'admin')->withSession(['admin.seen' => now()->getTimestamp()]);
     }
 
