@@ -1,7 +1,7 @@
 # القسم 11: النشر
-> الحالة: مسودة — آخر تحديث: 2026-12-22
+> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-24
 >
-> الخطة على Hostinger ([D-505](decisions.md)) بدون Forge ([D-506](decisions.md))، والخادم والنسخ في [D-507](decisions.md) و [D-508](decisions.md). التنفيذ ينتظر الخادم والدومين منك (الجزء 9).
+> staging و production شغالين على استضافة Hostinger المشتركة ([D-513](decisions.md))، والمنفذ فعلاً وأوامر الرفع في [الجزء 12](#12-المنفذ-فعلاً-استضافة-مشتركة-d-513). الأجزاء 2 إلى 4 خطة الـ VPS ([D-505](decisions.md) إلى [D-507](decisions.md)) وما تنفذت، وباقية مرجع لو انتقلنا له.
 
 ## الهدف
 - نجهز staging وننشر عليه تلقائي من GitHub بعد نجاح الاختبارات، ونجرب عليه اللي سويناه: رحلة الشراء عند الاستلام، واللوحتين، والنسخ والاستعادة.
@@ -218,8 +218,90 @@ sudo systemctl reload php8.5-fpm       # الأمر الوحيد المسموح 
 | `.env.example` | `ALERT_MAIL_TO` و `POSTMARK_API_KEY` |
 | `tests/Feature/` | الإيميل ينرسل مع الجوال، ولو واحد فشل الثاني ينرسل. والـ seeder يحط البيانات على staging وما يحطها على production |
 
+### 12. المنفذ فعلاً: استضافة مشتركة ([D-513](decisions.md))
+الموقعين على خطة مشتركة واحدة في Hostinger، والدخول بـ SSH على المنفذ 65002. عنوان الخادم والمستخدم في hPanel (Advanced ← SSH Access)، وما ينكتبوا هنا لأن المستودع عام.
+
+#### 12.1 المجلدات
+كلها داخل `~/domains/talabat-farida.com/`:
+| المجلد أو الملف | وش فيه |
+|---|---|
+| `farida-production/` | كود production، بقاعدته و `.env` حقه |
+| `farida-staging/` | كود staging، بقاعدته و `.env` حقه. كلمة سر الموقع في `public/.htaccess`، فـ `git status` يعرضه معدل، وهذا طبيعي |
+| `public_html/` | اللي يشوفه الزائر: `index.php` يشغل `farida-production`، وروابط (symlinks) لـ `brand` و `build` و `favicon.ico` و `storage`، ورابط `staging` لموقع التجربة |
+| `public_html/.htaccess` | نسخة من `public/.htaccess`، ومعها تحويل `www` للدومين الأساسي. ملف لحاله، فما يتغير مع `git pull` |
+| `backup-production.sh` | النسخ الاحتياطي (12.5) |
+| `.htpasswd-staging` | كلمة سر staging، ما ينحذف |
+
+#### 12.2 اللي ما يشتغل على الخطة المشتركة
+`proc_open` و `exec` و `symlink` مقفولة في PHP، فهذي بدائلها:
+| الأمر | البديل |
+|---|---|
+| `composer install` | `composer2 install --no-scripts`، وبعده `php artisan package:discover` (12.4) |
+| `php artisan storage:link` | `ln -s` من SSH |
+| خدمة `queue:work` دائمة | Cron كل دقيقة بـ `--stop-when-empty` |
+| `php artisan schedule:run` و `backup:nightly` | `backup-production.sh` من Cron |
+
+#### 12.3 رفع تعديل
+staging أول، وبعد التجربة production. كل أمر يوقف عند أول خطأ.
+
+**staging:**
+```
+cd ~/domains/talabat-farida.com/farida-staging && \
+git pull --ff-only && \
+php artisan migrate --force && \
+php artisan optimize && \
+git log -1 --oneline && echo "=== STAGING DONE ==="
+```
+
+**production**، وقبله نسخة احتياطية:
+```
+cd ~/domains/talabat-farida.com && \
+bash backup-production.sh && \
+cd farida-production && \
+git pull --ff-only && \
+php artisan migrate --force && \
+php artisan optimize && \
+git log -1 --oneline && echo "=== PRODUCTION DONE ==="
+```
+- لو ما طلع السطر الأخير، ما ينعاد الأمر قبل ما ينقرأ الخطأ.
+- أي تغيير في `.env` يحتاج `php artisan optimize` بعده.
+
+#### 12.4 لو التعديل فيه مكتبات أو تصميم
+- **`composer.lock` تغير:** بعد `git pull` وقبل `migrate`:
+  ```
+  composer2 install --no-scripts && \
+  rm -f bootstrap/cache/packages.php bootstrap/cache/services.php && \
+  php artisan package:discover
+  ```
+- **`resources/css` أو `resources/js` تغير، أو كلاس Tailwind جديد في صفحة:** `public/build` مو في git. ينبني على جهاز التطوير وينرفع مكان القديم في مجلد كل موقع:
+  ```
+  npm ci
+  npm run build
+  scp -P 65002 -r public/build USER@HOST:domains/talabat-farida.com/farida-staging/public/
+  ```
+  وبعد التجربة نفس أمر `scp` على `farida-production`.
+
+#### 12.5 المهام المجدولة والنسخ
+Cron في hPanel (Advanced ← Cron Jobs)، وتوقيت الخادم UTC:
+| الموعد | المهمة |
+|---|---|
+| كل دقيقة | `artisan queue:work --stop-when-empty --tries=3 --max-time=55`، مهمة لكل موقع |
+| `0 1 * * *` | `backup-production.sh` |
+
+- **السكربت:** `mysqldump` للقاعدة، ثم `backup:run --only-files` يحط ملف القاعدة مع الصور وملفات التجار في zip مشفر، ثم `backup:clean` و `notifications:prune`. ينتهي بـ `=== BACKUP DONE ===`، ولو فشل يرسل لـ `ALERT_MAIL_TO`.
+- **المكان:** `storage/app/backups` داخل `farida-production`، وآخر 14 يوم. يعني على نفس الخادم، لين يتجهز Cloudflare R2 ([D-508](decisions.md)).
+- **الاستعادة:** خطوات [09-security.md](09-security.md) الجزء 5.1، بفرق واحد: ملف القاعدة داخل الـ zip هو `private/backup-db/database.sql` بدل `db-dumps/`.
+- staging ما له نسخ، لأن بياناته تجريبية.
+
+#### 12.6 الرجوع
+- **الكود بس:** `git revert` على جهاز التطوير، ثم رفع عادي (12.3).
+- **فيه migration:** على الخادم وهو على الكود الجديد، `php artisan down` ثم `php artisan migrate:rollback --step=N` (N عدد الـ migrations في التعديل)، وبعدها رجوع الكود، ثم `php artisan up`. الرجوع لكود قبل موظفين الإدارة له تنبيه في [08-admin.md](08-admin.md) الجزء 6.1.
+
+#### 12.7 GitHub Actions
+الاختبارات تشتغل مع كل رفع. شغلتين النشر في `.github/workflows/tests.yml` تتخطى لأن روابطها مو محطوطة، والنشر يدوي بأوامر 12.3.
+
 ## القرارات المرتبطة
-[D-030](decisions.md)، [D-154](decisions.md) إلى [D-159](decisions.md)، [D-166](decisions.md)، [D-174](decisions.md) إلى [D-192](decisions.md)، [D-499](decisions.md)، [D-505](decisions.md) إلى [D-508](decisions.md).
+[D-030](decisions.md)، [D-154](decisions.md) إلى [D-159](decisions.md)، [D-166](decisions.md)، [D-174](decisions.md) إلى [D-192](decisions.md)، [D-499](decisions.md)، [D-505](decisions.md) إلى [D-508](decisions.md)، [D-513](decisions.md).
 
 ## المهام
 - [x] الأسئلة (D-176 إلى D-190).
@@ -227,8 +309,9 @@ sudo systemctl reload php8.5-fpm       # الأمر الوحيد المسموح 
 - [x] تعديلات الكود (الجزء 11) واختباراتها: `tests/Feature/DeploymentTest.php`.
 - [x] اختيار Hostinger والخادم والنسخ ([D-505](decisions.md) إلى [D-508](decisions.md)).
 - [ ] `deploy/deploy.sh` وتعديل شغلتين النشر من Forge لـ SSH (الجزء 4).
-- [ ] الحسابات والدومين (أنت، الجزء 9).
-- [ ] تجهيز staging (الجزء 3) وربط النشر (الجزء 4).
+- [x] الحسابات والدومين: Hostinger و Resend و `talabat-farida.com`.
+- [x] تجهيز staging و production على الاستضافة المشتركة (الجزء 12).
+- [ ] Cloudflare R2 للنسخ، وتجربة استعادة ([D-508](decisions.md)).
 - [ ] تجربة staging (الجزء 5).
 - [ ] الحالات المؤجلة ([open-questions.md](open-questions.md)).
 - [ ] موافقتك على production، ثم الجزء 6 و 7.
@@ -241,7 +324,6 @@ sudo systemctl reload php8.5-fpm       # الأمر الوحيد المسموح 
 - نفذت قائمة "قبل ما تقفل أي قسم".
 
 ## أسئلة مفتوحة
-- [Q-06](open-questions.md): اسم الدومين.
 - [Q-348](open-questions.md): رأي المحامي.
 
 ## اقتراحات (غير معتمدة)
