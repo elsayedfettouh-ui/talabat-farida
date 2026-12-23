@@ -106,6 +106,8 @@ return [
         'tax_inside' => 'شامل الضريبة',
         'checkout' => 'إتمام الطلب',
         'blocked' => 'احذف المنتجات غير المتوفرة لتكمل.',
+        // A merchant that does not deliver to the governorate (docs/14-egypt.md, part 5.1, D-511).
+        'undelivered' => 'لا يوجد توصيل إلى :name لهذه المنتجات: :products. احذفها من السلة أو اختر محافظة أخرى.',
     ],
 
     // Shipping on the product page (docs/15-pre-launch.md, part 24.2).
@@ -116,6 +118,9 @@ return [
         'days' => '، والتوصيل خلال :days',
         'end' => '.',
         'note' => 'إذا كانت سلتك فيها منتجات تُشحن من أماكن مختلفة، يُحسب الشحن لكل شحنة.',
+        // Prices by weight (docs/14-egypt.md, part 5.1, D-510).
+        'weight' => 'السعر لقطعة واحدة، ويزيد مع وزن المنتجات في السلة.',
+        'none' => 'هذا المنتج لا يُوصَّل إلى :name.',
     ],
 
     // Free shipping above an amount (docs/15-pre-launch.md, part 23.5).
@@ -310,6 +315,10 @@ return [
             'privacy' => 'سياسة الخصوصية',
             'terms' => 'الشروط والأحكام',
         ],
+        // By weight (docs/14-egypt.md, part 5.1, D-510, D-511).
+        'shipping_extra' => 'كل كيلوجرام زيادة',
+        'shipping_weight' => 'سعر الشحن يغطي أول :kg كجم من الشحنة. المنتج الكبير الخفيف يُحسب حسب حجمه.',
+        'shipping_own' => 'قد يختلف سعر الشحن ومدة التوصيل من منتج لآخر. السعر النهائي في صفحة المنتج وصفحة الدفع.',
         // Under the shipping table (docs/15-pre-launch.md, part 18, D-392).
         'shipping_tax' => 'تُضاف ضريبة :rate% على سعر الشحن إذا كان البائع مسجلاً في الضريبة.',
     ],

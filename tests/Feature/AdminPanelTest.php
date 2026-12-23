@@ -68,7 +68,7 @@ class AdminPanelTest extends TestCase
 
     private function product(Merchant $merchant, ProductStatus $status = ProductStatus::Pending, string $sku = 'TF-0500', string $price = '50.000'): Product
     {
-        $product = new Product(['category_id' => Category::first()->id, 'name' => 'إبريق شاي', 'description' => 'إبريق للتجربة']);
+        $product = new Product(['category_id' => Category::first()->id, 'name' => 'إبريق شاي', 'description' => 'إبريق للتجربة', 'weight' => '1.500']);
         $product->merchant()->associate($merchant);
         $product->forceFill(['status' => $status])->save();
         $product->variants()->create(['sku' => $sku, 'price' => $price, 'qty' => 5]);
@@ -275,7 +275,7 @@ class AdminPanelTest extends TestCase
         $category = Category::first();
 
         $form = Livewire::test(ProductForm::class)
-            ->set('name', 'كاسات زجاج')->set('description', 'طقم كاسات')->set('category_id', (string) $category->id)
+            ->set('name', 'كاسات زجاج')->set('description', 'طقم كاسات')->set('weight', '1.2')->set('category_id', (string) $category->id)
             ->call('save')->assertHasErrors(['images']);
 
         $form->set('newPhotos', [$this->jpg('one.jpg'), $this->jpg('two.jpg')])

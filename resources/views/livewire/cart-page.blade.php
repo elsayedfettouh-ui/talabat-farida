@@ -44,6 +44,9 @@
             <aside class="sumbox">
                 <h2 style="font-size:20px">{{ __('store.cart.summary') }}</h2>
                 <x-cart-sums :review="$review" />
+                @if ($message = $review->undeliveredMessage())
+                    <p class="error" role="alert">{{ $message }}</p>
+                @endif
                 @if ($review->blocked)
                     <button class="btn hot" type="button" disabled>{{ __('store.cart.checkout') }}</button>
                     <p class="small muted" style="margin-block-start:8px">{{ __('store.cart.blocked') }}</p>

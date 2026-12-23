@@ -105,9 +105,23 @@ final class PlaceOrder
                 $discounts = Coupons::split($discount, $products);
             }
 
+            // Shipping by weight at each merchant's price now, and only where it delivers. The buyer pays
+            // what checkout showed, so another price sends them back (docs/14-egypt.md, part 5.1, D-510, D-511).
+            $rates = ShippingRates::to($governorate, array_keys($groups));
+            $shipping = 0;
+            foreach ($groups as $id => $group) {
+                if (! $rates[$id]->delivers) {
+                    throw new CartChanged;
+                }
+                $grams = array_sum(array_map(fn (array $l) => ShippingRates::grams($l['product']) * $l['qty'], $group['lines']));
+                $groups[$id]['grams'] = $grams;
+                $groups[$id]['fee'] = $rates[$id]->forGrams($grams);
+                $shipping += $groups[$id]['fee'] + Pricing::tax($groups[$id]['fee'], $group['rate']);
+            }
+
             // Free shipping on the products less the coupon, as the buyer saw it (docs/15-pre-launch.md, part 23.2, 23.4).
             $free = FreeShipping::applies(array_sum($products) - array_sum($discounts));
-            if ($free !== $review->freeShipping()) {
+            if ($free !== $review->freeShipping() || (! $free && $shipping !== $review->shippingMinor())) {
                 throw new CartChanged;
             }
 
@@ -128,7 +142,7 @@ final class PlaceOrder
 
             $sums = ['subtotal' => 0, 'shipping_total' => 0, 'tax_total' => 0];
             foreach (array_values($groups) as $i => $group) {
-                $part = $this->part($order, $group['merchant'], $group['rate'], $group['lines'], (string) $governorate->shipping_fee, $shippingTo, $discounts[$i], $free);
+                $part = $this->part($order, $group['merchant'], $group['rate'], $group['lines'], $this->stored($group['fee']), $group['grams'], $shippingTo, $discounts[$i], $free);
                 $sums['subtotal'] += Amount::milli($part->subtotal);
                 $sums['shipping_total'] += Amount::milli($part->shipping_fee);
                 $sums['tax_total'] += Amount::milli($part->tax_total);
@@ -161,7 +175,7 @@ final class PlaceOrder
     }
 
     /** @param  list<array{variant: ProductVariant, product: Product, qty: int, unit: int, tax: int}>  $lines */
-    private function part(Order $order, Merchant $merchant, string $rate, array $lines, string $fee, string $shippingTo, int $discount = 0, bool $free = false): MerchantOrder
+    private function part(Order $order, Merchant $merchant, string $rate, array $lines, string $fee, int $grams, string $shippingTo, int $discount = 0, bool $free = false): MerchantOrder
     {
         // A free shipment keeps the price it would have cost, for the merchant's statement and the report (part 23.3).
         $waived = $free ? $fee : '0.000';
@@ -172,7 +186,7 @@ final class PlaceOrder
         $part = new MerchantOrder;
         $part->order()->associate($order);
         $part->merchant()->associate($merchant);
-        $part->fill(['subtotal' => '0', 'shipping_fee' => $fee, 'shipping_tax' => $this->stored($shippingTax), 'shipping_waived' => $waived, 'shipping_fee_to' => $shippingTo, 'tax_total' => '0', 'total' => '0']);
+        $part->fill(['subtotal' => '0', 'shipping_fee' => $fee, 'shipping_tax' => $this->stored($shippingTax), 'shipping_waived' => $waived, 'shipping_weight' => $grams > 0 ? Amount::stored($grams) : null, 'shipping_fee_to' => $shippingTo, 'tax_total' => '0', 'total' => '0']);
         $part->save();
 
         $subtotal = $tax = $commission = 0;

@@ -100,6 +100,9 @@ return [
         'qty' => 'الكمية',
         'unit' => 'سعر القطعة شامل الضريبة',
         'tax' => 'الضريبة',
+        // Shipping by weight (docs/14-egypt.md, part 5.1, D-510).
+        'ship_weight' => 'الوزن المحسوب للشحن',
+        'kg' => ':kg كجم',
         'commission' => 'العمولة',
         'line_total' => 'المجموع',
         'subtotal' => 'المنتجات قبل الضريبة',

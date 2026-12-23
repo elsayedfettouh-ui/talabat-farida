@@ -73,6 +73,7 @@
 **د. الإعدادات (1)**
 | # | الجدول | وش فيه |
 |---|---|---|
+| 17.1 | `merchant_shipping_rates` | سعر شحن التاجر لمحافظة: السعر، والكيلو الزائد، والمدة، ويوصل أو لا. فريد بالتاجر والمحافظة ([D-511](decisions.md)، [14-egypt.md](14-egypt.md) الجزء 5.1) |
 | 18 | `settings` | إعدادات السوبر أدمن: العملة ([D-062](decisions.md))، ونسبة الضريبة ([D-072](decisions.md)) |
 
 **جداول Laravel الموجودة:** `sessions` و `cache` و `cache_locks` و `jobs` و `job_batches` و `failed_jobs` و `password_reset_tokens` تبقى.
@@ -199,7 +200,8 @@
 | `category_id` | FK → categories | لا | | restrict، index |
 | `name` | varchar(200) | لا | | |
 | `description` | text | لا | | |
-| `weight` | decimal(8,3) | نعم | null | بالكيلو |
+| `weight` | decimal(8,3) | نعم | null | بالكيلو مع التغليف، وينحسب عليه الشحن. إجباري في النموذج |
+| `length`، `width`، `height` | smallint | نعم | null | أبعاد الشحنة بالسنتيمتر، الثلاثة أو ولا واحد ([D-510](decisions.md)) |
 | `has_variants` | boolean | لا | false | false = المنتج له متغير تلقائي واحد ما يشوفه التاجر ([D-075](decisions.md)) |
 | `status` | varchar(20) | لا | `pending` | `pending` ينتظر، `approved` معتمد، `rejected` مرفوض. index |
 | `rejection_reason` | text | نعم | null | |

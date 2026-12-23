@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Admin\Audit;
 use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Governorate;
+use App\Orders\ShippingRates;
 use App\Support\Currency;
 use App\Support\Money;
 use Illuminate\Contracts\View\View;
@@ -26,6 +27,9 @@ class Shipping extends Component
 
     public string $shipping_fee = '';
 
+    /** Each kilogram above the first ones (docs/14-egypt.md, part 5.1, D-510). */
+    public string $extra_kg_fee = '';
+
     public string $delivery_days = '';
 
     public bool $is_active = false;
@@ -35,6 +39,7 @@ class Shipping extends Component
         $g = Governorate::query()->findOrFail($id);
         $this->editing = $g->id;
         $this->shipping_fee = Money::fromStored($g->shipping_fee);
+        $this->extra_kg_fee = Money::fromStored($g->extra_kg_fee);
         $this->delivery_days = (string) $g->delivery_days;
         $this->is_active = $g->is_active;
         $this->resetErrorBag();
@@ -55,10 +60,12 @@ class Shipping extends Component
         $decimals = Currency::decimals();
         $this->validate([
             'shipping_fee' => ['required', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/'],
+            'extra_kg_fee' => ['required', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/'],
             'delivery_days' => ['nullable', 'string', 'max:50'],
             'is_active' => ['boolean'],
         ], [], [
             'shipping_fee' => __('admin.shipping.fee'),
+            'extra_kg_fee' => __('admin.shipping.extra'),
             'delivery_days' => __('admin.shipping.days'),
         ]);
 
@@ -67,6 +74,7 @@ class Shipping extends Component
         DB::transaction(function () use ($g, $before) {
             $g->fill([
                 'shipping_fee' => Money::toStored($this->shipping_fee),
+                'extra_kg_fee' => Money::toStored($this->extra_kg_fee),
                 'delivery_days' => $this->delivery_days === '' ? null : $this->delivery_days,
                 'is_active' => $this->is_active,
             ])->save();
@@ -91,6 +99,7 @@ class Shipping extends Component
     {
         return [
             __('admin.shipping.fee') => Money::fromStored($g->shipping_fee),
+            __('admin.shipping.extra') => Money::fromStored($g->extra_kg_fee),
             __('admin.shipping.days') => (string) $g->delivery_days,
             __('admin.shipping.open') => $g->is_active ? __('admin.yes') : __('admin.no'),
         ];
@@ -99,6 +108,7 @@ class Shipping extends Component
     public function render(): View
     {
         return view('livewire.admin.shipping', [
+            'baseKg' => ShippingRates::baseKg(),
             'governorates' => Governorate::query()->orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }

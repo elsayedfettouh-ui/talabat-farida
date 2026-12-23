@@ -8,6 +8,7 @@ use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Orders\Pricing;
 use App\Orders\Ratings;
+use App\Orders\ShippingRates;
 use App\Support\Money;
 use App\Support\ProductPicture;
 
@@ -94,6 +95,7 @@ final class DbCatalog extends ListCatalog
             ratingCount: $this->ratings[$p->id][0] ?? 0,
             ratingTenths: $this->ratings[$p->id][1] ?? 0,
             fromGulf: (bool) $p->from_gulf,
+            shipGrams: ShippingRates::grams($p),
         );
 
         return $product->withVariant($default->sku);

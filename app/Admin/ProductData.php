@@ -13,7 +13,7 @@ use App\Support\Money;
  * A product as one plain array: the shape kept in product_revisions.data
  * (docs/08-admin.md, part 4). Section 13 writes it; this section reads it.
  *
- * ['name', 'description', 'category_id', 'weight' (stored "1.200" or null), 'has_variants',
+ * ['name', 'description', 'category_id', 'weight' (stored "1.200" or null), 'length', 'width', 'height' (centimetres or null), 'has_variants',
  *  'options' => [['name' => 'اللون', 'values' => ['أحمر', 'أزرق']]],
  *  'variants' => [['id' => 5|null, 'sku', 'values' => ['أحمر'], 'price' => '139.000', 'compare_at_price' => null, 'qty' => 20]],
  *  'images' => [['id' => 9|null, 'path' => 'products/3/a1b2.webp']]]
@@ -29,6 +29,9 @@ final class ProductData
             'description' => $product->description,
             'category_id' => $product->category_id,
             'weight' => $product->weight,
+            'length' => $product->length,
+            'width' => $product->width,
+            'height' => $product->height,
             'has_variants' => $product->has_variants,
             'options' => $product->options->map(fn ($o) => ['name' => $o->name, 'values' => $o->values->pluck('value')->all()])->all(),
             'variants' => $product->variants->map(fn (ProductVariant $v) => [
@@ -57,6 +60,10 @@ final class ProductData
             'description' => $data['description'],
             'category_id' => $data['category_id'],
             'weight' => $data['weight'],
+            // Edits saved before the size fields have none (docs/14-egypt.md, part 5.1).
+            'length' => $data['length'] ?? null,
+            'width' => $data['width'] ?? null,
+            'height' => $data['height'] ?? null,
             'has_variants' => $data['has_variants'],
         ])->save();
 
@@ -129,6 +136,7 @@ final class ProductData
         $add(__('admin.product.description'), $old['description'], $new['description']);
         $add(__('admin.product.category'), self::categoryName($old['category_id']), self::categoryName($new['category_id']));
         $add(__('admin.product.weight'), $old['weight'], $new['weight']);
+        $add(__('admin.product.size'), self::sizeText($old), self::sizeText($new));
         $add(__('admin.product.options'), self::optionsText($old['options']), self::optionsText($new['options']));
         $add(__('admin.product.images'), self::imagesText($old['images']), self::imagesText($new['images']));
 
@@ -197,6 +205,12 @@ final class ProductData
     private static function optionsText(array $options): ?string
     {
         return $options ? implode(' | ', array_map(fn ($o) => $o['name'].': '.implode('، ', $o['values']), $options)) : null;
+    }
+
+    /** The parcel's size, e.g. "60 × 40 × 40", or null. */
+    public static function sizeText(array $data): ?string
+    {
+        return isset($data['length'], $data['width'], $data['height']) ? $data['length'].' × '.$data['width'].' × '.$data['height'] : null;
     }
 
     private static function imagesText(array $images): string

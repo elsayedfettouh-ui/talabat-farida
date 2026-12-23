@@ -16,6 +16,7 @@ use App\Models\MerchantUser;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\Currency;
+use App\Support\Digits;
 use App\Support\Money;
 use App\Support\ProductImages;
 use Illuminate\Contracts\View\View;
@@ -63,7 +64,17 @@ class ProductForm extends Component
 
     public string $category_id = '';
 
+    /** Kilograms with the packaging, and the parcel's size in centimetres: shipping is priced on them (docs/14-egypt.md, part 5.1, D-510). */
     public string $weight = '';
+
+    public string $length = '';
+
+    public string $width = '';
+
+    public string $height = '';
+
+    /** Centimetres a side may have. */
+    public const MAX_SIDE = 500;
 
     public bool $has_variants = false;
 
@@ -112,6 +123,9 @@ class ProductForm extends Component
         $this->description = $data['description'];
         $this->category_id = (string) $data['category_id'];
         $this->weight = $data['weight'] === null ? '' : rtrim(rtrim($data['weight'], '0'), '.');
+        foreach (['length', 'width', 'height'] as $side) {
+            $this->{$side} = (string) ($data[$side] ?? '');
+        }
         $this->has_variants = $data['has_variants'];
         $this->options = array_map(fn ($o) => ['name' => $o['name'], 'values' => implode('، ', $o['values'])], $data['options']);
         // A kept variant shows its quantity now, even when the waiting edit holds an older one (D-282).
@@ -268,13 +282,20 @@ class ProductForm extends Component
             $this->merchantUser();
         }
         $this->rebuildVariants();
+        foreach (['weight', 'length', 'width', 'height'] as $field) {
+            $this->{$field} = trim(Digits::western($this->{$field}));
+        }
         $money = 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/';
 
         $rules = [
             'name' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string', 'max:5000'],
             'category_id' => ['required', Rule::exists('categories', 'id')->whereNull('deleted_at')],
-            'weight' => ['nullable', 'regex:/^\d{1,5}(\.\d{1,3})?$/'],
+            'weight' => ['required', 'regex:/^\d{1,5}(\.\d{1,3})?$/', 'numeric', 'gt:0'],
+            // All three sides or none.
+            'length' => ['nullable', 'required_with:width,height', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
+            'width' => ['nullable', 'required_with:length,height', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
+            'height' => ['nullable', 'required_with:length,width', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
             'variants' => ['required', 'array', 'min:1'],
             'variants.*.sku' => ['required', 'regex:/^[A-Za-z0-9-]{1,50}$/'],
             'variants.*.price' => ['required', $money, 'not_regex:/^0+(\.0*)?$/'],
@@ -298,7 +319,10 @@ class ProductForm extends Component
             'name' => trim($this->name),
             'description' => trim($this->description),
             'category_id' => (int) $this->category_id,
-            'weight' => $this->weight === '' ? null : Money::toStored($this->weight),
+            'weight' => Money::toStored($this->weight),
+            'length' => $this->length === '' ? null : (int) $this->length,
+            'width' => $this->width === '' ? null : (int) $this->width,
+            'height' => $this->height === '' ? null : (int) $this->height,
             'has_variants' => $this->has_variants,
             'options' => $this->has_variants
                 ? array_values(array_filter(array_map(fn ($o) => ['name' => trim($o['name']), 'values' => self::split($o['values'])], $this->options), fn ($o) => $o['values']))
@@ -402,6 +426,9 @@ class ProductForm extends Component
             'description' => __('admin.product.description'),
             'category_id' => __('admin.product.category'),
             'weight' => __('admin.product.weight'),
+            'length' => __('admin.product.length'),
+            'width' => __('admin.product.width'),
+            'height' => __('admin.product.height'),
             'options.*.name' => __('admin.product.option_name'),
             'options.*.values' => __('admin.product.option_values'),
             'variants.*.sku' => __('admin.product.sku'),

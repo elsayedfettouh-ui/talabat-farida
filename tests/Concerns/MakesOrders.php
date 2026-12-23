@@ -78,7 +78,7 @@ trait MakesOrders
         $merchant = new Merchant(['trade_name' => 'بيت القدور', 'contact_name' => 'تاجر', 'phone' => '01033333333', 'email' => 'pots@example.test']);
         $merchant->forceFill(['status' => MerchantStatus::Approved, 'approved_at' => now(), 'tax_enabled' => true])->save();
 
-        $product = new Product(['category_id' => Category::query()->first()->id, 'name' => 'قدر كبير', 'description' => 'قدر للتجربة']);
+        $product = new Product(['category_id' => Category::query()->first()->id, 'name' => 'قدر كبير', 'description' => 'قدر للتجربة', 'weight' => '2.000']);
         $product->merchant()->associate($merchant);
         $product->forceFill(['status' => ProductStatus::Approved, 'approved_at' => now(), 'commission_type' => CommissionType::Percent, 'commission_value' => '10'])->save();
         $product->variants()->create(['sku' => $sku, 'price' => '149.00', 'qty' => $qty]);

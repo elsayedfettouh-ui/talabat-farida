@@ -6,17 +6,21 @@ use App\Models\Governorate;
 use App\Models\Setting;
 use App\Orders\FreeShipping;
 use App\Orders\Pricing;
-use App\Support\Money;
+use App\Orders\ShippingRate;
+use App\Orders\ShippingRates;
 
 /**
  * The cart checked against the catalog, ready to show or to check out.
  * Products are grouped into shipments, one per merchant, without names (D-126);
- * every amount includes tax (D-130, D-137). Shipping is the chosen governorate's price,
- * once per shipment (docs/14-egypt.md, part 5); before a governorate is chosen it is unknown.
+ * every amount includes tax (D-130, D-137). Shipping is the merchant's price to the chosen governorate
+ * by the shipment's weight (docs/14-egypt.md, parts 5 and 5.1); before a governorate is chosen it is unknown.
  */
 final class CartReview
 {
     private ?Governorate $governorate = null;
+
+    /** @var array<int, ShippingRate> Merchant id => its shipping price to the governorate. */
+    private array $rates = [];
 
     /** The coupon applied at checkout, and its discount in minor units (docs/15-pre-launch.md, part 21.5). */
     private ?string $coupon = null;
@@ -59,6 +63,8 @@ final class CartReview
     {
         $copy = clone $this;
         $copy->governorate = $governorate;
+        $copy->rates = $governorate
+            ? ShippingRates::to($governorate, array_map(fn (array $lines) => self::merchant($lines), $this->shipments())) : [];
 
         return $copy;
     }
@@ -113,10 +119,43 @@ final class CartReview
         return $this->governorate !== null || $this->freeShipping();
     }
 
-    /** One shipment's shipping before tax, in minor units. */
-    public function feeMinor(): int
+    /**
+     * One shipment's shipping before tax, in minor units: its merchant's price for the weight of
+     * all its pieces together (docs/14-egypt.md, part 5.1, D-510).
+     *
+     * @param  list<CartLine>  $lines
+     */
+    public function feeMinor(array $lines): int
     {
-        return $this->governorate ? Money::toMinor(Money::fromStored($this->governorate->shipping_fee)) : 0;
+        $rate = $this->rates[self::merchant($lines)] ?? null;
+
+        return $rate?->delivers ? $rate->forGrams(self::grams($lines)) : 0;
+    }
+
+    /** @param  list<CartLine>  $lines */
+    public static function grams(array $lines): int
+    {
+        return array_sum(array_map(fn (CartLine $line) => $line->product->shipGrams * $line->qty, $lines));
+    }
+
+    /** @return list<CartLine> Lines whose merchant does not deliver to the governorate: the order waits until they go (D-511). */
+    public function undelivered(): array
+    {
+        return array_merge([], ...array_filter($this->shipments(), fn (array $lines) => ($this->rates[self::merchant($lines)] ?? null)?->delivers === false));
+    }
+
+    /** What to tell the buyer about them, or null. */
+    public function undeliveredMessage(): ?string
+    {
+        $names = array_unique(array_map(fn (CartLine $line) => $line->product->name, $this->undelivered()));
+
+        return $names ? __('store.cart.undelivered', ['name' => $this->governorate->name, 'products' => implode('، ', $names)]) : null;
+    }
+
+    /** @param  list<CartLine>  $lines */
+    private static function merchant(array $lines): int
+    {
+        return $lines[0]->product->merchantId ?? 0;
     }
 
     /** Tax on one shipment's shipping: only for merchants who charge tax (D-173). */
@@ -126,13 +165,13 @@ final class CartReview
             return 0;
         }
 
-        return $lines[0]->product->taxed ? Pricing::tax($this->feeMinor(), (string) Setting::read('tax_rate', '0.00')) : 0;
+        return $lines[0]->product->taxed ? Pricing::tax($this->feeMinor($lines), (string) Setting::read('tax_rate', '0.00')) : 0;
     }
 
     /** One shipment's shipping, tax included. */
     public function shipmentMinor(array $lines): int
     {
-        return $this->freeShipping() ? 0 : $this->feeMinor() + $this->shipmentTaxMinor($lines);
+        return $this->freeShipping() ? 0 : $this->feeMinor($lines) + $this->shipmentTaxMinor($lines);
     }
 
     /** Shipping of every shipment, tax included; zero until a governorate is chosen. */

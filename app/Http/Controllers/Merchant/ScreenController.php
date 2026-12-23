@@ -130,6 +130,11 @@ class ScreenController extends Controller
         return $this->screen('merchant.changes.title', 'merchant.store-changes-form');
     }
 
+    public function shipping(): View
+    {
+        return $this->screen('merchant.shipping.title', 'merchant.shipping');
+    }
+
     public function staff(): View
     {
         return $this->screen('merchant.staff.title', 'merchant.staff-list');

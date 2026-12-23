@@ -5,6 +5,10 @@
         <div><dt>{{ __('admin.product.name') }}</dt><dd>{{ $product->name }}</dd></div>
         <div><dt>{{ __('admin.product.category') }}</dt><dd>{{ $product->category?->name }}</dd></div>
         <div><dt>{{ __('admin.product.weight') }}</dt><dd class="num">{{ $product->weight ?? '—' }}</dd></div>
+        <div><dt>{{ __('admin.product.size') }}</dt><dd class="num"><bdi dir="ltr">{{ \App\Admin\ProductData::sizeText($product->only(['length', 'width', 'height'])) ?? '—' }}</bdi></dd></div>
+        @if ($grams = \App\Orders\ShippingRates::grams($product))
+            <div><dt>{{ __('admin.product.ship_weight') }}</dt><dd class="num">{{ rtrim(rtrim(\App\Support\Amount::stored($grams), '0'), '.') }}</dd></div>
+        @endif
         <div class="full"><dt>{{ __('admin.product.description') }}</dt><dd class="pre">{{ $product->description }}</dd></div>
     </dl>
 </section>

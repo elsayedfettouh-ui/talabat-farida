@@ -79,10 +79,19 @@ class Checkout extends Component
     #[Locked]
     public ?string $freeFrom = null;
 
+    /** The shipping the buyer last saw, for the same reason (docs/14-egypt.md, part 5.1, D-510). */
+    #[Locked]
+    public ?int $shippingShown = null;
+
     public function next(): void
     {
         if ($this->step === 1) {
             $this->validateDetails();
+            if ($message = $this->undelivered()) {
+                $this->addError('city', $message);
+
+                return;
+            }
         } elseif ($this->step === 2) {
             $this->validate(['pay' => ['required', Rule::in(self::payments())]]);
         } else {
@@ -197,14 +206,21 @@ class Checkout extends Component
         if (! $governorate) {
             return $this->goTo(1);
         }
-        if (FreeShipping::stored() !== $this->freeFrom) {
+        $priced = $this->withCoupon($review)->to($governorate);
+        if ($message = $priced->undeliveredMessage()) {
+            $this->goTo(1);
+            $this->addError('city', $message);
+
+            return;
+        }
+        if (FreeShipping::stored() !== $this->freeFrom || $priced->shippingMinor() !== $this->shippingShown) {
             session()->flash('toast', __('store.checkout.changed'));
 
             return $this->redirect(url('/cart'));
         }
 
         try {
-            $order = $orders->place($this->withCoupon($review)->to($governorate), $customer, PaymentMethod::from($this->pay), $buyer->user()?->id, $governorate);
+            $order = $orders->place($priced, $customer, PaymentMethod::from($this->pay), $buyer->user()?->id, $governorate);
             RateLimiter::hit($key, self::ORDERS_WINDOW);
         } catch (CouponRefused $e) {
             // The order is not placed; the buyer stays on the review with the message (part 21.5).
@@ -229,11 +245,20 @@ class Checkout extends Component
     {
         $this->freeFrom = FreeShipping::stored();
 
+        $review = $this->withCoupon($cart->review($catalog))->to(Governorate::openNamed($this->city));
+        $this->shippingShown = $review->shippingMinor();
+
         return view('livewire.checkout', [
-            'review' => $this->withCoupon($cart->review($catalog))->to(Governorate::openNamed($this->city)),
+            'review' => $review,
             'governorates' => Governorate::forCheckout(),
             'guest' => ! $buyer->check(),
         ]);
+    }
+
+    /** Products whose merchant does not deliver to the chosen governorate, as a message, or null (D-511). */
+    private function undelivered(): ?string
+    {
+        return app(Cart::class)->review(app(Catalog::class))->to(Governorate::openNamed($this->city))->undeliveredMessage();
     }
 
     /** The review with the applied coupon's discount, worked out from the products as they are now. */

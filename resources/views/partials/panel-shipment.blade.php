@@ -58,6 +58,9 @@
 
 <dl class="psums">
     <dt>{{ __('panel.orders.subtotal') }}</dt><dd><x-amount :stored="$part->subtotal" /></dd>
+    @if ($part->shipping_weight !== null)
+        <dt>{{ __('panel.orders.ship_weight') }}</dt><dd class="num">{{ __('panel.orders.kg', ['kg' => rtrim(rtrim($part->shipping_weight, '0'), '.')]) }}</dd>
+    @endif
     <dt>{{ __('panel.orders.shipping') }}</dt>
     @if ($part->shipsFree())
         {{-- Free for the buyer; when the merchant keeps the shipping, the store pays it in the statement (docs/15-pre-launch.md, part 23.5). --}}

@@ -103,7 +103,7 @@ class ProductImagesTest extends TestCase
             ->assertHasErrors('newPhotos.0')->assertSee('الصورة أكبر من 10 ميجابايت.')
             ->assertSee('والحد الأقصى 10 ميجابايت للصورة');
 
-        $form->set('name', 'كاسات زجاج')->set('description', 'طقم كاسات')->set('category_id', (string) Category::first()->id)
+        $form->set('name', 'كاسات زجاج')->set('description', 'طقم كاسات')->set('weight', '1.2')->set('category_id', (string) Category::first()->id)
             ->set('newPhotos', [UploadedFile::fake()->image('one.jpg', 2400, 1800), UploadedFile::fake()->image('two.jpg', 1600, 1600)])->assertHasNoErrors()
             ->set('variants.0.price', '25')->set('variants.0.qty', '3')
             ->call('save')->assertHasNoErrors();
@@ -176,7 +176,7 @@ class ProductImagesTest extends TestCase
 
     private function ownerProduct(): Product
     {
-        $product = new Product(['category_id' => Category::first()->id, 'name' => 'إبريق شاي', 'description' => 'إبريق للتجربة']);
+        $product = new Product(['category_id' => Category::first()->id, 'name' => 'إبريق شاي', 'description' => 'إبريق للتجربة', 'weight' => '1.500']);
         $product->merchant()->associate(OwnerStore::get());
         $product->forceFill(['status' => ProductStatus::Approved])->save();
         $product->variants()->create(['sku' => 'TF-0500', 'price' => '50.000', 'qty' => 5]);

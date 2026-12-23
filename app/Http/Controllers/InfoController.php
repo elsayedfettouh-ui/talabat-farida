@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Content\Content;
 use App\Models\Governorate;
+use App\Models\MerchantShippingRate;
 use App\Models\Setting;
+use App\Orders\ShippingRates;
+use App\Support\Amount;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -34,7 +37,11 @@ class InfoController extends Controller
         }
         if ($page === 'shipping') {
             $data += [
-                'governorates' => Governorate::forCheckout(),
+                'governorates' => $governorates = Governorate::forCheckout(),
+                // By weight, and a merchant may set its own prices (docs/14-egypt.md, part 5.1, D-510, D-511).
+                'extra' => $governorates->contains(fn (Governorate $g) => Amount::milli($g->extra_kg_fee) > 0),
+                'baseKg' => ShippingRates::baseKg(),
+                'ownPrices' => MerchantShippingRate::query()->exists(),
                 'carrier' => Setting::read('shipping_carrier') ?: null,
                 // The line under the table on the shipping tax (docs/15-pre-launch.md, part 18, D-392).
                 'taxRate' => $this->rate((string) Setting::read('tax_rate', '0.00')),

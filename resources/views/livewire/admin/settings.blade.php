@@ -74,6 +74,15 @@
                     <small class="muted" id="h-free">{{ __('admin.settings.free_shipping_hint') }}</small>
                     <span class="error" id="e-free">@error('free_shipping_from'){{ $message }}@enderror</span>
                 </div>
+                {{-- Shipping by weight and the limits on the merchants' prices (docs/14-egypt.md, part 5.1, D-510, D-512). --}}
+                @foreach (['shipping_base_kg' => false, 'shipping_max_fee' => true, 'shipping_max_extra_kg_fee' => true] as $field => $optional)
+                    <div>
+                        <label for="s-{{ $field }}">{{ __('admin.settings.'.$field) }} @if ($optional)<span class="muted">{{ __('admin.optional') }}</span>@endif</label>
+                        <input class="input" id="s-{{ $field }}" type="text" inputmode="decimal" dir="ltr" wire:model="{{ $field }}" aria-describedby="h-{{ $field }} e-{{ $field }}" @error($field) aria-invalid="true" @enderror>
+                        <small class="muted" id="h-{{ $field }}">{{ __('admin.settings.'.$field.'_hint') }}</small>
+                        <span class="error" id="e-{{ $field }}">@error($field){{ $message }}@enderror</span>
+                    </div>
+                @endforeach
             </div>
         </section>
 

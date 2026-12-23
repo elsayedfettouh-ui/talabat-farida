@@ -52,6 +52,7 @@ class PermissionsTest extends TestCase
         'merchant.stock.export' => 'products',
         'merchant.store' => 'store',
         'merchant.store.changes' => 'store',
+        'merchant.shipping' => 'store',
         'merchant.staff' => 'primary',
         'merchant.staff.create' => 'primary',
         'merchant.staff.edit' => 'primary',

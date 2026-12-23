@@ -31,6 +31,7 @@
                     'reports' => ['merchant.reports', 'merchant.reports', 'reports', 'chart'],
                     'payouts' => ['merchant.payouts', 'merchant.payouts', 'reports', 'wallet'],
                     'store' => ['merchant.store', 'merchant.store*', 'store', 'store'],
+                    'shipping' => ['merchant.shipping', 'merchant.shipping', 'store', 'truck'],
                     'staff' => ['merchant.staff', 'merchant.staff*', 'primary', 'users'],
                     'account' => ['merchant.account', 'merchant.account', null, 'user'],
                     'terms' => ['merchant.terms', 'merchant.terms', null, 'file'],
@@ -38,7 +39,7 @@
                 $groups = [
                     '' => ['home', 'orders', 'products', 'low_stock'],
                     'money' => ['reports', 'payouts'],
-                    'store' => ['store', 'staff'],
+                    'store' => ['store', 'shipping', 'staff'],
                 ];
                 $end = ['account', 'terms'];
                 $allowed = fn ($key) => ! $items[$key][2] || \App\Http\Middleware\MerchantCan::allows($me, $items[$key][2]);

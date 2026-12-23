@@ -65,6 +65,12 @@ class Merchant extends Model
         return $this->hasOne(MerchantChangeRequest::class)->where('status', ReviewStatus::Pending);
     }
 
+    /** Its own shipping prices; a governorate without one uses the store's (docs/14-egypt.md, part 5.1, D-511). */
+    public function shippingRates(): HasMany
+    {
+        return $this->hasMany(MerchantShippingRate::class);
+    }
+
     /** Money moved to and from this merchant (D-149). */
     public function payouts(): HasMany
     {

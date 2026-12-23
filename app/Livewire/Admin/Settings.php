@@ -10,10 +10,12 @@ use App\Enums\ReviewStatus;
 use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Governorate;
 use App\Models\MerchantOrder;
+use App\Models\MerchantShippingRate;
 use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Orders\FreeShipping;
+use App\Orders\ShippingRates;
 use App\Stock\LowStock;
 use App\Support\Currency;
 use App\Support\Digits;
@@ -63,6 +65,13 @@ class Settings extends Component
     /** Free shipping for orders from this amount; empty turns it off (docs/15-pre-launch.md, part 23.2, D-423). */
     public string $free_shipping_from = '';
 
+    /** Shipping by weight: the kilograms the first price covers, and the most a merchant may charge (docs/14-egypt.md, part 5.1, D-510, D-512). */
+    public string $shipping_base_kg = '';
+
+    public string $shipping_max_fee = '';
+
+    public string $shipping_max_extra_kg_fee = '';
+
     public string $contact_email = '';
 
     /** The phone and WhatsApp on the contact page (docs/15-pre-launch.md, part 13.6, D-337). */
@@ -111,6 +120,9 @@ class Settings extends Component
             'shipping_fee_to' => (string) Setting::read('shipping_fee_to', MerchantOrder::SHIPPING_TO_MERCHANT),
             'shipping_carrier' => (string) Setting::read('shipping_carrier', ''),
             'free_shipping_from' => FreeShipping::stored() === null ? '' : Money::fromStored(FreeShipping::stored()),
+            'shipping_base_kg' => (string) ShippingRates::baseKg(),
+            'shipping_max_fee' => self::amount(ShippingRates::MAX_FEE),
+            'shipping_max_extra_kg_fee' => self::amount(ShippingRates::MAX_EXTRA_KG),
             'contact_email' => (string) Setting::read('contact_email', ''),
             'contact_phone' => (string) Setting::read('contact_phone', ''),
             'contact_whatsapp' => (string) Setting::read('contact_whatsapp', ''),
@@ -128,6 +140,9 @@ class Settings extends Component
         $this->vat_number = trim($this->vat_number);
         $this->shipping_carrier = trim($this->shipping_carrier);
         $this->free_shipping_from = trim(Digits::western($this->free_shipping_from));
+        foreach (['shipping_base_kg', 'shipping_max_fee', 'shipping_max_extra_kg_fee'] as $key) {
+            $this->{$key} = trim(Digits::western($this->{$key}));
+        }
         $this->contact_email = mb_strtolower(trim($this->contact_email));
         $this->contact_phone = preg_replace('/\s+/', '', Digits::western($this->contact_phone));
         $this->contact_whatsapp = WhatsApp::clean($this->contact_whatsapp);
@@ -148,6 +163,9 @@ class Settings extends Component
             'shipping_fee_to' => ['required', Rule::in([MerchantOrder::SHIPPING_TO_MERCHANT, MerchantOrder::SHIPPING_TO_STORE])],
             'shipping_carrier' => ['nullable', 'string', 'max:100'],
             'free_shipping_from' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/', 'numeric', 'gt:0'],
+            'shipping_base_kg' => ['required', 'regex:/^\d{1,3}$/', 'integer', 'min:1', 'max:100'],
+            'shipping_max_fee' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/', 'numeric', 'gt:0'],
+            'shipping_max_extra_kg_fee' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/', 'numeric'],
             'contact_email' => ['nullable', 'email:rfc', 'max:191'],
             // An Egyptian mobile: 11 digits starting with 01, like the checkout phone.
             'contact_phone' => ['nullable', 'regex:/^01\d{9}$/'],
@@ -194,6 +212,9 @@ class Settings extends Component
             Setting::write('shipping_fee_to', $this->shipping_fee_to);
             Setting::write('shipping_carrier', $this->shipping_carrier === '' ? null : $this->shipping_carrier);
             Setting::write(FreeShipping::KEY, $this->free_shipping_from === '' ? null : Money::toStored($this->free_shipping_from));
+            Setting::write(ShippingRates::BASE_KG, (string) (int) $this->shipping_base_kg);
+            Setting::write(ShippingRates::MAX_FEE, $this->shipping_max_fee === '' ? null : Money::toStored($this->shipping_max_fee));
+            Setting::write(ShippingRates::MAX_EXTRA_KG, $this->shipping_max_extra_kg_fee === '' ? null : Money::toStored($this->shipping_max_extra_kg_fee));
             Setting::write('contact_email', $this->contact_email === '' ? null : $this->contact_email);
             Setting::write('contact_phone', $this->contact_phone === '' ? null : $this->contact_phone);
             Setting::write('contact_whatsapp', $this->contact_whatsapp === '' ? null : $this->contact_whatsapp);
@@ -274,6 +295,9 @@ class Settings extends Component
             'shipping_fee_to' => __('admin.settings.shipping_fee_to'),
             'shipping_carrier' => __('admin.settings.shipping_carrier'),
             'free_shipping_from' => __('admin.settings.free_shipping_label'),
+            'shipping_base_kg' => __('admin.settings.shipping_base_kg'),
+            'shipping_max_fee' => __('admin.settings.shipping_max_fee'),
+            'shipping_max_extra_kg_fee' => __('admin.settings.shipping_max_extra_kg_fee'),
             'contact_email' => __('admin.settings.contact_email'),
             'contact_phone' => __('admin.settings.contact_phone'),
             'contact_whatsapp' => __('admin.settings.contact_whatsapp'),
@@ -304,7 +328,15 @@ class Settings extends Component
         return ((int) $whole).'.'.str_pad($part, 2, '0');
     }
 
-    /** Products, edits waiting and governorate prices that need a third decimal. */
+    /** A stored amount as the form shows it, or empty. */
+    private static function amount(string $key): string
+    {
+        $stored = (string) Setting::read($key, '');
+
+        return $stored === '' ? '' : Money::fromStored($stored);
+    }
+
+    /** Products, edits waiting and shipping prices, the merchants' too, that need a third decimal. */
     private function amountsNotFitting(int $decimals): int
     {
         $fits = fn ($price, $compare) => Money::fits($price, $decimals) && ($compare === null || Money::fits($compare, $decimals));
@@ -316,7 +348,9 @@ class Settings extends Component
             ->reject(fn ($r) => collect($r->data['variants'] ?? [])->every(fn ($v) => $fits($v['price'], $v['compare_at_price'] ?? null)))
             ->pluck('product_id');
         $products = $variants->merge($edits)->unique()->count();
-        $fees = Governorate::query()->get(['shipping_fee'])->filter(fn ($g) => ! Money::fits($g->shipping_fee, $decimals))->count();
+        $fees = Governorate::query()->get(['shipping_fee', 'extra_kg_fee'])
+            ->concat(MerchantShippingRate::query()->get(['shipping_fee', 'extra_kg_fee']))
+            ->reject(fn ($rate) => Money::fits($rate->shipping_fee, $decimals) && Money::fits($rate->extra_kg_fee, $decimals))->count();
 
         return $products + $fees;
     }

@@ -85,7 +85,7 @@ class MerchantPanelTest extends TestCase
 
     private function product(Merchant $merchant, ProductStatus $status = ProductStatus::Approved, string $sku = 'TF-0700', string $price = '149.000'): Product
     {
-        $product = new Product(['category_id' => Category::first()->id, 'name' => 'قدر طبخ 24 سم', 'description' => 'قدر للتجربة']);
+        $product = new Product(['category_id' => Category::first()->id, 'name' => 'قدر طبخ 24 سم', 'description' => 'قدر للتجربة', 'weight' => '1.500']);
         $product->merchant()->associate($merchant);
         $product->forceFill(['status' => $status, 'commission_type' => CommissionType::Percent, 'commission_value' => '10.000'])->save();
         $product->variants()->create(['sku' => $sku, 'price' => $price, 'qty' => 5]);
@@ -159,7 +159,7 @@ class MerchantPanelTest extends TestCase
         $this->signIn($this->owner);
         $form = Livewire::test(ProductForm::class, ['forMerchant' => true])
             ->assertSet('forMerchant', true)->assertSet('merchantProduct', false)
-            ->set('name', 'صحن تقديم')->set('description', 'صحن للتجربة')->set('category_id', (string) Category::first()->id)
+            ->set('name', 'صحن تقديم')->set('description', 'صحن للتجربة')->set('weight', '0.8')->set('category_id', (string) Category::first()->id)
             ->set('newPhotos', [UploadedFile::fake()->image('a.jpg', 300, 300)])
             ->set('variants.0.price', '30');
         $sku = $form->get('variants.0.sku');

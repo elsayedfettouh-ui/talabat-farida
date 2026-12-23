@@ -46,7 +46,8 @@
                                         @if ($field === 'email') type="email" inputmode="email" dir="ltr" style="text-align:right" @endif
                                         aria-describedby="e-{{ $field }}" @error($field) aria-invalid="true" @enderror>
                                 @endif
-                                <span class="error" id="e-{{ $field }}">@error($field){{ $message }}@enderror</span>
+                                {{-- Said as soon as the governorate is chosen, and again as the error of the "next" button (docs/14-egypt.md, part 5.1). --}}
+                                <span class="error" id="e-{{ $field }}" @if ($field === 'city') role="alert" @endif>@if ($field === 'city' && $review->undeliveredMessage()){{ $review->undeliveredMessage() }}@else @error($field){{ $message }}@enderror @endif</span>
                             </div>
                         @endforeach
                     </div>

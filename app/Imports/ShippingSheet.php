@@ -23,7 +23,7 @@ final class ShippingSheet extends Sheet
 
     public function keys(): array
     {
-        return ['name', 'shipping_fee', 'delivery_days', 'is_active'];
+        return ['name', 'shipping_fee', 'extra_kg_fee', 'delivery_days', 'is_active'];
     }
 
     public function lists(): array
@@ -36,6 +36,7 @@ final class ShippingSheet extends Sheet
         return Governorate::query()->orderBy('sort_order')->orderBy('id')->get()->map(fn (Governorate $g) => [
             'name' => $g->name,
             'shipping_fee' => Money::fromStored($g->shipping_fee),
+            'extra_kg_fee' => Money::fromStored($g->extra_kg_fee),
             'delivery_days' => (string) $g->delivery_days,
             'is_active' => $g->is_active ? __('admin.yes') : __('admin.no'),
         ])->all();
@@ -62,11 +63,18 @@ final class ShippingSheet extends Sheet
             }
             $seen[$g->id] = $r;
 
-            $fee = self::number($row['shipping_fee']);
-            if ($fee === '') {
-                $this->fail($r, 'shipping_fee', __('import.errors.required'));
-            } elseif (! preg_match($money, $fee)) {
-                $this->fail($r, 'shipping_fee', __('import.errors.amount', ['n' => Currency::decimals()]));
+            $amounts = [];
+            foreach (['shipping_fee', 'extra_kg_fee'] as $key) {
+                $amount = self::number($row[$key]);
+                if ($amount === '' && $key === 'extra_kg_fee') {
+                    $amounts[$key] = '0.000';
+                } elseif ($amount === '') {
+                    $this->fail($r, $key, __('import.errors.required'));
+                } elseif (! preg_match($money, $amount)) {
+                    $this->fail($r, $key, __('import.errors.amount', ['n' => Currency::decimals()]));
+                } else {
+                    $amounts[$key] = Money::toStored($amount);
+                }
             }
             if (self::length($row['delivery_days']) > 50) {
                 $this->fail($r, 'delivery_days', __('import.errors.max', ['max' => 50]));
@@ -80,8 +88,7 @@ final class ShippingSheet extends Sheet
                 $this->fail($r, 'is_active', __('import.errors.yes_no'));
             }
 
-            $this->plan[$r] = ['governorate' => $g, 'values' => [
-                'shipping_fee' => preg_match($money, $fee) ? Money::toStored($fee) : null,
+            $this->plan[$r] = ['governorate' => $g, 'values' => $amounts + [
                 'delivery_days' => $row['delivery_days'] === '' ? null : $row['delivery_days'],
                 'is_active' => $active,
             ]];
@@ -120,6 +127,7 @@ final class ShippingSheet extends Sheet
     {
         return [
             __('admin.shipping.fee') => Money::fromStored($g->shipping_fee),
+            __('admin.shipping.extra') => Money::fromStored($g->extra_kg_fee),
             __('admin.shipping.days') => (string) $g->delivery_days,
             __('admin.shipping.open') => $g->is_active ? __('admin.yes') : __('admin.no'),
         ];

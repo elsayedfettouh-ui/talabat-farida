@@ -50,7 +50,7 @@ final class ProductSubmit
                     $product = new Product;
                     $product->merchant()->associate($user->merchant_id);
                     $product->forceFill(['status' => ProductStatus::Pending]);
-                    $product->fill(array_intersect_key($data, array_flip(['name', 'description', 'category_id', 'weight', 'has_variants'])))->save();
+                    $product->fill(array_intersect_key($data, array_flip(['name', 'description', 'category_id', 'weight', 'length', 'width', 'height', 'has_variants'])))->save();
                     $data['images'] = self::storeImages($product, $images, $stored);
                     ProductData::apply($product, $data);
 

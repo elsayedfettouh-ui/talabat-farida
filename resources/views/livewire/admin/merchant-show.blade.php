@@ -111,6 +111,35 @@
         </ul>
     </section>
 
+    {{-- Its own shipping prices, read only (docs/14-egypt.md, part 5.1, D-511). --}}
+    <section class="pbox">
+        <h2>{{ __('merchant.shipping.title') }}</h2>
+        @if ($rates)
+            <div class="ptable">
+                <table>
+                    <thead><tr><th>{{ __('admin.shipping.name') }}</th><th>{{ __('admin.shipping.fee') }}</th><th>{{ __('admin.shipping.extra') }}</th><th>{{ __('admin.shipping.days') }}</th></tr></thead>
+                    <tbody>
+                        @foreach ($rates as ['name' => $name, 'rate' => $rate])
+                            <tr>
+                                <td>{{ $name }}</td>
+                                @if ($rate->delivers)
+                                    <td class="num"><x-price :amount="\App\Support\Money::format($rate->feeMinor)" /></td>
+                                    <td class="num"><x-price :amount="\App\Support\Money::format($rate->extraKgMinor)" /></td>
+                                    <td>{{ $rate->days ?? '—' }}</td>
+                                @else
+                                    <td colspan="3" class="muted">{{ __('admin.merchants.no_delivery') }}</td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small">{{ __('admin.merchants.rates_rest') }}</p>
+        @else
+            <p class="muted">{{ __('admin.merchants.rates_none') }}</p>
+        @endif
+    </section>
+
     <section class="pbox">
         <h2>{{ __('admin.merchants.products') }}</h2>
         <ul class="plist">

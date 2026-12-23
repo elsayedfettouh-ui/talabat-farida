@@ -64,7 +64,7 @@ final class ProductEditor
                     $product = new Product;
                     $product->merchant()->associate(OwnerStore::get());
                     $product->forceFill($draft ? ['status' => ProductStatus::Draft] : ['status' => ProductStatus::Approved, 'approved_at' => now()]);
-                    $product->fill(array_intersect_key($data, array_flip(['name', 'description', 'category_id', 'weight', 'has_variants'])))->save();
+                    $product->fill(array_intersect_key($data, array_flip(['name', 'description', 'category_id', 'weight', 'length', 'width', 'height', 'has_variants'])))->save();
                     $before = null;
                 } else {
                     $product = Product::query()->with('merchant')->whereKey($product->id)->lockForUpdate()->firstOrFail();

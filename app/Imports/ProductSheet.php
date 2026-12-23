@@ -5,9 +5,11 @@ namespace App\Imports;
 use App\Admin\OwnerStore;
 use App\Admin\ProductData;
 use App\Admin\ProductEditor;
+use App\Livewire\Admin\ProductForm;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\Amount;
 use App\Support\Currency;
 use App\Support\Money;
 use Illuminate\Support\Collection;
@@ -27,7 +29,7 @@ final class ProductSheet extends Sheet
     public const MAX_OPTIONS = 2;
 
     /** Product fields read from a product's first row; its other rows leave them empty or the same. */
-    private const PRODUCT_KEYS = ['name', 'description', 'category', 'weight', 'option1', 'option2'];
+    private const PRODUCT_KEYS = ['name', 'description', 'category', 'weight', 'length', 'width', 'height', 'option1', 'option2'];
 
     /** @var list<array{product: ?Product, data: array}> */
     private array $plan = [];
@@ -45,7 +47,7 @@ final class ProductSheet extends Sheet
 
     public function keys(): array
     {
-        return ['ref', 'name', 'description', 'category', 'weight', 'option1', 'value1', 'option2', 'value2', 'sku', 'price', 'compare_at_price', 'qty'];
+        return ['ref', 'name', 'description', 'category', 'weight', 'length', 'width', 'height', 'option1', 'value1', 'option2', 'value2', 'sku', 'price', 'compare_at_price', 'qty'];
     }
 
     public function lists(): array
@@ -68,6 +70,9 @@ final class ProductSheet extends Sheet
                     'description' => $i === 0 ? $product->description : '',
                     'category' => $i === 0 ? (string) $product->category?->name : '',
                     'weight' => $i === 0 ? self::weight($product->weight) : '',
+                    'length' => $i === 0 ? (string) $product->length : '',
+                    'width' => $i === 0 ? (string) $product->width : '',
+                    'height' => $i === 0 ? (string) $product->height : '',
                     'option1' => (string) ($options[0] ?? ''),
                     'value1' => (string) $v->optionValue1?->value,
                     'option2' => (string) ($options[1] ?? ''),
@@ -139,6 +144,11 @@ final class ProductSheet extends Sheet
                 $product = Product::query()->findOrFail($id);
             }
 
+            // A new product needs its weight; one on file from before may stay without (D-510).
+            if ($fields !== null && $fields['weight'] === null && (! $product || $product->weight !== null)) {
+                $this->fail($first, 'weight', __('import.errors.required'));
+                $fields = null;
+            }
             if ($fields === null || $options === null || in_array(null, $variants, true)) {
                 continue;
             }
@@ -241,7 +251,7 @@ final class ProductSheet extends Sheet
         return $owned;
     }
 
-    /** @return array{name: string, description: string, category_id: int, weight: ?string}|null */
+    /** @return array{name: string, description: string, category_id: int, weight: ?string, length: ?int, width: ?int, height: ?int}|null */
     private function productFields(int $r, array $row, Collection $categories): ?array
     {
         $ok = true;
@@ -266,9 +276,20 @@ final class ProductSheet extends Sheet
             $ok = false;
         }
         $weight = self::number($row['weight']);
-        if ($weight !== '' && ! preg_match('/^\d{1,5}(\.\d{1,3})?$/', $weight)) {
+        if ($weight !== '' && (! preg_match('/^\d{1,5}(\.\d{1,3})?$/', $weight) || Amount::milli($weight) === 0)) {
             $this->fail($r, 'weight', __('import.errors.weight'));
             $ok = false;
+        }
+        // The parcel's size, all three sides or none (docs/14-egypt.md, part 5.1, D-510).
+        $sides = array_map(fn (string $side) => self::number($row[$side]), ['length' => 'length', 'width' => 'width', 'height' => 'height']);
+        foreach ($sides as $side => $value) {
+            if ($value === '' && implode('', $sides) !== '') {
+                $this->fail($r, $side, __('import.errors.size_all'));
+                $ok = false;
+            } elseif ($value !== '' && (! preg_match('/^\d{1,3}$/', $value) || (int) $value < 1 || (int) $value > ProductForm::MAX_SIDE)) {
+                $this->fail($r, $side, __('import.errors.size', ['max' => ProductForm::MAX_SIDE]));
+                $ok = false;
+            }
         }
 
         return $ok ? [
@@ -276,7 +297,7 @@ final class ProductSheet extends Sheet
             'description' => $row['description'],
             'category_id' => $found->first()->id,
             'weight' => $weight === '' ? null : Money::toStored($weight),
-        ] : null;
+        ] + array_map(fn (string $value) => $value === '' ? null : (int) $value, $sides) : null;
     }
 
     /** @return list<string>|null */

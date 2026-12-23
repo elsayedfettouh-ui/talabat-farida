@@ -107,6 +107,8 @@ Route::prefix('merchant')->name('merchant.')->group(function () {
         Route::middleware(MerchantCan::class.':store')->group(function () {
             Route::get('/store', [MerchantScreens::class, 'store'])->name('store');
             Route::get('/store/changes', [MerchantScreens::class, 'storeChanges'])->name('store.changes');
+            // Its own shipping prices (docs/14-egypt.md, part 5.1, D-511).
+            Route::get('/shipping', [MerchantScreens::class, 'shipping'])->name('shipping');
         });
         Route::middleware(MerchantCan::class.':primary')->group(function () {
             Route::get('/staff', [MerchantScreens::class, 'staff'])->name('staff');

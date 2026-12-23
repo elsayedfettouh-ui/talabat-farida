@@ -1,4 +1,5 @@
-{{-- Shipping on the product page (docs/15-pre-launch.md, part 24.2): the open governorates, then this product's shipping and the delivery time. --}}
+{{-- Shipping on the product page (docs/15-pre-launch.md, part 24.2): the open governorates, then the shipping of one piece and the delivery time,
+     or that its merchant does not deliver there (docs/14-egypt.md, part 5.1). --}}
 <div class="ship-est">
     <div class="ship-row">
         <label for="ship-gov"><strong>{{ __('store.ship_estimate.label') }}</strong></label>
@@ -9,6 +10,6 @@
             @endforeach
         </select>
     </div>
-    <p class="ship-out" id="ship-out" aria-live="polite">@if ($chosen){!! __('store.ship_estimate.to', ['name' => e($chosen->name), 'fee' => '<bdi class="num">'.e($fee.' '.\App\Support\Currency::symbol()).'</bdi>']) !!}@if ($chosen->delivery_days){{ __('store.ship_estimate.days', ['days' => $chosen->delivery_days]) }}@endif{{ __('store.ship_estimate.end') }}@endif</p>
-    <p class="small muted" id="ship-note">{{ __('store.ship_estimate.note') }}</p>
+    <p class="ship-out" id="ship-out" aria-live="polite">@if ($rate && ! $rate->delivers){{ __('store.ship_estimate.none', ['name' => $chosen->name]) }}@elseif ($chosen){!! __('store.ship_estimate.to', ['name' => e($chosen->name), 'fee' => '<bdi class="num">'.e($fee.' '.\App\Support\Currency::symbol()).'</bdi>']) !!}@if ($rate->days){{ __('store.ship_estimate.days', ['days' => $rate->days]) }}@endif{{ __('store.ship_estimate.end') }}@endif</p>
+    <p class="small muted" id="ship-note">@if ($rate?->delivers && $rate->extraKgMinor > 0){{ __('store.ship_estimate.weight') }} @endif{{ __('store.ship_estimate.note') }}</p>
 </div>

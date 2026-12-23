@@ -22,7 +22,7 @@ class Product extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['category_id', 'name', 'description', 'weight', 'has_variants'];
+    protected $fillable = ['category_id', 'name', 'description', 'weight', 'length', 'width', 'height', 'has_variants'];
 
     protected $attributes = ['status' => 'pending', 'has_variants' => false];
 
@@ -30,6 +30,9 @@ class Product extends Model
     {
         return [
             'weight' => 'decimal:3',
+            'length' => 'integer',
+            'width' => 'integer',
+            'height' => 'integer',
             'has_variants' => 'boolean',
             'from_gulf' => 'boolean',
             'status' => ProductStatus::class,

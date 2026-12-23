@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class MerchantOrder extends Model
 {
-    protected $fillable = ['subtotal', 'shipping_fee', 'shipping_tax', 'shipping_waived', 'shipping_fee_to', 'tax_total', 'commission_total', 'total'];
+    protected $fillable = ['subtotal', 'shipping_fee', 'shipping_tax', 'shipping_waived', 'shipping_weight', 'shipping_fee_to', 'tax_total', 'commission_total', 'total'];
 
     /** Who keeps the shipping fee, saved with each shipment when ordered (D-232). */
     public const SHIPPING_TO_MERCHANT = 'merchant';
@@ -44,6 +44,7 @@ class MerchantOrder extends Model
             'total' => 'decimal:3',
             'discount' => 'decimal:3',
             'shipping_waived' => 'decimal:3',
+            'shipping_weight' => 'decimal:3',
         ];
     }
 

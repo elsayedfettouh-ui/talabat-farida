@@ -42,9 +42,24 @@
             </div>
             <div>
                 <label for="f-weight">{{ __('admin.product.weight') }}</label>
-                <input class="input num" id="f-weight" type="text" inputmode="decimal" dir="ltr" wire:model="weight" @error('weight') aria-invalid="true" @enderror aria-describedby="e-weight">
+                <input class="input num" id="f-weight" type="text" inputmode="decimal" dir="ltr" wire:model="weight" @error('weight') aria-invalid="true" @enderror aria-describedby="h-weight e-weight">
+                <small class="muted" id="h-weight">{{ __('admin.product.weight_hint') }}</small>
                 <span class="error" id="e-weight">@error('weight'){{ $message }}@enderror</span>
             </div>
+            {{-- The parcel's size: a big light product ships by it (docs/14-egypt.md, part 5.1, D-510). --}}
+            <fieldset class="full pcommission">
+                <legend>{{ __('admin.product.size') }} <span class="muted">{{ __('admin.optional') }}</span></legend>
+                <div class="pgrid">
+                    @foreach (['length', 'width', 'height'] as $side)
+                        <div>
+                            <label for="f-{{ $side }}">{{ __('admin.product.'.$side) }}</label>
+                            <input class="input num" id="f-{{ $side }}" type="text" inputmode="numeric" dir="ltr" wire:model="{{ $side }}" @error($side) aria-invalid="true" @enderror aria-describedby="h-size e-{{ $side }}">
+                            <span class="error" id="e-{{ $side }}">@error($side){{ $message }}@enderror</span>
+                        </div>
+                    @endforeach
+                </div>
+                <small class="muted" id="h-size">{{ __('admin.product.size_hint') }}</small>
+            </fieldset>
             {{-- The super admin only (docs/15-pre-launch.md, part 35, D-474). --}}
             @unless ($forMerchant)
                 <div>

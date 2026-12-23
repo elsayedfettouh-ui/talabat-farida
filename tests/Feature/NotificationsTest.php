@@ -212,7 +212,7 @@ class NotificationsTest extends TestCase
         $this->assertSame([], $this->keys($products), 'Decisions on the store itself are for the primary account only.');
         $this->assertSame('/merchant', Inbox::of($primary)->first()->data['url']);
 
-        $product = new Product(['category_id' => Category::query()->first()->id, 'name' => 'صحن تقديم', 'description' => 'صحن']);
+        $product = new Product(['category_id' => Category::query()->first()->id, 'name' => 'صحن تقديم', 'description' => 'صحن', 'weight' => '1.500']);
         $product->merchant()->associate($merchant);
         $product->forceFill(['status' => ProductStatus::Pending])->save();
         $product->variants()->create(['sku' => 'TF-PLATE', 'price' => '30.00', 'qty' => 3]);
@@ -253,7 +253,7 @@ class NotificationsTest extends TestCase
         $this->signIn($this->primary($merchant));
 
         Livewire::test(ProductForm::class, ['forMerchant' => true])
-            ->set('name', 'صحن تقديم')->set('description', 'صحن للتجربة')->set('category_id', (string) Category::query()->first()->id)
+            ->set('name', 'صحن تقديم')->set('description', 'صحن للتجربة')->set('weight', '0.8')->set('category_id', (string) Category::query()->first()->id)
             ->set('newPhotos', [UploadedFile::fake()->image('a.jpg', 300, 300)])->set('variants.0.price', '30')
             ->call('save')->assertHasNoErrors();
         $new = Product::query()->where('name', 'صحن تقديم')->sole();

@@ -36,6 +36,7 @@
 | `/merchant/products/{id}/edit` | `products` | تعديل المنتج (3.4) |
 | `/merchant/store` | `store` | بيانات المتجر (3.6) |
 | `/merchant/store/changes` | `store` | طلب تعديل البيانات الحساسة (3.6) |
+| `/merchant/shipping` | `store` | أسعار الشحن حسب المحافظة والوزن ([14-egypt.md](14-egypt.md) الجزء 5.1) |
 | `/merchant/staff` | الحساب الرئيسي | الموظفين (3.7) |
 | `/merchant/staff/create` و `/merchant/staff/{id}/edit` | الحساب الرئيسي | إضافة موظف وتعديله (3.7) |
 | `/merchant/account` | الكل | حسابي (3.8) |

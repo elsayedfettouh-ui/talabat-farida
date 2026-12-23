@@ -110,11 +110,11 @@ class ImportTest extends TestCase
             $this->assertFalse($ws->getRowDimension(2)->getVisible());
 
             match ($type) {
-                'products' => $this->assertSame('TF-001', (string) $ws->getCell('J3')->getValue()),
+                'products' => $this->assertSame('TF-001', (string) $ws->getCell('M3')->getValue()),
                 'categories' => $this->assertSame(Category::query()->orderBy('sort_order')->value('slug'), $ws->getCell('B3')->getValue()),
                 'shipping' => $this->assertSame(27, count(array_filter($ws->rangeToArray('A3:A1002', null, false, false, false), fn ($r) => $r[0] !== null && $r[0] !== ''))),
             };
-            $col = ['products' => 'D', 'categories' => 'C', 'shipping' => 'D'][$type];
+            $col = ['products' => 'D', 'categories' => 'C', 'shipping' => 'E'][$type];
             $this->assertSame(DataValidation::TYPE_LIST, $ws->getCell($col.'3')->getDataValidation()->getType());
             $book->disconnectWorksheets();
             unlink($path);
@@ -125,7 +125,7 @@ class ImportTest extends TestCase
     {
         $file = $this->sheet('products', [
             $this->product(['ref' => '1', 'name' => 'طقم أكواب زجاج', 'description' => '6 أكواب 300 مل', 'category' => 'التقديم والسفرة', 'weight' => '1.2', 'sku' => 'XL-CUP6', 'price' => '249', 'compare_at_price' => '299', 'qty' => '15']),
-            $this->product(['ref' => '2', 'name' => 'مريلة مطبخ', 'description' => 'قطن', 'category' => 'أدوات الطبخ', 'option1' => 'اللون', 'value1' => 'أحمر', 'sku' => 'XL-APR-R', 'price' => '١٢٠', 'qty' => '10']),
+            $this->product(['ref' => '2', 'name' => 'مريلة مطبخ', 'description' => 'قطن', 'category' => 'أدوات الطبخ', 'weight' => '1', 'option1' => 'اللون', 'value1' => 'أحمر', 'sku' => 'XL-APR-R', 'price' => '١٢٠', 'qty' => '10']),
             $this->product(['ref' => '2', 'option1' => 'اللون', 'value1' => 'أزرق', 'sku' => 'XL-APR-B', 'price' => '120.5', 'qty' => '8']),
         ]);
         $this->upload('products', $file)->assertHasNoErrors()->assertSet('problems', [])
@@ -171,12 +171,12 @@ class ImportTest extends TestCase
 
         // A product with options gets a new value and keeps the variant missing from the sheet.
         $this->upload('products', $this->sheet('products', [
-            $this->product(['ref' => '2', 'name' => 'مريلة', 'description' => 'قطن', 'category' => 'أدوات الطبخ', 'option1' => 'اللون', 'value1' => 'أحمر', 'sku' => 'XL-R', 'price' => '120', 'qty' => '10']),
+            $this->product(['ref' => '2', 'name' => 'مريلة', 'description' => 'قطن', 'category' => 'أدوات الطبخ', 'weight' => '1', 'option1' => 'اللون', 'value1' => 'أحمر', 'sku' => 'XL-R', 'price' => '120', 'qty' => '10']),
             $this->product(['ref' => '2', 'option1' => 'اللون', 'value1' => 'أزرق', 'sku' => 'XL-B', 'price' => '120', 'qty' => '8']),
         ]));
         $apron = ProductVariant::where('sku', 'XL-R')->sole()->product;
         $this->upload('products', $this->sheet('products', [
-            $this->product(['ref' => '2', 'name' => 'مريلة', 'description' => 'قطن', 'category' => 'أدوات الطبخ', 'option1' => 'اللون', 'value1' => 'أخضر', 'sku' => 'XL-G', 'price' => '130', 'qty' => '5']),
+            $this->product(['ref' => '2', 'name' => 'مريلة', 'description' => 'قطن', 'category' => 'أدوات الطبخ', 'weight' => '1', 'option1' => 'اللون', 'value1' => 'أخضر', 'sku' => 'XL-G', 'price' => '130', 'qty' => '5']),
             $this->product(['ref' => '2', 'option1' => 'اللون', 'value1' => 'أحمر', 'sku' => 'XL-R', 'price' => '125', 'qty' => '9']),
         ]))->assertHasNoErrors()->assertSee(__('import.saved', ['created' => 0, 'updated' => 1, 'same' => 0]));
         $apron->refresh();
@@ -193,15 +193,15 @@ class ImportTest extends TestCase
     public function test_an_empty_sku_gets_the_next_automatic_one_and_headings_give_examples(): void
     {
         $book = Workbook::make(Sheet::for('products'));
-        $this->assertSame('اسم الخيار 1 (مثل: اللون)', $book->getSheet(0)->getCell('F1')->getValue());
-        $this->assertSame('قيمة الخيار 1 (مثل: أحمر)', $book->getSheet(0)->getCell('G1')->getValue());
+        $this->assertSame('اسم الخيار 1 (مثل: اللون)', $book->getSheet(0)->getCell('I1')->getValue());
+        $this->assertSame('قيمة الخيار 1 (مثل: أحمر)', $book->getSheet(0)->getCell('J1')->getValue());
         $book->disconnectWorksheets();
 
         // The demo SKUs go up to TF-012; a SKU typed in the sheet is not handed out again.
         $this->upload('products', $this->sheet('products', [
-            $this->product(['ref' => '13', 'name' => 'شنطة سفر', 'description' => 'شنطة سفر كبيرة', 'category' => 'أدوات الطبخ', 'option1' => 'اللون', 'value1' => 'أسود', 'price' => '900', 'qty' => '20']),
+            $this->product(['ref' => '13', 'name' => 'شنطة سفر', 'description' => 'شنطة سفر كبيرة', 'category' => 'أدوات الطبخ', 'weight' => '1', 'option1' => 'اللون', 'value1' => 'أسود', 'price' => '900', 'qty' => '20']),
             $this->product(['ref' => '13', 'option1' => 'اللون', 'value1' => 'أبيض', 'sku' => 'TF-0013', 'price' => '800', 'qty' => '20']),
-            $this->product(['ref' => '14', 'name' => 'منتج آخر', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'price' => '10', 'qty' => '1']),
+            $this->product(['ref' => '14', 'name' => 'منتج آخر', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'weight' => '1', 'price' => '10', 'qty' => '1']),
         ]))->assertHasNoErrors()->assertSet('problems', [])->assertSee(__('import.saved', ['created' => 2, 'updated' => 0, 'same' => 0]));
 
         $this->assertSame('أسود', ProductVariant::where('sku', 'TF-0014')->sole()->optionValue1->value);
@@ -214,10 +214,10 @@ class ImportTest extends TestCase
         $merchantSku = $this->taxedMerchant('M-POT')->products()->first()->variants()->value('sku');
         $before = Product::count();
         $component = $this->upload('products', $this->sheet('products', [
-            $this->product(['ref' => '1', 'name' => 'منتج سليم', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'sku' => 'XL-OK', 'price' => '10', 'qty' => '1']),
-            $this->product(['ref' => '2', 'name' => 'منتج', 'description' => 'وصف', 'category' => 'غير موجود', 'sku' => 'XL-OK', 'price' => '0', 'compare_at_price' => '5', 'qty' => '-1']),
-            $this->product(['ref' => '3', 'name' => 'منتج تاجر', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'sku' => $merchantSku, 'price' => '10', 'qty' => '1']),
-            $this->product(['ref' => '4', 'name' => 'بلا خيارات', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'sku' => 'XL-1', 'price' => '10', 'qty' => '1']),
+            $this->product(['ref' => '1', 'name' => 'منتج سليم', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'weight' => '1', 'sku' => 'XL-OK', 'price' => '10', 'qty' => '1']),
+            $this->product(['ref' => '2', 'name' => 'منتج', 'description' => 'وصف', 'category' => 'غير موجود', 'weight' => '1', 'sku' => 'XL-OK', 'price' => '0', 'compare_at_price' => '5', 'qty' => '-1']),
+            $this->product(['ref' => '3', 'name' => 'منتج تاجر', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'weight' => '1', 'sku' => $merchantSku, 'price' => '10', 'qty' => '1']),
+            $this->product(['ref' => '4', 'name' => 'بلا خيارات', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'weight' => '1', 'sku' => 'XL-1', 'price' => '10', 'qty' => '1']),
             $this->product(['ref' => '4', 'name' => 'اسم مختلف', 'sku' => 'XL-2', 'price' => '10', 'qty' => '1']),
         ]));
 
@@ -236,11 +236,41 @@ class ImportTest extends TestCase
         $this->assertSame(0, AdminLog::where('action', 'import.products')->count());
     }
 
+    public function test_the_weight_and_the_size_for_shipping(): void
+    {
+        $row = fn (array $cells) => $this->product($cells + ['name' => 'سجادة', 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'price' => '10', 'qty' => '1']);
+        $problems = $this->upload('products', $this->sheet('products', [
+            $row(['ref' => '1', 'sku' => 'XL-1']),
+            $row(['ref' => '2', 'sku' => 'XL-2', 'weight' => '0']),
+            $row(['ref' => '3', 'sku' => 'XL-3', 'weight' => '2', 'length' => '60']),
+            $row(['ref' => '4', 'sku' => 'XL-4', 'weight' => '2', 'length' => '60', 'width' => '4.5', 'height' => '501']),
+        ]))->get('problems');
+        $columns = __('import.products.columns');
+        $this->assertSame([
+            [3, $columns['weight'], __('import.errors.required')],
+            [4, $columns['weight'], __('import.errors.weight')],
+            [5, $columns['width'], __('import.errors.size_all')],
+            [5, $columns['height'], __('import.errors.size_all')],
+            [6, $columns['width'], __('import.errors.size', ['max' => 500])],
+            [6, $columns['height'], __('import.errors.size', ['max' => 500])],
+        ], array_map(array_values(...), $problems));
+
+        $this->upload('products', $this->sheet('products', [$row(['ref' => '1', 'sku' => 'XL-1', 'weight' => '٣', 'length' => '60', 'width' => '40', 'height' => '40'])]))->assertSet('problems', []);
+        $product = ProductVariant::where('sku', 'XL-1')->sole()->product;
+        $this->assertSame(['3.000', 60, 40, 40], array_values($product->only(['weight', 'length', 'width', 'height'])));
+
+        // The extra kilogram's price, and an empty cell as zero.
+        $this->upload('shipping', $this->sheet('shipping', [['name' => 'أسوان', 'shipping_fee' => '95', 'extra_kg_fee' => '12.5', 'is_active' => 'نعم']]))->assertSet('problems', []);
+        $this->assertSame('12.500', Governorate::where('name', 'أسوان')->value('extra_kg_fee'));
+        $this->upload('shipping', $this->sheet('shipping', [['name' => 'أسوان', 'shipping_fee' => '95', 'is_active' => 'نعم']]))->assertSet('problems', []);
+        $this->assertSame('0.000', Governorate::where('name', 'أسوان')->value('extra_kg_fee'));
+    }
+
     public function test_limits_and_wrong_files_are_refused_whole(): void
     {
         $rows = [];
         for ($i = 1; $i <= 101; $i++) {
-            $rows[] = $this->product(['ref' => (string) $i, 'name' => 'منتج '.$i, 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'sku' => 'XL-'.$i, 'price' => '10', 'qty' => '1']);
+            $rows[] = $this->product(['ref' => (string) $i, 'name' => 'منتج '.$i, 'description' => 'وصف', 'category' => 'أدوات الطبخ', 'weight' => '1', 'sku' => 'XL-'.$i, 'price' => '10', 'qty' => '1']);
         }
         $this->assertSame(__('import.errors.products', ['max' => 100]), $this->upload('products', $this->sheet('products', $rows))->get('problems')[0]['message']);
 

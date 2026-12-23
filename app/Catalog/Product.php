@@ -48,6 +48,8 @@ final class Product
         public readonly int $ratingTenths = 0,
         // The super admin's "وارد الخليج" mark (docs/15-pre-launch.md, part 35).
         public readonly bool $fromGulf = false,
+        // One piece in grams for shipping, by weight or size (docs/14-egypt.md, part 5.1, D-510).
+        public readonly int $shipGrams = 0,
     ) {}
 
     /**
@@ -118,6 +120,7 @@ final class Product
             ratingCount: $this->ratingCount,
             ratingTenths: $this->ratingTenths,
             fromGulf: $this->fromGulf,
+            shipGrams: $this->shipGrams,
         );
     }
 

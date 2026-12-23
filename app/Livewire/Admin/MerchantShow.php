@@ -9,6 +9,8 @@ use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Livewire\Admin\Concerns\AsksReason;
 use App\Models\Merchant;
 use App\Models\MerchantChangeRequest;
+use App\Models\MerchantShippingRate;
+use App\Orders\ShippingRates;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -117,6 +119,10 @@ class MerchantShow extends Component
             'documents' => $this->merchant->documents()->orderBy('id')->get(),
             'change' => $this->changeId ? MerchantChangeRequest::query()->find($this->changeId) : null,
             'users' => $this->merchant->users()->orderByDesc('is_primary')->orderBy('id')->get(),
+            // The merchant's own shipping prices, as the buyer is charged (docs/14-egypt.md, part 5.1, D-511).
+            'rates' => $this->merchant->shippingRates()->with('governorate')->get()
+                ->filter(fn (MerchantShippingRate $r) => $r->governorate->is_active)->sortBy('governorate.sort_order')
+                ->map(fn (MerchantShippingRate $r) => ['name' => $r->governorate->name, 'rate' => ShippingRates::own($r)])->values()->all(),
             'products' => $this->merchant->products()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
         ]);
     }
