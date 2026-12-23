@@ -155,4 +155,21 @@ class AccountTest extends TestCase
         $this->get('/merchant/products')->assertRedirect('/login');
         Livewire::test(Login::class)->assertSet('tab', 'email');
     }
+
+    public function test_a_signed_in_buyer_still_reaches_the_merchant_and_admin_sign_in(): void
+    {
+        $this->signIn();
+        $this->get('/login')->assertRedirect('/account');
+
+        // After a new password from the emailed link.
+        $this->withSession(['login.tab' => 'email'])->get('/login')->assertOk();
+        session()->forget('login.tab');
+
+        foreach (['/merchant/products', '/admin/orders'] as $page) {
+            session()->forget('url.intended');
+            $this->get($page)->assertRedirect();
+            $this->get('/login')->assertOk()->assertSee(__('store.login.tab_email'));
+            Livewire::test(Login::class)->assertSet('tab', 'email');
+        }
+    }
 }

@@ -145,6 +145,7 @@
 
 /* Tracking, account and notifications (docs/17-redesign.md, part 12). */
 .store .orow .st { justify-self: start; }
+.store .acc-head :is(.link, .muted) { color: #fff; }
 .store .acc-head .btn { background: #fff; color: var(--ink); }
 .store .acc-head .btn:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
 .store .notes h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 700; }

@@ -39,12 +39,17 @@ class Login extends Component
 
     public function mount(): void
     {
-        // The merchant and admin pages send people here; open the tab they need.
-        $url = session()->get('url.intended');
-        // After a new password from the emailed link, too (D-245).
-        if (session('login.tab') === 'email' || (is_string($url) && in_array(self::area($url), ['merchant', 'admin'], true))) {
+        if (self::forStaff()) {
             $this->tab = 'email';
         }
+    }
+
+    /** The merchant and admin pages send people here, and a new password from the emailed link does too (D-245). */
+    public static function forStaff(): bool
+    {
+        $url = session()->get('url.intended');
+
+        return session('login.tab') === 'email' || (is_string($url) && in_array(self::area($url), ['merchant', 'admin'], true));
     }
 
     public function show(string $tab): void

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Account\Customer;
+use App\Livewire\Login;
 use App\Orders\BuyerOrders;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +14,8 @@ class AccountController extends Controller
 {
     public function login(Customer $customer): View|RedirectResponse
     {
-        return $customer->check() ? redirect()->route('account') : view('pages.account.login');
+        // A signed-in buyer still gets the form when a merchant or admin page asked for it.
+        return $customer->check() && ! Login::forStaff() ? redirect()->route('account') : view('pages.account.login');
     }
 
     /** Orders by account or by the same Google email, guest ones included (docs/14-egypt.md, part 2). */
