@@ -23,6 +23,8 @@
 .store .searchbox button { background: none; color: var(--ink); border-radius: 0; width: 56px; }
 .store .count { background: var(--tag); color: var(--ink); font-weight: 700; }
 .store .cats a { font-weight: 600; }
+.store .cats-home { display: inline-flex; align-items: center; gap: 6px; }
+.store .cats-home .ic { width: 20px; height: 20px; }
 .store .cats a:hover, .store .cats a[aria-current] { border-color: var(--ink); color: var(--ink); }
 
 /* Buttons: black pills. */
@@ -234,6 +236,8 @@
   /* One header row for guests and signed-in buyers (D-517): the counts sit on their icons, so the bell never pushes the account over the name. */
   .store .bar { column-gap: 4px; }
   .store .menu-btn { width: 40px; margin-inline-start: -8px; }
+  .store .home-btn { width: 40px; margin-inline-start: -8px; }
+  .store .cats-home { display: none; }
   .store .acts { gap: 0; margin-inline-end: -8px; }
   .store .acts .act { width: clamp(36px, 11.2vw, 40px); padding: 0; justify-content: center; }
   .store .acts .count { position: absolute; inset-block-start: 1px; inset-inline-end: -1px; min-width: 16px; line-height: 16px; font-size: 11px; padding-inline: 3px; box-shadow: 0 0 0 1.5px #fff; }
@@ -258,7 +262,7 @@
 
 @media (max-width: 319px) { .store header .logo span { display: none; } }
 /* The cart on tablets: the summary goes under the products, there is no room beside them. */
-@media (min-width: 761px) and (max-width: 900px) { .store .cart { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 761px) and (max-width: 900px) { .store .cats { gap: var(--s4); } .store .cart { grid-template-columns: minmax(0, 1fr); } }
 
 /* A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). */
 .store .tools.preview-draft { background: #fff8d6; border-block-end: 1px solid #ecd78a; color: var(--ink); font-weight: 600; }

@@ -39,7 +39,9 @@ header { background: var(--surface); position: sticky; inset-block-start: 0; z-i
 .logo { display: inline-flex; align-items: center; gap: 10px; font: 800 22px/1.2 var(--display); white-space: nowrap; color: var(--c1); }
 .logo b { font-weight: 800; }
 .logo img { width: auto; height: 40px; }
-.searchbox { display: flex; width: 100%; max-width: 560px; justify-self: center; background: #fff; border-radius: var(--r1); border: 2px solid var(--c1); }
+.sbar { display: flex; align-items: center; gap: 4px; width: 100%; max-width: 560px; justify-self: center; }
+.home-btn { display: none; width: 44px; height: 44px; place-items: center; flex: none; }
+.searchbox { display: flex; flex: 1; min-width: 0; background: #fff; border-radius: var(--r1); border: 2px solid var(--c1); }
 .searchbox:focus-within { outline: 2px solid var(--c1); outline-offset: 2px; }
 .searchbox input { flex: 1; min-width: 0; border: 0; background: none; padding: 9px 14px; min-height: 44px; outline: 0; }
 .searchbox input::placeholder { color: var(--muted); opacity: 1; }
@@ -231,7 +233,7 @@ dd.free { color: var(--success); font-weight: 600; }
 @media (max-width: 760px) {
   :root { --s8: 48px; --s7: 32px; }
   .bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px var(--s2); padding-block: 8px; }
-  .menu-btn { display: grid; } .searchbox { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  .menu-btn, .home-btn { display: grid; } .sbar { grid-column: 1 / -1; grid-row: 2; max-width: none; }
   .act .lbl { display: none; } .logo { font-size: 18px; } .logo img { height: 34px; }
   .cats { display: none; flex-direction: column; gap: 0; padding-block-end: var(--s3); } .cats.open { display: flex; }
   .cats a { border: 0; border-block-start: 1px solid var(--line); }
