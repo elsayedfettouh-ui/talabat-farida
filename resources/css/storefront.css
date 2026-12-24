@@ -231,11 +231,34 @@
   .store .crumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: var(--s2); }
   .store .logo { font-size: clamp(14px, 4.4vw, 18px); gap: 6px; }
   .store .logo img { height: clamp(26px, 8vw, 34px); }
+  /* One header row for guests and signed-in buyers (D-517): the counts sit on their icons, so the bell never pushes the account over the name. */
+  .store .bar { column-gap: 4px; }
+  .store .menu-btn { width: 40px; margin-inline-start: -8px; }
+  .store .acts { gap: 0; margin-inline-end: -8px; }
+  .store .acts .act { width: clamp(36px, 11.2vw, 40px); padding: 0; justify-content: center; }
+  .store .acts .count { position: absolute; inset-block-start: 1px; inset-inline-end: -1px; min-width: 16px; line-height: 16px; font-size: 11px; padding-inline: 3px; box-shadow: 0 0 0 1.5px #fff; }
+  /* My account: the title and sign-out on one line, then the email and the wishlist. */
+  .store .acc-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s3); }
+  .store .acc-head > div { display: contents; }
+  .store .acc-head p { grid-column: 1 / -1; overflow-wrap: anywhere; }
+  .store .acc-head form { grid-area: 1 / 2; }
+  .store .acc-head .btn { min-height: 40px; padding: 4px 16px; font-size: 14px; }
+  /* Footer: the store first, then its links in two columns of about the same height. */
+  .store .foot { grid-template-rows: auto auto 1fr; gap: var(--s5); padding-block: var(--s6) 0; }
+  .store .foot > div { grid-column: 1 / -1; }
+  .store .foot p { max-width: none; }
+  .store .foot > nav:nth-of-type(1) { grid-area: 2 / 1; }
+  .store .foot > nav:nth-of-type(2) { grid-area: 3 / 1; }
+  .store .foot > nav:nth-of-type(3) { grid-area: 2 / 2 / span 2; }
   .store .pd-info { display: flex; flex-direction: column; }
   .store .pd-info > .desc { order: 2; margin-block: var(--s5) 0; }
   .store .pd-info > .spec { order: 3; }
   .store .fd { border: 1px solid var(--line); border-radius: var(--r1); background: var(--panel); }
 }
+
+@media (max-width: 319px) { .store header .logo span { display: none; } }
+/* The cart on tablets: the summary goes under the products, there is no room beside them. */
+@media (min-width: 761px) and (max-width: 900px) { .store .cart { grid-template-columns: minmax(0, 1fr); } }
 
 /* A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). */
 .store .tools.preview-draft { background: #fff8d6; border-block-end: 1px solid #ecd78a; color: var(--ink); font-weight: 600; }
