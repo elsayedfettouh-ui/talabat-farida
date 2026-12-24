@@ -74,7 +74,7 @@ class InfoPagesTest extends TestCase
 
     public function test_returns_and_privacy_say_the_agreed_terms(): void
     {
-        $this->get('/returns')->assertSee('خلال 7 أيام من استلام الطلب')->assertSee('بتحويل إلى المحفظة أو تحويل بنكي');
+        $this->get('/returns')->assertSee('خلال 14 يوماً من استلام الطلب')->assertSee('بتحويل إلى المحفظة أو تحويل بنكي');
         $this->get('/privacy')->assertSee('رقم 151 لسنة 2020');
     }
 

@@ -22,7 +22,7 @@ stateDiagram-v2
   New --> Cancelled : المشتري أو الإدارة، أو ما ردّش
   Confirmed --> Cancelled : المشتري أو التاجر أو الإدارة
   Shipped --> Cancelled : الإدارة بس
-  Delivered --> Returned : الإدارة، خلال 7 أيام
+  Delivered --> Returned : الإدارة، خلال 14 يوم
   Confirmed --> New : الإدارة ترجّعها
   Shipped --> Confirmed : الإدارة ترجّعها
   Delivered --> Shipped : الإدارة ترجّعها

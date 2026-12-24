@@ -25,8 +25,8 @@ final class Transitions
 
     public const ADMIN = 'admin';
 
-    /** The return window after delivery (D-125). */
-    public const RETURN_DAYS = 7;
+    /** The return window after delivery (D-125, D-516). The store's own texts about it are in /admin/content. */
+    public const RETURN_DAYS = 14;
 
     /**
      * [from, to, who] — the table in docs/06-orders.md, part 3, with the confirm step of
@@ -100,7 +100,7 @@ final class Transitions
                 throw new StaleState(__('orders.not_allowed'));
             }
             if ($to === S::Returned && ! self::inReturnWindow($locked)) {
-                throw new StaleState(__('orders.return_late'));
+                throw new StaleState(__('orders.return_late', ['n' => self::RETURN_DAYS]));
             }
 
             $tell = $this->tell($locked, $from, $to);

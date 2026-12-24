@@ -317,13 +317,14 @@ class OrdersTest extends TestCase
         Livewire::test(CancelOrder::class, ['number' => 1002])->call('cancel')->assertNotFound();
     }
 
-    public function test_returns_are_open_for_seven_days_and_keep_the_stock(): void
+    public function test_returns_are_open_for_fourteen_days_and_keep_the_stock(): void
     {
+        $this->assertSame(14, Transitions::RETURN_DAYS, 'the window the store promises (D-516)');
         $part = $this->placeOrder(['TF-001' => 1])->merchantOrders->sole();
         $this->move($part, S::Shipped);
         $this->move($part, S::Delivered);
 
-        $this->travel(6)->days();
+        $this->travel(Transitions::RETURN_DAYS - 1)->days();
         $this->assertContains(S::Returned, Transitions::next($part->fresh(), Transitions::ADMIN));
         $this->admin();
         $this->move($part, S::Returned, reason: 'المشتري رجعها');
@@ -333,9 +334,9 @@ class OrdersTest extends TestCase
         $late = $this->placeOrder(['TF-001' => 1])->merchantOrders->sole();
         $this->move($late, S::Shipped);
         $this->move($late, S::Delivered);
-        $this->travel(8)->days();
+        $this->travel(Transitions::RETURN_DAYS + 1)->days();
         $this->assertNotContains(S::Returned, Transitions::next($late->fresh(), Transitions::ADMIN));
-        $this->expectExceptionMessage(__('orders.return_late'));
+        $this->expectExceptionMessage('انتهت مدة الإرجاع (14 يوماً من التوصيل).');
         $this->move($late, S::Returned, reason: 'متأخر');
     }
 

@@ -23,7 +23,7 @@
 | البيانات | خارج مصر، على Hostinger ([D-505](decisions.md) بدل [D-221](decisions.md)) |
 | اللهجة | مصري في كل مكان ([D-222](decisions.md)، [D-234](decisions.md)) |
 | التواصل | الجوال والواتساب 01011895398، والرد 24/7، والإيميل من لوحة الإدارة ([D-227](decisions.md)) |
-| الاسترجاع | 7 أيام، والشحن على العميل، والمبلغ تحويل محفظة أو بنكي ([D-228](decisions.md)) |
+| الاسترجاع | 14 يوم ([D-516](decisions.md)، كانت 7 أيام)، والشحن على العميل، والمبلغ تحويل محفظة أو بنكي ([D-228](decisions.md)) |
 
 ### 2. دخول المشتري بحساب Google
 - مكتبة `laravel/socialite`. المتغيرات في `.env`: `GOOGLE_CLIENT_ID` و `GOOGLE_CLIENT_SECRET` و `GOOGLE_REDIRECT_URI` (على جهاز التطوير `http://localhost:8000/auth/google/callback`).

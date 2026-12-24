@@ -53,7 +53,7 @@ class ReturnRequestsTest extends TestCase
     {
         $part = $this->delivered();
 
-        $this->get('/track/'.$part->order->number)->assertOk()->assertSee('اطلب إرجاع')->assertSee('تنتهي مهلة الإرجاع بعد 7 أيام.');
+        $this->get('/track/'.$part->order->number)->assertOk()->assertSee('اطلب إرجاع')->assertSee('تنتهي مهلة الإرجاع بعد 14 يومًا.');
         $this->ask($part)->assertHasNoErrors()->assertDispatched('toast');
 
         $request = ReturnRequest::query()->sole();
@@ -79,10 +79,10 @@ class ReturnRequestsTest extends TestCase
         $this->assertSame(0, ReturnRequest::query()->count());
     }
 
-    public function test_no_request_after_seven_days_or_before_delivery_or_for_another_buyer(): void
+    public function test_no_request_after_the_window_or_before_delivery_or_for_another_buyer(): void
     {
         $part = $this->delivered();
-        $this->travel(8)->days();
+        $this->travel(Transitions::RETURN_DAYS + 1)->days();
         $this->get('/track/'.$part->order->number)->assertDontSee('اطلب إرجاع');
         $this->ask($part)->assertHasErrors('return');
 
