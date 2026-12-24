@@ -34,14 +34,7 @@ final class Notify
         ], route('track', $order->number), __('mail.track'));
         // Merchants hear of it once the store confirms it with the buyer (docs/15-pre-launch.md, part 20.5, D-412).
         $this->inbox->admins('notifications.admin.new_order', ['number' => $order->number], route('admin.orders.show', $order->number, absolute: false), AdminPermission::Orders);
-        // And an email to the addresses in the settings page, one each (D-520).
-        foreach (OrderAlerts::emails() as $email) {
-            $this->send($email, 'admin_new', [
-                'number' => $order->number,
-                'total' => Money::fromStored($order->total).' '.Currency::symbol(),
-                'city' => $order->city,
-            ], route('admin.orders.show', $order->number), __('mail.order'));
-        }
+        $this->toStore($order, 'admin_new');
     }
 
     /** @param  list<int>  $partIds  The shipments just confirmed: their merchants get "new order". */
@@ -113,6 +106,25 @@ final class Notify
         foreach ($order->merchantOrders->whereIn('id', $seen) as $part) {
             $this->send($part->merchant->email, 'merchant_cancelled', ['number' => $order->number], url('/merchant/orders/'.$order->number), __('mail.panel'));
             $this->toMerchantOrder($part->merchant, 'merchant_cancelled', $order);
+        }
+        $this->toStore($order, 'admin_cancelled');
+    }
+
+    /** The buyer asked to return a shipment; the bell is written by ReturnRequests (part 29, D-521). */
+    public function returnAsked(ReturnRequest $request): void
+    {
+        $this->toStore($request->order, 'admin_return', ['reason' => $request->reasonLabel()], route('admin.returns'), __('mail.returns'));
+    }
+
+    /** One email to each address in the settings page (D-520, D-521). Never the buyer's name or phone. */
+    private function toStore(Order $order, string $key, array $replace = [], ?string $url = null, ?string $button = null): void
+    {
+        foreach (OrderAlerts::emails() as $email) {
+            $this->send($email, $key, $replace + [
+                'number' => $order->number,
+                'total' => Money::fromStored($order->total).' '.Currency::symbol(),
+                'city' => $order->city,
+            ], $url ?? route('admin.orders.show', $order->number), $button ?? __('mail.order'));
         }
     }
 

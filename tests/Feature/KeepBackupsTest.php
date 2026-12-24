@@ -14,6 +14,7 @@ class KeepBackupsTest extends TestCase
     /** One backup a day for 16 days on both disks, the newest from today. */
     private function disks(string ...$names): void
     {
+        $this->freezeSecond(); // the names below are worked out twice
         config(['backup.backup.destination.disks' => $names]);
         $this->app->forgetInstance(Config::class);
         foreach ($names as $name) {

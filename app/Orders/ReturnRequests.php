@@ -57,6 +57,7 @@ final class ReturnRequests
             ]);
         });
         $this->inbox->admins('notifications.admin.return_request', ['number' => $order->number], route('admin.returns', absolute: false), AdminPermission::Orders);
+        $this->notify->returnAsked($request);
 
         return $request;
     }

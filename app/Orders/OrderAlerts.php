@@ -5,8 +5,8 @@ namespace App\Orders;
 use App\Models\Setting;
 
 /**
- * The emails that hear of every new order, set by the super admin in the settings page
- * (docs/14-egypt.md, part 4, D-520). Empty: the bell in the panel only (D-247).
+ * The emails that hear of every new order, and of a buyer who cancels or asks for a return, set by
+ * the super admin in the settings page (docs/14-egypt.md, part 4, D-520, D-521). Empty: no emails.
  */
 final class OrderAlerts
 {

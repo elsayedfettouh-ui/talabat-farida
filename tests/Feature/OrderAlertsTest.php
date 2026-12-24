@@ -2,19 +2,22 @@
 
 namespace Tests\Feature;
 
+use App\Enums\MerchantOrderStatus;
 use App\Livewire\Admin\Settings;
 use App\Mail\StoreMessage;
 use App\Models\Admin;
 use App\Models\AdminLog;
+use App\Models\ReturnRequest;
 use App\Models\Setting;
 use App\Orders\OrderAlerts;
+use App\Orders\ReturnRequests;
 use App\Orders\Transitions;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** An email to the store on every new order (docs/14-egypt.md, part 4, D-520). */
+/** Emails to the store: a new order, a buyer's cancel and a return request (docs/14-egypt.md, part 4, D-520, D-521). */
 class OrderAlertsTest extends TestCase
 {
     use MakesOrders;
@@ -40,6 +43,38 @@ class OrderAlertsTest extends TestCase
         $this->actingAs(Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']), 'admin');
         Mail::fake();
         app(Transitions::class)->confirmOrder($order->fresh());
+        Mail::assertNotQueued(StoreMessage::class, fn (StoreMessage $m) => $m->hasTo('info@example.test'));
+    }
+
+    public function test_a_cancel_by_the_buyer_and_a_return_request_reach_the_store(): void
+    {
+        Setting::write(OrderAlerts::KEY, 'info@example.test');
+        $order = $this->placeOrder(['TF-001' => 1]);
+        Mail::fake();
+        app(Transitions::class)->cancelByBuyer($order->fresh());
+        Mail::assertQueued(StoreMessage::class, fn (StoreMessage $m) => $m->hasTo('info@example.test')
+            && $m->title === 'ألغى المشتري الطلب رقم '.$order->number && $m->url === route('admin.orders.show', $order->number)
+            && ! str_contains($m->lines[0], $order->phone) && ! str_contains($m->lines[0], $order->name));
+        Mail::assertQueued(StoreMessage::class, 2); // and the buyer's own
+
+        $order = $this->placeOrder(['TF-001' => 1]);
+        $part = $order->merchantOrders()->sole();
+        $part->forceFill(['status' => MerchantOrderStatus::Delivered, 'confirmed_at' => now(), 'delivered_at' => now()])->save();
+        Mail::fake();
+        app(ReturnRequests::class)->ask($order->fresh(), $part->id, $part->items()->pluck('id')->all(), ReturnRequest::REASONS[0], 'ملاحظة خاصة');
+        Mail::assertQueued(StoreMessage::class, 1);
+        Mail::assertQueued(StoreMessage::class, fn (StoreMessage $m) => $m->hasTo('info@example.test')
+            && $m->title === 'طلب إرجاع جديد للطلب رقم '.$order->number && $m->url === route('admin.returns')
+            && str_contains($m->lines[0], ReturnRequest::sole()->reasonLabel()) && ! str_contains($m->lines[0], 'ملاحظة خاصة'));
+    }
+
+    public function test_a_cancel_by_the_store_sends_it_nothing(): void
+    {
+        Setting::write(OrderAlerts::KEY, 'info@example.test');
+        $order = $this->placeOrder(['TF-001' => 1]);
+        $this->actingAs(Admin::createPrimary(['name' => 'المدير', 'email' => 'boss@example.test', 'password' => 'secret123']), 'admin');
+        Mail::fake();
+        app(Transitions::class)->cancelUnreachable($order->fresh());
         Mail::assertNotQueued(StoreMessage::class, fn (StoreMessage $m) => $m->hasTo('info@example.test'));
     }
 
