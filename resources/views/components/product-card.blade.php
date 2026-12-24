@@ -11,10 +11,7 @@
         @unless ($product->inStock())
             <span class="flag">{{ __('store.card.out') }}</span>
         @endunless
-        @if ($product->discount)
-            <span class="disc num">{{ __('store.discount', ['n' => $product->discount]) }}</span>
-        @endif
-        {{-- Bottom left of the picture (docs/15-pre-launch.md, part 35.4); the name carries the text for screen readers. --}}
+        {{-- Top left, beside the photo's corner (docs/15-pre-launch.md, part 44); the name carries the text for screen readers. --}}
         @if ($product->fromGulf)
             <x-gulf-badge class="cgulf" />
         @endif
@@ -26,8 +23,8 @@
     @if ($product->ratingCount)
         <x-stars class="crate" :value="$product->ratingTenths" :count="$product->ratingCount" />
     @endif
-    {{-- The cheapest variant in stock; "from" when the variants differ in price (D-138). --}}
-    <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" />@if ($product->comparePrice) <del class="was"><span class="sr">{{ __('store.was') }}</span><x-price :amount="$product->comparePrice" /></del>@endif</p>
+    {{-- The cheapest variant in stock; "from" when the variants differ in price (D-138). The percent off sits beside the old price (part 44). --}}
+    <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" />@if ($product->comparePrice) <del class="was"><span class="sr">{{ __('store.was') }}</span><x-price :amount="$product->comparePrice" /></del>@endif @if ($product->discount)<span class="disc num"><span class="sr">{{ __('store.discount', ['n' => $product->discount]) }}</span><bdi dir="ltr" aria-hidden="true">-{{ $product->discount }}%</bdi></span>@endif</p>
     @if (! $product->inStock())
         <button class="btn" type="button" disabled aria-label="{{ __('store.card.out_label', ['name' => $product->name]) }}">{{ __('store.card.out') }}</button>
     @elseif ($product->hasChoices())

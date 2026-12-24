@@ -27,8 +27,8 @@ class DiscountTest extends TestCase
         $category = $product->category->slug;
 
         $this->get('/c/'.$category)->assertOk()
-            ->assertSeeInOrder(['120.00', 'class="was"', '150.00'], false)
-            ->assertSee('خصم 20%');
+            // The badge sits beside the old price, not on the photo (D-514).
+            ->assertSeeInOrder(['120.00', 'class="was"', '150.00', '</del>', 'خصم 20%', '-20%'], false);
 
         $this->get('/products/'.$product->id)->assertOk()
             ->assertSee('class="was"', false)

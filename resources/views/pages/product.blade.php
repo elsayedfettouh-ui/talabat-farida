@@ -40,7 +40,7 @@
                         @foreach ($product->images as $n => $src)
                             <img src="{{ $src }}" alt="{{ $n === 0 ? $product->name : '' }}" x-show="i === {{ $n }}" @if ($n > 0) style="display:none" loading="lazy" @endif>
                         @endforeach
-                        {{-- Bottom left of the picture (docs/15-pre-launch.md, part 35.4). --}}
+                        {{-- Top left of the picture (docs/15-pre-launch.md, part 44). --}}
                         @if ($product->fromGulf)
                             <x-gulf-badge class="pdgulf" />
                         @endif
@@ -61,7 +61,7 @@
                 @if ($product->ratingCount)
                     <a class="pdrate" href="#ratings"><x-stars :value="$product->ratingTenths" :count="$product->ratingCount" /></a>
                 @endif
-                <p>
+                <p class="pdprice">
                     <span class="price num"><span x-text="sel ? sel.price : '—'">{{ $product->price }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span>
                     {{-- The price before the discount and the percent off follow the chosen variant (D-242, D-243). --}}
                     <del class="was" x-show="sel && sel.was" @unless ($product->comparePrice) style="display:none" @endunless><span class="sr">{{ __('store.was') }}</span><span class="price num"><span x-text="sel ? sel.was : ''">{{ $product->comparePrice }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span></del>
@@ -87,7 +87,7 @@
 
                 <p @class(['stock', 'no' => ! $product->inStock()]) x-bind:class="{ no: ! sel || sel.qty < 1 }"
                     x-text="sel && sel.qty > 0 ? @js(__('store.product.in_stock')) : @js(__('store.product.out_of_stock'))">{{ $product->inStock() ? __('store.product.in_stock') : __('store.product.out_of_stock') }}</p>
-                <p class="desc">{{ $product->description }}</p>
+                <p class="desc pre">{{ $product->description }}</p>
 
                 @if ($product->inStock())
                     <livewire:add-to-cart :sku="$product->sku" stepper />

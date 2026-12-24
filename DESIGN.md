@@ -17,9 +17,9 @@ colors:
 typography:
   hero:
     fontFamily: "Alexandria, IBM Plex Sans Arabic, Segoe UI, Tahoma, sans-serif"
-    fontSize: "clamp(34px, 3.8vw, 54px)"
+    fontSize: "clamp(32px, 3.4vw, 48px)"
     fontWeight: 800
-    lineHeight: 1.15
+    lineHeight: 1.35
   headline:
     fontFamily: "Alexandria, IBM Plex Sans Arabic, Segoe UI, Tahoma, sans-serif"
     fontSize: "clamp(24px, 2.4vw, 30px)"
@@ -36,10 +36,10 @@ typography:
     fontWeight: 400
     lineHeight: 1.7
   card-title:
-    fontFamily: "IBM Plex Sans Arabic, Segoe UI, Tahoma, sans-serif"
+    fontFamily: "Alexandria, IBM Plex Sans Arabic, Segoe UI, Tahoma, sans-serif"
     fontSize: "16px"
     fontWeight: 600
-    lineHeight: 1.7
+    lineHeight: 1.5
 rounded:
   photo: "4px"
   box: "8px"
@@ -109,7 +109,7 @@ components:
 - **Hero** (800، `clamp(34px, 3.8vw, 54px)`، 1.15): عنوان البنر بس.
 - **Headline** (800، `clamp(24px, 2.4vw, 30px)`): عناوين أقسام الرئيسية.
 - **Price** (800، 19px، داخل التيكت): 28px في البنر، و30px في صفحة المنتج. العملة بـ 0.72 منه.
-- **Card Title** (600، 16px): اسم المنتج في الكرت.
+- **Card Title** (600، 16px، و 14px على الجوال): اسم المنتج في الكرت، 3 سطور بالكثير.
 - **Body** (400، 16px، 1.7).
 
 ## Layout
@@ -129,7 +129,7 @@ components:
 
 ## Components
 - **الأزرار:** حبة سوداء بخط 700 (`.btn` و `.btn.hot` و `.btn.sun` نفس الشكل). الحد (`.btn.line`) أبيض بحد أسود 2px. المعطل لوح فاتح ونص رمادي.
-- **كرت المنتج:** الصورة على لوح فاتح، ثم الاسم، ثم السعر في تيكت أصفر والسعر القديم مشطوب جنبه، ثم زر بعرض الكرت.
+- **كرت المنتج** ([D-514](docs/decisions.md)): كرت أبيض بإطار وزوايا 12px. فوق: المفضلة يمين وختم الخليج شمال، ثم الصورة كاملة، ثم الاسم، ثم السعر في تيكت أصفر والسعر القديم مشطوب ومعه نسبة الخصم، ثم زر بعرض الكرت. ما ينحط شي فوق المنتج.
 - **الخصم:** علامة سوداء بنص أبيض. **غير متوفر:** علامة رمادية.
 - **الحقول وعداد الكمية:** حد 1px `#8a8a8a`.
 - **اختيار المواصفات:** حبات، والمختارة سوداء بنص أبيض.

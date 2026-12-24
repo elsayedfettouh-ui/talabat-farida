@@ -10,7 +10,7 @@
 }
 .store ::selection { background: var(--tag); color: var(--ink); }
 .store :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-:where(.store) :is(h1, h2, h3) { color: var(--ink); }
+:where(.store) :is(h1, h2, h3) { color: var(--ink); font-weight: 700; }
 .store .head h2 { font-size: clamp(24px, 2.4vw, 30px); font-weight: 800; }
 .store .link { color: var(--ink); text-decoration-color: var(--tag); text-decoration-thickness: 3px; }
 
@@ -36,7 +36,7 @@
 .store .btn:disabled { background: var(--panel); color: var(--muted); box-shadow: none; }
 
 /* Prices: a yellow tag. */
-.store .price { color: var(--ink); font-weight: 800; }
+.store .price { color: var(--ink); font-weight: 800; white-space: nowrap; }
 .store .cprice .price, .store .pd .price, .store .tag { background: var(--tag); padding: 2px 10px; }
 .store .price .cur { font-size: max(12px, .72em); }
 .store .was .price, .store .was .price * { background: none; padding: 0; color: var(--danger); font-weight: 700; }
@@ -44,14 +44,29 @@
 .store .flag { background: var(--muted); color: #fff; border-radius: 4px; }
 
 /* Product cards: the photo on a light panel, the name, the price tag, the button. */
-.store .grid { gap: var(--s6) var(--s4); }
+.store .grid { gap: var(--s4); }
 .store .pic { background: var(--panel); border: 0; border-radius: 4px; }
-.store .card:hover .pic { border-color: transparent; }
+/* One framed card (docs/15-pre-launch.md, part 44): the heart and the seal share a strip above the photo, so nothing covers the product. */
+.store .card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: var(--s3); transition: border-color .16s var(--ease); }
+.store .card:hover { border-color: #bdbdbd; }
+.store .card .pic { background: #fff; border-radius: 8px; padding-block-start: 36px; aspect-ratio: auto; }
+.store .card .pic :is(img, svg) { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .store .pic img { transition: transform .4s var(--ease); }
 .store .card:hover .pic img { transform: scale(1.03); }
-.store .card h3 { font-weight: 600; }
-.store .card .cprice { margin-block: 4px var(--s3); }
-.store .gthumbs button { border-radius: 4px; }
+.store .card h3 { font-size: 16px; font-weight: 600; line-height: 1.5; text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.store .card .cprice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-block: auto var(--s3); padding-block-start: var(--s2); }
+.store .card .cprice .was { margin: 0; }
+.store .card .cprice .disc { font-size: 12px; padding: 1px 8px; white-space: nowrap; }
+.store .card .btn { margin-block-start: 0; }
+.store .card .flag { inset-block: auto 8px; inset-inline-start: 8px; }
+.store .gthumbs button { border-radius: 4px; background: #fff; }
+.store .gthumbs img { object-fit: contain; }
+/* The product page shows the whole photo, whatever its shape. */
+.store .pd h1 { font-size: clamp(22px, 2.4vw, 32px); font-weight: 700; line-height: 1.5; text-wrap: pretty; }
+.store .pd .pdprice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block: var(--s2); }
+.store .pd .pdprice .was { margin: 0; }
+.store .pd .pic { background: #fff; border: 1px solid var(--line); border-radius: 12px; aspect-ratio: 1; }
+.store .pd .gallery .pic img { position: absolute; inset: 0; width: 100%; height: 100%; padding: var(--s4); object-fit: contain; }
 .store .gthumbs button[aria-pressed="true"] { border: 2px solid var(--ink); }
 .store .vpick .chip { border-radius: 999px; }
 .store .vpick .chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: none; background: var(--ink); color: #fff; }
@@ -71,7 +86,7 @@
 /* Home: a light text panel beside a large product photo. */
 .store .ch { display: grid; grid-template-columns: 480px minmax(0, 1fr); min-height: 420px; margin-block-start: var(--s5); }
 .store .ch-txt { background: var(--panel); padding: var(--s7); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; border-start-start-radius: 4px; border-end-start-radius: 4px; }
-.store .ch h1 { font-size: clamp(34px, 3.8vw, 54px); font-weight: 800; line-height: 1.15; }
+.store .ch h1 { font-size: clamp(32px, 3.4vw, 48px); font-weight: 800; line-height: 1.35; }
 .store .ch p { margin-block-start: var(--s3); font-size: 19px; color: #333; max-width: 36ch; text-wrap: pretty; }
 .store .ch .tag { margin-block: var(--s5) var(--s4); display: inline-flex; align-items: baseline; gap: 8px; }
 /* Several products take turns (docs/15-pre-launch.md, part 37): the tags and photos sit on one spot and fade. */
@@ -82,7 +97,7 @@
 .store .ch .tag small { font-weight: 600; font-size: 15px; }
 .store .ch .tag:hover small { text-decoration: underline; text-underline-offset: 4px; }
 .store .ch .btn { min-height: 52px; padding-inline: 30px; }
-.store .ch-ph { position: relative; display: block; background: #dcdcdc; overflow: hidden; border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.store .ch-ph { position: relative; display: block; background: #fff; border: 1px solid var(--line); border-inline-start: 0; overflow: hidden; border-start-end-radius: 4px; border-end-end-radius: 4px; }
 .store .ch-slide { position: absolute; inset: 0; display: block; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
 .store .ch-slide.is-on { opacity: 1; pointer-events: auto; }
 .store .ch-ctl { position: absolute; inset-block-end: 12px; inset-inline: 0; margin-inline: auto; width: max-content; display: flex; align-items: center; padding-inline: 4px; border-radius: 999px; background: rgb(255 255 255 / .92); box-shadow: 0 1px 4px rgb(0 0 0 / .18); }
@@ -95,26 +110,27 @@
 .store .ch-toggle[data-state="stopped"] .i-play { display: block; }
 .store .ch-ctl button:active { transform: scale(.94); }
 @media (hover: hover) and (pointer: fine) { .store .ch-dot:hover::before { background: rgb(0 0 0 / .25); } .store .ch-dot[aria-current="true"]:hover::before { background: var(--ink); } }
-.store .ch-ph img { width: 100%; height: 100%; object-fit: cover; }
-.store .ch-ph svg { width: 60%; margin: 10% auto; }
+/* The whole photo, above the dots (docs/15-pre-launch.md, part 44). */
+.store .ch-ph img { width: 100%; height: 100%; padding: 12px 12px 64px; object-fit: contain; }
+.store .ch-ph svg { width: 100%; height: 100%; padding: 12px 12px 64px; }
 
 /* Home: the categories as photo tiles. */
 .store .ccats { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s4); margin-block-start: var(--s4); }
 .store .ccat { display: flex; align-items: center; gap: 14px; background: var(--panel); padding: 10px; font-weight: 700; border-radius: 4px; transition: background .16s var(--ease); }
 .store .ccat:hover { background: #ebebe6; }
-.store .ccat img, .store .ccat svg { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 2px; }
+.store .ccat img, .store .ccat svg { flex: none; width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 4px; }
 .store .ccats + .block { padding-block-start: var(--s7); }
 
 /* Home: the featured product and the service strip. */
 .store .feature { background: var(--panel); color: var(--ink); border-radius: 4px; }
 .store .feature h2 { color: var(--ink); }
-.store .feature .side { position: relative; overflow: hidden; background: #dcdcdc; min-height: 400px; }
-.store .feature .side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.store .feature .side { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--line); border-inline-start: 0; border-start-end-radius: 4px; border-end-end-radius: 4px; min-height: 400px; }
+.store .feature .side img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px; object-fit: contain; }
 .store .feature .txt :focus-visible { outline-color: var(--ink); }
 .store .serv .ic { color: var(--ink); }
 
 /* Listing, category and search pages (docs/17-redesign.md, part 9). */
-.store .list-title { font-size: clamp(26px, 3vw, 36px); }
+.store .list-title { font-size: clamp(24px, 3vw, 36px); font-weight: 700; }
 .store :is(.fd, .sd) summary { list-style: none; display: flex; align-items: center; gap: 8px; }
 .store :is(.fd, .sd) summary::-webkit-details-marker { display: none; }
 .store :is(.fd, .sd) summary::after { content: ""; width: 18px; height: 18px; flex: none; background: currentColor; transition: transform .16s var(--ease);
@@ -170,21 +186,51 @@
 }
 @media (max-width: 760px) {
   .store .ch { grid-template-columns: 1fr; min-height: 0; margin-block-start: var(--s3); }
-  .store .ch-ph { order: -1; height: 150px; border-radius: 4px 4px 0 0; }
-  .store .ch-txt { padding: var(--s4); border-radius: 0 0 4px 4px; }
-  .store .ch h1 { font-size: 28px; }
+  .store .ch-ph { order: -1; height: 270px; border: 1px solid var(--line); border-block-end: 0; border-radius: 12px 12px 0 0; }
+  .store .ch-txt { padding: var(--s4); border-radius: 0 0 12px 12px; }
+  .store .ch h1 { font-size: 26px; }
   .store .ccats + .block { padding-block-start: var(--s5); }
   .store .ch p { font-size: 16px; }
   .store .ch .tag, .store .ch-tags { margin-block: var(--s3); }
-  .store .ch-ctl { inset-block-end: 6px; }
+  .store .ch-ph img { padding: 12px 12px 58px; }
+  .store .ch-ctl { inset-block-end: 6px; box-shadow: none; }
+  .store .ch-tags { justify-items: stretch; width: 100%; }
+  .store .ch .tag { display: grid; justify-items: start; gap: 0; border-radius: 8px; padding: 8px 12px; }
   .store .ch .tag .price { font-size: 22px; }
+  .store .ch .tag > small { font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .store .ch .btn { min-height: 48px; }
-  .store .ccats { display: flex; overflow-x: auto; margin-inline: -16px; padding: 0 16px 6px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; }
+  .store .ccats { display: flex; overflow-x: auto; scrollbar-width: none; width: auto; padding: 0 16px 6px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; }
   .store .ccat { flex: 0 0 auto; padding-inline-end: 16px; scroll-snap-align: start; }
   .store .ccat img, .store .ccat svg { width: 48px; height: 48px; }
-  .store .feature .side { min-height: 240px; }
-  .store .pd .pic { aspect-ratio: 4 / 3; }
-  .store .pd .pic img { object-fit: contain; }
+  .store .feature .side { min-height: 280px; border: 1px solid var(--line); border-block-start: 0; border-radius: 0 0 4px 4px; }
+  .store .grid, .store .list .grid { gap: var(--s3); }
+  .store .card { padding: 10px; }
+  .store .card .pic { padding-block-start: 32px; }
+  .store .card h3 { font-size: 14px; margin-block-start: var(--s2); }
+  .store .card .price { font-size: 17px; }
+  .store .card .cprice .price { padding-inline: 8px; }
+  .store .card .was .price { font-size: 13px; padding: 0; }
+  .store .card .cprice .disc { font-size: 12px; padding-inline: 6px; }
+  .store .wish button { width: 36px; height: 36px; }
+  .store .wish button::before { content: ""; position: absolute; inset: -4px; }
+  .store .card .btn { min-height: 44px; font-size: 14px; }
+  .store .pd { gap: var(--s4); }
+  .store .pd h1 { font-size: 20px; }
+  .store .pd .price { font-size: 26px; }
+  .store .pd .was .price { font-size: 16px; }
+  .store .pd .gallery .pic img { padding: var(--s3); }
+  .store .gthumbs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px; scroll-padding-inline: 16px; }
+  .store .gthumbs::-webkit-scrollbar { display: none; }
+  .store .gthumbs li { flex: none; }
+  .store .gthumbs button { width: 64px; height: 64px; }
+  .store .line-item { grid-template-columns: 72px minmax(0, 1fr) auto; gap: var(--s2) var(--s3); }
+  .store .line-item > .pic { grid-row: 1 / span 2; align-self: start; }
+  .store .line-item > div:not(.qty) { grid-column: 2 / -1; }
+  .store .line-item > .qty { grid-column: 2; justify-self: start; }
+  .store .line-item > .price { grid-column: 3; }
+  .store .crumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: var(--s2); }
+  .store .logo { font-size: clamp(14px, 4.4vw, 18px); gap: 6px; }
+  .store .logo img { height: clamp(26px, 8vw, 34px); }
   .store .pd-info { display: flex; flex-direction: column; }
   .store .pd-info > .desc { order: 2; margin-block: var(--s5) 0; }
   .store .pd-info > .spec { order: 3; }
@@ -309,19 +355,17 @@
 .store .starpick label { font-size: 32px; line-height: 1; color: #d4d4d4; cursor: pointer; padding: 2px; }
 .store .starpick input:checked ~ label, .store .starpick label:hover, .store .starpick label:hover ~ label { color: #e8a200; }
 .store .starpick input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
-.store .card { position: relative; }
-.store .wish { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; z-index: 1; margin: 0; }
-.store .card.off .wish { inset-block-start: 48px; }
+.store .wish { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; z-index: 1; margin: 0; }
 .store .wish button, .store .wishbtn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; padding: 0; }
 .store .wish button[aria-pressed="true"] svg, .store .wishline button[aria-pressed="true"] svg { fill: #d11f3a; stroke: #d11f3a; }
 .store .wishline { margin-block-start: var(--s2); }
 .store .wishline button { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
 .store .wishgone { display: grid; gap: var(--s2); align-content: start; border: 1px dashed var(--line); border-radius: var(--r2); padding: var(--s3); }
 
-/* The "وارد الخليج" seal (docs/15-pre-launch.md, part 35.5): a green starburst on the bottom left of the picture. */
+/* The "وارد الخليج" seal (docs/15-pre-launch.md, part 35.5): a green starburst, top left of the picture since part 44. */
 .store .gulf { display: grid; place-items: center; width: var(--seal); height: var(--seal); background: url("../images/gulf-seal.svg") center / contain no-repeat; color: #fff; filter: drop-shadow(0 2px 3px rgb(15 23 42 / .28)); }
 .store .gulf > span { width: min-content; transform: rotate(-20deg); font-family: var(--display); font-size: calc(var(--seal) * .2); font-weight: 700; line-height: 1.2; text-align: center; text-shadow: 0 1px 2px #123f00; }
-.store .pic .gulf { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; }
-.store .cgulf { --seal: 88px; }
-.store .pd .pdgulf { --seal: 132px; inset-block-end: 14px; inset-inline-end: 14px; }
-@media (max-width: 760px) { .store .cgulf { --seal: 70px; } .store .pd .pdgulf { --seal: 104px; } }
+.store .pic .gulf { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.store .cgulf { --seal: 64px; }
+.store .pd .pdgulf { --seal: 96px; inset-block-start: 12px; inset-inline-end: 12px; }
+@media (max-width: 760px) { .store .cgulf { --seal: 52px; } .store .pd .pdgulf { --seal: 72px; inset-block-start: 8px; inset-inline-end: 8px; } }
