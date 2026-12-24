@@ -128,6 +128,7 @@ middleware جديد `SecurityHeaders` على كل الصفحات:
 **المكان ([D-154](decisions.md)):**
 - قرص جديد `backups` من نوع S3 في `config/filesystems.php`، ومتغيراته: `BACKUP_S3_KEY`، `BACKUP_S3_SECRET`، `BACKUP_S3_REGION`، `BACKUP_S3_BUCKET`، `BACKUP_S3_ENDPOINT` (للخدمات غير Amazon مثل R2 و B2).
 - لين تنحط المفاتيح، وعلى local، القرص يكون مجلد `storage/app/backups` (`BACKUP_DISK=local-backups`).
+- أكثر من قرص ([D-518](decisions.md)): بفاصلة بينهم، وقرص الخادم أول: `BACKUP_DISK=local-backups,backups`. وقتها الخادم يحتفظ بآخر نسخة بس، والخدمة الخارجية بآخر 14 يوم (`app/Backups/KeepBackups.php`). المسح يشتغل بعد ما توصل النسخة للاثنين.
 - `mysqldump` لازم يكون موجود على الخادم، ومجلده في `BACKUP_DUMP_PATH` لو مو في المسار العام. على جهازك هو في مجلد DBngin: `C:/Users/h.gamal/AppData/Local/com.tinyapp.DBngin/Binaries/mysql/8.4.2/bin/`.
 
 **التشفير ([D-156](decisions.md)):**

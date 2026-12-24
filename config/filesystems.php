@@ -69,6 +69,9 @@ return [
             'bucket' => env('BACKUP_S3_BUCKET'),
             'endpoint' => env('BACKUP_S3_ENDPOINT'),
             'use_path_style_endpoint' => (bool) env('BACKUP_S3_ENDPOINT'),
+            // Cloudflare R2 may refuse the checksum headers the AWS library adds by default (D-518).
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
             'visibility' => 'private',
             'throw' => true,
             'report' => false,

@@ -1,5 +1,6 @@
 <?php
 
+use App\Backups\KeepBackups;
 use Spatie\Backup\Notifications\Notifiable;
 use Spatie\Backup\Notifications\Notifications\BackupHasFailedNotification;
 use Spatie\Backup\Notifications\Notifications\BackupWasSuccessfulNotification;
@@ -7,14 +8,16 @@ use Spatie\Backup\Notifications\Notifications\CleanupHasFailedNotification;
 use Spatie\Backup\Notifications\Notifications\CleanupWasSuccessfulNotification;
 use Spatie\Backup\Notifications\Notifications\HealthyBackupWasFoundNotification;
 use Spatie\Backup\Notifications\Notifications\UnhealthyBackupWasFoundNotification;
-use Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy;
 use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays;
 
 /*
  * Nightly backup (docs/09-security.md, part 5): the database and the uploaded files,
- * an AES-256 zip (D-156), kept 14 days (D-153) on the BACKUP_DISK disk (D-154).
+ * an AES-256 zip (D-156), kept 14 days (D-153) on the BACKUP_DISK disk (D-154), or on several
+ * disks with a comma between them, the server's first (D-518).
  * The .env file and the code are not in it (D-155).
  */
+$disks = array_values(array_filter(array_map('trim', explode(',', (string) env('BACKUP_DISK', 'local-backups')))));
+
 return [
 
     'backup' => [
@@ -63,9 +66,7 @@ return [
 
             'filename_prefix' => '',
 
-            'disks' => [
-                env('BACKUP_DISK', 'local-backups'),
-            ],
+            'disks' => $disks,
 
             'continue_on_failure' => false,
         ],
@@ -134,16 +135,16 @@ return [
     'monitor_backups' => [
         [
             'name' => 'talabat-farida',
-            'disks' => [env('BACKUP_DISK', 'local-backups')],
+            'disks' => $disks,
             'health_checks' => [
                 MaximumAgeInDays::class => 1,
             ],
         ],
     ],
 
-    // Keep every backup for 14 days, nothing older (D-153).
+    // Keep every backup for 14 days, nothing older (D-153); the newest one only on the server when there is a copy outside it (D-518).
     'cleanup' => [
-        'strategy' => DefaultStrategy::class,
+        'strategy' => KeepBackups::class,
 
         'default_strategy' => [
             'keep_all_backups_for_days' => 14,

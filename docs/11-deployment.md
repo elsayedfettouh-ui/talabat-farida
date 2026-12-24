@@ -90,7 +90,7 @@
 | `ALERT_MAIL_TO` | إيميل التنبيهات |
 | `GOOGLE_CLIENT_ID`، `GOOGLE_CLIENT_SECRET` | منك، بـ secret جديد ([15-pre-launch.md](15-pre-launch.md) الجزء 6) |
 | `GOOGLE_REDIRECT_URI` | `https://staging.<الدومين>/auth/google/callback`، ونفسه ينضاف في Google Cloud Console |
-| `BACKUP_DISK` | `backups` |
+| `BACKUP_DISK` | `local-backups,backups` ([D-518](decisions.md)) |
 | `BACKUP_ARCHIVE_PASSWORD` | منك |
 | `BACKUP_S3_KEY`، `BACKUP_S3_SECRET` | من 3.4 |
 | `BACKUP_S3_REGION` | `auto` |
@@ -289,7 +289,12 @@ Cron في hPanel (Advanced ← Cron Jobs)، وتوقيت الخادم UTC:
 | `0 1 * * *` | `backup-production.sh` |
 
 - **السكربت:** `mysqldump` للقاعدة، ثم `backup:run --only-files` يحط ملف القاعدة مع الصور وملفات التجار في zip مشفر، ثم `backup:clean` و `notifications:prune`. ينتهي بـ `=== BACKUP DONE ===`، ولو فشل يرسل لـ `ALERT_MAIL_TO`.
-- **المكان:** `storage/app/backups` داخل `farida-production`، وآخر 14 يوم. يعني على نفس الخادم، لين يتجهز Cloudflare R2 ([D-508](decisions.md)).
+- **المكان:** `storage/app/backups` داخل `farida-production`، وآخر 14 يوم. يعني على نفس الخادم، لين يتجهز Cloudflare R2 ([D-508](decisions.md)). بعد R2: آخر نسخة على الخادم، و 14 يوم في R2 ([D-518](decisions.md)).
+- **تشغيل R2:** bucket خاص، ومفتاح Object Read & Write له بس. ثم داخل `farida-production`:
+  ```
+  bash deploy/r2-setup.sh BUCKET https://ACCOUNT_ID.r2.cloudflarestorage.com
+  ```
+  يسأل عن المفتاحين بدون ما يظهرون، ويجربهم على الـ bucket (كتابة وقراءة ومسح)، ثم يحط `BACKUP_DISK=local-backups,backups`. لو التجربة فشلت يرجع `.env` زي ما كان. وتغيير المفتاح بعدين بنفس الأمر.
 - **الاستعادة:** خطوات [09-security.md](09-security.md) الجزء 5.1، بفرق واحد: ملف القاعدة داخل الـ zip هو `private/backup-db/database.sql` بدل `db-dumps/`.
 - staging ما له نسخ، لأن بياناته تجريبية.
 
