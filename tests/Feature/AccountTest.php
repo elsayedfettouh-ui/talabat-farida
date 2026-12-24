@@ -145,7 +145,7 @@ class AccountTest extends TestCase
             ->call('next')->call('next')->set('terms', true)->call('confirm')
             ->assertRedirect('/checkout/done');
 
-        $this->get('/checkout/done')->assertSee('1001')->assertSee('/account/orders/1001');
+        $this->get('/checkout/done')->assertSee('1001')->assertSee('/account/orders/1001')->assertSee(__('store.done.confirm'));
         $this->get('/account')->assertSee('عدد الطلبات: 1');
         $this->assertSame('sara@example.test', Order::query()->sole()->email);
     }

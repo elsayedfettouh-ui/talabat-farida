@@ -23,7 +23,6 @@ class CheckoutTest extends TestCase
     {
         return $test->set('name', 'سارة أحمد')
             ->set('phone', '٠١٠ ٥١٢٣-٤٥٦٧')
-            ->set('email', 'Sara@Example.test')
             ->set('city', 'الجيزة')
             ->set('area', 'الروضة')
             ->set('address', 'شارع ١٢، مبنى ٤')
@@ -53,9 +52,9 @@ class CheckoutTest extends TestCase
             ->set('name', 'سا')
             ->set('phone', '12ab')
             ->call('next')
-            ->assertHasErrors(['name', 'phone', 'email', 'city', 'area', 'address'])
+            ->assertHasErrors(['name', 'phone', 'city', 'area', 'address'])
             ->assertSee('أدخل اسمك الكامل.')
-            ->assertSee(__('store.checkout.errors.phone'))->assertSee(__('store.checkout.errors.email'))
+            ->assertSee(__('store.checkout.errors.phone'))->assertDontSee('البريد الإلكتروني')
             ->assertSet('step', 1)
             ->call('goTo', 3)
             ->assertSet('step', 1);
@@ -81,9 +80,9 @@ class CheckoutTest extends TestCase
         $this->assertSame([], $cart->lines());
         $order = Order::query()->with('merchantOrders.items')->sole();
         $this->assertSame(1001, $order->number);
-        // Giza's shipping 50.00 (docs/14-egypt.md, part 5).
+        // Giza's shipping 50.00 (docs/14-egypt.md, part 5). A guest's order has no email (D-522).
         $this->assertSame('367.000', $order->total);
-        $this->assertSame(['sara@example.test', 'الجيزة'], [$order->email, $order->city]);
+        $this->assertSame([null, 'الجيزة'], [$order->email, $order->city]);
         $this->assertSame('cod', $order->payment_method->value);
         $this->assertSame('شارع 12، مبنى 4', $order->address);
         $item = $order->merchantOrders->first()->items->first();
@@ -92,7 +91,8 @@ class CheckoutTest extends TestCase
         // The stock is taken when the order is placed (D-123).
         $this->assertSame(10, ProductVariant::query()->where('sku', 'TF-001')->value('qty'));
 
-        $this->get('/checkout/done')->assertOk()->assertSee('استلمنا طلبك')->assertSee('1001')->assertSee('367.00');
+        $this->get('/checkout/done')->assertOk()->assertSee('استلمنا طلبك')->assertSee('1001')->assertSee('367.00')
+            ->assertSee(__('store.done.confirm_guest'))->assertDontSee('نرسل إليك رسالة');
     }
 
     public function test_a_closed_governorate_is_refused(): void

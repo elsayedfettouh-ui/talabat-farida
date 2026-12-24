@@ -8,7 +8,7 @@
         <div class="banner">
             <h1 tabindex="-1" autofocus>{{ __('store.done.title') }}</h1>
             <p>{{ __('store.done.number') }} <bdi class="num">{{ $order->number }}</bdi>. {{ __('store.done.keep') }}</p>
-            <p>{{ __('store.done.confirm') }}</p>
+            <p>{{ __($order->email ? 'store.done.confirm' : 'store.done.confirm_guest') }}</p>
         </div>
         <div class="rev"><div><h3>{{ __('store.checkout.delivery') }}</h3>{{ $order->name }}<br>{{ $order->address() }}</div></div>
         @include('partials.order-payment')

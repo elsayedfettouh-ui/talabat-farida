@@ -125,7 +125,7 @@ final class PlaceOrder
                 throw new CartChanged;
             }
 
-            $order = new Order(['city' => $governorate->name, 'email' => mb_strtolower($details['email'])] + $details + [
+            $order = new Order(['city' => $governorate->name, 'email' => mb_strtolower($details['email']) ?: null] + $details + [
                 'number' => $this->nextNumber(),
                 'payment_method' => $pay,
                 'payment_status' => PaymentStatus::OnDelivery,

@@ -77,7 +77,7 @@ class ShippingWeightTest extends TestCase
     private function checkout(string $city = 'القاهرة'): Testable
     {
         return Livewire::test(Checkout::class)
-            ->set('name', 'سارة أحمد')->set('phone', '01051234567')->set('email', 'sara@example.test')->set('city', $city)
+            ->set('name', 'سارة أحمد')->set('phone', '01051234567')->set('city', $city)
             ->set('area', 'الروضة')->set('address', 'شارع 12، مبنى 4')->call('next');
     }
 

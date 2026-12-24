@@ -181,7 +181,7 @@ class ContentTest extends TestCase
 
         app(Cart::class)->set('TF-001', 1);
         $test = Livewire::test(Checkout::class)
-            ->set('name', 'سارة أحمد')->set('phone', '01051234567')->set('email', 'sara@example.test')->set('city', 'الجيزة')->set('area', 'الروضة')->set('address', 'شارع 12، مبنى 4')
+            ->set('name', 'سارة أحمد')->set('phone', '01051234567')->set('city', 'الجيزة')->set('area', 'الروضة')->set('address', 'شارع 12، مبنى 4')
             ->call('next')->call('next')
             ->assertSee('href="'.route('info.terms').'" target="_blank"', false)->assertSet('terms', false)
             ->call('confirm')

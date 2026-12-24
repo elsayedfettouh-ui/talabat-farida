@@ -168,7 +168,6 @@ return [
         'fields' => [
             'name' => ['label' => 'الاسم الكامل', 'autocomplete' => 'name'],
             'phone' => ['label' => 'رقم الهاتف', 'autocomplete' => 'tel'],
-            'email' => ['label' => 'البريد الإلكتروني', 'autocomplete' => 'email'],
             'city' => ['label' => 'المحافظة', 'autocomplete' => 'address-level1'],
             'area' => ['label' => 'المدينة', 'autocomplete' => 'address-level2'],
             'address' => ['label' => 'العنوان بالتفصيل', 'autocomplete' => 'street-address'],
@@ -177,7 +176,6 @@ return [
         'errors' => [
             'name' => 'أدخل اسمك الكامل.',
             'phone' => 'أدخل رقم هاتف مصرياً صحيحاً: 11 رقماً ويبدأ بـ 01.',
-            'email' => 'أدخل بريداً إلكترونياً صحيحاً، فسنرسل إليه رسائل الطلب.',
             'city' => 'اختر المحافظة.',
             'area' => 'أدخل المدينة.',
             'address' => 'أدخل الشارع ورقم المبنى.',
@@ -211,6 +209,8 @@ return [
         'keep' => 'ستحتاجه مع رقم هاتفك لتتابع الطلب.',
         // Every cash order is confirmed with the buyer first (docs/15-pre-launch.md, parts 20 and 26).
         'confirm' => 'سنتواصل معك على واتساب أو بالهاتف لتأكيد الطلب، ثم نرسل إليك رسالة عند شحنه.',
+        // An order without an email gets no messages (D-522).
+        'confirm_guest' => 'سنتواصل معك على واتساب أو بالهاتف لتأكيد الطلب.',
         'continue' => 'تابع التسوق',
         'track' => 'تتبع الطلب',
         'view' => 'عرض الطلب',

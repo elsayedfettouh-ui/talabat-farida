@@ -25,7 +25,6 @@
                     <p class="small muted">{{ __('store.checkout.areas') }}</p>
                     <div class="fields">
                         @foreach (\App\Livewire\Checkout::FIELDS as $field)
-                            @continue($field === 'email' && ! $guest)
                             @php($attrs = __('store.checkout.fields.'.$field))
                             <div @class(['full' => in_array($field, ['address', 'note'])])>
                                 <label for="c-{{ $field }}">{{ $attrs['label'] }}</label>
@@ -43,7 +42,6 @@
                                     <input class="input" id="c-{{ $field }}" wire:model="{{ $field }}" maxlength="{{ $field === 'address' ? 120 : 100 }}" required
                                         autocomplete="{{ $attrs['autocomplete'] }}"
                                         @if ($field === 'phone') type="tel" inputmode="tel" dir="ltr" style="text-align:right" @endif
-                                        @if ($field === 'email') type="email" inputmode="email" dir="ltr" style="text-align:right" @endif
                                         aria-describedby="e-{{ $field }}" @error($field) aria-invalid="true" @enderror>
                                 @endif
                                 {{-- Said as soon as the governorate is chosen, and again as the error of the "next" button (docs/14-egypt.md, part 5.1). --}}
@@ -82,7 +80,7 @@
                     <div class="rev">
                         <div>
                             <h3>{{ __('store.checkout.delivery') }}</h3>
-                            {{ $name }}<br><bdi>{{ $phone }}</bdi><br><bdi>{{ $email }}</bdi><br>{{ implode('، ', [$city, $area, $address]) }}
+                            {{ $name }}<br><bdi>{{ $phone }}</bdi><br>{{ implode('، ', [$city, $area, $address]) }}
                             @if ($note !== '')<br>{{ $note }}@endif
                         </div>
                         <button type="button" wire:click="goTo(1)" aria-label="{{ __('store.checkout.edit_delivery') }}">{{ __('store.checkout.edit') }}</button>

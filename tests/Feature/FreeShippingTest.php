@@ -211,7 +211,7 @@ class FreeShippingTest extends TestCase
 
     private function fill($test)
     {
-        return $test->set('name', 'سارة أحمد')->set('phone', '01051234567')->set('email', 'sara@example.test')
+        return $test->set('name', 'سارة أحمد')->set('phone', '01051234567')
             ->set('city', 'الجيزة')->set('area', 'الروضة')->set('address', 'شارع 12، مبنى 4')->set('terms', true);
     }
 }

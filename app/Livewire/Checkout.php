@@ -25,12 +25,12 @@ use Livewire\Component;
 /**
  * Checkout in three steps: details, payment, review (docs/05-storefront.md, part 6).
  * Payment is cash on delivery (D-217). The governorate sets the shipping, once per shipment
- * (docs/14-egypt.md, part 5); a guest must give an email for the order messages (D-237).
+ * (docs/14-egypt.md, part 5); no email is asked for: only a signed-in buyer has one, from Google (D-522).
  * Confirming writes the order (docs/06-orders.md, part 5).
  */
 class Checkout extends Component
 {
-    public const FIELDS = ['name', 'phone', 'email', 'city', 'area', 'address', 'note'];
+    public const FIELDS = ['name', 'phone', 'city', 'area', 'address', 'note'];
 
     public const MAX_ORDERS = 10;
 
@@ -47,8 +47,6 @@ class Checkout extends Component
     public string $name = '';
 
     public string $phone = '';
-
-    public string $email = '';
 
     /** The governorate's name. */
     public string $city = '';
@@ -241,7 +239,7 @@ class Checkout extends Component
         return $this->redirect(url('/checkout/done'));
     }
 
-    public function render(Catalog $catalog, Cart $cart, Customer $buyer): View
+    public function render(Catalog $catalog, Cart $cart): View
     {
         $this->freeFrom = FreeShipping::stored();
 
@@ -251,7 +249,6 @@ class Checkout extends Component
         return view('livewire.checkout', [
             'review' => $review,
             'governorates' => Governorate::forCheckout(),
-            'guest' => ! $buyer->check(),
         ]);
     }
 
@@ -280,7 +277,7 @@ class Checkout extends Component
     /**
      * Arabic digits become Western digits, then every field is checked on the server.
      *
-     * A signed-in buyer's email is the Google one (docs/14-egypt.md, part 2).
+     * The email is the signed-in buyer's Google one, never from the page; a guest's order has none (D-522).
      *
      * @return array{name: string, phone: string, email: string, city: string, area: string, address: string, note: string}
      */
@@ -290,17 +287,11 @@ class Checkout extends Component
             $this->{$field} = trim(Digits::western($this->{$field}));
         }
         $this->phone = Digits::phone($this->phone);
-        $signedIn = app(Customer::class)->user();
-        if ($signedIn?->email) {
-            $this->email = $signedIn->email;
-        }
-
         $this->dispatch('form-checked');
 
         return $this->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'phone' => ['required', 'regex:'.Digits::PHONE_PATTERN],
-            'email' => ['required', 'email:rfc', 'max:191'],
             'city' => ['required', 'string', Rule::in(Governorate::forCheckout()->pluck('name')->all())],
             'area' => ['required', 'string', 'min:2', 'max:100'],
             'address' => ['required', 'string', 'min:5', 'max:120'],
@@ -308,11 +299,10 @@ class Checkout extends Component
         ], [
             'name.*' => __('store.checkout.errors.name'),
             'phone.*' => __('store.checkout.errors.phone'),
-            'email.*' => __('store.checkout.errors.email'),
             'city.*' => __('store.checkout.errors.city'),
             'area.*' => __('store.checkout.errors.area'),
             'address.*' => __('store.checkout.errors.address'),
             'note.*' => __('store.checkout.errors.note'),
-        ]) + ['note' => ''];
+        ]) + ['note' => '', 'email' => (string) app(Customer::class)->user()?->email];
     }
 }
