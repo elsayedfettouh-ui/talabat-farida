@@ -115,6 +115,15 @@
             </div>
         </section>
 
+        {{-- An email to the store on every new order (docs/14-egypt.md, part 4, D-520): empty turns it off. --}}
+        <section class="pbox">
+            <h2>{{ __('admin.settings.order_alerts') }}</h2>
+            <label for="s-alerts">{{ __('admin.settings.order_alert_emails') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+            <input class="input" id="s-alerts" type="text" inputmode="email" dir="ltr" maxlength="1000" autocapitalize="none" spellcheck="false" wire:model="order_alert_emails" aria-describedby="h-alerts e-alerts" @error('order_alert_emails') aria-invalid="true" @enderror>
+            <small class="muted" id="h-alerts">{{ __('admin.settings.order_alert_emails_hint') }}</small>
+            <span class="error" id="e-alerts">@error('order_alert_emails'){{ $message }}@enderror</span>
+        </section>
+
         {{-- Traffic measurement (docs/15-pre-launch.md, part 22.2, D-402): an empty field turns the tool off. --}}
         <section class="pbox">
             <h2>{{ __('admin.settings.tracking') }}</h2>

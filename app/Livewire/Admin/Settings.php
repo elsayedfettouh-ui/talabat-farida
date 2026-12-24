@@ -15,6 +15,7 @@ use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Orders\FreeShipping;
+use App\Orders\OrderAlerts;
 use App\Orders\ShippingRates;
 use App\Stock\LowStock;
 use App\Support\Currency;
@@ -26,6 +27,7 @@ use App\Support\Tracking;
 use App\Support\WhatsApp;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -79,6 +81,9 @@ class Settings extends Component
 
     public string $contact_whatsapp = '';
 
+    /** Who gets an email on every new order, with commas between them (docs/14-egypt.md, part 4, D-520). */
+    public string $order_alert_emails = '';
+
     /** Links to the store's accounts, shown in the footer (part 16.7). */
     public string $social_facebook = '';
 
@@ -126,6 +131,7 @@ class Settings extends Component
             'contact_email' => (string) Setting::read('contact_email', ''),
             'contact_phone' => (string) Setting::read('contact_phone', ''),
             'contact_whatsapp' => (string) Setting::read('contact_whatsapp', ''),
+            'order_alert_emails' => implode(', ', OrderAlerts::emails()),
             'social_facebook' => (string) Setting::read('social_facebook', ''),
             'social_instagram' => (string) Setting::read('social_instagram', ''),
             'social_tiktok' => (string) Setting::read('social_tiktok', ''),
@@ -144,6 +150,7 @@ class Settings extends Component
             $this->{$key} = trim(Digits::western($this->{$key}));
         }
         $this->contact_email = mb_strtolower(trim($this->contact_email));
+        $this->order_alert_emails = implode(', ', OrderAlerts::split($this->order_alert_emails));
         $this->contact_phone = preg_replace('/\s+/', '', Digits::western($this->contact_phone));
         $this->contact_whatsapp = WhatsApp::clean($this->contact_whatsapp);
         foreach (array_keys(SocialLinks::ACCOUNTS) as $key) {
@@ -167,6 +174,15 @@ class Settings extends Component
             'shipping_max_fee' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/', 'numeric', 'gt:0'],
             'shipping_max_extra_kg_fee' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/', 'numeric'],
             'contact_email' => ['nullable', 'email:rfc', 'max:191'],
+            'order_alert_emails' => ['nullable', 'string', 'max:1000', function (string $attribute, mixed $value, \Closure $fail) {
+                $emails = OrderAlerts::split((string) $value);
+                $bad = collect($emails)->first(fn (string $email) => Validator::make(['e' => $email], ['e' => 'email:rfc,strict|max:191'])->fails());
+                if ($bad !== null) {
+                    $fail(__('admin.settings.order_alert_emails_invalid', ['email' => $bad]));
+                } elseif (count($emails) > OrderAlerts::MAX) {
+                    $fail(__('admin.settings.order_alert_emails_max'));
+                }
+            }],
             // An Egyptian mobile: 11 digits starting with 01, like the checkout phone.
             'contact_phone' => ['nullable', 'regex:/^01\d{9}$/'],
             // Egyptian or international with + and the country code (D-363).
@@ -216,6 +232,7 @@ class Settings extends Component
             Setting::write(ShippingRates::MAX_FEE, $this->shipping_max_fee === '' ? null : Money::toStored($this->shipping_max_fee));
             Setting::write(ShippingRates::MAX_EXTRA_KG, $this->shipping_max_extra_kg_fee === '' ? null : Money::toStored($this->shipping_max_extra_kg_fee));
             Setting::write('contact_email', $this->contact_email === '' ? null : $this->contact_email);
+            Setting::write(OrderAlerts::KEY, $this->order_alert_emails === '' ? null : $this->order_alert_emails);
             Setting::write('contact_phone', $this->contact_phone === '' ? null : $this->contact_phone);
             Setting::write('contact_whatsapp', $this->contact_whatsapp === '' ? null : $this->contact_whatsapp);
             foreach (array_keys(SocialLinks::ACCOUNTS) as $key) {
@@ -301,6 +318,7 @@ class Settings extends Component
             'contact_email' => __('admin.settings.contact_email'),
             'contact_phone' => __('admin.settings.contact_phone'),
             'contact_whatsapp' => __('admin.settings.contact_whatsapp'),
+            'order_alert_emails' => __('admin.settings.order_alert_emails'),
             'social_facebook' => __('admin.settings.social_facebook'),
             'social_instagram' => __('admin.settings.social_instagram'),
             'social_tiktok' => __('admin.settings.social_tiktok'),

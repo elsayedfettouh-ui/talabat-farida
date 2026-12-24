@@ -34,6 +34,14 @@ final class Notify
         ], route('track', $order->number), __('mail.track'));
         // Merchants hear of it once the store confirms it with the buyer (docs/15-pre-launch.md, part 20.5, D-412).
         $this->inbox->admins('notifications.admin.new_order', ['number' => $order->number], route('admin.orders.show', $order->number, absolute: false), AdminPermission::Orders);
+        // And an email to the addresses in the settings page, one each (D-520).
+        foreach (OrderAlerts::emails() as $email) {
+            $this->send($email, 'admin_new', [
+                'number' => $order->number,
+                'total' => Money::fromStored($order->total).' '.Currency::symbol(),
+                'city' => $order->city,
+            ], route('admin.orders.show', $order->number), __('mail.order'));
+        }
     }
 
     /** @param  list<int>  $partIds  The shipments just confirmed: their merchants get "new order". */

@@ -631,6 +631,12 @@ return [
         'social_facebook' => 'رابط فيسبوك',
         'social_instagram' => 'رابط انستجرام',
         'social_tiktok' => 'رابط تيك توك',
+        // An email to the store on every new order (docs/14-egypt.md, part 4, D-520).
+        'order_alerts' => 'بريد الطلبات الجديدة',
+        'order_alert_emails' => 'البريد الذي تصله الطلبات',
+        'order_alert_emails_hint' => 'تصله رسالة عند كل طلب جديد، ولا يظهر في المتجر. لأكثر من بريد افصل بينها بفاصلة، حتى 5. إذا كان فارغاً يظهر الطلب في جرس اللوحة فقط.',
+        'order_alert_emails_invalid' => 'هذا البريد غير صحيح: :email',
+        'order_alert_emails_max' => 'اكتب 5 عناوين بريد على الأكثر.',
         // Traffic measurement (docs/15-pre-launch.md, part 22.2).
         'tracking' => 'قياس الزيارات',
         'tracking_hint' => 'تعمل الأداة فقط بعد أن يوافق المشتري على ملفات تعريف الارتباط من الشريط أسفل المتجر. اترك الخانة فارغة لإيقاف الأداة.',

@@ -189,6 +189,7 @@
 | نوع العمولة الافتراضية | `settings.default_commission_type` (جديد) | نسبة أو مبلغ، أو فاضي |
 | قيمة العمولة الافتراضية | `settings.default_commission_value` (جديد) | نفس تحقق 2.5 |
 | تكلفة شحن طلبات فريدة | `merchants.shipping_fee` لسجل `is_owner` | صفر أو أكثر |
+| البريد الذي تصله الطلبات | `settings.order_alert_emails` | من 0 إلى 5 عناوين بفاصلة بينها ([D-520](decisions.md)) |
 | الضريبة على منتجات طلبات فريدة | `merchants.tax_enabled` لسجل `is_owner` | مفعلة أو لا |
 | الرقم الضريبي لطلبات فريدة | `merchants.vat_number` لسجل `is_owner` | إجباري لو الضريبة مفعلة، 15 رقم |
 
