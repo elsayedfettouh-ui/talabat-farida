@@ -295,6 +295,11 @@ Cron في hPanel (Advanced ← Cron Jobs)، وتوقيت الخادم UTC:
   bash deploy/r2-setup.sh BUCKET https://ACCOUNT_ID.r2.cloudflarestorage.com
   ```
   يسأل عن المفتاحين بدون ما يظهرون، ويجربهم على الـ bucket (كتابة وقراءة ومسح)، ثم يحط `BACKUP_DISK=local-backups,backups`. لو التجربة فشلت يرجع `.env` زي ما كان. وتغيير المفتاح بعدين بنفس الأمر.
+- **الفحص اليومي** ([D-519](decisions.md)): من جهازك بأمر واحد، بدون ما تدخل الخادم:
+  ```
+  ssh -p PORT USER@HOST "bash domains/talabat-farida.com/farida-production/deploy/backup-check.sh"
+  ```
+  أو من داخل `farida-production`: `bash deploy/backup-check.sh`. ينتهي بـ `=== BACKUP OK ===` أو `=== BACKUP PROBLEM ===` ومعه السبب. على staging يطلع مشكلة دايماً، لأن ما له نسخ.
 - **الاستعادة:** خطوات [09-security.md](09-security.md) الجزء 5.1، بفرق واحد: ملف القاعدة داخل الـ zip هو `private/backup-db/database.sql` بدل `db-dumps/`.
 - staging ما له نسخ، لأن بياناته تجريبية.
 

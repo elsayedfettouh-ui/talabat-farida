@@ -1,6 +1,7 @@
 <?php
 
 use App\Backups\AlertOwner;
+use App\Backups\CheckBackup;
 use App\Notifications\Inbox;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -20,6 +21,26 @@ Artisan::command('backup:nightly', function (AlertOwner $alert) {
 
     return $this->call('backup:run');
 })->purpose('Run the nightly encrypted backup');
+
+// Was the database backed up? Run by deploy/backup-check.sh (docs/11-deployment.md, part 12.5, D-519).
+// In English: the server's window shows Arabic letters reversed.
+Artisan::command('backup:check', function (CheckBackup $check) {
+    $this->line('Backup check, '.now('Asia/Riyadh')->format('Y-m-d H:i').' (Riyadh time)');
+    $ok = true;
+    foreach (config('backup.backup.destination.disks') as $disk) {
+        $place = $check->place($disk);
+        $ok = $ok && $place['ok'];
+        $this->line('');
+        $this->line($place['place']);
+        foreach ($place['lines'] as $line) {
+            $this->line('  '.$line);
+        }
+    }
+    $this->line('');
+    $this->line($ok ? '=== BACKUP OK ===' : '=== BACKUP PROBLEM ===');
+
+    return $ok ? 0 : 1;
+})->purpose('Check that the database was backed up in the last day');
 
 // In-site notifications are kept 30 days, read or not (docs/15-pre-launch.md, part 9.7, D-253).
 Artisan::command('notifications:prune', function () {

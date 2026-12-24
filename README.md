@@ -113,6 +113,7 @@ vendor/bin/pint --test     # code style
 | `php artisan admin:reset-2fa EMAIL` | يلغي الرمز الثاني لحساب إدارة ضاع هاتفه |
 | `php artisan products:images` | ينشئ النسخ الصغيرة الناقصة لصور المنتجات |
 | `php artisan backup:nightly` | نسخة احتياطية مشفرة لقاعدة البيانات والملفات |
+| `bash deploy/backup-check.sh` | على الخادم: هل انحفظت نسخة من قاعدة البيانات خلال آخر يوم، وهل تنفتح |
 
 ## أين تجد الكود
 
