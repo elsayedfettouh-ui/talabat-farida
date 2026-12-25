@@ -24,7 +24,11 @@ class ContentEdit extends Component
     public const NEEDS = 'shop';
 
     /** Fields a page may leave empty. The rest would leave a hole in the store. */
-    public const OPTIONAL = ['shipping.after_table', 'shipping.note', 'contact.note', 'whatsapp.general', 'whatsapp.product'];
+    public const OPTIONAL = ['shipping.after_table', 'shipping.note', 'contact.note', 'whatsapp.general', 'whatsapp.product',
+        'ticker.line_1', 'ticker.line_2', 'ticker.line_3', 'ticker.line_4', 'ticker.line_5'];
+
+    /** Pages that may be saved with no text at all: that is how the moving bar is hidden (part 47). */
+    public const MAY_BE_EMPTY = ['ticker'];
 
     public string $key = '';
 
@@ -205,7 +209,7 @@ class ContentEdit extends Component
         }
         $body = ['fields' => $this->fields, 'intro' => $keep($this->intro), 'sections' => $sections];
 
-        if (! array_filter($body['fields']) && ! $body['intro'] && ! $sections) {
+        if (! in_array($this->key, self::MAY_BE_EMPTY, true) && ! array_filter($body['fields']) && ! $body['intro'] && ! $sections) {
             $this->addError('body', __('admin.content.empty'));
 
             return null;

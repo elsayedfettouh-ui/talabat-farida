@@ -24,6 +24,7 @@
         {{-- Free shipping above an amount, on every store page (docs/15-pre-launch.md, part 23.5, D-421). --}}
         <div class="tools promo"><div class="wrap"><span>{{ __('store.free_shipping.banner') }} <bdi class="num">{{ \App\Support\Money::fromStored($freeFrom) }} {{ \App\Support\Currency::symbol() }}</bdi></span></div></div>
     @endif
+    <x-ticker />
     <x-header />
     @yield('content')
     <x-footer />

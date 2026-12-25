@@ -26,7 +26,7 @@ class ContentPreviewController extends Controller
         Content::preview($key, $draft);
 
         return match ($key) {
-            'home', 'footer', 'whatsapp' => app(HomeController::class)(app(Catalog::class)),
+            'home', 'footer', 'whatsapp', 'ticker' => app(HomeController::class)(app(Catalog::class)),
             'merchant_terms' => view('panel.merchant.terms'),
             default => app(InfoController::class)($key),
         };
