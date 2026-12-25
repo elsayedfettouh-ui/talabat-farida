@@ -1,4 +1,4 @@
-{{-- News and offers moving across the top of every store page; the texts come from /admin/content/ticker
+{{-- News and offers moving under the header of every store page, above the home banner (D-532); the texts come from /admin/content/ticker
      (docs/15-pre-launch.md, part 47, D-531). No text, no bar. Styles are here because public/build is not in git. --}}
 @php
     $lines = \App\Content\Content::ticker();

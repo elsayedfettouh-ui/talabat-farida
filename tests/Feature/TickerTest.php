@@ -10,7 +10,7 @@ use App\Models\Product;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** The moving bar on top of the store, written in /admin/content/ticker (docs/15-pre-launch.md, part 47; D-531). */
+/** The moving bar under the store's header, written in /admin/content/ticker (docs/15-pre-launch.md, part 47; D-531). */
 class TickerTest extends TestCase
 {
     private const BAR = '<section class="ticker"';
@@ -51,6 +51,13 @@ class TickerTest extends TestCase
         $this->assertSame(1, preg_match_all('/<li\s*>خصم 10% على الخلاطات<\/li>/u', explode('<ul aria-hidden="true">', $this->get('/')->getContent())[0]));
         // Not on the panels.
         $this->get('/admin/content')->assertDontSee(self::BAR, false);
+    }
+
+    public function test_the_bar_sits_between_the_header_and_the_banner(): void
+    {
+        Content::save('ticker', ['fields' => ['line_1' => 'عرض الجمعة']], null);
+        $this->get('/')->assertOk()->assertSeeInOrder(['</header>', self::BAR, '<main'], false);
+        $this->get('/products')->assertOk()->assertSeeInOrder(['</header>', self::BAR, '<main'], false);
     }
 
     public function test_emptying_every_line_hides_the_bar_and_an_old_version_brings_it_back(): void

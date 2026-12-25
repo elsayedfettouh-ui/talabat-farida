@@ -45,7 +45,7 @@ final class Content
         'footer' => ['fields' => ['about' => 300], 'intro' => false, 'sections' => false],
         // The floating WhatsApp button's two messages (docs/15-pre-launch.md, part 28; D-444 to D-446).
         'whatsapp' => ['fields' => ['general' => 300, 'product' => 300], 'intro' => false, 'sections' => false],
-        // The moving bar's lines, on top of every store page (docs/15-pre-launch.md, part 47; D-531).
+        // The moving bar's lines, under the header of every store page (docs/15-pre-launch.md, part 47; D-531).
         'ticker' => ['fields' => ['line_1' => 160, 'line_2' => 160, 'line_3' => 160, 'line_4' => 160, 'line_5' => 160], 'intro' => false, 'sections' => false],
     ];
 

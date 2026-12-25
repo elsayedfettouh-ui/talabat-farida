@@ -125,7 +125,7 @@ return [
         'none' => 'هذا المنتج لا يُوصَّل إلى :name.',
     ],
 
-    // The moving bar on top of the store (docs/15-pre-launch.md, part 47).
+    // The moving bar under the header (docs/15-pre-launch.md, part 47).
     'ticker' => ['label' => 'أخبار وعروض المتجر'],
 
     // Free shipping above an amount (docs/15-pre-launch.md, part 23.5).
