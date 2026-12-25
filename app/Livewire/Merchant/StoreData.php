@@ -72,6 +72,7 @@ class StoreData extends Component
         ])->save();
 
         $this->fillFrom($merchant);
+        $this->dispatch('form-saved');
         $this->dispatch('toast', message: __('admin.saved'));
     }
 

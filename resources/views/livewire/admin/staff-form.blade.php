@@ -1,6 +1,6 @@
 {{-- Add a staff account or change it (docs/08-admin.md, part 6.1, D-509). $account: the saved one, or null. --}}
 <div>
-    <p class="crumbs"><a class="link" href="{{ route('admin.staff') }}">{{ __('admin.staff.title') }}</a></p>
+    <x-panel-back :href="route('admin.staff')" :to="__('admin.staff.title')" />
     <div class="phead">
         <h1 tabindex="-1">{{ $account ? $account->name : __('admin.staff.new') }}</h1>
         @if ($account)
@@ -8,7 +8,7 @@
         @endif
     </div>
 
-    <form class="pbox" wire:submit="save" novalidate>
+    <form class="pbox" wire:submit="save" novalidate data-edit>
         <div class="pgrid">
             <div>
                 <label for="st-name">{{ __('admin.staff.name') }}</label>
@@ -42,6 +42,7 @@
 
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ $account ? __('confirm.save') : __('confirm.staff_add') }}" wire:loading.attr="disabled">{{ $account ? __('admin.save') : __('admin.staff.add') }}</button>
+            <x-form-discard />
             @if ($account?->suspended_at)
                 <button class="btn line" type="button" wire:click="reactivate" data-confirm="{{ __('admin.staff.reactivate_confirm', ['name' => $account->name]) }}" wire:loading.attr="disabled">{{ __('admin.staff.reactivate') }}</button>
             @elseif ($account)

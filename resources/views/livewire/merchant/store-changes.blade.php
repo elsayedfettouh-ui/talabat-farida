@@ -1,11 +1,11 @@
 <div>
-    <p class="crumbs"><a class="link" href="{{ route('merchant.store') }}">{{ __('merchant.store.title') }}</a></p>
+    <x-panel-back :href="route('merchant.store')" :to="__('merchant.store.title')" />
     <h1 tabindex="-1">{{ __('merchant.changes.title') }}</h1>
     <p class="note">{{ __('merchant.changes.note') }}</p>
 
     @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror
 
-    <form wire:submit="submit" novalidate>
+    <form wire:submit="submit" novalidate data-edit>
         <section class="pbox pgrid">
             <div>
                 <label for="c-trade">{{ __('admin.merchants.trade_name') }}</label>
@@ -52,6 +52,7 @@
 
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ __('confirm.changes_send') }}" wire:loading.attr="disabled">{{ __('merchant.changes.send') }}</button>
+            <x-form-discard />
         </div>
     </form>
 </div>

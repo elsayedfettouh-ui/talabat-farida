@@ -1,8 +1,8 @@
 <div>
-    <p class="crumbs"><a class="link" href="{{ route('merchant.staff') }}">{{ __('merchant.staff.title') }}</a></p>
+    <x-panel-back :href="route('merchant.staff')" :to="__('merchant.staff.title')" />
     <h1 tabindex="-1">{{ $staffId ? $name : __('merchant.staff.new') }}</h1>
 
-    <form class="pbox" wire:submit="save" novalidate>
+    <form class="pbox" wire:submit="save" novalidate data-edit>
         <div class="pgrid">
             <div>
                 <label for="st-name">{{ __('merchant.staff.name') }}</label>
@@ -46,6 +46,7 @@
 
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ $staffId ? __('confirm.save') : __('confirm.staff_add') }}" wire:loading.attr="disabled">{{ $staffId ? __('admin.save') : __('merchant.staff.add') }}</button>
+            <x-form-discard />
         </div>
     </form>
 

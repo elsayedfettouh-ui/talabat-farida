@@ -2,7 +2,7 @@
     <h1 tabindex="-1">{{ __('merchant.account.title') }}</h1>
     <p class="note">{{ __('merchant.account.note') }}</p>
 
-    <form class="pbox" wire:submit="save" novalidate>
+    <form class="pbox" wire:submit="save" novalidate data-edit>
         <div class="pgrid">
             <div>
                 <label for="a-name">{{ __('merchant.staff.name') }}</label>
@@ -17,6 +17,7 @@
         </div>
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+            <x-form-discard />
         </div>
     </form>
 

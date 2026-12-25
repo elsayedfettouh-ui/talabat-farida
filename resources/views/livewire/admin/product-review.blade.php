@@ -1,5 +1,5 @@
 <div>
-    <p class="crumbs"><a class="link" href="{{ route('admin.products') }}">{{ __('admin.products.title') }}</a></p>
+    <x-panel-back :href="route('admin.products')" :to="__('admin.products.title')" />
     <div class="phead">
         <h1 tabindex="-1">{{ $product->name }}</h1>
         <span class="pbadge {{ $product->status->value }}">{{ __('admin.product_status.'.$product->status->value) }}</span>

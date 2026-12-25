@@ -4,7 +4,7 @@
 @section('title', ($customer->email ?? $customer->phone).' | '.__('admin.customers.title'))
 
 @section('content')
-    <p class="crumbs"><a class="link" href="{{ route('admin.customers') }}">{{ __('admin.customers.title') }}</a></p>
+    <x-panel-back :href="route('admin.customers')" :to="__('admin.customers.title')" />
     <h1 tabindex="-1"><bdi>{{ $customer->email ?? $customer->phone }}</bdi></h1>
     <section class="pbox">
         <dl class="pdl">

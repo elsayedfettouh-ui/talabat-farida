@@ -136,6 +136,7 @@ class ContentEdit extends Component
         });
 
         $this->load();
+        $this->dispatch('form-saved');
         $this->dispatch('toast', message: __('admin.saved'));
     }
 
@@ -154,6 +155,7 @@ class ContentEdit extends Component
 
         $this->resetErrorBag();
         $this->load();
+        $this->dispatch('form-saved');
         $this->dispatch('toast', message: __('admin.content.restored'));
     }
 

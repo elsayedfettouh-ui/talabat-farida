@@ -1,4 +1,7 @@
 <div class="notes">
+    @if ($area !== 'account')
+        <x-panel-back :href="route($area.'.home')" :to="__($area.'.nav.home')" />
+    @endif
     <div class="notes-head">
         <h1 tabindex="-1">{{ __('notifications.title') }}</h1>
         @if ($unread)

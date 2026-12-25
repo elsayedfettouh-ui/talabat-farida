@@ -1,6 +1,6 @@
 <div>
     @may('money')
-        <p class="crumbs noprint"><a class="link" href="{{ route('admin.reports') }}">{{ __('admin.reports.title') }}</a></p>
+        <x-panel-back class="noprint" :href="route('admin.reports')" :to="__('admin.reports.title')" />
     @endmay
     <h1 tabindex="-1">{{ __('stock.low.title') }}</h1>
     <p class="muted small">{{ __('stock.low.note', ['threshold' => $threshold]) }}</p>

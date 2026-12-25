@@ -1,4 +1,7 @@
 <div class="auth">
+    @unless ($forced)
+        <x-panel-back :href="route('merchant.account')" :to="__('merchant.account.title')" />
+    @endunless
     <h1 tabindex="-1">{{ __('panel.merchant.password_title') }}</h1>
     @if ($forced)
         <p class="note">{{ __('panel.merchant.password_forced') }}</p>

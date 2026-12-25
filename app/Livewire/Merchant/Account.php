@@ -53,6 +53,7 @@ class Account extends Component
         ], [], ['name' => __('merchant.staff.name'), 'phone' => __('merchant.staff.phone')]);
 
         $user->fill(['name' => $this->name, 'phone' => $this->phone])->save();
+        $this->dispatch('form-saved');
         $this->dispatch('toast', message: __('admin.saved'));
     }
 

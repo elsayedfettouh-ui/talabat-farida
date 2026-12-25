@@ -1,13 +1,14 @@
+@php
+    // Where "back" goes: the merchant's product or list, the reviewed product, or the store's own list.
+    [$back, $backTo] = match (true) {
+        $forMerchant && $productId !== null => [route('merchant.products.show', $productId), null],
+        $forMerchant => [route('merchant.products'), __('merchant.products.title')],
+        $merchantProduct => [route('admin.products.show', $productId), null],
+        default => [route('admin.store.products'), __('admin.store.title')],
+    };
+@endphp
 <div>
-    <p class="crumbs">
-        @if ($forMerchant)
-            <a class="link" href="{{ $productId ? route('merchant.products.show', $productId) : route('merchant.products') }}">{{ $productId ? __('admin.back') : __('merchant.products.title') }}</a>
-        @elseif ($merchantProduct)
-            <a class="link" href="{{ route('admin.products.show', $productId) }}">{{ __('admin.back') }}</a>
-        @else
-            <a class="link" href="{{ route('admin.store.products') }}">{{ __('admin.store.title') }}</a>
-        @endif
-    </p>
+    <x-panel-back :href="$back" :to="$backTo" />
     <h1 tabindex="-1">{{ $title }}</h1>
     @if ($forMerchant)
         {{-- What saving does for this status (docs/13-merchant.md, part 3.4). --}}
@@ -18,7 +19,7 @@
 
     @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror
 
-    <form wire:submit="save" novalidate class="pform">
+    <form wire:submit="save" novalidate class="pform" data-edit>
         <section class="pbox pgrid">
             <div class="full">
                 <label for="f-name">{{ __('admin.product.name') }}</label>
@@ -172,6 +173,7 @@
 
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ __('confirm.product_save') }}" wire:loading.attr="disabled">{{ __('admin.product.save') }}</button>
+            <x-form-discard />
         </div>
     </form>
 </div>

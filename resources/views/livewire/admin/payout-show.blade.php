@@ -1,5 +1,5 @@
 <div>
-    <p class="crumbs"><a class="link" href="{{ route('admin.payouts') }}">{{ __('admin.payouts.title') }}</a></p>
+    <x-panel-back :href="route('admin.payouts')" :to="__('admin.payouts.title')" />
     <div class="phead">
         <h1 tabindex="-1">{{ $merchant->trade_name }}</h1>
         @unless ($adding)

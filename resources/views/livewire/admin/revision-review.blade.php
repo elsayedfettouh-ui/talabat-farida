@@ -1,5 +1,5 @@
 <div>
-    <p class="crumbs"><a class="link" href="{{ route('admin.products', ['tab' => 'edits']) }}">{{ __('admin.products.tabs.edits') }}</a></p>
+    <x-panel-back :href="route('admin.products', ['tab' => 'edits'])" :to="__('admin.products.tabs.edits')" />
     <h1 tabindex="-1">{{ __('admin.revision.title') }}: {{ $product->name }}</h1>
 
     @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror

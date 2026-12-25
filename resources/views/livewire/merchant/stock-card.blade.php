@@ -1,5 +1,5 @@
 <div>
-    <p class="crumbs noprint"><a class="link" href="{{ route('merchant.products.show', $variant->product) }}">{{ $variant->product->name }}</a></p>
+    <x-panel-back class="noprint" :href="route('merchant.products.show', $variant->product)" :to="$variant->product->name" />
     <h1 tabindex="-1">{{ __('stock.title') }}</h1>
 
     @include('partials.stock-card', ['forMerchant' => true, 'export' => route('merchant.stock.export', ['variant' => $variant->id, 'from' => $from, 'to' => $to])])

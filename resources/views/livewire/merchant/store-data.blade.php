@@ -4,7 +4,7 @@
     @error('state') <p class="error" role="alert">{{ $message }}</p> @enderror
 
     {{-- a. Changes at once (part 3.6 a). --}}
-    <form class="pbox" wire:submit="save" novalidate>
+    <form class="pbox" wire:submit="save" novalidate data-edit>
         <h2>{{ __('merchant.store.direct') }}</h2>
         <div class="pgrid">
             @foreach ([
@@ -33,6 +33,7 @@
         <p class="muted small">{{ __('merchant.store.contact_hint') }}</p>
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+            <x-form-discard />
         </div>
     </form>
 

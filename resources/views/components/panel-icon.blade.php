@@ -23,6 +23,7 @@
         'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/>',
         'file' => '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 16h6"/>',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+        'back' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
         'close' => '<path d="m6 6 12 12M18 6 6 18"/>',
     ];
 @endphp

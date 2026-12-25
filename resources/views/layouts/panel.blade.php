@@ -81,6 +81,7 @@
             }
             $lang = $nav === 'merchant' ? 'merchant' : 'admin';
         @endphp
+        <x-unsaved-edits />
         <div class="pshell">
             <nav class="pside" id="pside" aria-label="{{ __('admin.nav.label') }}">
                 <div class="pside-head">

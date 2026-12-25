@@ -1,6 +1,6 @@
 <div>
     <h1 tabindex="-1">{{ __('admin.settings.title') }}</h1>
-    <form wire:submit="save" novalidate>
+    <form wire:submit="save" novalidate data-edit>
         <section class="pbox">
             <h2>{{ __('admin.settings.store') }}</h2>
             <div class="pgrid">
@@ -171,6 +171,7 @@
 
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+            <x-form-discard />
         </div>
     </form>
 

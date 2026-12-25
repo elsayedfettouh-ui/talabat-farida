@@ -1,5 +1,5 @@
 <div>
-    <p class="crumbs"><a class="link" href="{{ route('merchant.orders', ['tab' => $part->status->value]) }}">{{ __('merchant.orders.title') }}</a></p>
+    <x-panel-back :href="route('merchant.orders', ['tab' => $part->status->value])" :to="__('merchant.orders.title')" />
     <div class="phead">
         <h1 tabindex="-1">{{ __('admin.orders.order_no') }} <bdi class="num">{{ $order->number }}</bdi></h1>
         <x-order-badge :status="$part->status" />

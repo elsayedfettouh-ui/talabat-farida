@@ -262,6 +262,7 @@ class Settings extends Component
         });
 
         $this->fill($this->current());
+        $this->dispatch('form-saved');
         $this->dispatch('toast', message: __('admin.saved'));
     }
 

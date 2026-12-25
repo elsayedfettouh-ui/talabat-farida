@@ -1,6 +1,6 @@
 @php($S = \App\Enums\ProductStatus::class)
 <div>
-    <p class="crumbs"><a class="link" href="{{ route('merchant.products') }}">{{ __('merchant.products.title') }}</a></p>
+    <x-panel-back :href="route('merchant.products')" :to="__('merchant.products.title')" />
     <div class="phead">
         <h1 tabindex="-1">{{ $product->name }}</h1>
         <span class="pbadge {{ $product->status->value }}">{{ __('admin.product_status.'.$product->status->value) }}</span>

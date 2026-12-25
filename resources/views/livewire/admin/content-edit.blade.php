@@ -4,7 +4,7 @@
     $open = fn (string $call) => "const w = window.open('', '_blank'); \$wire.{$call}.then(url => url ? (w.location = url) : w.close())";
 @endphp
 <div class="cedit">
-    <p class="crumbs"><a class="link" href="{{ route('admin.content') }}">{{ __('admin.content.title') }}</a></p>
+    <x-panel-back :href="route('admin.content')" :to="__('admin.content.title')" />
     <div class="phead">
         <h1 tabindex="-1">{{ $name }}</h1>
         <span class="muted">{{ __('admin.content.version_n', ['n' => $loaded]) }}</span>
@@ -18,7 +18,7 @@
         <livewire:admin.home-new-count wire:key="pick-new-count" />
     @endif
 
-    <form wire:submit="save" novalidate>
+    <form wire:submit="save" novalidate data-edit>
         @error('stale') <p class="error" role="alert">{{ $message }}</p> @enderror
         @error('body') <p class="error" role="alert">{{ $message }}</p> @enderror
 
@@ -106,6 +106,7 @@
 
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
+            <x-form-discard />
             <button class="btn line" type="button" x-data x-on:click="{{ $open('preview()') }}">{{ __('admin.content.preview') }}</button>
         </div>
     </form>
