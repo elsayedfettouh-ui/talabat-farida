@@ -6,6 +6,7 @@ use App\Enums\CommissionType;
 use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
+use App\Stock\StockAlerts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +41,16 @@ class Product extends Model
             'commission_type' => CommissionType::class,
             'commission_value' => 'decimal:3',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Shown again after a stop: buyers may wait for it (docs/15-pre-launch.md, part 48).
+        static::updated(function (Product $product) {
+            if ($product->wasChanged('status') && $product->status === ProductStatus::Approved) {
+                StockAlerts::shown($product);
+            }
+        });
     }
 
     public function merchant(): BelongsTo

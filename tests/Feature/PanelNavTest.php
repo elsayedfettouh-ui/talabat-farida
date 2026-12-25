@@ -21,12 +21,12 @@ class PanelNavTest extends TestCase
             'المراجعة', 'التجار', 'مراجعة المنتجات', 'طلبات المخزون', 'طلبات الإرجاع', 'التقييمات',
             'منتجاتنا', 'منتجات طلبات فريدة', 'التصنيفات', 'نقص المخزون', 'الرفع من Excel',
             'المالية', 'التقارير', 'المستحقات', 'الكوبونات',
-            'المشترون',
+            'المشترون', 'تنبيهات التوفر',
             'إعدادات المتجر', 'الشحن', 'النصوص', 'الإعدادات', 'الموظفون', 'السجل', 'سلة المحذوفات',
         ]);
         $this->assertStringContainsString('href="'.route('admin.low-stock').'"', $html);
-        $this->assertSame(21, substr_count($this->menu($html), '<li><a href='));
-        $this->assertSame(21 + 1, substr_count($this->menu($html), '<svg class="ic"'), 'Every item has its icon, and the close button one more.');
+        $this->assertSame(22, substr_count($this->menu($html), '<li><a href='));
+        $this->assertSame(22 + 1, substr_count($this->menu($html), '<svg class="ic"'), 'Every item has its icon, and the close button one more.');
     }
 
     public function test_the_open_page_is_marked_in_the_menu(): void

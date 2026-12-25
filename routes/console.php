@@ -3,6 +3,7 @@
 use App\Backups\AlertOwner;
 use App\Backups\CheckBackup;
 use App\Notifications\Inbox;
+use App\Stock\StockAlerts;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
@@ -45,6 +46,8 @@ Artisan::command('backup:check', function (CheckBackup $check) {
 // In-site notifications are kept 30 days, read or not (docs/15-pre-launch.md, part 9.7, D-253).
 Artisan::command('notifications:prune', function () {
     $this->info(Inbox::prune().' notifications deleted.');
+    // The nightly run also catches back-in-stock emails the day missed (docs/15-pre-launch.md, part 48).
+    $this->info(app(StockAlerts::class)->tell().' back-in-stock emails sent.');
 })->purpose('Delete in-site notifications older than 30 days');
 
 $cairo = config('app.display_timezone');

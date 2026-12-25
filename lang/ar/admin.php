@@ -14,6 +14,7 @@ return [
         'categories' => 'التصنيفات',
         'store' => 'منتجات طلبات فريدة',
         'customers' => 'المشترون',
+        'stock_alerts' => 'تنبيهات التوفر',
         'logs' => 'السجل',
         'shipping' => 'الشحن',
         'settings' => 'الإعدادات',
@@ -434,7 +435,7 @@ return [
         'from' => 'من',
         'to' => 'إلى',
         // One group per action prefix: a missing one hides its rows from the filter (BUG-007).
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'coupon' => 'الكوبونات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون', 'content' => 'النصوص', 'rating' => 'التقييمات', 'staff' => 'الموظفون'],
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'coupon' => 'الكوبونات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون', 'stock_alert' => 'تنبيهات التوفر', 'content' => 'النصوص', 'rating' => 'التقييمات', 'staff' => 'الموظفون'],
         'actions' => [
             'staff.create' => 'إضافة موظف',
             'staff.update' => 'تعديل موظف',
@@ -504,6 +505,8 @@ return [
             'order.return_rejected' => 'رفض طلب إرجاع',
             'rating.approve' => 'نشر تقييم',
             'rating.reject' => 'رفض تقييم',
+            'stock_alert.done' => 'إبلاغ مشترٍ بتوفر منتج',
+            'stock_alert.removed' => 'حذف رقم من تنبيهات التوفر',
         ],
         'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'coupon' => 'كوبون', 'setting' => 'الإعدادات', 'order' => 'طلب', 'customer' => 'مشترٍ', 'content' => 'النصوص', 'staff' => 'موظف'],
     ],

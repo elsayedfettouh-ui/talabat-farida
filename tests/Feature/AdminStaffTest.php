@@ -85,6 +85,7 @@ class AdminStaffTest extends TestCase
         'admin.ratings' => 'review',
         'admin.customers' => 'customers',
         'admin.customers.show' => 'customers',
+        'admin.stock-alerts' => 'customers',
         'admin.shipping' => 'shop',
         'admin.coupons' => 'shop',
         'admin.content' => 'shop',

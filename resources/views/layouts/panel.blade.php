@@ -61,6 +61,7 @@
                     'payouts' => ['admin.payouts', 'admin.payouts*', 'money', 'wallet'],
                     'coupons' => ['admin.coupons', 'admin.coupons', 'shop', 'tag'],
                     'customers' => ['admin.customers', 'admin.customers*', 'customers', 'users'],
+                    'stock_alerts' => ['admin.stock-alerts', 'admin.stock-alerts', 'customers', 'clock'],
                     'shipping' => ['admin.shipping', 'admin.shipping', 'shop', 'truck'],
                     'content' => ['admin.content', 'admin.content*', 'shop', 'text'],
                     'settings' => ['admin.settings', 'admin.settings', 'primary', 'sliders'],
@@ -73,7 +74,7 @@
                     'review' => ['merchants', 'products', 'stock_requests', 'returns', 'ratings'],
                     'ours' => ['store', 'categories', 'low_stock', 'import'],
                     'money' => ['reports', 'payouts', 'coupons'],
-                    ' ' => ['customers'],
+                    ' ' => ['customers', 'stock_alerts'],
                     'settings' => ['shipping', 'content', 'settings', 'staff', 'logs', 'trash'],
                 ];
                 $end = [];

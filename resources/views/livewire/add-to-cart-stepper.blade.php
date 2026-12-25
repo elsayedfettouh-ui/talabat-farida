@@ -8,7 +8,7 @@
         consent: document.body.classList.contains('consent-open'),
         get max() { return typeof sel !== 'undefined' ? (sel ? sel.qty : 0) : {{ (int) $product?->qty }} },
         get pending() { return typeof sel !== 'undefined' && ! sel },
-        get shown() { return this.away && ! this.consent },
+        get shown() { return this.away && ! this.consent && (this.pending || this.max > 0) },
         barAdd() {
             if (! this.pending) { return $wire.add(1, typeof sel !== 'undefined' && sel ? sel.sku : null) }
             const sets = [...document.querySelectorAll('.vpick')];

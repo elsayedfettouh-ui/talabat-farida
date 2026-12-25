@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\ProductRating;
+use App\Models\StockAlert;
 use App\Models\WishlistItem;
 use App\Notifications\Inbox;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,7 @@ final class EraseCustomer
         return DB::transaction(function () use ($customer) {
             $customer = Customer::query()->lockForUpdate()->findOrFail($customer->id);
             $orders = Order::query()->ofCustomer($customer)->with('merchantOrders:id,order_id,status')->lockForUpdate()->get();
+            $phones = $orders->pluck('phone')->push($customer->phone)->filter()->unique()->values()->all();
 
             $open = $orders->filter(fn (Order $o) => $o->payment_status === PaymentStatus::Pending
                 || $o->merchantOrders->contains(fn ($m) => in_array($m->status, [MerchantOrderStatus::New, MerchantOrderStatus::Confirmed, MerchantOrderStatus::Shipped], true)));
@@ -52,6 +54,8 @@ final class EraseCustomer
             // Their ratings lose the first name, and their wishlist goes (docs/15-pre-launch.md, parts 30 and 31).
             ProductRating::query()->whereIn('order_id', $orders->modelKeys())->update(['name' => null]);
             WishlistItem::query()->where('customer_id', $customer->id)->delete();
+            // And what they wait for, by account or by a number of theirs (part 48).
+            StockAlert::query()->where('customer_id', $customer->id)->orWhereIn('phone', $phones)->delete();
             $customer->addresses()->delete();
             Inbox::forget($customer);
             $customer->forceFill(['name' => null, 'phone' => null, 'email' => null, 'google_id' => null])->save();

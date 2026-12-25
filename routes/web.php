@@ -187,6 +187,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware(AdminCan::class.':customers')->group(function () {
             Route::get('/customers', [ScreenController::class, 'customers'])->name('customers');
             Route::get('/customers/{customer}', [ScreenController::class, 'customer'])->name('customers.show');
+            // Buyers waiting for a product that ran out (docs/15-pre-launch.md, part 48).
+            Route::get('/stock-alerts', [ScreenController::class, 'stockAlerts'])->name('stock-alerts');
         });
 
         Route::middleware(AdminCan::class.':shop')->group(function () {

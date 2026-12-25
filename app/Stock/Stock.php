@@ -56,7 +56,11 @@ final class Stock
         if ($balance < 0) {
             throw new StockShort((int) $variant->qty);
         }
+        $wasOut = (int) $variant->qty < 1;
         $variant->forceFill(['qty' => $balance])->save();
+        if ($wasOut && $balance > 0) {
+            StockAlerts::back($variant->id);
+        }
 
         return StockMovement::query()->create([
             'product_variant_id' => $variant->id,

@@ -26,7 +26,10 @@
     @endif
     {{-- The cheapest variant in stock; "from" when the variants differ in price (D-138). The percent off sits beside the old price (part 44). --}}
     <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" />@if ($product->comparePrice) <del class="was"><span class="sr">{{ __('store.was') }}</span><x-price :amount="$product->comparePrice" /></del>@endif @if ($product->discount)<span class="disc num"><span class="sr">{{ __('store.discount', ['n' => $product->discount]) }}</span><bdi dir="ltr" aria-hidden="true">-{{ $product->discount }}%</bdi></span>@endif</p>
-    @if (! $product->inStock())
+    @if (! $product->inStock() && $product->id)
+        {{-- The buyer asks on the product page (docs/15-pre-launch.md, part 48, D-533). --}}
+        <a class="btn" href="{{ $url }}#notify" aria-label="{{ __('alerts.label', ['name' => $product->name]) }}">{{ __('alerts.button') }}</a>
+    @elseif (! $product->inStock())
         <button class="btn" type="button" disabled aria-label="{{ __('store.card.out_label', ['name' => $product->name]) }}">{{ __('store.card.out') }}</button>
     @elseif ($product->hasChoices())
         <a class="btn" href="{{ $url }}" aria-label="{{ __('store.card.choose_label', ['name' => $product->name]) }}">{{ __('store.card.choose') }}</a>

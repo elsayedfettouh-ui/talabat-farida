@@ -227,6 +227,11 @@ class ScreenController extends Controller
         return $this->screen('stock.requests.title', 'admin.stock-requests');
     }
 
+    public function stockAlerts(): View
+    {
+        return $this->screen('alerts.admin.title', 'admin.stock-alerts');
+    }
+
     public function returns(): View
     {
         return $this->screen('returns.admin.title', 'admin.return-requests');

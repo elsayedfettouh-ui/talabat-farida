@@ -33,6 +33,10 @@
                 stocked(i, id) {
                     return this.variants.some(v => v.qty > 0 && v.values[i] === id && v.values.every((other, j) => j === i || other === this.chosen[j]));
                 },
+                {{-- Sold, in stock or not: one that ran out can be picked, to ask for it (part 48). --}}
+                made(i, id) {
+                    return this.variants.some(v => v.values[i] === id && v.values.every((other, j) => j === i || other === this.chosen[j]));
+                },
             }">
             @if ($product->images)
                 <div class="gallery" x-data="{ i: 0 }">
@@ -82,7 +86,7 @@
                             @foreach ($option['values'] as $value)
                                 <button type="button" class="chip" x-on:click="pick({{ $i }}, {{ $value['id'] }})"
                                     x-bind:aria-pressed="chosen[{{ $i }}] === {{ $value['id'] }}"
-                                    x-bind:class="{ dim: ! stocked({{ $i }}, {{ $value['id'] }}) }" x-bind:disabled="! stocked({{ $i }}, {{ $value['id'] }})"
+                                    x-bind:class="{ dim: ! stocked({{ $i }}, {{ $value['id'] }}) }" x-bind:disabled="! made({{ $i }}, {{ $value['id'] }})"
                                     aria-pressed="{{ ($chosenValues[$i] ?? null) === $value['id'] ? 'true' : 'false' }}">{{ $value['value'] }}</button>
                             @endforeach
                         </fieldset>
@@ -93,9 +97,17 @@
                     x-text="sel && sel.qty > 0 ? @js(__('store.product.in_stock')) : @js(__('store.product.out_of_stock'))">{{ $product->inStock() ? __('store.product.in_stock') : __('store.product.out_of_stock') }}</p>
                 <p class="desc pre">{{ $product->description }}</p>
 
-                @if ($product->inStock())
-                    <livewire:add-to-cart :sku="$product->sku" stepper />
-                @else
+                {{-- The cart button for a variant in stock, "tell me when it is back" for one that ran out (docs/15-pre-launch.md, part 48, D-533). --}}
+                @if (collect($variants)->contains(fn ($v) => $v['qty'] > 0))
+                    <div x-show="! sel || sel.qty > 0" @unless ($product->inStock()) style="display:none" @endunless>
+                        <livewire:add-to-cart :sku="$product->sku" stepper />
+                    </div>
+                @endif
+                @if ($product->id && collect($variants)->contains(fn ($v) => $v['qty'] < 1))
+                    <div id="notify" x-show="sel && sel.qty < 1" style="scroll-margin-block-start:220px;@if ($product->inStock()) display:none @endif">
+                        <livewire:back-in-stock :sku="$product->sku" />
+                    </div>
+                @elseif (! $product->inStock())
                     <div class="buyrow"><button class="btn hot" type="button" disabled>{{ __('store.card.out') }}</button></div>
                 @endif
                 @if ($product->id)
