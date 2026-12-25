@@ -50,7 +50,7 @@ final class Product
         public readonly bool $fromGulf = false,
         // One piece in grams for shipping, by weight or size (docs/14-egypt.md, part 5.1, D-510).
         public readonly int $shipGrams = 0,
-        // For search engines only, never on the page (docs/15-pre-launch.md, part 45).
+        // Above the name on the product page, and for search engines (docs/15-pre-launch.md, part 45, D-529).
         public readonly ?string $brand = null,
     ) {}
 

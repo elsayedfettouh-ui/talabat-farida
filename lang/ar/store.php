@@ -71,6 +71,7 @@ return [
     'product' => [
         'image' => 'الصورة :n',
         'image_alt' => ':name، صورة :n',
+        'brand' => 'الماركة',
         'in_stock' => 'متوفر',
         'out_of_stock' => 'غير متوفر حالياً',
         'more' => 'زيادة الكمية',

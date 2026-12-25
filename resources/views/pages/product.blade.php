@@ -57,6 +57,10 @@
                 <div class="pic"><x-art :name="$product->art" />@if ($product->fromGulf)<x-gulf-badge class="pdgulf" />@endif</div>
             @endif
             <div class="pd-info">
+                {{-- The brand above the name (docs/15-pre-launch.md, part 45, D-529). --}}
+                @if ($product->brand)
+                    <x-product-brand :name="$product->brand" />
+                @endif
                 <h1>{{ $product->name }}</h1>
                 @if ($product->ratingCount)
                     <a class="pdrate" href="#ratings"><x-stars :value="$product->ratingTenths" :count="$product->ratingCount" /></a>
@@ -107,6 +111,9 @@
                 </ul>
 
                 <dl class="spec">
+                    @if ($product->brand)
+                        <div><dt>{{ __('store.product.brand') }}</dt><dd><bdi>{{ $product->brand }}</bdi></dd></div>
+                    @endif
                     <div><dt>{{ __('store.product.sku') }}</dt><dd><bdi x-text="sel ? sel.sku : '—'">{{ $product->sku }}</bdi></dd></div>
                     @if ($category)
                         <div><dt>{{ __('store.product.category') }}</dt><dd><a class="link" href="{{ $categoryUrl }}">{{ $category->name }}</a></dd></div>

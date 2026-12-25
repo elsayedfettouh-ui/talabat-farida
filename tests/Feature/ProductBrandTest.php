@@ -13,7 +13,7 @@ use Livewire\Livewire;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** The product's brand for search engines (docs/15-pre-launch.md, part 45, D-525). */
+/** The product's brand on its page and for search engines (docs/15-pre-launch.md, part 45, D-525, D-529). */
 class ProductBrandTest extends TestCase
 {
     use MakesOrders;
@@ -39,7 +39,7 @@ class ProductBrandTest extends TestCase
         return [json_decode($m[1], true, flags: JSON_THROW_ON_ERROR), str_replace($m[0], '', $html)];
     }
 
-    public function test_the_admin_types_a_brand_and_only_search_engines_get_it(): void
+    public function test_the_admin_types_a_brand_and_the_page_and_search_engines_show_it(): void
     {
         $product = $this->storeProduct();
         $this->assertArrayNotHasKey('brand', $this->pageOf($product)[0]);
@@ -53,13 +53,16 @@ class ProductBrandTest extends TestCase
         $this->assertSame([null, 'Russell Hobbs'], AdminLog::query()->where('action', 'store_product.update')->latest('id')->first()->changes['الماركة']);
         [$data, $page] = $this->pageOf($product);
         $this->assertSame(['@type' => 'Brand', 'name' => 'Russell Hobbs'], $data['brand']);
-        $this->assertStringNotContainsString('Russell Hobbs', $page);
+        // Above the name, then in the details table (D-529).
+        $this->assertMatchesRegularExpression('#الماركة</span><bdi[^>]*>Russell Hobbs</bdi>.*<h1>.*<dt>الماركة</dt><dd><bdi>Russell Hobbs</bdi>#su', $page);
 
         // Emptying the field takes it away again.
         Livewire::test(ProductForm::class, ['product' => $product->fresh()])->assertSet('brand', 'Russell Hobbs')
             ->set('brand', ' ')->call('save')->assertHasNoErrors();
         $this->assertNull($product->fresh()->brand);
-        $this->assertArrayNotHasKey('brand', $this->pageOf($product)[0]);
+        [$data, $page] = $this->pageOf($product);
+        $this->assertArrayNotHasKey('brand', $data);
+        $this->assertStringNotContainsString('الماركة', $page);
     }
 
     public function test_a_brand_longer_than_google_takes_is_refused(): void
