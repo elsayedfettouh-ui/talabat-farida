@@ -308,3 +308,6 @@
 - القسم 14: بريد للإدارة لما المشتري يلغي طلبه أو يطلب إرجاع (D-521). ما فيه migration ولا `public/build`. الملفات: `app/Orders/{Notify,OrderAlerts,ReturnRequests}.php`، `lang/ar/{admin,orders,mail}.php`، `tests/Feature/OrderAlertsTest.php`، `docs/{14-egypt,decisions,changelog}.md`. ومعه إصلاح لاختبار `KeepBackupsTest` كان يفشل أحياناً لو تغيرت الثانية وقت تشغيله.
 - القسم 14: شيل البريد من صفحة الدفع (D-522). ما فيه migration ولا `public/build`. الملفات: `app/Livewire/Checkout.php`، `app/Orders/PlaceOrder.php`، `resources/views/livewire/checkout.blade.php`، `resources/views/pages/done.blade.php`، `lang/ar/store.php`، `database/content/defaults.php`، اختبارات الدفع، `docs/{14-egypt,decisions,changelog}.md`.
 - القسم 15: رمز بيت يرجع للصفحة الرئيسية (D-523). ما فيه migration، ومعه `public/build` جديد. الملفات: `resources/views/components/header.blade.php`، `resources/css/{store,storefront}.css`، `tests/Feature/HomeLinkTest.php`، `docs/{decisions,changelog}.md`.
+
+## 2026-12-25
+- القسم 15: عنوان ووصف الرئيسية في جوجل (D-524). ما فيه migration ولا `public/build`. الوصف على الموقع الشغال يتغير من "النصوص". الملفات: `lang/ar/store.php`، `database/content/defaults.php`، `tests/Feature/SocialShareTest.php`، `docs/{05-storefront,15-pre-launch,decisions,changelog}.md`.

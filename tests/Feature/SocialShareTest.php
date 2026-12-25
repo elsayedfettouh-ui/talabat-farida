@@ -64,7 +64,7 @@ class SocialShareTest extends TestCase
     public function test_store_pages_have_tags_and_private_pages_do_not(): void
     {
         $category = Category::first();
-        $this->page('/')->assertSee('<meta property="og:title" content="طلبات فريدة | أدوات منزلية">', false);
+        $this->page('/')->assertSee('<meta property="og:title" content="طلبات فريدة | أجهزة مطبخ ومنزل من فيليبس ونيوتريكوك وكينوود">', false);
         $this->page('/products')->assertSee('<meta property="og:image" content="'.asset('brand/share.jpg').'">', false);
         $this->page('/c/'.$category->slug)->assertSee('<meta property="og:title" content="'.e($category->name).'">', false);
         $this->page('/contact')->assertSee('<meta property="og:title" content="تواصل معنا">', false);
