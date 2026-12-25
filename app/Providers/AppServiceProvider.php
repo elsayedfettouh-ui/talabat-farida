@@ -7,6 +7,7 @@ use App\Backups\AlertOwner;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
 use App\Http\Middleware\AdminCan;
+use App\Support\RetryingMySqlConnector;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Carbon;
@@ -27,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         // Products and categories from the store tables (docs/03-database.md, D-079).
         $this->app->scoped(Catalog::class, DbCatalog::class);
         $this->app->scoped(Wishlist::class);
+
+        // Waits and tries again when the host refuses a new MySQL connection (docs/11-deployment.md, part 12.8, D-526).
+        $this->app->bind('db.connector.mysql', RetryingMySqlConnector::class);
 
         // `php artisan serve` drops TEMP and TMP, so on Windows PHP had no folder for uploads
         // and every file reached the forms empty (docs/10-testing.md, BUG-009, D-208).
