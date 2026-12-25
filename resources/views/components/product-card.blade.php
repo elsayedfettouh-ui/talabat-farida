@@ -2,9 +2,10 @@
 @php($url = $product->url())
 <article @class(['card', 'off' => ! $product->inStock()])>
     <a class="pic" href="{{ $url }}" tabindex="-1" aria-hidden="true">
-        {{-- The first real image, or the line drawing (docs/08-admin.md, part 7). --}}
+        {{-- The first real image, or the line drawing (docs/08-admin.md, part 7). Its alt is for image search;
+             screen readers skip this link and read the name below (docs/05-storefront.md, part 9, D-527). --}}
         @if ($product->thumbs())
-            <img src="{{ $product->thumbs()[0] }}" alt="" loading="lazy">
+            <img src="{{ $product->thumbs()[0] }}" alt="{{ $product->name }}" loading="lazy">
         @else
             <x-art :name="$product->art" />
         @endif

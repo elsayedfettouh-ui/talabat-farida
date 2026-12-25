@@ -38,7 +38,7 @@
                 <div class="gallery" x-data="{ i: 0 }">
                     <div class="pic">
                         @foreach ($product->images as $n => $src)
-                            <img src="{{ $src }}" alt="{{ $n === 0 ? $product->name : '' }}" x-show="i === {{ $n }}" @if ($n > 0) style="display:none" loading="lazy" @endif>
+                            <img src="{{ $src }}" alt="{{ $n === 0 ? $product->name : __('store.product.image_alt', ['name' => $product->name, 'n' => $n + 1]) }}" x-show="i === {{ $n }}" @if ($n > 0) style="display:none" loading="lazy" @endif>
                         @endforeach
                         {{-- Top left of the picture (docs/15-pre-launch.md, part 44). --}}
                         @if ($product->fromGulf)
