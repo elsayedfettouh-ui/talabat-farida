@@ -203,6 +203,7 @@
 | `weight` | decimal(8,3) | نعم | null | بالكيلو مع التغليف، وينحسب عليه الشحن. إجباري في النموذج |
 | `length`، `width`، `height` | smallint | نعم | null | أبعاد الشحنة بالسنتيمتر، الثلاثة أو ولا واحد ([D-510](decisions.md)) |
 | `has_variants` | boolean | لا | false | false = المنتج له متغير تلقائي واحد ما يشوفه التاجر ([D-075](decisions.md)) |
+| `brand` | varchar(70) | نعم | null | الماركة لبيانات جوجل، تكتبها الإدارة بس ([D-525](decisions.md)) |
 | `status` | varchar(20) | لا | `pending` | `pending` ينتظر، `approved` معتمد، `rejected` مرفوض. index |
 | `rejection_reason` | text | نعم | null | |
 | `approved_at` | timestamp | نعم | null | |

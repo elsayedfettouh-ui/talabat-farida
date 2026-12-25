@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /**
  * Product data for search engines on the product page (docs/15-pre-launch.md, part 27; D-441 to D-443):
  * schema.org Product with an Offer, or an AggregateOffer for a product with choices. Never the merchant's
- * name (D-036), no brand, no reviews, no returns or shipping.
+ * name (D-036), no reviews, no returns or shipping. The brand is the one typed on the product (part 45, D-525).
  */
 final class ProductSchema
 {
@@ -47,6 +47,7 @@ final class ProductSchema
             'name' => $product->name,
             'description' => Str::squish($product->description) ?: null,
             'sku' => $product->sku,
+            'brand' => $product->brand ? ['@type' => 'Brand', 'name' => $product->brand] : null,
             'image' => ShareImage::product($product->sharePath)['url'],
             'url' => $url,
             'offers' => $offers,

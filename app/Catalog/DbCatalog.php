@@ -96,6 +96,7 @@ final class DbCatalog extends ListCatalog
             ratingTenths: $this->ratings[$p->id][1] ?? 0,
             fromGulf: (bool) $p->from_gulf,
             shipGrams: ShippingRates::grams($p),
+            brand: $p->brand,
         );
 
         return $product->withVariant($default->sku);

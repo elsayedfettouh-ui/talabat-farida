@@ -60,8 +60,14 @@
                 </div>
                 <small class="muted" id="h-size">{{ __('admin.product.size_hint') }}</small>
             </fieldset>
-            {{-- The super admin only (docs/15-pre-launch.md, part 35, D-474). --}}
+            {{-- The super admin only (docs/15-pre-launch.md, parts 35 and 45, D-474, D-525). --}}
             @unless ($forMerchant)
+                <div>
+                    <label for="f-brand">{{ __('admin.product.brand') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                    <input class="input" id="f-brand" type="text" dir="auto" wire:model="brand" maxlength="{{ \App\Livewire\Admin\ProductForm::MAX_BRAND }}" @error('brand') aria-invalid="true" @enderror aria-describedby="h-brand e-brand">
+                    <small class="muted" id="h-brand">{{ __('admin.product.brand_hint') }}</small>
+                    <span class="error" id="e-brand">@error('brand'){{ $message }}@enderror</span>
+                </div>
                 <div>
                     <label class="check"><input type="checkbox" wire:model="from_gulf" aria-describedby="h-gulf"> {{ __('admin.product.from_gulf') }}</label>
                     <small class="muted" id="h-gulf">{{ __('admin.product.from_gulf_hint') }}</small>

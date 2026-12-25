@@ -20,9 +20,9 @@ final class ProductEditor
      * @param  array  $data  ProductData shape; 'images' is replaced by $images.
      * @param  list<array{id: ?int, path: ?string, file: ?UploadedFile}>  $images  In display order.
      */
-    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null): Product
+    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null, ?string $brand = null): Product
     {
-        return self::save($product, $data, $images, null, fromGulf: $fromGulf);
+        return self::save($product, $data, $images, null, fromGulf: $fromGulf, brand: $brand);
     }
 
     /**
@@ -36,9 +36,9 @@ final class ProductEditor
         return self::save($product, $data, $images, null, $product === null);
     }
 
-    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission, ?bool $fromGulf = null): Product
+    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission, ?bool $fromGulf = null, ?string $brand = null): Product
     {
-        return self::save($product, $data, $images, $commission, fromGulf: $fromGulf);
+        return self::save($product, $data, $images, $commission, fromGulf: $fromGulf, brand: $brand);
     }
 
     /** Soft delete one of the owner's products; old orders keep pointing at it (D-065). */
@@ -53,12 +53,15 @@ final class ProductEditor
         });
     }
 
-    /** @param  ?bool  $fromGulf  The "وارد الخليج" mark (part 35); null leaves it as it is. */
-    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null): Product
+    /**
+     * @param  ?bool  $fromGulf  The "وارد الخليج" mark (part 35); null leaves it as it is.
+     * @param  ?string  $brand  The brand for search engines (part 45); null leaves it as it is, '' clears it.
+     */
+    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null, ?string $brand = null): Product
     {
         $stored = [];
         try {
-            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, &$stored) {
+            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, $brand, &$stored) {
                 $isNew = $product === null;
                 if ($isNew) {
                     $product = new Product;
@@ -107,6 +110,13 @@ final class ProductEditor
                         $changes[__('store.gulf')] = [__($product->from_gulf ? 'admin.yes' : 'admin.no'), __($fromGulf ? 'admin.yes' : 'admin.no')];
                     }
                     $product->forceFill(['from_gulf' => $fromGulf])->save();
+                }
+
+                if ($brand !== null && $brand !== (string) $product->brand) {
+                    if (! $isNew) {
+                        $changes[__('admin.product.brand')] = [$product->brand, $brand === '' ? null : $brand];
+                    }
+                    $product->forceFill(['brand' => $brand === '' ? null : $brand])->save();
                 }
 
                 $action = $commission ? 'product.update' : ($isNew ? 'store_product.create' : 'store_product.update');

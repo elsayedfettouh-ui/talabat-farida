@@ -22,6 +22,7 @@ use App\Support\ProductImages;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
@@ -96,6 +97,12 @@ class ProductForm extends Component
     /** "وارد الخليج" (docs/15-pre-launch.md, part 35): the super admin's form only, never the merchant's (D-474). */
     public bool $from_gulf = false;
 
+    /** The brand for search engines (docs/15-pre-launch.md, part 45, D-525): the super admin's form only. */
+    public string $brand = '';
+
+    /** The longest brand Google takes. */
+    public const MAX_BRAND = 70;
+
     /** On every request; the merchant's own form is checked in merchantUser() (docs/08-admin.md, part 6.1, D-509). */
     public function booted(): void
     {
@@ -116,6 +123,7 @@ class ProductForm extends Component
         $this->productId = $product->id;
         $this->merchantProduct = ! $forMerchant && ! $product->merchant->is_owner;
         $this->from_gulf = (bool) $product->from_gulf;
+        $this->brand = $forMerchant ? '' : (string) $product->brand;
         // The merchant goes on from the edit that waits for review, if any (docs/13-merchant.md, part 3.4).
         $data = $forMerchant ? ($product->pendingRevision()->first()?->data ?? ProductData::from($product)) : ProductData::from($product);
 
@@ -285,6 +293,7 @@ class ProductForm extends Component
         foreach (['weight', 'length', 'width', 'height'] as $field) {
             $this->{$field} = trim(Digits::western($this->{$field}));
         }
+        $this->brand = Str::squish($this->brand);
         $money = 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/';
 
         $rules = [
@@ -296,6 +305,7 @@ class ProductForm extends Component
             'length' => ['nullable', 'required_with:width,height', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
             'width' => ['nullable', 'required_with:length,height', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
             'height' => ['nullable', 'required_with:length,width', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
+            'brand' => ['nullable', 'string', 'max:'.self::MAX_BRAND],
             'variants' => ['required', 'array', 'min:1'],
             'variants.*.sku' => ['required', 'regex:/^[A-Za-z0-9-]{1,50}$/'],
             'variants.*.price' => ['required', $money, 'not_regex:/^0+(\.0*)?$/'],
@@ -345,8 +355,8 @@ class ProductForm extends Component
         }
         try {
             $product = $this->merchantProduct
-                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value), $this->from_gulf)
-                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf);
+                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value), $this->from_gulf, $this->brand)
+                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf, $this->brand);
         } catch (StaleState $e) {
             $this->addError('state', $this->merchantProduct ? __('admin.product.blocked') : $e->getMessage());
 
@@ -429,6 +439,7 @@ class ProductForm extends Component
             'length' => __('admin.product.length'),
             'width' => __('admin.product.width'),
             'height' => __('admin.product.height'),
+            'brand' => __('admin.product.brand'),
             'options.*.name' => __('admin.product.option_name'),
             'options.*.values' => __('admin.product.option_values'),
             'variants.*.sku' => __('admin.product.sku'),
