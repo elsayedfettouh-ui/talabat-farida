@@ -1345,11 +1345,12 @@
   1. **مفيش `components/tracking.blade.php`:** الأدوات بتتحمّل من `tracking.js`، والصفحة فيها بس الأرقام والأحداث (JSON). عشان كده مفيش كود Meta ولا Google في الصفحة قبل الموافقة خالص.
   2. **صفحات المنتج وإتمام الطلب و"تم الطلب" ما اتعدلتش:** الأحداث بتتجهز من الـ controllers بتاعتهم (`ProductController` و `CheckoutController` و `CheckoutDoneController`).
   3. **Meta بالإعداد التلقائي مقفول** (`autoConfig`)، مش الـ Advanced Matching بس. كده Meta ما بيقراش خانات الاسم والهاتف في صفحة الدفع، وما بيبعتش أحداث من عنده على الزراير.
-  4. **الرفض بيمسح كمان** `_fbc` و `_gid` و `_ga_` الخاص بالرقم، مش `_fbp` و `_ga` بس.
+  4. **الرفض بيمسح كمان** `_fbc` و `_gid` و `_ga_` الخاص بالرقم، مش `_fbp` و `_ga` بس. ومن 2026-12-26 جوجل بيقف في نفس اللحظة، من غير ما يستنى الصفحة الجاية ([BUG-014](10-testing.md#7-سجل-الأخطاء)).
   5. **"الشراء" مرة لكل طلب** بيتعلّم في الجلسة أول ما صفحة "تم الطلب" تفتح. فلو المشتري لسه ما اختارش ووافق وهو على الصفحة، الحدث بيتبعت. **ولو قفل الصفحة من غير ما يختار، الحدث ده بيضيع**، ومش بيتبعت في صفحة تانية.
   6. **"إعدادات ملفات تعريف الارتباط" زرار** في الفوتر، شكله زي الروابط اللي جنبه، ومش بيظهر لو مفيش أي رقم.
 - **الملفات:** `app/Support/Tracking.php`، `resources/js/tracking.js`، `resources/js/app.js`، `resources/views/components/consent-bar.blade.php`، `resources/views/layouts/app.blade.php`، `resources/views/components/footer.blade.php`، `app/Http/Controllers/ProductController.php`، `app/Http/Controllers/CheckoutController.php`، `app/Http/Controllers/CheckoutDoneController.php`، `app/Livewire/AddToCart.php`، `app/Livewire/Admin/Settings.php`، `resources/views/livewire/admin/settings.blade.php`، `bootstrap/app.php`، `resources/css/storefront.css`، `database/content/defaults.php`، `lang/ar/store.php`، `lang/ar/admin.php`، `tests/Feature/TrackingTest.php`.
-- **باقي منك:** تحط الرقمين الحقيقيين في الإعدادات على staging، وتجربهم بـ Meta Pixel Helper و GA4 DebugView ([22.7](#227-الاختبارات)).
+- **جوجل (2026-12-26):** اتجرب على staging بالرقم الحقيقي، ووصل `page_view` و `view_item` و `add_to_cart` و `begin_checkout`. وبعدها اتشال من staging واتحط في إعدادات production.
+- **باقي:** `purchase` مع أول طلب حقيقي، ورقم Meta Pixel لو هيتعمل إعلانات ([22.7](#227-الاختبارات)).
 
 
 ### 23. الشحن المجاني فوق مبلغ معين (اختيارك 2026-12-17)

@@ -10,3 +10,14 @@
         </div>
     </div>
 </section>
+@if ($ga = \App\Support\Tracking::gaId())
+    {{-- Google's own off switch (docs/10-testing.md, part 7, BUG-014). Without it, its script writes its cookie again on leaving the page, after
+         tracking.js deleted it, and counts what the buyer does on this page after the "no". It is set in the capture
+         phase, so before tracking.js hears the click. Inline, as public/build is not in git. --}}
+    <script>
+        document.addEventListener('click', (event) => {
+            const choice = event.target.closest('[data-consent]');
+            if (choice) window['ga-disable-{{ $ga }}'] = choice.dataset.consent !== 'yes';
+        }, true);
+    </script>
+@endif

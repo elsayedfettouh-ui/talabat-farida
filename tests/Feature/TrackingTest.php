@@ -71,6 +71,18 @@ class TrackingTest extends TestCase
         $this->assertSame(['meta' => null, 'ga' => self::GA], array_intersect_key($this->config($this->get('/')->getContent()), ['meta' => 1, 'ga' => 1]));
     }
 
+    /** BUG-014: after a "no", Google's script wrote its cookie again on leaving the page. Its own switch stops it. */
+    public function test_a_no_turns_google_off_at_once(): void
+    {
+        $this->assertStringNotContainsString('ga-disable', $this->get('/')->getContent());
+
+        Setting::write('meta_pixel_id', self::META);
+        $this->assertStringNotContainsString('ga-disable', $this->get('/')->getContent());
+
+        Setting::write('ga4_id', self::GA);
+        $this->assertStringContainsString("window['ga-disable-".self::GA."'] = choice.dataset.consent !== 'yes';", $this->get('/')->getContent());
+    }
+
     public function test_the_events_carry_products_and_the_order_without_personal_data_or_merchant_names(): void
     {
         $this->fakeMail();
