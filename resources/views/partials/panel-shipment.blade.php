@@ -7,6 +7,9 @@
 @php($money = ! $admin || \App\Http\Middleware\AdminCan::may('money'))
 <dl class="pdl">
     <div><dt>{{ __('orders.status.new') }}</dt><dd class="num">{{ $order->created_at->display()->format('Y-m-d H:i') }}</dd></div>
+    @if ($part->ready_at)
+        <div><dt>{{ __('orders.status.ready') }}</dt><dd class="num">{{ $part->ready_at->display()->format('Y-m-d H:i') }}</dd></div>
+    @endif
     @if ($part->shipped_at)
         <div><dt>{{ __('orders.status.shipped') }}</dt><dd class="num">{{ $part->shipped_at->display()->format('Y-m-d H:i') }}</dd></div>
     @endif

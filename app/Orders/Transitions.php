@@ -30,18 +30,22 @@ final class Transitions
 
     /**
      * [from, to, who] — the table in docs/06-orders.md, part 3, with the confirm step of
-     * docs/15-pre-launch.md, part 20.2 (D-407): nothing ships before the store confirms it.
+     * docs/15-pre-launch.md, part 20.2 (D-407): nothing ships before the store confirms it. Then it is
+     * packed, then shipped (part 50, D-535); once packed, the buyer no longer cancels alone.
      */
     public const TABLE = [
         [S::New, S::Confirmed, self::ADMIN],
-        [S::Confirmed, S::Shipped, self::MERCHANT], [S::Confirmed, S::Shipped, self::ADMIN],
+        [S::Confirmed, S::Ready, self::MERCHANT], [S::Confirmed, S::Ready, self::ADMIN],
+        [S::Ready, S::Shipped, self::MERCHANT], [S::Ready, S::Shipped, self::ADMIN],
         [S::Shipped, S::Delivered, self::MERCHANT], [S::Shipped, S::Delivered, self::ADMIN],
         [S::New, S::Cancelled, self::CUSTOMER], [S::New, S::Cancelled, self::MERCHANT],
         [S::New, S::Cancelled, self::ADMIN],
         [S::Confirmed, S::Cancelled, self::CUSTOMER], [S::Confirmed, S::Cancelled, self::MERCHANT],
-        [S::Confirmed, S::Cancelled, self::ADMIN], [S::Shipped, S::Cancelled, self::ADMIN],
+        [S::Confirmed, S::Cancelled, self::ADMIN], [S::Ready, S::Cancelled, self::MERCHANT],
+        [S::Ready, S::Cancelled, self::ADMIN], [S::Shipped, S::Cancelled, self::ADMIN],
         [S::Delivered, S::Returned, self::ADMIN],
-        [S::Confirmed, S::New, self::ADMIN], [S::Shipped, S::Confirmed, self::ADMIN], [S::Delivered, S::Shipped, self::ADMIN],
+        [S::Confirmed, S::New, self::ADMIN], [S::Ready, S::Confirmed, self::ADMIN],
+        [S::Shipped, S::Ready, self::ADMIN], [S::Delivered, S::Shipped, self::ADMIN],
     ];
 
     /** The reason shown to the buyer when the store could not reach them (D-408). */
@@ -136,7 +140,7 @@ final class Transitions
      */
     private function tell(MerchantOrder $part, S $from, S $to): ?string
     {
-        if ($to === S::Shipped && $from === S::Confirmed && ! $part->buyer_told_shipped_at) {
+        if ($to === S::Shipped && $from === S::Ready && ! $part->buyer_told_shipped_at) {
             $part->buyer_told_shipped_at = now();
 
             return 'shipped';
@@ -150,12 +154,12 @@ final class Transitions
         return $to === S::Cancelled ? 'cancelled' : null;
     }
 
-    /** The buyer cancels the whole order while nothing has shipped (D-124). @throws StaleState */
+    /** The buyer cancels the whole order while nothing is packed (D-124, D-535). @throws StaleState */
     public function cancelByBuyer(Order $order): void
     {
         $seen = DB::transaction(function () use ($order) {
             $parts = MerchantOrder::query()->where('order_id', $order->id)->orderBy('id')->lockForUpdate()->get();
-            if ($parts->isEmpty() || $parts->contains(fn (MerchantOrder $p) => ! in_array($p->status, S::BEFORE_SHIPPING, true))) {
+            if ($parts->isEmpty() || $parts->contains(fn (MerchantOrder $p) => ! in_array($p->status, S::BUYER_CANCELS, true))) {
                 throw new StaleState(__('orders.not_allowed'));
             }
             // Merchants hear of it only for shipments they were shown (D-412).
@@ -232,11 +236,13 @@ final class Transitions
         $part->status = $to;
         match (true) {
             $to === S::Confirmed && $from === S::New => $part->confirmed_at = now(),
-            $to === S::Shipped && $from === S::Confirmed => $part->shipped_at = now(),
+            $to === S::Ready && $from === S::Confirmed => $part->ready_at = now(),
+            $to === S::Shipped && $from === S::Ready => $part->shipped_at = now(),
             $to === S::Delivered => $part->delivered_at = now(),
             // Back to "new": the merchant stops seeing it until it is confirmed again (D-412).
             $to === S::New => $part->confirmed_at = null,
-            $to === S::Confirmed && $from === S::Shipped => $part->shipped_at = null,
+            $to === S::Confirmed && $from === S::Ready => $part->ready_at = null,
+            $to === S::Ready && $from === S::Shipped => $part->shipped_at = null,
             $to === S::Shipped && $from === S::Delivered => $part->delivered_at = null,
             default => null,
         };
@@ -270,14 +276,15 @@ final class Transitions
         return 'order.'.self::verb($from, $to);
     }
 
-    /** The kind of move, for the button and the log: ship, deliver, cancel, return or back. */
+    /** The kind of move, for the button and the log: ready, ship, deliver, cancel, return or back. */
     public static function verb(S $from, S $to): string
     {
         return match (true) {
             $to === S::Cancelled => 'cancel',
             $to === S::Returned => 'return',
             $to === S::Confirmed && $from === S::New => 'confirm',
-            $to === S::Shipped && $from === S::Confirmed => 'ship',
+            $to === S::Ready && $from === S::Confirmed => 'ready',
+            $to === S::Shipped && $from === S::Ready => 'ship',
             $to === S::Delivered => 'deliver',
             default => 'back',
         };

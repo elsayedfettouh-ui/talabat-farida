@@ -5,6 +5,7 @@ return [
     'status' => [
         'new' => 'تم استلام الطلب',
         'confirmed' => 'تم تأكيد الطلب',
+        'ready' => 'تم التجهيز',
         'shipped' => 'تم الشحن',
         'delivered' => 'تم التوصيل',
         'cancelled' => 'ملغي',
@@ -40,6 +41,7 @@ return [
     // Shipment buttons in both panels (part 3).
     'moves' => [
         'confirm' => 'تم التأكيد',
+        'ready' => 'تم التجهيز',
         'ship' => 'تم الشحن',
         'deliver' => 'تم التوصيل',
         'cancel' => 'إلغاء الشحنة',

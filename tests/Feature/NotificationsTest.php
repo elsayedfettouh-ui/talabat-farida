@@ -108,9 +108,9 @@ class NotificationsTest extends TestCase
         if ($who === Transitions::ADMIN) {
             $this->asAdmin($this->admin());
         }
-        // Nothing ships before the store confirms it with the buyer (docs/15-pre-launch.md, part 20).
-        if ($to === S::Shipped && $part->fresh()->status === S::New) {
-            $this->confirm($part);
+        // Nothing ships before the store confirms it with the buyer and it is packed (docs/15-pre-launch.md, parts 20 and 50).
+        if ($to === S::Shipped) {
+            $this->ready($part);
         }
         app(Transitions::class)->move($part->fresh(), $part->fresh()->status, $to, $who, $reason);
     }

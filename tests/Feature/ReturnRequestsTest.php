@@ -34,9 +34,9 @@ class ReturnRequestsTest extends TestCase
     {
         $this->taxedMerchant();
         $part = $this->placeOrder(['TF-POT' => 2])->merchantOrders->sole();
-        $this->confirm($part);
+        $this->ready($part);
         $this->admin();
-        app(Transitions::class)->move($part->fresh(), S::Confirmed, S::Shipped, Transitions::ADMIN);
+        app(Transitions::class)->move($part->fresh(), S::Ready, S::Shipped, Transitions::ADMIN);
         app(Transitions::class)->move($part->fresh(), S::Shipped, S::Delivered, Transitions::ADMIN);
 
         return $part->fresh('items', 'order');

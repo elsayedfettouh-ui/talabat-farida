@@ -39,6 +39,7 @@ class DemoOrdersSeeder extends Seeder
         $returned = $this->place(['TF-003' => 1], 8);
         $this->confirm($returned, 7);
         $part = $returned->merchantOrders->first();
+        $this->move($part, S::Ready, 6);
         $this->move($part, S::Shipped, 6);
         $this->move($part, S::Delivered, 3);
         // Only the super admin returns, and the log needs one signed in, so the demo sets it directly.
@@ -52,12 +53,14 @@ class DemoOrdersSeeder extends Seeder
         // 1003: delivered yesterday, so it shows in the report.
         $delivered = $this->place(['TF-009' => 3], 4);
         $this->confirm($delivered, 3);
+        $this->move($delivered->merchantOrders->first(), S::Ready, 2);
         $this->move($delivered->merchantOrders->first(), S::Shipped, 2);
         $this->move($delivered->merchantOrders->first(), S::Delivered, 1);
 
         // 1004: from two merchants, confirmed; the store's part is shipped, the merchant's part waits to ship.
         $two = $this->place(array_filter(['TF-001' => 1, $kettle => 1]), 3);
         $this->confirm($two, 3);
+        $this->move($two->merchantOrders->first(), S::Ready, 2);
         $this->move($two->merchantOrders->first(), S::Shipped, 2);
 
         // 1005: new, placed today, waiting for the store to confirm it with the buyer.

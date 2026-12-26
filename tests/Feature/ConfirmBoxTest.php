@@ -52,7 +52,9 @@ class ConfirmBoxTest extends TestCase
         $this->admin();
 
         $this->get('/admin/orders/'.$order->number)->assertOk()
-            ->assertSee('data-confirm="تنقل الشحنة لـ «تم الشحن»؟"', false);
+            ->assertSee('data-confirm="تنقل الشحنة لـ «تم التجهيز»؟"', false);
+        $this->ready($order);
+        $this->get('/admin/orders/'.$order->number)->assertSee('data-confirm="تنقل الشحنة لـ «تم الشحن»؟"', false);
     }
 
     public function test_the_merchant_panel_asks_too(): void

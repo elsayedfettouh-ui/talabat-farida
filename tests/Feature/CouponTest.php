@@ -172,10 +172,10 @@ class CouponTest extends TestCase
         $order = $this->placeOrder(['TF-POT' => 1], coupon: 'WELCOME10');
         $part = $order->merchantOrders->sole();
         $this->assertSame('16.990', $part->discount);
-        $this->confirm($order);
+        $this->ready($order);
         $this->admin();
         $t = app(Transitions::class);
-        $t->move($part->fresh(), S::Confirmed, S::Shipped, Transitions::ADMIN);
+        $t->move($part->fresh(), S::Ready, S::Shipped, Transitions::ADMIN);
         $t->move($part->fresh(), S::Shipped, S::Delivered, Transitions::ADMIN);
         $this->travelTo(Carbon::parse('2026-12-11 10:00:00', 'UTC'));
         $t->move($part->fresh(), S::Delivered, S::Returned, Transitions::ADMIN, 'تالف');

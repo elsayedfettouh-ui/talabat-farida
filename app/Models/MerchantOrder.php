@@ -30,6 +30,7 @@ class MerchantOrder extends Model
         return [
             'status' => MerchantOrderStatus::class,
             'confirmed_at' => 'datetime',
+            'ready_at' => 'datetime',
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',
             'buyer_told_shipped_at' => 'datetime',

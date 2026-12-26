@@ -74,7 +74,7 @@ class OrderConfirmTest extends TestCase
 
         $this->asMerchant($pots);
         $this->get('/merchant/orders')->assertOk()->assertSee('1001');
-        $this->get('/merchant/orders/1001')->assertOk()->assertSee(__('orders.moves.ship'));
+        $this->get('/merchant/orders/1001')->assertOk()->assertSee(__('orders.moves.ready'))->assertDontSee(__('orders.moves.ship'));
 
         // The buyer sees the new step on the tracking page, without a merchant name.
         session()->put(PlaceOrder::SEEN, [$order->id]);

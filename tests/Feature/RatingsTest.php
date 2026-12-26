@@ -34,9 +34,9 @@ class RatingsTest extends TestCase
     private function delivered(?int $customerId = null): MerchantOrder
     {
         $part = $this->placeOrder(['TF-POT' => 1], customerId: $customerId)->merchantOrders->sole();
-        $this->confirm($part);
+        $this->ready($part);
         $this->admin();
-        app(Transitions::class)->move($part->fresh(), S::Confirmed, S::Shipped, Transitions::ADMIN);
+        app(Transitions::class)->move($part->fresh(), S::Ready, S::Shipped, Transitions::ADMIN);
         app(Transitions::class)->move($part->fresh(), S::Shipped, S::Delivered, Transitions::ADMIN);
 
         return $part->fresh('items', 'order');

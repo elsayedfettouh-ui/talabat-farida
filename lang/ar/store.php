@@ -345,6 +345,7 @@ return [
     'status' => [
         'new' => 'تم استلام الطلب',
         'confirmed' => 'تم تأكيد الطلب',
+        'ready' => 'تم التجهيز',
         'shipped' => 'تم الشحن',
         'delivered' => 'تم التوصيل',
         'cancelled' => 'ملغي',

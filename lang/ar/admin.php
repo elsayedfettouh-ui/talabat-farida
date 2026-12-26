@@ -377,7 +377,7 @@ return [
     'orders' => [
         'title' => 'الطلبات',
         'order_no' => 'طلب رقم',
-        'tabs' => ['all' => 'الكل', 'pending' => 'بانتظار التأكيد', 'new' => 'جاهزة للشحن', 'shipped' => 'فيها مشحون', 'delivered' => 'موصّلة', 'cancelled' => 'ملغاة', 'returned' => 'فيها مرتجع'],
+        'tabs' => ['all' => 'الكل', 'pending' => 'بانتظار التأكيد', 'new' => 'بانتظار التجهيز', 'ready' => 'جاهزة للشحن', 'shipped' => 'فيها مشحون', 'delivered' => 'موصّلة', 'cancelled' => 'ملغاة', 'returned' => 'فيها مرتجع'],
         'search' => 'رقم الطلب أو الهاتف أو البريد الإلكتروني أو الاسم',
         'merchant' => 'التاجر',
         'all_merchants' => 'كل التجار',
@@ -484,6 +484,7 @@ return [
             'coupon.delete' => 'حذف كوبون',
             'coupon.restore' => 'استرجاع كوبون من السلة',
             'coupon.purge' => 'حذف كوبون نهائيًا',
+            'order.ready' => 'تجهيز طلب',
             'order.ship' => 'شحن طلب',
             'order.deliver' => 'توصيل طلب',
             'order.cancel' => 'إلغاء طلب',

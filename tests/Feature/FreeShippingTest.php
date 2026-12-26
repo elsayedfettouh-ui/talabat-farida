@@ -142,10 +142,10 @@ class FreeShippingTest extends TestCase
         $order = $this->placeOrder(['TF-POT' => 1]);
         $part = $order->merchantOrders->sole();
         $this->assertTrue($part->freeShippingOwed());
-        $this->confirm($order);
+        $this->ready($order);
         $this->admin();
         $t = app(Transitions::class);
-        $t->move($part->fresh(), S::Confirmed, S::Shipped, Transitions::ADMIN);
+        $t->move($part->fresh(), S::Ready, S::Shipped, Transitions::ADMIN);
         $t->move($part->fresh(), S::Shipped, S::Delivered, Transitions::ADMIN);
         $this->travelTo(Carbon::parse('2026-12-11 10:00:00', 'UTC'));
         $t->move($part->fresh(), S::Delivered, S::Returned, Transitions::ADMIN, 'تالف');

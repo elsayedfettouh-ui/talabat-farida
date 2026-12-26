@@ -18,9 +18,10 @@
         </div>
 
         @if ($timeline && $current !== null)
-            @php($dates = ['new' => $order->created_at, 'confirmed' => $part->confirmed_at, 'shipped' => $part->shipped_at, 'delivered' => $part->delivered_at])
+            @php($dates = ['new' => $order->created_at, 'confirmed' => $part->confirmed_at, 'ready' => $part->ready_at, 'shipped' => $part->shipped_at, 'delivered' => $part->delivered_at])
             <ol class="tl">
                 @foreach (\App\Enums\MerchantOrderStatus::STEPS as $i => $step)
+                    {{-- A step done with no date: an order shipped before the packing step existed (part 50). --}}
                     <li @class(['done' => $i <= $current]) @if ($i === $current) aria-current="step" @endif>
                         <span class="dot">
                             @if ($i <= $current)
@@ -29,7 +30,7 @@
                         </span>
                         <div>
                             <strong>{{ $step->label() }}</strong>
-                            <span class="small muted num">{{ $i <= $current && $dates[$step->value] ? $dates[$step->value]->display()->format('Y/m/d') : __('store.track.not_yet') }}</span>
+                            <span class="small muted num">{{ $i <= $current ? $dates[$step->value]?->display()->format('Y/m/d') : __('store.track.not_yet') }}</span>
                         </div>
                     </li>
                 @endforeach

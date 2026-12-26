@@ -286,7 +286,8 @@
 |---|---|---|---|---|
 | `order_id` | FK → orders | لا | | restrict |
 | `merchant_id` | FK → merchants | لا | | restrict، index |
-| `status` | varchar(20) | لا | `new` | `new` تم استلام الطلب، `shipped` تم الشحن، `delivered` تم التوصيل. index |
+| `status` | varchar(20) | لا | `new` | `new` تم استلام الطلب، `confirmed` تم تأكيد الطلب، `ready` تم التجهيز، `shipped` تم الشحن، `delivered` تم التوصيل، `cancelled` ملغي، `returned` مرتجع. index |
+| `ready_at` | timestamp | نعم | null | وقت التجهيز. فاضي للطلبات اللي انشحنت قبل [D-535](decisions.md) |
 | `shipped_at` | timestamp | نعم | null | |
 | `delivered_at` | timestamp | نعم | null | |
 | `buyer_told_shipped_at`، `buyer_told_delivered_at` | timestamp | نعم | null | وقت رسالتي الشحن والتوصيل للمشتري ([06-orders.md](06-orders.md) الجزء 11، [D-209](decisions.md)) |

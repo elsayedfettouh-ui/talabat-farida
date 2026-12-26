@@ -93,11 +93,11 @@ class Order extends Model
         return $onTheWay->sortBy(fn ($s) => $s->step())->first();
     }
 
-    /** The buyer may cancel while nothing has shipped (D-124). */
+    /** The buyer may cancel while nothing is packed (D-124, D-535). */
     public function cancellableByBuyer(): bool
     {
         return $this->merchantOrders->isNotEmpty()
-            && $this->merchantOrders->every(fn (MerchantOrder $m) => in_array($m->status, MerchantOrderStatus::BEFORE_SHIPPING, true));
+            && $this->merchantOrders->every(fn (MerchantOrder $m) => in_array($m->status, MerchantOrderStatus::BUYER_CANCELS, true));
     }
 
     /** What the buyer pays now: cancelled and returned shipments are left out. */

@@ -53,8 +53,8 @@ class TrackTest extends TestCase
     {
         $order = $this->placeOrder(['TF-001' => 1], '01012345678', forget: true);
         $this->travelTo(now()->addDay());
-        $this->confirm($order);
-        app(Transitions::class)->move($order->merchantOrders->first()->fresh(), S::Confirmed, S::Shipped, Transitions::MERCHANT);
+        $this->ready($order);
+        app(Transitions::class)->move($order->merchantOrders->first()->fresh(), S::Ready, S::Shipped, Transitions::MERCHANT);
 
         Livewire::test(TrackOrder::class)
             ->set('no', '١٠٠١')
@@ -65,7 +65,7 @@ class TrackTest extends TestCase
         $placed = $order->created_at->display()->format('Y/m/d');
         $this->get('/track/1001')
             ->assertOk()
-            ->assertSeeInOrder(['تم استلام الطلب', $placed, 'تم الشحن', now()->display()->format('Y/m/d'), 'تم التوصيل', 'لم يتم بعد'])
+            ->assertSeeInOrder(['تم استلام الطلب', $placed, 'تم تأكيد الطلب', 'تم التجهيز', now()->display()->format('Y/m/d'), 'تم الشحن', now()->display()->format('Y/m/d'), 'تم التوصيل', 'لم يتم بعد'])
             ->assertSee('قدر طبخ بغطاء')
             ->assertDontSee('/account/orders/1001')
             ->assertSee('تتبع طلب آخر');

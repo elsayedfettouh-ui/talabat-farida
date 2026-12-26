@@ -8,16 +8,18 @@ enum MerchantOrderStatus: string
     case New = 'new';
     // Confirmed with the buyer by the store, before any merchant ships (docs/15-pre-launch.md, part 20, D-407).
     case Confirmed = 'confirmed';
+    // Packed, waiting for the shipping company (docs/15-pre-launch.md, part 50, D-535).
+    case Ready = 'ready';
     case Shipped = 'shipped';
     case Delivered = 'delivered';
     case Cancelled = 'cancelled';
     case Returned = 'returned';
 
-    /** The four steps on the tracking page (D-014, D-413). */
-    public const STEPS = [self::New, self::Confirmed, self::Shipped, self::Delivered];
+    /** The five steps on the tracking page (D-014, D-413, D-535). */
+    public const STEPS = [self::New, self::Confirmed, self::Ready, self::Shipped, self::Delivered];
 
-    /** Not shipped yet: the buyer may still cancel (D-124). */
-    public const BEFORE_SHIPPING = [self::New, self::Confirmed];
+    /** Not packed yet: the buyer may still cancel, as the terms say (D-124, D-535). */
+    public const BUYER_CANCELS = [self::New, self::Confirmed];
 
     public function label(): string
     {

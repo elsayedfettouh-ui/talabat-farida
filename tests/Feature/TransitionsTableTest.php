@@ -12,8 +12,8 @@ use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
 /**
- * Every (from, to, who) of 6 statuses × 6 statuses × 3 actors, with the confirm step of
- * docs/15-pre-launch.md, part 20 (docs/10-testing.md, part 2).
+ * Every (from, to, who) of 7 statuses × 7 statuses × 3 actors, with the confirm and packing steps of
+ * docs/15-pre-launch.md, parts 20 and 50 (docs/10-testing.md, part 2).
  * The moves in docs/06-orders.md, part 3, go through; anything else is refused and nothing
  * changes. The system cancel of unpaid card orders went with Moyasar (D-229).
  */
@@ -24,12 +24,14 @@ class TransitionsTableTest extends TestCase
     /** The tables in the docs, written out here so the code is checked against them, not against itself. */
     private const ALLOWED = [
         'new>confirmed>admin',
-        'confirmed>shipped>merchant', 'confirmed>shipped>admin',
+        'confirmed>ready>merchant', 'confirmed>ready>admin',
+        'ready>shipped>merchant', 'ready>shipped>admin',
         'shipped>delivered>merchant', 'shipped>delivered>admin',
         'new>cancelled>customer', 'new>cancelled>merchant', 'new>cancelled>admin',
-        'confirmed>cancelled>customer', 'confirmed>cancelled>merchant', 'confirmed>cancelled>admin', 'shipped>cancelled>admin',
+        'confirmed>cancelled>customer', 'confirmed>cancelled>merchant', 'confirmed>cancelled>admin',
+        'ready>cancelled>merchant', 'ready>cancelled>admin', 'shipped>cancelled>admin',
         'delivered>returned>admin',
-        'confirmed>new>admin', 'shipped>confirmed>admin', 'delivered>shipped>admin',
+        'confirmed>new>admin', 'ready>confirmed>admin', 'shipped>ready>admin', 'delivered>shipped>admin',
     ];
 
     private const ACTORS = [Transitions::CUSTOMER, Transitions::MERCHANT, Transitions::ADMIN];

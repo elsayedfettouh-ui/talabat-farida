@@ -69,6 +69,14 @@ trait MakesOrders
         $parts->where('status', MerchantOrderStatus::New->value)->update(['status' => MerchantOrderStatus::Confirmed->value, 'confirmed_at' => now()]);
     }
 
+    /** The shipments are packed, so they can ship (docs/15-pre-launch.md, part 50). New ones are confirmed first. */
+    protected function ready(Order|MerchantOrder $what): void
+    {
+        $this->confirm($what);
+        $parts = $what instanceof Order ? $what->merchantOrders()->getQuery() : MerchantOrder::query()->whereKey($what->id);
+        $parts->where('status', MerchantOrderStatus::Confirmed->value)->update(['status' => MerchantOrderStatus::Ready->value, 'ready_at' => now()]);
+    }
+
     /**
      * The merchant from the example in docs/06-orders.md, part 4: tax on, and a pot at 149.00
      * with a 10% commission. Shipping is the governorate's (docs/14-egypt.md, part 5).
