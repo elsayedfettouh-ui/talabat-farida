@@ -72,19 +72,42 @@ final class ShippingRates
         return $rates;
     }
 
-    /** The store's price, from the shipping page of the admin panel. */
-    public static function store(Governorate $governorate): ShippingRate
+    /**
+     * One merchant's rates to every open governorate it delivers to. The settings are read once, not once
+     * for each governorate (docs/15-pre-launch.md, part 49).
+     *
+     * @return list<ShippingRate>
+     */
+    public static function everywhere(int $merchantId): array
     {
-        return new ShippingRate(self::minor($governorate->shipping_fee), self::minor($governorate->extra_kg_fee), self::baseKg(), $governorate->delivery_days);
+        $own = MerchantShippingRate::query()->where('merchant_id', $merchantId)->get()->keyBy('governorate_id');
+        $baseKg = self::baseKg();
+        $limits = $own->isEmpty() ? [] : [self::limit(self::MAX_FEE), self::limit(self::MAX_EXTRA_KG)];
+        $rates = Governorate::forCheckout()->map(fn (Governorate $g) => $own->has($g->id)
+            ? self::own($own[$g->id], $baseKg, $limits) : self::store($g, $baseKg));
+
+        return $rates->filter(fn (ShippingRate $rate) => $rate->delivers)->values()->all();
     }
 
-    /** A merchant's price, brought down to the limit when the super admin lowered it since. */
-    public static function own(MerchantShippingRate $rate): ShippingRate
+    /** The store's price, from the shipping page of the admin panel. */
+    public static function store(Governorate $governorate, ?int $baseKg = null): ShippingRate
     {
+        return new ShippingRate(self::minor($governorate->shipping_fee), self::minor($governorate->extra_kg_fee), $baseKg ?? self::baseKg(), $governorate->delivery_days);
+    }
+
+    /**
+     * A merchant's price, brought down to the limit when the super admin lowered it since.
+     *
+     * @param  array{0: ?int, 1: ?int}|array{}  $limits  The two limits, when they were read already.
+     */
+    public static function own(MerchantShippingRate $rate, ?int $baseKg = null, array $limits = []): ShippingRate
+    {
+        [$maxFee, $maxExtraKg] = $limits ?: [self::limit(self::MAX_FEE), self::limit(self::MAX_EXTRA_KG)];
+
         return new ShippingRate(
-            min(self::minor($rate->shipping_fee), self::limit(self::MAX_FEE) ?? PHP_INT_MAX),
-            min(self::minor($rate->extra_kg_fee), self::limit(self::MAX_EXTRA_KG) ?? PHP_INT_MAX),
-            self::baseKg(),
+            min(self::minor($rate->shipping_fee), $maxFee ?? PHP_INT_MAX),
+            min(self::minor($rate->extra_kg_fee), $maxExtraKg ?? PHP_INT_MAX),
+            $baseKg ?? self::baseKg(),
             $rate->delivery_days,
             $rate->is_active,
             own: true,

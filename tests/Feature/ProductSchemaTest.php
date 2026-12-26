@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Governorate;
 use App\Models\Product;
+use App\Models\Setting;
+use App\Orders\FreeShipping;
+use App\Orders\ShippingRates;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** Product data for search engines on the product page (docs/15-pre-launch.md, part 27; D-441 to D-443). */
+/** Product data for search engines on the product page (docs/15-pre-launch.md, parts 27 and 49; D-441 to D-443, D-534). */
 class ProductSchemaTest extends TestCase
 {
     use MakesOrders;
@@ -32,7 +36,7 @@ class ProductSchemaTest extends TestCase
         $this->assertSame([
             '@type' => 'Offer', 'price' => '149.00', 'priceCurrency' => 'EGP',
             'availability' => 'https://schema.org/InStock', 'url' => url('/products/'.$product->id),
-        ], $data['offers']);
+        ], array_diff_key($data['offers'], ['hasMerchantReturnPolicy' => 1, 'shippingDetails' => 1]));
         $this->assertArrayNotHasKey('brand', $data);
     }
 
@@ -58,6 +62,83 @@ class ProductSchemaTest extends TestCase
             '@type' => 'AggregateOffer', 'lowPrice' => '149.00', 'highPrice' => '199.00', 'offerCount' => 3,
             'priceCurrency' => 'EGP', 'availability' => 'https://schema.org/InStock',
         ], $this->schema('/products/'.$product->id)['offers']);
+    }
+
+    /** Two open governorates and a closed one, by the kilogram. */
+    private function governorates(string $far = '4 إلى 7 أيام'): void
+    {
+        Governorate::query()->update(['is_active' => false]);
+        Setting::write(ShippingRates::BASE_KG, '1');
+        foreach ([['القريبة', '100.00', '5.00', '٢ إلى ٤ أيام', true], ['البعيدة', '137.00', '10.00', $far, true], ['المقفولة', '500.00', '50.00', '30 يوم', false]] as [$name, $fee, $extra, $days, $open]) {
+            Governorate::query()->create(['name' => $name, 'shipping_fee' => $fee, 'extra_kg_fee' => $extra, 'delivery_days' => $days, 'is_active' => $open, 'sort_order' => 1]);
+        }
+    }
+
+    public function test_an_offer_has_the_returns_of_the_returns_page(): void
+    {
+        $this->assertSame([
+            '@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'EG',
+            'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow', 'merchantReturnDays' => 14,
+            'returnMethod' => 'https://schema.org/ReturnByMail', 'returnFees' => 'https://schema.org/ReturnFeesCustomerResponsibility',
+        ], $this->schema('/products/'.Product::first()->id)['offers']['hasMerchantReturnPolicy']);
+    }
+
+    public function test_the_shipping_is_the_highest_a_buyer_can_meet(): void
+    {
+        $this->governorates();
+        $product = Product::first();
+        $product->forceFill(['weight' => '3.200', 'length' => null, 'width' => null, 'height' => null])->save();
+
+        // 137 for the first kilogram and 10 for each of the three above it, a part counted whole.
+        $this->assertSame([
+            '@type' => 'OfferShippingDetails',
+            'shippingRate' => ['@type' => 'MonetaryAmount', 'maxValue' => '167.00', 'currency' => 'EGP'],
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'EG'],
+            'deliveryTime' => ['@type' => 'ShippingDeliveryTime', 'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 2, 'maxValue' => 7, 'unitCode' => 'DAY']],
+        ], $this->schema('/products/'.$product->id)['offers']['shippingDetails']);
+    }
+
+    public function test_a_product_that_ships_free_on_its_own_says_so(): void
+    {
+        $this->governorates();
+        $url = '/products/'.Product::first()->id;
+        Setting::write(FreeShipping::KEY, '149.000');
+        $this->assertSame(['@type' => 'MonetaryAmount', 'value' => '0', 'currency' => 'EGP'], $this->schema($url)['offers']['shippingDetails']['shippingRate']);
+
+        Setting::write(FreeShipping::KEY, '149.010');
+        $this->assertArrayHasKey('maxValue', $this->schema($url)['offers']['shippingDetails']['shippingRate']);
+    }
+
+    public function test_a_time_that_is_not_in_days_is_left_out(): void
+    {
+        $url = '/products/'.Product::first()->id;
+        $this->governorates('48 ساعة');
+        $this->assertSame(4, $this->schema($url)['offers']['shippingDetails']['deliveryTime']['transitTime']['maxValue']);
+
+        Governorate::query()->update(['delivery_days' => null]);
+        $offer = $this->schema($url)['offers'];
+        $this->assertArrayNotHasKey('shippingDetails', $offer);
+        $this->assertArrayHasKey('hasMerchantReturnPolicy', $offer);
+    }
+
+    public function test_a_merchant_with_its_own_prices_and_tax(): void
+    {
+        $this->governorates();
+        $merchant = $this->taxedMerchant();
+        $product = $merchant->products()->firstOrFail();
+        $product->forceFill(['weight' => '1.000', 'length' => null, 'width' => null, 'height' => null])->save();
+        [$near, $far] = [Governorate::openNamed('القريبة'), Governorate::openNamed('البعيدة')];
+        $merchant->shippingRates()->create(['governorate_id' => $near->id, 'shipping_fee' => '200.00', 'extra_kg_fee' => '0.00', 'delivery_days' => 'يوم 1', 'is_active' => true]);
+        $merchant->shippingRates()->create(['governorate_id' => $far->id, 'shipping_fee' => '900.00', 'extra_kg_fee' => '0.00', 'delivery_days' => '9 أيام', 'is_active' => false]);
+
+        // It does not deliver to the far one; 200 with 14% tax.
+        $shipping = $this->schema('/products/'.$product->id)['offers']['shippingDetails'];
+        $this->assertSame('228.00', $shipping['shippingRate']['maxValue']);
+        $this->assertSame([1, 1], [$shipping['deliveryTime']['transitTime']['minValue'], $shipping['deliveryTime']['transitTime']['maxValue']]);
+
+        // Never above the super admin's limit.
+        Setting::write(ShippingRates::MAX_FEE, '150.000');
+        $this->assertSame('171.00', $this->schema('/products/'.$product->id)['offers']['shippingDetails']['shippingRate']['maxValue']);
     }
 
     public function test_the_merchant_is_never_named(): void

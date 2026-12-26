@@ -4,16 +4,27 @@ namespace App\Support;
 
 use App\Catalog\Product;
 use App\Catalog\Variant;
+use App\Models\Product as ProductModel;
+use App\Models\Setting;
+use App\Orders\FreeShipping;
+use App\Orders\Pricing;
 use App\Orders\Ratings;
+use App\Orders\ShippingRate;
+use App\Orders\ShippingRates;
+use App\Orders\Transitions;
 use Illuminate\Support\Str;
 
 /**
  * Product data for search engines on the product page (docs/15-pre-launch.md, part 27; D-441 to D-443):
  * schema.org Product with an Offer, or an AggregateOffer for a product with choices. Never the merchant's
- * name (D-036), no reviews, no returns or shipping. The brand is the one typed on the product (part 45, D-525).
+ * name (D-036), no reviews. The brand is the one typed on the product (part 45, D-525). An Offer also has the
+ * returns and the shipping (part 49, D-534); Google does not read them from an AggregateOffer.
  */
 final class ProductSchema
 {
+    /** The one country the store delivers in (ISO 3166-1). */
+    private const COUNTRY = 'EG';
+
     /** @return array<string, mixed> */
     public static function for(Product $product): array
     {
@@ -38,7 +49,8 @@ final class ProductSchema
                 'priceCurrency' => $currency,
                 'availability' => self::availability($product->inStock()),
                 'url' => $url,
-            ];
+                'hasMerchantReturnPolicy' => self::returns(),
+            ] + array_filter(['shippingDetails' => self::shipping($product)]);
         }
 
         return array_filter([
@@ -60,6 +72,66 @@ final class ProductSchema
                 'worstRating' => 1,
             ] : null,
         ], fn ($value) => $value !== null);
+    }
+
+    /** @return array<string, mixed> The store's returns page as Google reads it: the buyer pays to send it back. */
+    private static function returns(): array
+    {
+        return [
+            '@type' => 'MerchantReturnPolicy',
+            'applicableCountry' => self::COUNTRY,
+            'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            'merchantReturnDays' => Transitions::RETURN_DAYS,
+            'returnMethod' => 'https://schema.org/ReturnByMail',
+            'returnFees' => 'https://schema.org/ReturnFeesCustomerResponsibility',
+        ];
+    }
+
+    /**
+     * Shipping of one piece. Google takes no governorates for Egypt, only the whole country, so it gets the
+     * highest price a buyer can meet, by the product's weight, and the shortest to the longest delivery time.
+     *
+     * @return ?array<string, mixed> Null when nothing delivers, or no delivery time is written: Google needs one.
+     */
+    private static function shipping(Product $product): ?array
+    {
+        if ($product->id === null || $product->merchantId === null) {
+            return null;
+        }
+        $rates = ShippingRates::everywhere($product->merchantId);
+        $days = array_merge(...array_map(fn (ShippingRate $rate) => self::days($rate->days), $rates));
+        if (! $rates || ! $days) {
+            return null;
+        }
+
+        $cost = ['value' => '0'];
+        if (! FreeShipping::applies(Money::toMinor($product->price))) {
+            $grams = ShippingRates::grams(ProductModel::query()->findOrFail($product->id, ['id', 'weight', 'length', 'width', 'height']));
+            $minor = max(array_map(fn (ShippingRate $rate) => $rate->forGrams($grams), $rates));
+            $cost = ['maxValue' => Money::format($minor + ($product->taxed ? Pricing::tax($minor, (string) Setting::read('tax_rate', '0.00')) : 0))];
+        }
+
+        return [
+            '@type' => 'OfferShippingDetails',
+            'shippingRate' => ['@type' => 'MonetaryAmount'] + $cost + ['currency' => Currency::code()],
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => self::COUNTRY],
+            'deliveryTime' => [
+                '@type' => 'ShippingDeliveryTime',
+                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => min($days), 'maxValue' => max($days), 'unitCode' => 'DAY'],
+            ],
+        ];
+    }
+
+    /** @return list<int> The days in "2 إلى 4 أيام"; none for a text that is not in days. */
+    private static function days(?string $text): array
+    {
+        $text = Digits::western((string) $text);
+        if (! preg_match('/يوم|[أا]يام/u', $text) || preg_match('/ساع|[أا]سبوع|[أا]سابيع|شهر/u', $text)) {
+            return [];
+        }
+        preg_match_all('/\d+/', $text, $found);
+
+        return array_map(intval(...), $found[0]);
     }
 
     /** The JSON for a script tag: "</script>" in a name or description cannot close it. */
