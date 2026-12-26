@@ -64,6 +64,7 @@ return [
         'shipped_part' => ['title' => 'شُحنت شحنة من طلبك رقم :number', 'text' => 'شُحنت شحنة من طلبك رقم :number وهي في الطريق إليك.'],
         'delivered' => ['title' => 'وصل طلبك رقم :number', 'text' => 'وصل طلبك رقم :number. شكراً لشرائك منا.'],
         'delivered_part' => ['title' => 'وصلت شحنة من طلبك رقم :number', 'text' => 'وصلت شحنة من طلبك رقم :number.'],
+        'cancelled' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number. السبب: :reason'],
         'cancelled_part' => ['title' => 'أُلغيت شحنة من طلبك رقم :number', 'text' => 'أُلغيت شحنة من طلبك رقم :number. السبب: :reason'],
         'cancelled_all' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number كما طلبت.'],
         'cancelled_unreachable' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number لأننا لم نتمكن من التواصل معك لتأكيده.'],

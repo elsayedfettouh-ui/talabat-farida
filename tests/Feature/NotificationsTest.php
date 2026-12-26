@@ -166,7 +166,7 @@ class NotificationsTest extends TestCase
         // The merchant cancels a shipment: the buyer and the admins hear of it.
         $order = $this->placeOrder(['TF-POT' => 1], customerId: $buyer->id);
         $this->move($order->merchantOrders()->sole(), S::Cancelled, Transitions::MERCHANT, 'نفدت الكمية');
-        $this->assertSame(['orders.notify.cancelled_part.title'], $this->keys($buyer));
+        $this->assertSame(['orders.notify.cancelled.title'], $this->keys($buyer));
         $this->assertSame(['notifications.admin.new_order', 'notifications.admin.merchant_cancelled'], $this->keys($boss));
         $this->assertSame('ألغى بيت القدور شحنة من الطلب رقم '.$order->number, Inbox::text(Inbox::of($boss)->first()));
 

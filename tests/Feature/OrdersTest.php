@@ -213,6 +213,23 @@ class OrdersTest extends TestCase
         $this->assertCount(4, $mail->sent);
     }
 
+    /** One shipment is the whole order, so its cancel is told as "your order" (docs/15-pre-launch.md, part 51, D-536). */
+    public function test_cancelling_the_only_shipment_tells_the_buyer_the_order_is_cancelled(): void
+    {
+        $mail = $this->fakeMail();
+        $this->taxedMerchant();
+        $texts = fn (string $key, int $number) => array_values(array_filter($mail->sent, fn ($m) => $m[1] === __('orders.notify.'.$key.'.text', ['number' => $number, 'reason' => 'نفدت الكمية'])));
+
+        $this->move($this->placeOrder(['TF-POT' => 1])->merchantOrders->sole(), S::Cancelled, reason: 'نفدت الكمية');
+        $this->assertCount(1, $texts('cancelled', 1001));
+        $this->assertCount(0, $texts('cancelled_part', 1001));
+
+        // The rest of the order still comes, so it stays "a shipment of your order".
+        $this->move($this->placeOrder(['TF-001' => 1, 'TF-POT' => 1])->merchantOrders->first(), S::Cancelled, reason: 'نفدت الكمية');
+        $this->assertCount(1, $texts('cancelled_part', 1002));
+        $this->assertCount(0, $texts('cancelled', 1002));
+    }
+
     public function test_moves_follow_the_table(): void
     {
         $part = $this->placeOrder(['TF-001' => 1])->merchantOrders->sole();

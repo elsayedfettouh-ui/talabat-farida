@@ -68,8 +68,9 @@ final class Notify
     public function cancelledBySeller(MerchantOrder $part, bool $byMerchant = false): void
     {
         $order = $part->order;
-        $this->send($order->email, 'cancelled_part', ['number' => $order->number, 'reason' => $part->cancel_reason], route('track', $order->number), __('mail.track'));
-        $this->toBuyerInbox($order, 'cancelled_part');
+        $key = self::partKey($order, 'cancelled');
+        $this->send($order->email, $key, ['number' => $order->number, 'reason' => $part->cancel_reason], route('track', $order->number), __('mail.track'));
+        $this->toBuyerInbox($order, $key);
         if ($byMerchant) {
             $this->inbox->admins('notifications.admin.merchant_cancelled', ['name' => $part->merchant->trade_name, 'number' => $order->number], route('admin.orders.show', $order->number, absolute: false), AdminPermission::Orders);
         }
@@ -131,9 +132,15 @@ final class Notify
     private function toBuyer(MerchantOrder $part, string $event): void
     {
         $order = $part->order;
-        $key = $order->merchantOrders()->count() > 1 ? $event.'_part' : $event;
+        $key = self::partKey($order, $event);
         $this->send($order->email, $key, ['number' => $order->number], route('track', $order->number), __('mail.track'));
         $this->toBuyerInbox($order, $key);
+    }
+
+    /** An order of one shipment is told as "your order", not "a shipment of it" (docs/15-pre-launch.md, part 51, D-536). */
+    private static function partKey(Order $order, string $event): string
+    {
+        return $order->merchantOrders()->count() > 1 ? $event.'_part' : $event;
     }
 
     /** Only an order on a buyer's account (D-249); never a merchant's name (D-036). */
