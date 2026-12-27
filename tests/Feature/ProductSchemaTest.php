@@ -10,7 +10,7 @@ use App\Orders\ShippingRates;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** Product data for search engines on the product page (docs/15-pre-launch.md, parts 27 and 49; D-441 to D-443, D-534). */
+/** Product data for search engines on the product page (docs/15-pre-launch.md, parts 27 and 49; D-441 to D-443, D-534, D-537). */
 class ProductSchemaTest extends TestCase
 {
     use MakesOrders;
@@ -94,8 +94,26 @@ class ProductSchemaTest extends TestCase
             '@type' => 'OfferShippingDetails',
             'shippingRate' => ['@type' => 'MonetaryAmount', 'maxValue' => '167.00', 'currency' => 'EGP'],
             'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'EG'],
-            'deliveryTime' => ['@type' => 'ShippingDeliveryTime', 'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 2, 'maxValue' => 7, 'unitCode' => 'DAY']],
+            // "2 to 7 days" from the order: up to a day of packing, then 2 to 6 on the road.
+            'deliveryTime' => [
+                '@type' => 'ShippingDeliveryTime',
+                'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY'],
+                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 2, 'maxValue' => 6, 'unitCode' => 'DAY'],
+            ],
         ], $this->schema('/products/'.$product->id)['offers']['shippingDetails']);
+    }
+
+    public function test_packing_and_the_road_never_pass_the_time_in_the_store(): void
+    {
+        $this->governorates();
+        $url = '/products/'.Product::first()->id;
+
+        foreach (['3 أيام' => [2, 2], 'يوم 1' => [0, 0], '2 إلى 3 أيام' => [2, 2], '5 إلى 8 أيام' => [5, 7]] as $written => $road) {
+            Governorate::query()->update(['delivery_days' => $written]);
+            $time = $this->schema($url)['offers']['shippingDetails']['deliveryTime'];
+            $this->assertSame($road, [$time['transitTime']['minValue'], $time['transitTime']['maxValue']], $written);
+            $this->assertSame([0, 1], [$time['handlingTime']['minValue'], $time['handlingTime']['maxValue']], $written);
+        }
     }
 
     public function test_a_product_that_ships_free_on_its_own_says_so(): void
@@ -113,7 +131,7 @@ class ProductSchemaTest extends TestCase
     {
         $url = '/products/'.Product::first()->id;
         $this->governorates('48 ساعة');
-        $this->assertSame(4, $this->schema($url)['offers']['shippingDetails']['deliveryTime']['transitTime']['maxValue']);
+        $this->assertSame(3, $this->schema($url)['offers']['shippingDetails']['deliveryTime']['transitTime']['maxValue']);
 
         Governorate::query()->update(['delivery_days' => null]);
         $offer = $this->schema($url)['offers'];
@@ -134,7 +152,7 @@ class ProductSchemaTest extends TestCase
         // It does not deliver to the far one; 200 with 14% tax.
         $shipping = $this->schema('/products/'.$product->id)['offers']['shippingDetails'];
         $this->assertSame('228.00', $shipping['shippingRate']['maxValue']);
-        $this->assertSame([1, 1], [$shipping['deliveryTime']['transitTime']['minValue'], $shipping['deliveryTime']['transitTime']['maxValue']]);
+        $this->assertSame([0, 0], [$shipping['deliveryTime']['transitTime']['minValue'], $shipping['deliveryTime']['transitTime']['maxValue']]);
 
         // Never above the super admin's limit.
         Setting::write(ShippingRates::MAX_FEE, '150.000');

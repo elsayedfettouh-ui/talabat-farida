@@ -18,12 +18,15 @@ use Illuminate\Support\Str;
  * Product data for search engines on the product page (docs/15-pre-launch.md, part 27; D-441 to D-443):
  * schema.org Product with an Offer, or an AggregateOffer for a product with choices. Never the merchant's
  * name (D-036), no reviews. The brand is the one typed on the product (part 45, D-525). An Offer also has the
- * returns and the shipping (part 49, D-534); Google does not read them from an AggregateOffer.
+ * returns and the shipping (part 49, D-534, D-537); Google does not read them from an AggregateOffer.
  */
 final class ProductSchema
 {
     /** The one country the store delivers in (ISO 3166-1). */
     private const COUNTRY = 'EG';
+
+    /** The most days an order takes to be packed and handed to the courier; the least is the same day (D-537). */
+    private const HANDLING_DAYS = 1;
 
     /** @return array<string, mixed> */
     public static function for(Product $product): array
@@ -90,6 +93,8 @@ final class ProductSchema
     /**
      * Shipping of one piece. Google takes no governorates for Egypt, only the whole country, so it gets the
      * highest price a buyer can meet, by the product's weight, and the shortest to the longest delivery time.
+     * The store's times count from the order, and Google adds the packing days to the days on the road, so the
+     * packing days come off the longest one (D-537): the two together are the time the buyer reads in the store.
      *
      * @return ?array<string, mixed> Null when nothing delivers, or no delivery time is written: Google needs one.
      */
@@ -111,13 +116,16 @@ final class ProductSchema
             $cost = ['maxValue' => Money::format($minor + ($product->taxed ? Pricing::tax($minor, (string) Setting::read('tax_rate', '0.00')) : 0))];
         }
 
+        $road = max(0, max($days) - self::HANDLING_DAYS);
+
         return [
             '@type' => 'OfferShippingDetails',
             'shippingRate' => ['@type' => 'MonetaryAmount'] + $cost + ['currency' => Currency::code()],
             'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => self::COUNTRY],
             'deliveryTime' => [
                 '@type' => 'ShippingDeliveryTime',
-                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => min($days), 'maxValue' => max($days), 'unitCode' => 'DAY'],
+                'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => self::HANDLING_DAYS, 'unitCode' => 'DAY'],
+                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => min($road, ...$days), 'maxValue' => $road, 'unitCode' => 'DAY'],
             ],
         ];
     }
