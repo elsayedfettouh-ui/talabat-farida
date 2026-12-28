@@ -66,7 +66,8 @@ class TrackTest extends TestCase
         $this->get('/track/1001')
             ->assertOk()
             ->assertSeeInOrder(['تم استلام الطلب', $placed, 'تم تأكيد الطلب', 'تم التجهيز', now()->display()->format('Y/m/d'), 'تم الشحن', now()->display()->format('Y/m/d'), 'تم التوصيل', 'لم يتم بعد'])
-            ->assertSee('قدر طبخ بغطاء')
+            // The products heading sits over the products, after the steps (D-542).
+            ->assertSeeInOrder(['تم التوصيل', '<h2>المنتجات</h2>', 'قدر طبخ بغطاء'], false)
             ->assertDontSee('/account/orders/1001')
             ->assertSee('تتبع طلب آخر');
     }

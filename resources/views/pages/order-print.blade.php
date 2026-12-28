@@ -11,6 +11,7 @@
     <meta name="robots" content="noindex">
     <title>{{ __('store.account.order_no') }} {{ $order->number }} | {{ __('store.name') }}</title>
     <x-icons />
+    @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="printpage">

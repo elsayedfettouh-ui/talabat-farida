@@ -1,6 +1,6 @@
 <div>
     @if ($order?->cancellableByBuyer())
-        <div x-data="{ ask: false }">
+        <div class="co-cancel" x-data="{ ask: false }">
             <button class="btn line" type="button" x-show="! ask" x-on:click="ask = true">{{ __('store.orders.cancel') }}</button>
             <div class="note" x-show="ask" x-cloak role="alertdialog" aria-labelledby="cancel-q">
                 <p id="cancel-q">{{ __('store.orders.cancel_confirm') }}</p>

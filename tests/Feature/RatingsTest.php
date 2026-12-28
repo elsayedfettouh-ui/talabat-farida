@@ -105,7 +105,7 @@ class RatingsTest extends TestCase
         }
 
         $this->get('/products/'.$productId)->assertOk()
-            ->assertSee('تقييمات المشترين')->assertSee('جودة عالية')->assertSee('اشترى المنتج')->assertSee('سارة')
+            ->assertSee('تقييمات المشترين')->assertSee('<p dir="auto">جودة عالية</p>', false)->assertSee('اشترى المنتج')->assertSee('سارة')
             ->assertSee('التقييم 4.3 من 5، من 3 تقييمات')->assertDontSee('بيت القدور');
         $this->get('/products')->assertSee('التقييم 4.3 من 5، من 3 تقييمات');
         $this->assertSame(['@type' => 'AggregateRating', 'ratingValue' => '4.3', 'reviewCount' => 3, 'bestRating' => 5, 'worstRating' => 1],

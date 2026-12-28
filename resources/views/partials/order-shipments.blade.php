@@ -9,13 +9,14 @@
     @php($status = $part->status)
     @php($current = $status->step())
     <section class="ship">
-        <div class="shiphead">
-            <h2>{{ $many ? __('orders.shipment', ['n' => $n + 1]) : __('store.orders.products') }}</h2>
-            {{-- With one shipment the order status beside the number already says it (docs/17-redesign.md, part 12, D-306). --}}
-            @if ($many)
+        {{-- With one shipment the order status beside the number already says it (docs/17-redesign.md, part 12, D-306),
+             and the "products" heading comes after the steps, over the products (docs/15-pre-launch.md, part 55, D-542). --}}
+        @if ($many)
+            <div class="shiphead">
+                <h2>{{ __('orders.shipment', ['n' => $n + 1]) }}</h2>
                 <x-status-badge :status="$status->value" />
-            @endif
-        </div>
+            </div>
+        @endif
 
         @if ($timeline && $current !== null)
             @php($dates = ['new' => $order->created_at, 'confirmed' => $part->confirmed_at, 'ready' => $part->ready_at, 'shipped' => $part->shipped_at, 'delivered' => $part->delivered_at])
@@ -36,6 +37,10 @@
                 @endforeach
             </ol>
         @endif
+
+        @unless ($many)
+            <div class="shiphead"><h2>{{ __('store.orders.products') }}</h2></div>
+        @endunless
 
         @if ($status === \App\Enums\MerchantOrderStatus::Cancelled)
             <p class="note">{{ $part->cancelled_by === 'customer' ? __('orders.cancelled_by_buyer') : __('orders.cancel_reason', ['reason' => $part->shownCancelReason()]) }}</p>

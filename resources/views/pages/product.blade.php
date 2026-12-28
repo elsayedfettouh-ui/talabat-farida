@@ -140,8 +140,8 @@
                 <ul class="rlist">
                     @foreach ($ratings as $r)
                         <li>
-                            <div class="rtop"><x-stars :value="$r->stars * 10" /> <strong>{{ $r->name ?? __('ratings.buyer') }}</strong> <span class="small muted">{{ __('ratings.bought') }}</span> <span class="small muted num">{{ $r->created_at->display()->format('Y/m/d') }}</span></div>
-                            @if ($r->comment)<p>{{ $r->comment }}</p>@endif
+                            <div class="rtop"><x-stars :value="$r->stars * 10" /> <strong><bdi>{{ $r->name ?? __('ratings.buyer') }}</bdi></strong> <span class="small muted">{{ __('ratings.bought') }}</span> <span class="small muted num">{{ $r->created_at->display()->format('Y/m/d') }}</span></div>
+                            @if ($r->comment)<p dir="auto">{{ $r->comment }}</p>@endif
                         </li>
                     @endforeach
                 </ul>

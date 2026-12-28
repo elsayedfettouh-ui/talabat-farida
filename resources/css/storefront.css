@@ -157,9 +157,8 @@
 .store .assure .ic { width: 22px; height: 22px; margin-block-start: 1px; }
 
 /* Cart, checkout and the order page (docs/17-redesign.md, part 11). */
-.store .sumbox dt { white-space: nowrap; }
 .store .sumbox dd.small:not(.num) { grid-column: 1 / -1; margin-block-start: calc(var(--s2) * -1); }
-.store .line-item .rm { min-height: 44px; min-width: 44px; }
+.store .line-item .rm { min-height: 44px; min-width: 44px; text-align: start; }
 .store .rev h3 { font-size: 14px; font-weight: 600; color: var(--muted); }
 .store .shiphead .price { font-size: inherit; font-weight: 600; color: var(--ink); }
 .store .done .banner .num { display: inline-block; padding: 0 8px; border-radius: 4px; background: var(--tag); color: var(--ink); font-size: 20px; font-weight: 700; }
@@ -233,6 +232,8 @@
   .store .line-item > div:not(.qty) { grid-column: 2 / -1; }
   .store .line-item > .qty { grid-column: 2; justify-self: start; }
   .store .line-item > .price { grid-column: 3; }
+  .store .line-item > .price { font-size: 17px; }
+  .store .line-item .qty button { width: 38px; }
   .store .crumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: var(--s2); }
   .store .logo { font-size: clamp(14px, 4.4vw, 18px); gap: 6px; }
   .store .logo img { height: clamp(26px, 8vw, 34px); }
@@ -267,6 +268,33 @@
   .store .fd { border: 1px solid var(--line); border-radius: var(--r1); background: var(--panel); }
 }
 
+/* The layout review of every page and state (docs/15-pre-launch.md, part 55, D-542). */
+/* Buttons in a row keep their words on one line, in the middle; the one with no room goes under the others. */
+.store .btn { text-align: center; }
+.store .co-cancel { margin-block-start: var(--s3); }
+@media (max-width: 760px) {
+  .store .co-acts .btn { flex: 1 1 auto; }
+  .store .co-cancel > .btn { width: 100%; }
+}
+/* Totals: long names wrap, amounts end on one line, and the coupon's amount is green, not black on black. */
+.store .sumbox dl { grid-template-columns: minmax(0, 1fr) auto; }
+.store .sumbox dd:is(.num, :not(.small)) { text-align: end; }
+.store dd.disc, .store dd.disc .price { background: none; padding: 0; color: var(--success); }
+.store .sumbox .free-note { margin-block: 0 var(--s3); background: #fff; border: 1px solid var(--line); }
+/* "Edit" stays one word beside a long address. */
+.store .rev button { flex: none; white-space: nowrap; }
+/* A heading that takes the focus for screen readers is not a button. */
+.store :is(h1, h2, h3, legend)[tabindex="-1"]:focus { outline: 0; }
+/* A box beside words on two lines sits with the first one. */
+.store .check:has(> span) { align-items: flex-start; }
+.store .check:has(> span) input { flex: none; margin-block-start: 4px; }
+.store .stock { margin-block: var(--s3) var(--s2); }
+.store .co p:has(+ .fields) { margin-block-end: var(--s4); }
+.store .shipfee { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+.store .shipfee .price { font-size: 16px; }
+.store .rev + .ship { margin-block-start: var(--s5); }
+.store .sumbox > dl:first-child { margin-block-start: 0; }
+.store .sumbox > dl:last-child { margin-block-end: 0; }
 /* A finished step is not the "order received" page, whose .done is narrow and centred. */
 .store .tl li.done { max-width: none; margin-inline: 0; }
 /* English reads from the left: minus, the number, plus; and longer words on the Gulf seal. */
@@ -287,9 +315,30 @@
   .store .doc :is(th, td) { padding-inline: 4px; }
   .store .doc th { font-size: 12px; }
 }
+/* A price of five digits has no room beside the quantity on the smallest phones, so it goes under it (D-542). */
+@media (max-width: 350px) {
+  .store .line-item > .price { grid-column: 2 / -1; }
+  .store .buybar .btn { padding-inline: 10px; font-size: 15px; white-space: nowrap; }
+  .store .buybar .price { font-size: 17px; }
+}
 @media (max-width: 319px) { .store header .logo span { display: none; } }
 /* The cart on tablets: the summary goes under the products, there is no room beside them. */
-@media (min-width: 761px) and (max-width: 900px) { .store .cats { gap: var(--s4); } .store .cart { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 761px) and (max-width: 900px) { .store .cart { grid-template-columns: minmax(0, 1fr); } }
+/* Lists on wide screens: the same column starts at the same place on every row (D-542). */
+@media (min-width: 761px) {
+  .store .line-item { grid-template-columns: 110px minmax(0, 1fr) auto minmax(136px, auto); }
+  .store .line-item > .price { text-align: end; }
+  .store .orow { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(136px, auto) auto; }
+  .store .orow .price { text-align: end; }
+}
+/* Tablets: icons alone leave room for the search, the links stay on one line, the banner's price sits over the product's name (D-542). */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .store .act:not(.act-lang) .lbl { display: none; }
+  .store .cats { gap: var(--s3); overflow-x: auto; scrollbar-width: none; }
+  .store .cats::-webkit-scrollbar { display: none; }
+  .store .cats a { flex: none; white-space: nowrap; font-size: clamp(14px, 1.7vw, 16px); }
+}
+@media (min-width: 761px) and (max-width: 1100px) { .store .ch .tag { display: grid; justify-items: start; gap: 0; padding: 8px 12px; } }
 
 /* A draft from /admin/content, not saved yet (docs/15-pre-launch.md, part 13.3, D-338). */
 .store .tools.preview-draft { background: #fff8d6; border-block-end: 1px solid #ecd78a; color: var(--ink); font-weight: 600; }
@@ -392,7 +441,7 @@
 .store .rlist li { border-block-end: 1px solid var(--line); padding-block-end: var(--s3); }
 .store .rlist .rtop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .store .rlist p { margin: 6px 0 0; }
-.store .aftersale { display: grid; gap: var(--s2); margin-block-start: var(--s2); }
+.store .aftersale { display: grid; gap: var(--s4); margin-block-start: var(--s3); }
 .store .aftersale:empty { display: none; }
 .store .asform { display: grid; gap: var(--s2); border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s3); }
 .store .asform h3 { font: 700 18px/1.4 var(--display); color: var(--c1); margin: 0; }
