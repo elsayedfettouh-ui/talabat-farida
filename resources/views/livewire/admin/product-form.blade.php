@@ -69,6 +69,14 @@
                     <small class="muted" id="h-brand">{{ __('admin.product.brand_hint') }}</small>
                     <span class="error" id="e-brand">@error('brand'){{ $message }}@enderror</span>
                 </div>
+                @unless ($has_variants)
+                    <div wire:key="market">
+                        <label for="f-market">{{ __('admin.product.market_price') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                        <input class="input num" id="f-market" type="text" inputmode="decimal" dir="ltr" wire:model="market_price" @error('market_price') aria-invalid="true" @enderror aria-describedby="h-market e-market">
+                        <small class="muted" id="h-market">{{ __('admin.product.market_price_hint') }}</small>
+                        <span class="error" id="e-market">@error('market_price'){{ $message }}@enderror</span>
+                    </div>
+                @endunless
                 <div>
                     <label class="check"><input type="checkbox" wire:model="from_gulf" aria-describedby="h-gulf"> {{ __('admin.product.from_gulf') }}</label>
                     <small class="muted" id="h-gulf">{{ __('admin.product.from_gulf_hint') }}</small>

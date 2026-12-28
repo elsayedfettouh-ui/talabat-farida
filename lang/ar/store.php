@@ -51,6 +51,12 @@ return [
     // The price before the discount (D-242 to D-244): the percent badge and a label for screen readers.
     'discount' => 'خصم :n%',
     'was' => 'السعر قبل الخصم',
+    // The market price instead of a discount (docs/15-pre-launch.md, part 56, D-543).
+    'market' => [
+        'price' => 'سعر السوق',
+        'off' => 'أقل من السوق بـ :n%',
+        'note' => 'سعر السوق هو أقل سعر متوفر وجدناه لنفس الموديل في متاجر مصرية أخرى، وقد يتغير.',
+    ],
     // The super admin's mark on Gulf goods (docs/15-pre-launch.md, part 35, D-476).
     'gulf' => 'وارد الخليج',
 

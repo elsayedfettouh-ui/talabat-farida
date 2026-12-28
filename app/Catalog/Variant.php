@@ -14,6 +14,7 @@ final class Variant
      * @param  list<int>  $values  Option value ids, in option order.
      * @param  ?string  $comparePrice  Price before the discount, with tax like $price, e.g. "171.00"; null when none (D-242, D-244).
      * @param  ?int  $discount  Whole percent off, rounded down, e.g. 20; null under 1% (D-243).
+     * @param  bool  $market  $comparePrice is the market price, not a price before a discount (part 56, D-543).
      */
     public function __construct(
         public readonly string $sku,
@@ -24,5 +25,6 @@ final class Variant
         public readonly array $values = [],
         public readonly ?string $comparePrice = null,
         public readonly ?int $discount = null,
+        public readonly bool $market = false,
     ) {}
 }

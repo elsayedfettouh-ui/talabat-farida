@@ -69,15 +69,20 @@
                 @if ($product->ratingCount)
                     <a class="pdrate" href="#ratings"><x-stars :value="$product->ratingTenths" :count="$product->ratingCount" /></a>
                 @endif
+                {{-- The market price is only on products without choices, so the page never switches between the two (part 56, D-543). --}}
+                @php($offText = $product->market ? 'store.market.off' : 'store.discount')
                 <p class="pdprice">
                     <span class="price num"><span x-text="sel ? sel.price : '—'">{{ $product->price }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span>
                     {{-- The price before the discount and the percent off follow the chosen variant (D-242, D-243). --}}
-                    <del class="was" x-show="sel && sel.was" @unless ($product->comparePrice) style="display:none" @endunless><span class="sr">{{ __('store.was') }}</span><span class="price num"><span x-text="sel ? sel.was : ''">{{ $product->comparePrice }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span></del>
-                    <span class="disc num" x-show="sel && sel.off" @unless ($product->discount) style="display:none" @endunless x-text="sel && sel.off ? @js(__('store.discount', ['n' => '__N__'])).replace('__N__', sel.off) : ''">{{ $product->discount ? __('store.discount', ['n' => $product->discount]) : '' }}</span>
+                    <del class="was" x-show="sel && sel.was" @unless ($product->comparePrice) style="display:none" @endunless><span @class(['sr' => ! $product->market, 'mkt' => $product->market])>{{ __($product->market ? 'store.market.price' : 'store.was') }}</span> <span class="price num"><span x-text="sel ? sel.was : ''">{{ $product->comparePrice }}</span> <small class="cur">{{ \App\Support\Currency::symbol() }}</small></span></del>
+                    <span class="disc num" x-show="sel && sel.off" @unless ($product->discount) style="display:none" @endunless x-text="sel && sel.off ? @js(__($offText, ['n' => '__N__'])).replace('__N__', sel.off) : ''">{{ $product->discount ? __($offText, ['n' => $product->discount]) : '' }}</span>
                     @if ($product->taxed)
                         <small class="from">{{ __('store.product.tax_included') }}</small>
                     @endif
                 </p>
+                @if ($product->market)
+                    <p class="mktnote">{{ __('store.market.note') }}</p>
+                @endif
 
                 @if ($product->hasChoices())
                     @foreach ($product->options as $i => $option)

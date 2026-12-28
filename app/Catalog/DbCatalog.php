@@ -53,17 +53,26 @@ final class DbCatalog extends ListCatalog
             // The price before the discount shows only when it is above the price (D-242).
             $was = $v->compare_at_price === null ? 0 : Money::toMinor(Money::fromStored($v->compare_at_price));
             $off = $was > $base ? intdiv(($was - $base) * 100, $was) : 0;
+            $shown = $base + Pricing::tax($base, $rate);
+            // Without a real discount: the market price, when the buyer pays less here (part 56, D-543). It is what
+            // buyers pay elsewhere, so it is compared with the price with tax and takes no tax of its own.
+            $market = $was > $base || $p->has_variants || $p->market_price === null ? 0 : Money::toMinor(Money::fromStored($p->market_price));
+            $isMarket = $market > $shown;
+            if ($isMarket) {
+                $off = intdiv(($market - $shown) * 100, $market);
+            }
 
             return new Variant(
                 sku: $v->sku,
                 label: $p->shownLabel($v->label()),
-                price: Money::format($base + Pricing::tax($base, $rate)),
+                price: Money::format($shown),
                 basePrice: Money::format($base),
                 qty: $v->qty,
                 values: array_values(array_filter([$v->option_value1_id, $v->option_value2_id])),
                 // With tax like the price (D-244); the percent from the prices before tax, rounded down (D-243).
-                comparePrice: $was > $base ? Money::format($was + Pricing::tax($was, $rate)) : null,
+                comparePrice: $isMarket ? Money::format($market) : ($was > $base ? Money::format($was + Pricing::tax($was, $rate)) : null),
                 discount: $off >= 1 ? $off : null,
+                market: $isMarket,
             );
         })->all();
 

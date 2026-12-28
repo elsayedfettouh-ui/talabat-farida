@@ -49,6 +49,11 @@ return [
 
     'discount' => ':n% off',
     'was' => 'Price before the discount',
+    'market' => [
+        'price' => 'Market price',
+        'off' => ':n% below market',
+        'note' => 'The market price is the lowest price we found for the same model, in stock, in other Egyptian stores. It may change.',
+    ],
     'gulf' => 'Gulf import',
 
     'card' => [

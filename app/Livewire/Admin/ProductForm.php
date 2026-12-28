@@ -102,6 +102,9 @@ class ProductForm extends Component
     /** The brand for search engines (docs/15-pre-launch.md, part 45, D-525): the super admin's form only. */
     public string $brand = '';
 
+    /** The lowest price elsewhere (docs/15-pre-launch.md, part 56, D-543): the super admin's form only, for a product without variants. */
+    public string $market_price = '';
+
     /** The English texts for the English pages (docs/15-pre-launch.md, part 54, D-540): the super admin's form only. */
     public string $name_en = '';
 
@@ -131,6 +134,7 @@ class ProductForm extends Component
         $this->merchantProduct = ! $forMerchant && ! $product->merchant->is_owner;
         $this->from_gulf = (bool) $product->from_gulf;
         $this->brand = $forMerchant ? '' : (string) $product->brand;
+        $this->market_price = $forMerchant || $product->market_price === null ? '' : Money::fromStored($product->market_price);
         $this->name_en = $forMerchant ? '' : (string) $product->name_en;
         $this->description_en = $forMerchant ? '' : (string) $product->description_en;
         // The merchant goes on from the edit that waits for review, if any (docs/13-merchant.md, part 3.4).
@@ -310,6 +314,7 @@ class ProductForm extends Component
             $this->{$field} = trim(Digits::western($this->{$field}));
         }
         $this->brand = Str::squish($this->brand);
+        $this->market_price = $this->has_variants || $this->forMerchant ? '' : trim(Digits::western($this->market_price));
         $money = 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/';
 
         $rules = [
@@ -322,6 +327,7 @@ class ProductForm extends Component
             'width' => ['nullable', 'required_with:length,height', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
             'height' => ['nullable', 'required_with:length,width', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
             'brand' => ['nullable', 'string', 'max:'.self::MAX_BRAND],
+            'market_price' => ['nullable', $money],
             'name_en' => ['nullable', 'string', 'max:200'],
             'description_en' => ['nullable', 'string', 'max:5000'],
             'variants' => ['required', 'array', 'min:1'],
@@ -373,10 +379,11 @@ class ProductForm extends Component
         if ($this->forMerchant) {
             return $this->saveForMerchant($product, $data, $images);
         }
+        $market = $this->market_price === '' ? '' : Money::toStored($this->market_price);
         try {
             $product = $this->merchantProduct
-                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value), $this->from_gulf, $this->brand, $this->english())
-                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf, $this->brand, $this->english());
+                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value), $this->from_gulf, $this->brand, $this->english(), $market)
+                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf, $this->brand, $this->english(), $market);
         } catch (StaleState $e) {
             $this->addError('state', $this->merchantProduct ? __('admin.product.blocked') : $e->getMessage());
 
@@ -473,6 +480,10 @@ class ProductForm extends Component
                 $v->errors()->add("variants.$i.compare_at_price", __('admin.product.errors.compare_at'));
             }
         }
+        if ($this->market_price !== '' && ! $v->errors()->has('market_price') && ! $v->errors()->has('variants.0.price')
+            && Money::toMinor($this->market_price) <= Money::toMinor($this->variants[0]['price'])) {
+            $v->errors()->add('market_price', __('admin.product.errors.market_price'));
+        }
     }
 
     private function attributeNames(): array
@@ -486,6 +497,7 @@ class ProductForm extends Component
             'width' => __('admin.product.width'),
             'height' => __('admin.product.height'),
             'brand' => __('admin.product.brand'),
+            'market_price' => __('admin.product.market_price'),
             'name_en' => __('admin.product.name_en'),
             'description_en' => __('admin.product.description_en'),
             'options.*.name_en' => __('admin.product.option_name_en'),

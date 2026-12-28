@@ -4,6 +4,7 @@ namespace App\Admin;
 
 use App\Enums\ProductStatus;
 use App\Models\Product;
+use App\Support\Money;
 use App\Support\ProductImages;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -21,9 +22,9 @@ final class ProductEditor
      * @param  list<array{id: ?int, path: ?string, file: ?UploadedFile}>  $images  In display order.
      * @param  ?array{name_en: ?string, description_en: ?string, options_en: ?array<string, string>}  $english
      */
-    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null): Product
+    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null, ?string $marketPrice = null): Product
     {
-        return self::save($product, $data, $images, null, fromGulf: $fromGulf, brand: $brand, english: $english);
+        return self::save($product, $data, $images, null, fromGulf: $fromGulf, brand: $brand, english: $english, marketPrice: $marketPrice);
     }
 
     /**
@@ -37,9 +38,9 @@ final class ProductEditor
         return self::save($product, $data, $images, null, $product === null);
     }
 
-    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null): Product
+    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null, ?string $marketPrice = null): Product
     {
-        return self::save($product, $data, $images, $commission, fromGulf: $fromGulf, brand: $brand, english: $english);
+        return self::save($product, $data, $images, $commission, fromGulf: $fromGulf, brand: $brand, english: $english, marketPrice: $marketPrice);
     }
 
     /** Soft delete one of the owner's products; old orders keep pointing at it (D-065). */
@@ -59,12 +60,13 @@ final class ProductEditor
      * @param  ?string  $brand  The brand for search engines (part 45); null leaves it as it is, '' clears it.
      * @param  ?array  $english  The English texts (part 54); null leaves them as they are. Beside ProductData, like the brand:
      *                           a merchant never writes them, so an approved edit does not touch them.
+     * @param  ?string  $marketPrice  The market price as stored, "5499.000" (part 56); null leaves it as it is, '' clears it.
      */
-    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null): Product
+    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null, ?string $marketPrice = null): Product
     {
         $stored = [];
         try {
-            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, $brand, $english, &$stored) {
+            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, $brand, $english, $marketPrice, &$stored) {
                 $isNew = $product === null;
                 if ($isNew) {
                     $product = new Product;
@@ -120,6 +122,14 @@ final class ProductEditor
                         $changes[__('admin.product.brand')] = [$product->brand, $brand === '' ? null : $brand];
                     }
                     $product->forceFill(['brand' => $brand === '' ? null : $brand])->save();
+                }
+
+                if ($marketPrice !== null && $marketPrice !== (string) $product->market_price) {
+                    if (! $isNew) {
+                        $changes[__('admin.product.market_price')] = array_map(
+                            fn (?string $v) => $v === null || $v === '' ? null : Money::fromStored($v), [$product->market_price, $marketPrice]);
+                    }
+                    $product->forceFill(['market_price' => $marketPrice === '' ? null : $marketPrice])->save();
                 }
 
                 foreach ($english ?? [] as $field => $value) {

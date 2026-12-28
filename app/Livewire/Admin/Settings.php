@@ -11,6 +11,7 @@ use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\Governorate;
 use App\Models\MerchantOrder;
 use App\Models\MerchantShippingRate;
+use App\Models\Product;
 use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Models\Setting;
@@ -366,7 +367,9 @@ class Settings extends Component
         $edits = ProductRevision::query()->where('status', ReviewStatus::Pending)->get(['product_id', 'data'])
             ->reject(fn ($r) => collect($r->data['variants'] ?? [])->every(fn ($v) => $fits($v['price'], $v['compare_at_price'] ?? null)))
             ->pluck('product_id');
-        $products = $variants->merge($edits)->unique()->count();
+        $markets = Product::query()->whereNotNull('market_price')->get(['id', 'market_price'])
+            ->reject(fn ($p) => Money::fits($p->market_price, $decimals))->pluck('id');
+        $products = $variants->merge($edits)->merge($markets)->unique()->count();
         $fees = Governorate::query()->get(['shipping_fee', 'extra_kg_fee'])
             ->concat(MerchantShippingRate::query()->get(['shipping_fee', 'extra_kg_fee']))
             ->reject(fn ($rate) => Money::fits($rate->shipping_fee, $decimals) && Money::fits($rate->extra_kg_fee, $decimals))->count();

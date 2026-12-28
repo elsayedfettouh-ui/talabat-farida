@@ -204,6 +204,7 @@
 | `length`، `width`، `height` | smallint | نعم | null | أبعاد الشحنة بالسنتيمتر، الثلاثة أو ولا واحد ([D-510](decisions.md)) |
 | `has_variants` | boolean | لا | false | false = المنتج له متغير تلقائي واحد ما يشوفه التاجر ([D-075](decisions.md)) |
 | `brand` | varchar(70) | نعم | null | الماركة لبيانات جوجل، تكتبها الإدارة بس ([D-525](decisions.md)) |
+| `market_price` | decimal(12,3) | نعم | null | أقل سعر لنفس الموديل في متجر تاني، تكتبه الإدارة بس، للمنتج من غير متغيرات ([D-543](decisions.md)) |
 | `status` | varchar(20) | لا | `pending` | `pending` ينتظر، `approved` معتمد، `rejected` مرفوض. index |
 | `rejection_reason` | text | نعم | null | |
 | `approved_at` | timestamp | نعم | null | |

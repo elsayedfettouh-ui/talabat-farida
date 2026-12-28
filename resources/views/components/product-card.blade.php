@@ -24,8 +24,9 @@
     @if ($product->ratingCount)
         <x-stars class="crate" :value="$product->ratingTenths" :count="$product->ratingCount" />
     @endif
-    {{-- The cheapest variant in stock; "from" when the variants differ in price (D-138). The percent off sits beside the old price (part 44). --}}
-    <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" />@if ($product->comparePrice) <del class="was"><span class="sr">{{ __('store.was') }}</span><x-price :amount="$product->comparePrice" /></del>@endif @if ($product->discount)<span class="disc num"><span class="sr">{{ __('store.discount', ['n' => $product->discount]) }}</span><bdi dir="ltr" aria-hidden="true">-{{ $product->discount }}%</bdi></span>@endif</p>
+    {{-- The cheapest variant in stock; "from" when the variants differ in price (D-138). The percent off sits beside the old price (part 44).
+         A market price says so in words, as it is not a price before a discount (part 56, D-543). --}}
+    <p class="cprice">@if ($product->variesInPrice())<small class="from">{{ __('store.card.from') }}</small> @endif<x-price :amount="$product->price" />@if ($product->comparePrice) <del class="was"><span @class(['sr' => ! $product->market, 'mkt' => $product->market])>{{ __($product->market ? 'store.market.price' : 'store.was') }}</span> <x-price :amount="$product->comparePrice" /></del>@endif @if ($product->discount)<span class="disc num"><span class="sr">{{ __($product->market ? 'store.market.off' : 'store.discount', ['n' => $product->discount]) }}</span><bdi dir="ltr" aria-hidden="true">-{{ $product->discount }}%</bdi></span>@endif</p>
     @if (! $product->inStock() && $product->id)
         {{-- The buyer asks on the product page (docs/15-pre-launch.md, part 48, D-533). --}}
         <a class="btn" href="{{ $url }}#notify" aria-label="{{ __('alerts.label', ['name' => $product->name]) }}">{{ __('alerts.button') }}</a>

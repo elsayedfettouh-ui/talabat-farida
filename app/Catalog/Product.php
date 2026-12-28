@@ -39,6 +39,8 @@ final class Product
         // The chosen variant's price before the discount, with tax, and the whole percent off (D-242 to D-244).
         public readonly ?string $comparePrice = null,
         public readonly ?int $discount = null,
+        // $comparePrice is the market price, so nothing says "before the discount" (docs/15-pre-launch.md, part 56, D-543).
+        public readonly bool $market = false,
         // Small copies (600 px) in the same order, for cards, the cart and thumbnails; empty means use $images.
         public readonly array $thumbs = [],
         // The first photo's path, for the link preview picture (docs/15-pre-launch.md, part 16.4).
@@ -120,6 +122,7 @@ final class Product
             taxed: $this->taxed,
             comparePrice: $v->comparePrice,
             discount: $v->discount,
+            market: $v->market,
             thumbs: $this->thumbs,
             sharePath: $this->sharePath,
             ratingCount: $this->ratingCount,

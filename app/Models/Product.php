@@ -37,6 +37,7 @@ class Product extends Model
             'height' => 'integer',
             'has_variants' => 'boolean',
             'from_gulf' => 'boolean',
+            'market_price' => 'decimal:3',
             'status' => ProductStatus::class,
             'approved_at' => 'datetime',
             'commission_type' => CommissionType::class,

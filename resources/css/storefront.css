@@ -46,6 +46,12 @@
 .store .price .cur { font-size: max(12px, .72em); }
 .store .was .price, .store .was .price * { background: none; padding: 0; color: var(--danger); font-weight: 700; }
 .store .disc { background: var(--ink); color: #fff; border-radius: 4px; }
+/* The market price (docs/15-pre-launch.md, part 56, D-543): the line goes over the number, not over the words. */
+.store .was:has(.mkt) { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 6px; text-decoration: none; color: var(--muted); }
+.store .was .mkt { font-size: 14px; font-weight: 600; }
+.store .was .mkt + .price { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.store .card .was .mkt { font-size: 13px; }
+.store .mktnote { color: var(--muted); font-size: 14px; margin-block: 0 var(--s2); }
 .store .flag { background: var(--muted); color: #fff; border-radius: 4px; }
 
 /* Product cards: the photo on a light panel, the name, the price tag, the button. */
