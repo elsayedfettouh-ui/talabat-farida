@@ -75,6 +75,8 @@ class ConfirmBoxTest extends TestCase
 
         $this->get('/account')->assertOk()->assertSee('data-confirm="تسجّل الخروج؟"', false);
         $page = $this->get('/products/'.Product::query()->visible()->value('id'))->assertOk()->getContent();
-        $this->assertSame(0, substr_count($page, 'data-confirm='), 'nothing on the way to buying asks');
+        // The one question on the page is the sign out in the phone menu (D-538).
+        $this->assertSame(1, substr_count($page, 'data-confirm='), 'nothing on the way to buying asks');
+        $this->assertSame(1, substr_count($page, 'data-confirm="تسجّل الخروج؟"'));
     }
 }

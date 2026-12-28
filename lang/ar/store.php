@@ -13,6 +13,7 @@ return [
         'search_label' => 'ابحث عن منتج',
         'search' => 'بحث',
         'account' => 'حسابي',
+        'login' => 'تسجيل الدخول',
         'cart' => 'السلة',
         'cart_count' => 'عدد المنتجات في السلة: :count',
         'categories' => 'التصنيفات',

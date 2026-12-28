@@ -9,7 +9,7 @@
             <x-logo />
         </div>
         <div class="sbar">
-            {{-- Phones only: the shortcut home, on the search row so it never crowds the icons (D-523). Wider screens have it first in the links below. --}}
+            {{-- Phones only: the shortcut home, on the search row so it never crowds the icons (D-523). The menu has it too (D-538), and wider screens have it first in the links below. --}}
             <a class="home-btn" href="{{ url('/') }}" aria-label="{{ __('store.crumb.home') }}" @if (request()->is('/')) aria-current="page" @endif>
                 <svg class="ic" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
             </a>
@@ -37,5 +37,14 @@
         @foreach ($catalog->categories() as $category)
             <a href="{{ url('/c/'.$category->slug) }}" @if ($current === $category->slug) aria-current="page" @endif>{{ $category->name }}</a>
         @endforeach
+        {{-- Phones only, last in the menu: sign in, or sign out (D-538). Wider screens have the account in the bar. --}}
+        @if (auth('customer')->check())
+            <form class="cats-sign" method="post" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" data-confirm="{{ __('confirm.logout') }}" data-confirm-yes="{{ __('confirm.logout_yes') }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M10 12h10"/><path d="m16.5 8.5 3.5 3.5-3.5 3.5"/></svg>{{ __('store.account.logout') }}</button>
+            </form>
+        @else
+            <a class="cats-sign" href="{{ route('login') }}" @if (request()->is('login')) aria-current="page" @endif><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>{{ __('store.header.login') }}</a>
+        @endif
     </nav>
 </header>

@@ -325,3 +325,6 @@
 - القسم 15، الجزء 51: رسالة الإلغاء تقول "أُلغي طلبك" لو الطلب شحنة واحدة (D-536). ما فيه migration ولا `public/build`. الملفات: `app/Orders/Notify.php`، `lang/ar/orders.php`، `tests/Feature/{Orders,Notifications}Test.php`، `docs/{15-pre-launch,decisions,changelog}.md`.
 - القسم 15، الجزء 22: "رفض" بعد "موافق" يوقف Google Analytics في نفس اللحظة ويمسح الكوكي حقه (BUG-014). ما فيه migration ولا `public/build`. الملفات: `resources/views/components/consent-bar.blade.php`، `tests/Feature/TrackingTest.php`، `docs/{10-testing,15-pre-launch,changelog}.md`.
 - القسم 15، الجزء 52: مدة التجهيز في بيانات المنتج لجوجل (D-537). ما فيه migration ولا `public/build`. الملفات: `app/Support/ProductSchema.php`، `tests/Feature/ProductSchemaTest.php`، `docs/{15-pre-launch,decisions,changelog}.md`.
+
+## 2026-12-28
+- القسم 15، الجزء 53: الرئيسية وتسجيل الدخول والخروج في قائمة الجوال (D-538). ما فيه migration، ومعه `public/build` جديد. الملفات: `resources/views/components/header.blade.php`، `resources/css/storefront.css`، `lang/ar/store.php`، `tests/Feature/{PhoneMenu,ConfirmBox}Test.php`، `docs/{15-pre-launch,decisions,changelog}.md`.
