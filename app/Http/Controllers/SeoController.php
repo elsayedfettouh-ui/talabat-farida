@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Catalog\Catalog;
+use App\Support\Language;
 use Illuminate\Http\Response;
 
 /** sitemap.xml and robots.txt (docs/05-storefront.md, part 8). */
@@ -13,19 +14,25 @@ class SeoController extends Controller
 
     public function sitemap(Catalog $catalog): Response
     {
-        $urls = [route('home'), route('products')];
-        foreach ($catalog->categories() as $category) {
-            $urls[] = route('category', $category->slug);
-        }
-        foreach ($catalog->products() as $product) {
-            $urls[] = $product->url();
-        }
-        foreach (InfoController::PAGES as $page) {
-            $urls[] = route('info.'.$page);
-        }
+        $urls = function () use ($catalog) {
+            $urls = [route('home'), route('products')];
+            foreach ($catalog->categories() as $category) {
+                $urls[] = route('category', $category->slug);
+            }
+            foreach ($catalog->products() as $product) {
+                $urls[] = $product->url();
+            }
+            foreach (InfoController::PAGES as $page) {
+                $urls[] = route('info.'.$page);
+            }
+
+            return $urls;
+        };
+        // Every page in both languages, each naming the other (docs/15-pre-launch.md, part 54).
+        $pages = array_map(null, $urls(), Language::in(Language::ENGLISH, $urls));
 
         return response()
-            ->view('seo.sitemap', ['urls' => $urls])
+            ->view('seo.sitemap', ['pages' => $pages])
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
@@ -34,6 +41,10 @@ class SeoController extends Controller
         $lines = ['User-agent: *'];
         foreach (self::PRIVATE as $path) {
             $lines[] = 'Disallow: '.$path;
+            // The same page in English; the panels have none (docs/15-pre-launch.md, part 54).
+            if (! in_array($path, ['/admin', '/merchant'], true)) {
+                $lines[] = 'Disallow: /'.Language::ENGLISH.$path;
+            }
         }
         $lines[] = '';
         $lines[] = 'Sitemap: '.route('sitemap');

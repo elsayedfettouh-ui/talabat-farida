@@ -17,7 +17,7 @@
             <fieldset class="asgroup">
                 <legend>{{ __('returns.which') }}</legend>
                 @foreach ($part->items as $item)
-                    <label class="check"><input type="checkbox" value="{{ $item->id }}" wire:model="items"> <span>{{ $item->product_name }}@if ($item->variant_name) — {{ $item->variant_name }}@endif <span class="muted num">× {{ $item->qty }}</span></span></label>
+                    <label class="check"><input type="checkbox" value="{{ $item->id }}" wire:model="items"> <span>{{ $item->shownName() }}@if ($item->variant_name) — {{ $item->shownVariant() }}@endif <span class="muted num">× {{ $item->qty }}</span></span></label>
                 @endforeach
                 <span class="error" role="alert">@error('items'){{ $message }}@enderror</span>
             </fieldset>
@@ -48,7 +48,7 @@
                 @php($mine = $ratings->get($item->id))
                 @if ($mine)
                     <li>
-                        <span>{{ __('ratings.yours', ['name' => $item->product_name]) }}</span>
+                        <span>{{ __('ratings.yours', ['name' => $item->shownName()]) }}</span>
                         <x-stars :value="$mine->stars * 10" />
                         <span class="small muted">{{ __('ratings.status.'.$mine->status) }}</span>
                     </li>
@@ -56,7 +56,7 @@
                     <li>
                         @if ($rating === $item->id)
                             <form class="asform" wire:submit="sendRating" novalidate>
-                                <h3 tabindex="-1">{{ __('ratings.title', ['name' => $item->product_name]) }}</h3>
+                                <h3 tabindex="-1">{{ __('ratings.title', ['name' => $item->shownName()]) }}</h3>
                                 <fieldset class="starpick">
                                     <legend class="f-label">{{ __('ratings.stars') }}</legend>
                                     <span class="starrow">
@@ -78,7 +78,7 @@
                                 </div>
                             </form>
                         @else
-                            <button class="link" type="button" wire:click="rate({{ $item->id }})">{{ __('ratings.rate', ['name' => $item->product_name]) }}</button>
+                            <button class="link" type="button" wire:click="rate({{ $item->id }})">{{ __('ratings.rate', ['name' => $item->shownName()]) }}</button>
                         @endif
                     </li>
                 @endif

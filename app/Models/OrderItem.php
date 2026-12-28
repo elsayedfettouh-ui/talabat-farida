@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CommissionType;
 use App\Support\Amount;
+use App\Support\Language;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -33,6 +34,17 @@ class OrderItem extends Model
     public function unitShown(): string
     {
         return Amount::stored(intdiv(Amount::milli($this->line_total), max(1, $this->qty)));
+    }
+
+    /** The product's name now in English on an English page, else the name kept with the order (docs/15-pre-launch.md, part 54). */
+    public function shownName(): string
+    {
+        return (Language::english() ? $this->product?->name_en : null) ?: $this->product_name;
+    }
+
+    public function shownVariant(): ?string
+    {
+        return Language::english() && $this->product ? $this->product->shownLabel($this->variant_name) : $this->variant_name;
     }
 
     public function merchantOrder(): BelongsTo

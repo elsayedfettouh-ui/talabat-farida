@@ -1,0 +1,32 @@
+<?php
+
+// The governorates by their Arabic name, as orders and prices keep them (docs/15-pre-launch.md, part 54).
+return [
+    'القاهرة' => 'Cairo',
+    'الجيزة' => 'Giza',
+    'الإسكندرية' => 'Alexandria',
+    'القليوبية' => 'Qalyubia',
+    'الشرقية' => 'Sharqia',
+    'الدقهلية' => 'Dakahlia',
+    'الغربية' => 'Gharbia',
+    'المنوفية' => 'Monufia',
+    'البحيرة' => 'Beheira',
+    'كفر الشيخ' => 'Kafr El Sheikh',
+    'دمياط' => 'Damietta',
+    'بورسعيد' => 'Port Said',
+    'الإسماعيلية' => 'Ismailia',
+    'السويس' => 'Suez',
+    'الفيوم' => 'Faiyum',
+    'بني سويف' => 'Beni Suef',
+    'المنيا' => 'Minya',
+    'أسيوط' => 'Asyut',
+    'سوهاج' => 'Sohag',
+    'قنا' => 'Qena',
+    'الأقصر' => 'Luxor',
+    'أسوان' => 'Aswan',
+    'البحر الأحمر' => 'Red Sea',
+    'الوادي الجديد' => 'New Valley',
+    'مطروح' => 'Matrouh',
+    'شمال سيناء' => 'North Sinai',
+    'جنوب سيناء' => 'South Sinai',
+];

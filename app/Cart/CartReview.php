@@ -8,6 +8,7 @@ use App\Orders\FreeShipping;
 use App\Orders\Pricing;
 use App\Orders\ShippingRate;
 use App\Orders\ShippingRates;
+use App\Support\Language;
 
 /**
  * The cart checked against the catalog, ready to show or to check out.
@@ -149,7 +150,7 @@ final class CartReview
     {
         $names = array_unique(array_map(fn (CartLine $line) => $line->product->name, $this->undelivered()));
 
-        return $names ? __('store.cart.undelivered', ['name' => $this->governorate->name, 'products' => implode('، ', $names)]) : null;
+        return $names ? __('store.cart.undelivered', ['name' => Language::place($this->governorate->name), 'products' => Language::join($names)]) : null;
     }
 
     /** @param  list<CartLine>  $lines */

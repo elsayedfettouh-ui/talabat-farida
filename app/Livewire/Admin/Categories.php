@@ -26,6 +26,9 @@ class Categories extends Component
 
     public string $name = '';
 
+    /** For the English pages (docs/15-pre-launch.md, part 54, D-540); empty shows the Arabic name. */
+    public string $name_en = '';
+
     public string $slug = '';
 
     public string $art = '';
@@ -43,7 +46,7 @@ class Categories extends Component
     public function startNew(): void
     {
         $this->editing = null;
-        $this->name = $this->slug = $this->art = '';
+        $this->name = $this->name_en = $this->slug = $this->art = '';
         $this->sort_order = (string) ((int) Category::max('sort_order') + 1);
         $this->slugTouched = false;
         $this->resetErrorBag();
@@ -54,6 +57,7 @@ class Categories extends Component
         $category = Category::query()->findOrFail($id);
         $this->editing = $category->id;
         $this->name = $category->name;
+        $this->name_en = (string) $category->name_en;
         $this->slug = $category->slug;
         $this->art = (string) $category->art;
         $this->sort_order = (string) $category->sort_order;
@@ -78,6 +82,7 @@ class Categories extends Component
         $this->slug = strtolower(trim($this->slug));
         $this->validate([
             'name' => ['required', 'string', 'max:100'],
+            'name_en' => ['nullable', 'string', 'max:100'],
             'slug' => ['required', 'max:100', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('categories', 'slug')->ignore($this->editing)],
             'art' => ['nullable', Rule::in(array_keys(Art::SHAPES))],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
@@ -86,12 +91,13 @@ class Categories extends Component
             'slug.unique' => Category::onlyTrashed()->where('slug', $this->slug)->exists() ? __('trash.slug_in_trash') : __('validation.unique', ['attribute' => __('admin.categories.slug')]),
         ], [
             'name' => __('admin.categories.name'),
+            'name_en' => __('admin.categories.name_en'),
             'slug' => __('admin.categories.slug'),
             'art' => __('admin.categories.art'),
             'sort_order' => __('admin.categories.order'),
         ]);
 
-        $values = ['name' => trim($this->name), 'slug' => $this->slug, 'art' => $this->art ?: null, 'sort_order' => (int) $this->sort_order];
+        $values = ['name' => trim($this->name), 'name_en' => trim($this->name_en) ?: null, 'slug' => $this->slug, 'art' => $this->art ?: null, 'sort_order' => (int) $this->sort_order];
 
         DB::transaction(function () use ($values) {
             if ($this->editing) {

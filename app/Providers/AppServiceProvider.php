@@ -7,6 +7,7 @@ use App\Backups\AlertOwner;
 use App\Catalog\Catalog;
 use App\Catalog\DbCatalog;
 use App\Http\Middleware\AdminCan;
+use App\Support\Language;
 use App\Support\RetryingMySqlConnector;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Session\Middleware\AuthenticateSession;
@@ -59,6 +60,9 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('staging', 'production')) {
             URL::forceScheme('https');
         }
+
+        // On an English page, links to store pages go to their English copies (docs/15-pre-launch.md, part 54, D-539).
+        URL::formatPathUsing(fn (string $path) => Language::path($path));
 
         // Local testing only: point Vite at another hot file to use the built assets
         // while `composer run dev` is running (e.g. VITE_HOT_FILE=storage/framework/no-hot).

@@ -1,7 +1,7 @@
 {{-- Simple page for /merchant and /admin: store fonts, no store header (D-092).
      With $nav: the navy menu on the right, fixed on a computer and a drawer up to 1024px (docs/19-panels-redesign-2.md, part 4, D-368, D-374, D-375). --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="rtl">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Language::dir() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

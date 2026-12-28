@@ -3,6 +3,7 @@
 namespace App\Content;
 
 use App\Models\ContentVersion;
+use App\Support\Language;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -25,7 +26,21 @@ final class Content
      *
      * @var array<string, array{fields: array<string, int>, intro: bool, sections: bool}>
      */
-    public const PAGES = [
+    public const PAGES = self::ARABIC + [
+        'about_en' => self::ARABIC['about'],
+        'returns_en' => self::ARABIC['returns'],
+        'privacy_en' => self::ARABIC['privacy'],
+        'shipping_en' => self::ARABIC['shipping'],
+        'contact_en' => self::ARABIC['contact'],
+        'terms_en' => self::ARABIC['terms'],
+        'home_en' => self::ARABIC['home'],
+        'footer_en' => self::ARABIC['footer'],
+        'whatsapp_en' => self::ARABIC['whatsapp'],
+        'ticker_en' => self::ARABIC['ticker'],
+    ];
+
+    /** The buyer's pages have an English text of their own, saved and restored like any other (docs/15-pre-launch.md, part 54, D-541). */
+    private const ARABIC = [
         'about' => ['fields' => ['description' => 160], 'intro' => true, 'sections' => true],
         'returns' => ['fields' => ['description' => 160], 'intro' => true, 'sections' => true],
         'privacy' => ['fields' => ['description' => 160], 'intro' => true, 'sections' => true],
@@ -60,9 +75,36 @@ final class Content
         'about' => 'info.about',
     ];
 
+    /** The text to show for a page: the English one on an English page. */
+    public static function localized(string $key): string
+    {
+        return Language::english() && isset(self::PAGES[$key.'_en']) ? $key.'_en' : $key;
+    }
+
+    /** The page a text belongs to: "about" for "about_en". */
+    public static function page(string $key): string
+    {
+        return self::isEnglish($key) ? substr($key, 0, -3) : $key;
+    }
+
+    public static function isEnglish(string $key): bool
+    {
+        return str_ends_with($key, '_en');
+    }
+
+    /** Its name in the admin panel. */
+    public static function title(string $key): string
+    {
+        $name = __('admin.content.pages.'.self::page($key));
+
+        return self::isEnglish($key) ? __('admin.content.in_english', ['page' => $name]) : $name;
+    }
+
     /** The page as the store shows it, every part present. */
     public static function get(string $key): array
     {
+        $key = self::localized($key);
+
         return self::drafts()[$key] ?? self::shape($key, self::current($key)['body']);
     }
 
@@ -74,13 +116,13 @@ final class Content
     /** The floating button's message on store pages; an empty field falls back to the first text (part 28.2). */
     public static function whatsappGeneral(): string
     {
-        return self::field('whatsapp', 'general') ?: self::defaults()['whatsapp']['fields']['general'];
+        return self::field('whatsapp', 'general') ?: self::defaults()[self::localized('whatsapp')]['fields']['general'];
     }
 
     /** On a product page: the message, then the product's name, then its link on a line of its own (D-446). */
     public static function whatsappProduct(string $name, string $url): string
     {
-        $text = self::field('whatsapp', 'product') ?: self::defaults()['whatsapp']['fields']['product'];
+        $text = self::field('whatsapp', 'product') ?: self::defaults()[self::localized('whatsapp')]['fields']['product'];
 
         return $text.' '.$name."\n".$url;
     }
@@ -91,7 +133,7 @@ final class Content
         return array_values(array_filter(self::get('ticker')['fields'], fn (string $line) => $line !== ''));
     }
 
-    /** The version number in use: what an order or a store agrees to (D-336). */
+    /** The version number in use: what an order or a store agrees to (D-336). The Arabic terms are the ones agreed to. */
     public static function version(string $key): int
     {
         return self::current($key)['version'];

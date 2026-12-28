@@ -1,6 +1,9 @@
 {{-- One store text in fixed parts (docs/15-pre-launch.md, part 13.3, D-333 to D-339). --}}
 @php
     // The preview opens its tab on the click, so no popup blocker stops it, then goes to the draft.
+    // The English texts are typed from the left (docs/15-pre-launch.md, part 54).
+    $side = $english ? 'dir=ltr lang=en' : '';
+    $page_key = \App\Content\Content::page($key);
     $open = fn (string $call) => "const w = window.open('', '_blank'); \$wire.{$call}.then(url => url ? (w.location = url) : w.close())";
 @endphp
 <div class="cedit">
@@ -27,13 +30,13 @@
                 <h2>{{ __('admin.content.texts') }}</h2>
                 @foreach ($page['fields'] as $field => $max)
                     <div wire:key="f-{{ $field }}">
-                        <label for="c-{{ $field }}">{{ __('admin.content.fields.'.$field) }}@if (in_array($key.'.'.$field, \App\Livewire\Admin\ContentEdit::OPTIONAL, true)) <span class="muted">{{ __('admin.optional') }}</span>@endif</label>
+                        <label for="c-{{ $field }}">{{ __('admin.content.fields.'.$field) }}@if (in_array($page_key.'.'.$field, \App\Livewire\Admin\ContentEdit::OPTIONAL, true)) <span class="muted">{{ __('admin.optional') }}</span>@endif</label>
                         @if ($max > 160)
-                            <textarea class="input" id="c-{{ $field }}" rows="3" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror></textarea>
+                            <textarea class="input" {{ $side }} id="c-{{ $field }}" rows="3" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror></textarea>
                         @else
-                            <input class="input" id="c-{{ $field }}" type="text" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror>
+                            <input class="input" {{ $side }} id="c-{{ $field }}" type="text" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror>
                         @endif
-                        <small class="muted" id="h-{{ $field }}">{{ __('admin.content.max', ['n' => $max]) }}@if (\Illuminate\Support\Facades\Lang::has('admin.content.field_hints.'.$key.'.'.$field)) {{ __('admin.content.field_hints.'.$key.'.'.$field) }}@endif</small>
+                        <small class="muted" id="h-{{ $field }}">{{ __('admin.content.max', ['n' => $max]) }}@if (\Illuminate\Support\Facades\Lang::has('admin.content.field_hints.'.$page_key.'.'.$field)) {{ __('admin.content.field_hints.'.$page_key.'.'.$field) }}@endif</small>
                         <span class="error">@error('fields.'.$field){{ $message }}@enderror</span>
                     </div>
                 @endforeach
@@ -46,7 +49,7 @@
                 @foreach ($intro as $i => $text)
                     <div class="cline" wire:key="i-{{ $i }}">
                         <label class="sr" for="c-intro-{{ $i }}">{{ __('admin.content.paragraph') }} {{ $i + 1 }}</label>
-                        <textarea class="input" id="c-intro-{{ $i }}" rows="3" maxlength="{{ \App\Content\Content::TEXT_MAX }}" wire:model="intro.{{ $i }}" @error('intro.'.$i) aria-invalid="true" @enderror></textarea>
+                        <textarea class="input" {{ $side }} id="c-intro-{{ $i }}" rows="3" maxlength="{{ \App\Content\Content::TEXT_MAX }}" wire:model="intro.{{ $i }}" @error('intro.'.$i) aria-invalid="true" @enderror></textarea>
                         <button class="link danger" type="button" wire:click="removeIntro({{ $i }})">{{ __('admin.content.remove') }}</button>
                         <span class="error">@error('intro.'.$i){{ $message }}@enderror</span>
                     </div>
@@ -68,7 +71,7 @@
                     </div>
                     <div>
                         <label for="c-s{{ $s }}-title">{{ __('admin.content.section_title') }}</label>
-                        <input class="input" id="c-s{{ $s }}-title" type="text" maxlength="{{ \App\Content\Content::TITLE_MAX }}" wire:model="sections.{{ $s }}.title" @error('sections.'.$s.'.title') aria-invalid="true" @enderror>
+                        <input class="input" {{ $side }} id="c-s{{ $s }}-title" type="text" maxlength="{{ \App\Content\Content::TITLE_MAX }}" wire:model="sections.{{ $s }}.title" @error('sections.'.$s.'.title') aria-invalid="true" @enderror>
                         <span class="error">@error('sections.'.$s.'.title'){{ $message }}@enderror</span>
                     </div>
                     @foreach (['text' => 'paragraph', 'list' => 'point'] as $part => $label)
@@ -78,9 +81,9 @@
                                 <div class="cline" wire:key="s{{ $s }}-{{ $part }}-{{ $i }}">
                                     <label class="sr" for="c-s{{ $s }}-{{ $part }}-{{ $i }}">{{ __('admin.content.'.$label) }} {{ $i + 1 }}</label>
                                     @if ($part === 'text')
-                                        <textarea class="input" id="c-s{{ $s }}-{{ $part }}-{{ $i }}" rows="3" maxlength="{{ \App\Content\Content::TEXT_MAX }}" wire:model="sections.{{ $s }}.{{ $part }}.{{ $i }}" @error('sections.'.$s.'.'.$part.'.'.$i) aria-invalid="true" @enderror></textarea>
+                                        <textarea class="input" {{ $side }} id="c-s{{ $s }}-{{ $part }}-{{ $i }}" rows="3" maxlength="{{ \App\Content\Content::TEXT_MAX }}" wire:model="sections.{{ $s }}.{{ $part }}.{{ $i }}" @error('sections.'.$s.'.'.$part.'.'.$i) aria-invalid="true" @enderror></textarea>
                                     @else
-                                        <input class="input" id="c-s{{ $s }}-{{ $part }}-{{ $i }}" type="text" maxlength="{{ \App\Content\Content::TEXT_MAX }}" wire:model="sections.{{ $s }}.{{ $part }}.{{ $i }}" @error('sections.'.$s.'.'.$part.'.'.$i) aria-invalid="true" @enderror>
+                                        <input class="input" {{ $side }} id="c-s{{ $s }}-{{ $part }}-{{ $i }}" type="text" maxlength="{{ \App\Content\Content::TEXT_MAX }}" wire:model="sections.{{ $s }}.{{ $part }}.{{ $i }}" @error('sections.'.$s.'.'.$part.'.'.$i) aria-invalid="true" @enderror>
                                     @endif
                                     <button class="link danger" type="button" wire:click="removeLine({{ $s }}, '{{ $part }}', {{ $i }})">{{ __('admin.content.remove') }}</button>
                                     <span class="error">@error('sections.'.$s.'.'.$part.'.'.$i){{ $message }}@enderror</span>

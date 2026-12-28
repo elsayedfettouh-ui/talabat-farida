@@ -206,7 +206,7 @@ class ScreenController extends Controller
     {
         abort_unless(isset(Content::PAGES[$key]), 404);
 
-        return $this->screen('admin.content.title', 'admin.content-edit', ['key' => $key], __('admin.content.pages.'.$key));
+        return $this->screen('admin.content.title', 'admin.content-edit', ['key' => $key], Content::title($key));
     }
 
     public function lowStock(): View

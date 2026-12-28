@@ -20,7 +20,7 @@
                     @else
                         {{-- No longer in the store: its name, "unavailable" and a way to remove it (D-466). --}}
                         <article class="wishgone">
-                            <h3>{{ $row['item']->product?->name }}</h3>
+                            <h3>{{ $row['item']->product?->shownName() }}</h3>
                             <span class="flag" style="position:static;justify-self:start">{{ __('store.wishlist.unavailable') }}</span>
                             <form method="post" action="{{ route('wishlist.toggle', $row['item']->product_id) }}">
                                 @csrf

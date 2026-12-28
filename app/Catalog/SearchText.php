@@ -56,6 +56,10 @@ final class SearchText
         if (str_ends_with($word, 'ات') && mb_strlen($word) >= 5) {
             $word = mb_substr($word, 0, -2);
         }
+        // "blenders" finds "blender"; "glass" stays (docs/15-pre-launch.md, part 54).
+        if (preg_match('/^[a-z]{3,}[^s\W]s$/', $word)) {
+            $word = substr($word, 0, -1);
+        }
 
         return $word;
     }

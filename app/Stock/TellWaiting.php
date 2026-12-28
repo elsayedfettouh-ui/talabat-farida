@@ -2,6 +2,7 @@
 
 namespace App\Stock;
 
+use App\Support\Language;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -14,6 +15,6 @@ class TellWaiting implements ShouldQueue
 
     public function handle(StockAlerts $alerts): void
     {
-        $alerts->tell($this->variantId);
+        Language::in(Language::ARABIC, fn () => $alerts->tell($this->variantId));
     }
 }

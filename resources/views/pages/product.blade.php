@@ -95,7 +95,7 @@
 
                 <p @class(['stock', 'no' => ! $product->inStock()]) x-bind:class="{ no: ! sel || sel.qty < 1 }"
                     x-text="sel && sel.qty > 0 ? @js(__('store.product.in_stock')) : @js(__('store.product.out_of_stock'))">{{ $product->inStock() ? __('store.product.in_stock') : __('store.product.out_of_stock') }}</p>
-                <p class="desc pre">{{ $product->description }}</p>
+                <p class="desc pre"{!! \App\Support\Language::auto() !!}>{{ $product->description }}</p>
 
                 {{-- The cart button for a variant in stock, "tell me when it is back" for one that ran out (docs/15-pre-launch.md, part 48, D-533). --}}
                 @if (collect($variants)->contains(fn ($v) => $v['qty'] > 0))

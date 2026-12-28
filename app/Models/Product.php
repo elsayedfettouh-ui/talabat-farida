@@ -7,6 +7,7 @@ use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
 use App\Stock\StockAlerts;
+use App\Support\Language;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +41,7 @@ class Product extends Model
             'approved_at' => 'datetime',
             'commission_type' => CommissionType::class,
             'commission_value' => 'decimal:3',
+            'options_en' => 'array',
         ];
     }
 
@@ -51,6 +53,29 @@ class Product extends Model
                 StockAlerts::shown($product);
             }
         });
+    }
+
+    /** On an English page the English text, or the Arabic one until it is written (docs/15-pre-launch.md, part 54, D-540). */
+    public function shownName(): string
+    {
+        return (Language::english() ? $this->name_en : null) ?: $this->name;
+    }
+
+    public function shownDescription(): string
+    {
+        return (Language::english() ? $this->description_en : null) ?: $this->description;
+    }
+
+    /** An option's name or value: "اللون" is "Color" when the product has an English word for it. */
+    public function shownOption(string $text): string
+    {
+        return (Language::english() ? ($this->options_en[$text] ?? null) : null) ?: $text;
+    }
+
+    /** A variant's label, "أحمر / كبير", part by part. */
+    public function shownLabel(?string $label): ?string
+    {
+        return $label === null ? null : implode(' / ', array_map($this->shownOption(...), explode(' / ', $label)));
     }
 
     public function merchant(): BelongsTo

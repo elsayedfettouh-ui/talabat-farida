@@ -8,11 +8,11 @@ namespace App\Catalog;
  */
 abstract class ListCatalog implements Catalog
 {
-    /** @var array{categories: list<Category>, products: list<Product>}|null */
-    private ?array $data = null;
+    /** @var array<string, array{categories: list<Category>, products: list<Product>}> By language: the names differ (docs/15-pre-launch.md, part 54). */
+    private array $data = [];
 
-    /** @var list<array{string, string}>|null */
-    private ?array $searchTexts = null;
+    /** @var array<string, list<array{string, string}>> By language too. */
+    private array $searchTexts = [];
 
     /**
      * Products are listed newest first.
@@ -67,7 +67,7 @@ abstract class ListCatalog implements Catalog
 
     /**
      * Every word the buyer typed must be in the product's name, a variant SKU, the category,
-     * the description or an option value, in any order (D-342, D-344). The merchant is never
+     * the description or an option value, in either language and any order (D-342, D-344, D-540). The merchant is never
      * searched. Under "best" (the search default, D-345) products with every word in the name
      * or a SKU come first, newest first within each group.
      */
@@ -105,7 +105,7 @@ abstract class ListCatalog implements Catalog
     /** @return array{categories: list<Category>, products: list<Product>} */
     private function data(): array
     {
-        return $this->data ??= $this->load();
+        return $this->data[app()->getLocale()] ??= $this->load();
     }
 
     /**
@@ -115,7 +115,7 @@ abstract class ListCatalog implements Catalog
      */
     private function searchTexts(): array
     {
-        return $this->searchTexts ??= array_map(function (Product $p) {
+        return $this->searchTexts[app()->getLocale()] ??= array_map(function (Product $p) {
             $skus = $p->variants === [] ? [$p->sku] : array_map(fn (Variant $v) => $v->sku, $p->variants);
             $values = [];
             foreach ($p->options as $option) {
@@ -123,11 +123,13 @@ abstract class ListCatalog implements Catalog
                     $values[] = $value['value'];
                 }
             }
-            $title = SearchText::prepare($p->name.' '.implode(' ', $skus));
+            $title = SearchText::prepare(implode(' ', [$p->name, $p->otherName, ...$skus]));
 
             return [$title, $title.' '.SearchText::prepare(implode(' ', [
                 $this->category($p->category)?->name ?? '',
+                $this->category($p->category)?->otherName ?? '',
                 $p->description,
+                $p->otherText,
                 ...$values,
             ]))];
         }, $this->data()['products']);

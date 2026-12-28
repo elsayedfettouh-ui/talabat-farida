@@ -15,8 +15,8 @@
         .ticker ul { display: flex; flex: none; justify-content: space-around; min-inline-size: 100vw; margin: 0; padding: 0; list-style: none; }
         .ticker li { display: flex; align-items: center; padding-block: 8px; white-space: nowrap; }
         .ticker li::after { content: ""; inline-size: 6px; block-size: 6px; margin-inline: 28px; border-radius: 50%; background: currentColor; }
-        /* Arabic reads from the right, so the line enters from the left with its first word ahead. */
-        @keyframes ticker { to { transform: translateX(50%); } }
+        /* Arabic reads from the right, so the line enters from the left with its first word ahead; English the other way. */
+        @keyframes ticker { to { transform: translateX({{ \App\Support\Language::english() ? '-50%' : '50%' }}); } }
         .ticker:hover .ticker-track, .ticker:active .ticker-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) {
             .ticker-track { inline-size: auto; animation: none; }

@@ -38,12 +38,12 @@
         @endif
 
         @if ($status === \App\Enums\MerchantOrderStatus::Cancelled)
-            <p class="note">{{ $part->cancelled_by === 'customer' ? __('orders.cancelled_by_buyer') : __('orders.cancel_reason', ['reason' => $part->cancel_reason]) }}</p>
+            <p class="note">{{ $part->cancelled_by === 'customer' ? __('orders.cancelled_by_buyer') : __('orders.cancel_reason', ['reason' => $part->shownCancelReason()]) }}</p>
         @endif
 
         @foreach ($part->items as $item)
             @php($path = $item->product?->images->first()?->path)
-            <x-mini-line :name="$item->product_name" :label="$item->variant_name" :qty="$item->qty"
+            <x-mini-line :name="$item->shownName()" :label="$item->shownVariant()" :qty="$item->qty"
                 :images="array_filter([\App\Support\ProductPicture::smallUrl($path)])" :art="\App\Support\ProductPicture::art($path) ?? 'basket'"
                 :total="\App\Support\Money::fromStored($item->line_total)" />
         @endforeach

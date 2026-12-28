@@ -222,4 +222,310 @@ return [
         'intro' => [],
         'sections' => [],
     ],
+
+    /*
+     * The buyer's pages in English (docs/15-pre-launch.md, part 54, D-541), from the Arabic texts the store
+     * showed on 2026-12-28. The Arabic terms, privacy and returns are the ones that apply.
+     */
+    'about_en' => [
+        'fields' => [
+            'description' => 'Talabat Farida is an online store for kitchen and home appliances from global brands, imported from the Gulf. Cash on delivery across Egypt.',
+        ],
+        'intro' => [
+            'Talabat Farida is an online store for kitchen and home appliances in Egypt: blenders, air fryers, pressure cookers and kettles, as well as fans, vacuums and irons.',
+        ],
+        'sections' => [
+            [
+                'title' => 'Our products',
+                'text' => ['We offer appliances from brands such as Philips, Nutricook, Kenwood and Braun, imported from the Gulf, and deliver them to you in Egypt. We review every product before we list it, and we write its specifications and price clearly before you order.'],
+                'list' => [],
+                'link' => null,
+            ],
+            [
+                'title' => 'What we offer',
+                'text' => [],
+                'list' => [
+                    'Appliances from global brands, reviewed by our team before they are listed.',
+                    'Clear prices with tax included. A discount is always shown next to the original price.',
+                    'Cash on delivery.',
+                    'Returns within 14 days of delivery.',
+                    'Order tracking at any time from the Track Order page.',
+                ],
+                'link' => 'returns',
+            ],
+            [
+                'title' => 'Where we deliver',
+                'text' => ['We deliver to the governorates listed on the Shipping & Delivery page, with the shipping price and delivery time for each one.'],
+                'list' => [],
+                'link' => 'shipping',
+            ],
+        ],
+    ],
+    'returns_en' => [
+        'fields' => [
+            'description' => 'When and how to return a product to Talabat Farida.',
+        ],
+        'intro' => [
+            'This page explains when you can return a product, and how.',
+            'This is an English translation. If it differs from the Arabic text, the Arabic text applies.',
+        ],
+        'sections' => [
+            [
+                'title' => 'Time limit',
+                'text' => ['You can return a product within 14 days of receiving your order.'],
+                'list' => [],
+                'link' => null,
+            ],
+            [
+                'title' => 'Conditions',
+                'text' => [],
+                'list' => [
+                    'The product must be in its original condition, unless it reached you damaged.',
+                    'A product damaged while with the customer cannot be returned.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => 'Steps',
+                'text' => [],
+                'list' => [
+                    'Contact us with your order number.',
+                    'We agree with you on how to return the product.',
+                ],
+                'link' => 'contact',
+            ],
+            [
+                'title' => 'Refunds',
+                'text' => ['We refund you by transfer to your mobile wallet or bank account. The customer pays the return shipping cost.'],
+                'list' => [],
+                'link' => null,
+            ],
+        ],
+    ],
+    'privacy_en' => [
+        'fields' => [
+            'description' => 'What data Talabat Farida collects, why, and who we share it with.',
+        ],
+        'intro' => [
+            'This page explains what data we collect from you, why, and who we share it with.',
+            'This is an English translation. If it differs from the Arabic text, the Arabic text applies.',
+        ],
+        'sections' => [
+            [
+                'title' => 'Data we collect',
+                'text' => [],
+                'list' => [
+                    'Your name, phone number and address, when you order.',
+                    'Your name and email from your Google account, when you sign in with it.',
+                    'Your order details: products, amounts and payment method.',
+                    'Your phone number, if you ask us to tell you when a product is back in stock.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => 'How we use it',
+                'text' => [],
+                'list' => [
+                    'To deliver your order and contact you about it.',
+                    'To email you about your order status, if you signed in with Google.',
+                    'To let you see and track your orders.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => 'Who we share it with',
+                'text' => ['We share only what is needed, with the merchant who prepares your order and with whoever delivers it. We do not sell your data to anyone.', 'If you accept cookies, Meta and Google receive data about how you browse the store, without your name, phone number or email.'],
+                'list' => [],
+                'link' => null,
+            ],
+            [
+                'title' => 'Cookies',
+                'text' => ['We use a session cookie that keeps your cart and your sign-in. The store needs it to work. If you agree, we also use Meta Pixel and Google Analytics to measure visits and how well our ads work, and these tools set their own cookies. You can change your choice at any time from the "Cookie settings" link at the bottom of the page.'],
+                'list' => [],
+                'link' => null,
+            ],
+            [
+                'title' => 'How long we keep it',
+                'text' => ['We keep your data for as long as the purpose we collected it for requires, in line with the Egyptian Personal Data Protection Law No. 151 of 2020.'],
+                'list' => [],
+                'link' => null,
+            ],
+            [
+                'title' => 'Your rights',
+                'text' => ['You can ask for a copy of your data, or ask us to correct or delete it, by contacting us.'],
+                'list' => [],
+                'link' => 'contact',
+            ],
+        ],
+    ],
+    'shipping_en' => [
+        'fields' => [
+            'description' => 'The governorates Talabat Farida delivers to, with shipping prices and delivery times.',
+            'after_table' => 'Shipping is charged once for each shipment in the order. Payment is cash on delivery.',
+            'note' => 'You can track your order at any time.',
+        ],
+        'intro' => [
+            'Everything you need to know about the delivery of your order.',
+        ],
+        'sections' => [],
+    ],
+    'contact_en' => [
+        'fields' => [
+            'description' => 'How to contact Talabat Farida, and when we reply.',
+            'hours' => '24 hours a day, 7 days a week',
+            'note' => 'If your question is about an order, please have your order number ready.',
+        ],
+        'intro' => [
+            'If you have a question about a product or an order, contact us in the way that suits you.',
+        ],
+        'sections' => [],
+    ],
+    'terms_en' => [
+        'fields' => [
+            'description' => 'The terms for using the Talabat Farida store and buying from it: orders, payment, delivery, cancellation and returns.',
+        ],
+        'intro' => [
+            'These terms govern your use of the Talabat Farida store and your purchases from it. By confirming your order, you agree to them.',
+            'This is an English translation. If it differs from the Arabic text, the Arabic text applies.',
+        ],
+        'sections' => [
+            [
+                'title' => '1. The store',
+                'text' => [],
+                'list' => [
+                    'Talabat Farida is an online store for household goods in Egypt.',
+                    'It lists products from Talabat Farida and from approved sellers, and our team reviews every product before it appears.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => '2. Orders',
+                'text' => [],
+                'list' => [
+                    'Your order is confirmed when the "We received your order" page appears with your order number.',
+                    'You are responsible for giving a correct name, phone number and address. If we cannot contact you or reach you, the order may be cancelled.',
+                    'Your order may arrive in more than one shipment.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => '3. Prices and payment',
+                'text' => [],
+                'list' => [
+                    'Prices are in Egyptian pounds and include tax. A discount is shown next to the original price.',
+                    'Shipping is added according to the governorate, and is shown before you confirm the order.',
+                    'Payment is cash on delivery.',
+                    'The price saved with your order does not change after you confirm it.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => '4. Shipping and delivery',
+                'text' => [],
+                'list' => [
+                    'We deliver to the governorates listed on the "Shipping & Delivery" page, at the prices and times written there.',
+                    'Delivery times are estimates, and may be longer for reasons beyond our control.',
+                ],
+                'link' => 'shipping',
+            ],
+            [
+                'title' => '5. Cancelling an order',
+                'text' => [],
+                'list' => [
+                    'You can cancel your whole order from the order page as long as we have not started preparing it.',
+                    'The store may cancel the order, or part of it, if a product runs out or the order details are incorrect. We will let you know.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => '6. Returns',
+                'text' => [],
+                'list' => [
+                    'You can return a product within 14 days of delivery, as explained on the "Return Policy" page.',
+                ],
+                'link' => 'returns',
+            ],
+            [
+                'title' => '7. Your account',
+                'text' => [],
+                'list' => [
+                    'You can order without an account, or with a Google account to follow your orders.',
+                    'Do not share your sign-in details with anyone.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => '8. Privacy',
+                'text' => [],
+                'list' => [
+                    'We use your data only to deliver your order and contact you, as explained on the "Privacy Policy" page.',
+                ],
+                'link' => 'privacy',
+            ],
+            [
+                'title' => '9. Changes to these terms',
+                'text' => [],
+                'list' => [
+                    'We may change these terms. A change applies to new orders only. Each order stays under the terms you agreed to when you confirmed it.',
+                ],
+                'link' => null,
+            ],
+            [
+                'title' => '10. Contact and law',
+                'text' => [],
+                'list' => [
+                    'For any question or complaint, contact us from the "Contact Us" page.',
+                    'These terms are governed by the laws of the Arab Republic of Egypt.',
+                ],
+                'link' => 'contact',
+            ],
+        ],
+    ],
+    'home_en' => [
+        'fields' => [
+            'description' => 'Shop kitchen and home appliances from Philips, Nutricook, Kenwood and Braun: blenders, air fryers, pressure cookers and fans. Cash on delivery in Egypt.',
+            'hero_title' => 'Kitchen and home appliances in one place',
+            'hero_text' => 'We review every product before it appears in the store. Pay cash on delivery.',
+            'new' => 'New arrivals',
+            'essentials' => 'Kitchen essentials',
+            'featured_title' => 'An electric kettle for every day',
+            'featured_text' => 'A comfortable handle and a clear water level indicator.',
+            'service_1_title' => 'Track your order',
+            'service_1_text' => 'From order to delivery',
+            'service_2_title' => 'Cash on delivery',
+            'service_2_text' => 'You pay when your order arrives',
+            'service_3_title' => 'Clear returns',
+            'service_3_text' => 'Within 14 days of delivery',
+            'service_4_title' => 'Contact us',
+            'service_4_text' => '24 hours a day, 7 days a week',
+        ],
+        'intro' => [],
+        'sections' => [],
+    ],
+    'footer_en' => [
+        'fields' => [
+            'about' => 'Talabat Farida is a store for kitchen and home appliances from trusted brands. We review every product before we list it. Cash on delivery, and returns within 14 days.',
+        ],
+        'intro' => [],
+        'sections' => [],
+    ],
+    'whatsapp_en' => [
+        'fields' => [
+            'general' => 'Hello, I have a question about the Talabat Farida store.',
+            'product' => 'Hello, I have a question about this product:',
+        ],
+        'intro' => [],
+        'sections' => [],
+    ],
+    'ticker_en' => [
+        'fields' => [
+            'line_1' => 'All our products are imported from the Gulf, from trusted global brands',
+            'line_2' => 'Free shipping on every order of EGP 10,000 or more',
+            'line_3' => '',
+            'line_4' => '',
+            'line_5' => '',
+        ],
+        'intro' => [],
+        'sections' => [],
+    ],
 ];

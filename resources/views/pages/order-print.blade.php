@@ -4,7 +4,7 @@
     Used by the buyer and the admin panel, and by a merchant for their shipment ($only).
 --}}
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ \App\Support\Language::dir() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,7 +36,7 @@
                     <tbody>
                         @foreach ($part->items as $item)
                             <tr>
-                                <td>{{ $item->product_name }}@if ($item->variant_name) — {{ $item->variant_name }}@endif</td>
+                                <td>{{ $item->shownName() }}@if ($item->variant_name) — {{ $item->shownVariant() }}@endif</td>
                                 <td><bdi>{{ $item->sku }}</bdi></td>
                                 <td class="num">{{ $item->qty }}</td>
                                 <td class="num">{{ \App\Support\Money::fromStored($item->unitShown()) }}</td>

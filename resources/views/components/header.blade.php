@@ -1,4 +1,6 @@
 @inject('catalog', 'App\Catalog\Catalog')
+@php($other = \App\Support\Language::other())
+@php($otherName = \App\Support\Language::NAMES[$other])
 @php($current = request()->is('c/*') ? request()->segment(2) : (request()->is('products') ? 'all' : null))
 <header>
     <div class="wrap bar">
@@ -21,6 +23,12 @@
             </form>
         </div>
         <div class="acts" style="justify-self:end">
+            {{-- This page in the other language (docs/15-pre-launch.md, part 54, D-539): its name on wide screens, "EN" or "ع" on phones. --}}
+            <a class="act act-lang" href="{{ \App\Support\Language::current($other, query: true) }}" lang="{{ $other }}" hreflang="{{ $other }}" aria-label="{{ $otherName }}">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>
+                <span class="lbl">{{ $otherName }}</span>
+                <span class="lang-code" aria-hidden="true">{{ $other === 'en' ? 'EN' : 'ع' }}</span>
+            </a>
             <a class="act" href="{{ url('/account') }}" aria-label="{{ __('store.header.account') }}">
                 <svg class="ic" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>
                 <span class="lbl">{{ __('store.header.account') }}</span>
@@ -37,6 +45,8 @@
         @foreach ($catalog->categories() as $category)
             <a href="{{ url('/c/'.$category->slug) }}" @if ($current === $category->slug) aria-current="page" @endif>{{ $category->name }}</a>
         @endforeach
+        {{-- Phones only: the language in full words (D-539). --}}
+        <a class="cats-lang" href="{{ \App\Support\Language::current($other, query: true) }}" lang="{{ $other }}" hreflang="{{ $other }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>{{ $otherName }}</a>
         {{-- Phones only, last in the menu: sign in, or sign out (D-538). Wider screens have the account in the bar. --}}
         @if (auth('customer')->check())
             <form class="cats-sign" method="post" action="{{ route('logout') }}">

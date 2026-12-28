@@ -6,6 +6,7 @@ use App\Enums\MerchantOrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Support\Amount;
+use App\Support\Language;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -129,6 +130,6 @@ class Order extends Model
 
     public function address(): string
     {
-        return implode('، ', [$this->city, $this->area, $this->address]);
+        return Language::join([Language::place($this->city), $this->area, $this->address]);
     }
 }

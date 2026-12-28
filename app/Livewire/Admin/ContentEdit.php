@@ -168,6 +168,7 @@ class ContentEdit extends Component
         return view('livewire.admin.content-edit', [
             'page' => $this->page(),
             'name' => $this->name(),
+            'english' => Content::isEnglish($this->key),
             'versions' => ContentVersion::query()->with('admin:id,name')->where('key', $this->key)->orderByDesc('version')->limit(50)->get(),
             'links' => array_keys(Content::LINKS),
         ]);
@@ -209,7 +210,7 @@ class ContentEdit extends Component
         }
         $body = ['fields' => $this->fields, 'intro' => $keep($this->intro), 'sections' => $sections];
 
-        if (! in_array($this->key, self::MAY_BE_EMPTY, true) && ! array_filter($body['fields']) && ! $body['intro'] && ! $sections) {
+        if (! in_array(Content::page($this->key), self::MAY_BE_EMPTY, true) && ! array_filter($body['fields']) && ! $body['intro'] && ! $sections) {
             $this->addError('body', __('admin.content.empty'));
 
             return null;
@@ -222,7 +223,7 @@ class ContentEdit extends Component
     {
         $rules = [];
         foreach ($this->page()['fields'] as $field => $max) {
-            $rules['fields.'.$field] = [in_array($this->key.'.'.$field, self::OPTIONAL, true) ? 'nullable' : 'required', 'string', 'max:'.$max];
+            $rules['fields.'.$field] = [in_array(Content::page($this->key).'.'.$field, self::OPTIONAL, true) ? 'nullable' : 'required', 'string', 'max:'.$max];
         }
         $rules['intro'] = ['array', 'max:'.Content::MAX_ITEMS];
         $rules['intro.*'] = ['nullable', 'string', 'max:'.Content::TEXT_MAX];
@@ -276,6 +277,6 @@ class ContentEdit extends Component
 
     private function name(): string
     {
-        return __('admin.content.pages.'.$this->key);
+        return Content::title($this->key);
     }
 }

@@ -40,7 +40,7 @@ class WishlistController extends Controller
         if (! $customer->check()) {
             return redirect()->guest(route('login'));
         }
-        $items = WishlistItem::query()->where('customer_id', $customer->user()->id)->with('product:id,name,deleted_at')
+        $items = WishlistItem::query()->where('customer_id', $customer->user()->id)->with('product:id,name,name_en,deleted_at')
             ->latest('id')->get()
             ->map(fn (WishlistItem $item) => ['item' => $item, 'product' => $catalog->findById((int) $item->product_id)]);
 

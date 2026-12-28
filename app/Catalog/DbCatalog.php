@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Orders\Pricing;
 use App\Orders\Ratings;
 use App\Orders\ShippingRates;
+use App\Support\Language;
 use App\Support\Money;
 use App\Support\ProductPicture;
 
@@ -16,6 +17,7 @@ use App\Support\ProductPicture;
  * Catalog read from the store tables (docs/03-database.md, D-079).
  * Each product carries its variants; lists show the cheapest one in stock (docs/06-orders.md, part 8).
  * Prices and shipping include tax when the merchant has it on (D-130, D-137).
+ * On an English page every text is the English one, or the Arabic one until it is written (docs/15-pre-launch.md, part 54).
  * Real uploads become image URLs; demo paths stay line drawings (docs/08-admin.md, part 7).
  */
 final class DbCatalog extends ListCatalog
@@ -39,14 +41,14 @@ final class DbCatalog extends ListCatalog
             ->map(fn (ProductModel $p) => $this->product($p, $p->merchant->tax_enabled ? $rate : '0'));
 
         return [
-            'categories' => $categories->map(fn (CategoryModel $c) => new Category($c->slug, $c->name, $c->art))->all(),
+            'categories' => $categories->map(fn (CategoryModel $c) => new Category($c->slug, $c->shownName(), $c->art, (string) (Language::english() ? $c->name : $c->name_en)))->all(),
             'products' => $products->values()->all(),
         ];
     }
 
     private function product(ProductModel $p, string $rate): Product
     {
-        $variants = $p->variants->map(function (ProductVariant $v) use ($rate) {
+        $variants = $p->variants->map(function (ProductVariant $v) use ($p, $rate) {
             $base = Money::toMinor(Money::fromStored($v->price));
             // The price before the discount shows only when it is above the price (D-242).
             $was = $v->compare_at_price === null ? 0 : Money::toMinor(Money::fromStored($v->compare_at_price));
@@ -54,7 +56,7 @@ final class DbCatalog extends ListCatalog
 
             return new Variant(
                 sku: $v->sku,
-                label: $v->label(),
+                label: $p->shownLabel($v->label()),
                 price: Money::format($base + Pricing::tax($base, $rate)),
                 basePrice: Money::format($base),
                 qty: $v->qty,
@@ -74,8 +76,8 @@ final class DbCatalog extends ListCatalog
 
         $product = new Product(
             sku: $default->sku,
-            name: $p->name,
-            description: $p->description,
+            name: $p->shownName(),
+            description: $p->shownDescription(),
             price: $default->price,
             qty: $default->qty,
             category: $p->category->slug,
@@ -86,8 +88,8 @@ final class DbCatalog extends ListCatalog
             id: $p->id,
             variants: $variants,
             options: $p->options->map(fn ($o) => [
-                'name' => $o->name,
-                'values' => $o->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value])->all(),
+                'name' => $p->shownOption($o->name),
+                'values' => $o->values->map(fn ($v) => ['id' => $v->id, 'value' => $p->shownOption($v->value)])->all(),
             ])->all(),
             merchantId: $p->merchant_id,
             // Integer check, no float: a rate of 0 adds nothing to 100.00 (D-173).
@@ -97,6 +99,9 @@ final class DbCatalog extends ListCatalog
             fromGulf: (bool) $p->from_gulf,
             shipGrams: ShippingRates::grams($p),
             brand: $p->brand,
+            // The buyer finds "air fryer" on the Arabic pages too, and "خلاط" on the English ones.
+            otherName: (string) (Language::english() ? $p->name : $p->name_en),
+            otherText: Language::english() ? $p->description : implode(' ', [(string) $p->description_en, ...array_values($p->options_en ?? [])]),
         );
 
         return $product->withVariant($default->sku);

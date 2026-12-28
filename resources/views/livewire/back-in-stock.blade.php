@@ -15,7 +15,7 @@
             <form x-show="open" wire:ignore.self style="display:none" x-on:submit.prevent="$wire.ask(pick)" novalidate>
                 <label for="bis-phone" style="display:block;font-weight:600;margin-block:8px 4px">{{ __('alerts.phone') }}</label>
                 <div style="display:flex;gap:8px">
-                    <input class="input" id="bis-phone" x-ref="phone" wire:model="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="flex:1;min-width:0;text-align:right" maxlength="20" placeholder="01XXXXXXXXX" aria-describedby="e-bis h-bis" @error('phone') aria-invalid="true" @enderror>
+                    <input class="input" id="bis-phone" x-ref="phone" wire:model="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="flex:1;min-width:0;text-align:{{ \App\Support\Language::start() }}" maxlength="20" placeholder="01XXXXXXXXX" aria-describedby="e-bis h-bis" @error('phone') aria-invalid="true" @enderror>
                     <button class="btn" type="submit" style="flex:none" wire:loading.attr="disabled">{{ __('alerts.send') }}</button>
                 </div>
                 <span class="error" id="e-bis" role="alert">@error('phone'){{ $message }}@enderror</span>

@@ -4,12 +4,12 @@
     <form id="coform" wire:submit="track" novalidate>
         <div>
             <label for="t-no">{{ __('store.track.no') }}</label>
-            <input class="input num" id="t-no" wire:model="no" inputmode="numeric" dir="ltr" style="text-align:right" maxlength="12" aria-describedby="e-no" @error('no') aria-invalid="true" @enderror>
+            <input class="input num" id="t-no" wire:model="no" inputmode="numeric" dir="ltr" style="text-align:{{ \App\Support\Language::start() }}" maxlength="12" aria-describedby="e-no" @error('no') aria-invalid="true" @enderror>
             <span class="error" id="e-no">@error('no'){{ $message }}@enderror</span>
         </div>
         <div>
             <label for="t-phone">{{ __('store.login.phone') }}</label>
-            <input class="input" id="t-phone" wire:model="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" maxlength="20" aria-describedby="e-tphone" @error('phone') aria-invalid="true" @enderror>
+            <input class="input" id="t-phone" wire:model="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:{{ \App\Support\Language::start() }}" maxlength="20" aria-describedby="e-tphone" @error('phone') aria-invalid="true" @enderror>
             <span class="error" id="e-tphone">@error('phone'){{ $message }}@enderror</span>
         </div>
         <p class="error" role="alert">@error('track'){{ $message }}@enderror</p>

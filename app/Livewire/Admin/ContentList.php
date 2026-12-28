@@ -23,6 +23,9 @@ class ContentList extends Component
             ->get()
             ->keyBy('key');
 
-        return view('livewire.admin.content-list', ['keys' => array_keys(Content::PAGES), 'latest' => $latest]);
+        // The Arabic texts, then the English ones (docs/15-pre-launch.md, part 54, D-541).
+        [$english, $arabic] = collect(array_keys(Content::PAGES))->partition(Content::isEnglish(...));
+
+        return view('livewire.admin.content-list', ['groups' => ['' => $arabic, __('admin.content.english') => $english], 'latest' => $latest]);
     }
 }

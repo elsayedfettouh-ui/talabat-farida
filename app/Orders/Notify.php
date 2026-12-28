@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\ReturnRequest;
 use App\Notifications\Inbox;
 use App\Support\Currency;
+use App\Support\Language;
 use App\Support\Money;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -27,6 +28,12 @@ final class Notify
     public function __construct(private readonly Inbox $inbox) {}
 
     public function placed(Order $order): void
+    {
+        // The buyer may be on an English page; every message is Arabic (docs/15-pre-launch.md, part 54, D-539).
+        Language::in(Language::ARABIC, fn () => $this->tellPlaced($order));
+    }
+
+    private function tellPlaced(Order $order): void
     {
         $this->send($order->email, 'placed', [
             'number' => $order->number,
@@ -102,6 +109,12 @@ final class Notify
     /** @param  list<int>  $seen  Shipments their merchants were shown; the others they never saw (D-412). */
     public function cancelledByBuyer(Order $order, array $seen): void
     {
+        Language::in(Language::ARABIC, fn () => $this->tellCancelledByBuyer($order, $seen));
+    }
+
+    /** @param  list<int>  $seen */
+    private function tellCancelledByBuyer(Order $order, array $seen): void
+    {
         $this->send($order->email, 'cancelled_all', ['number' => $order->number], route('track', $order->number), __('mail.track'));
         $this->toBuyerInbox($order, 'cancelled_all');
         foreach ($order->merchantOrders->whereIn('id', $seen) as $part) {
@@ -114,7 +127,7 @@ final class Notify
     /** The buyer asked to return a shipment; the bell is written by ReturnRequests (part 29, D-521). */
     public function returnAsked(ReturnRequest $request): void
     {
-        $this->toStore($request->order, 'admin_return', ['reason' => $request->reasonLabel()], route('admin.returns'), __('mail.returns'));
+        Language::in(Language::ARABIC, fn () => $this->toStore($request->order, 'admin_return', ['reason' => $request->reasonLabel()], route('admin.returns'), __('mail.returns')));
     }
 
     /** One email to each address in the settings page (D-520, D-521). Never the buyer's name or phone. */

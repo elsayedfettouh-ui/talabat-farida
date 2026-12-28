@@ -24,8 +24,10 @@
 .store .count { background: var(--tag); color: var(--ink); font-weight: 700; }
 .store .cats a { font-weight: 600; }
 .store .cats-home { display: inline-flex; align-items: center; gap: 6px; }
-.store .cats-home .ic, .store .cats-sign .ic { width: 20px; height: 20px; }
-.store .cats-sign { display: none; }
+.store .cats-home .ic, .store .cats-sign .ic, .store .cats-lang .ic { width: 20px; height: 20px; }
+.store .cats-sign, .store .cats-lang { display: none; }
+/* The language switch (docs/15-pre-launch.md, part 54): a globe and a name on wide screens, two letters on phones. */
+.store .lang-code { display: none; place-items: center; min-width: 28px; height: 28px; padding-inline: 4px; border: 1.8px solid currentColor; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1; }
 .store .cats a:hover, .store .cats a[aria-current] { border-color: var(--ink); color: var(--ink); }
 
 /* Buttons: black pills. */
@@ -238,7 +240,9 @@
   .store .bar { column-gap: 4px; }
   .store .menu-btn { width: 40px; margin-inline-start: -8px; }
   .store .home-btn { width: 40px; margin-inline-start: -8px; }
-  .store .cats a.cats-home, .store .cats a.cats-sign, .store .cats-sign button { display: flex; align-items: center; gap: 8px; }
+  .store .act-lang .ic { display: none; }
+  .store .act-lang .lang-code { display: grid; }
+  .store .cats a.cats-home, .store .cats a.cats-lang, .store .cats a.cats-sign, .store .cats-sign button { display: flex; align-items: center; gap: 8px; }
   .store .cats form.cats-sign { display: block; border-block-start: 1px solid var(--line); }
   .store .cats-sign button { width: 100%; min-height: 44px; padding-block: 10px; font-weight: 600; text-align: start; }
   .store .acts { gap: 0; margin-inline-end: -8px; }
@@ -263,6 +267,26 @@
   .store .fd { border: 1px solid var(--line); border-radius: var(--r1); background: var(--panel); }
 }
 
+/* A finished step is not the "order received" page, whose .done is narrow and centred. */
+.store .tl li.done { max-width: none; margin-inline: 0; }
+/* English reads from the left: minus, the number, plus; and longer words on the Gulf seal. */
+[dir="ltr"] .store .qty { flex-direction: row-reverse; }
+[dir="ltr"] .store .gulf > span { font-size: calc(var(--seal) * .17); }
+/* The name on two lines beside the mark where one line has no room: English, and a signed-in buyer's four icons (docs/15-pre-launch.md, part 54). */
+@media (max-width: 430px) {
+  :is([dir="ltr"] .store, .store:has(header .bell)) header .logo span { font-size: clamp(13px, 4vw, 16px); line-height: 1.15; }
+  :is([dir="ltr"] .store, .store:has(header .bell)) header .logo b { display: block; }
+}
+/* The shipping table has four columns since prices go by weight; on phones they fit the screen in either language. */
+@media (max-width: 900px) {
+  .store .doc :is(th, td) { padding: 10px 6px; line-height: 1.6; }
+  .store .doc td .price { white-space: normal; }
+}
+@media (max-width: 480px) {
+  .store .doc table, .store .doc td .price { font-size: 14px; }
+  .store .doc :is(th, td) { padding-inline: 4px; }
+  .store .doc th { font-size: 12px; }
+}
 @media (max-width: 319px) { .store header .logo span { display: none; } }
 /* The cart on tablets: the summary goes under the products, there is no room beside them. */
 @media (min-width: 761px) and (max-width: 900px) { .store .cats { gap: var(--s4); } .store .cart { grid-template-columns: minmax(0, 1fr); } }

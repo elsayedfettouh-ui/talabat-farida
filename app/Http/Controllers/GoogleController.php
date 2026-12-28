@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Account\Customer;
 use App\Account\MerchantGoogle;
 use App\Livewire\Login;
+use App\Support\Language;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +33,8 @@ class GoogleController extends Controller
         }
         $request->session()->put('google.remember', $request->boolean('remember'));
         $request->session()->put('google.as', $merchant ? 'merchant' : 'buyer');
+        // Google answers to one address, so the page's language waits here (docs/15-pre-launch.md, part 54).
+        $request->session()->put('google.language', app()->getLocale());
 
         return Socialite::driver('google')->redirect();
     }
@@ -40,6 +43,7 @@ class GoogleController extends Controller
     {
         // Who pressed the button: the same Google email may be a buyer and a merchant.
         $merchant = $request->session()->pull('google.as') === 'merchant';
+        app()->setLocale($request->session()->pull('google.language') === Language::ENGLISH ? Language::ENGLISH : Language::ARABIC);
         $remember = (bool) $request->session()->pull('google.remember', false);
         if (! self::configured()) {
             return self::back(__('store.login.google_off'), $merchant);
@@ -66,7 +70,7 @@ class GoogleController extends Controller
         // Back to the store page asked for before signing in, else the account (D-198).
         $url = $request->session()->pull('url.intended');
 
-        return redirect()->to(is_string($url) && Login::area($url) === 'store' ? $url : route('account'))
+        return redirect()->to(is_string($url) && Login::area($url) === 'store' ? Language::here($url) : route('account'))
             ->with('toast', __('store.login.done'));
     }
 

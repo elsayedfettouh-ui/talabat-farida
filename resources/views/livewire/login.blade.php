@@ -23,7 +23,7 @@
             <form wire:submit="loginWithPassword" novalidate>
                 <div>
                     <label for="l-email">{{ __('panel.email') }}</label>
-                    <input class="input" id="l-email" type="email" wire:model="email" autocomplete="username" dir="ltr" style="text-align:right" aria-describedby="e-email" @error('email') aria-invalid="true" @enderror>
+                    <input class="input" id="l-email" type="email" wire:model="email" autocomplete="username" dir="ltr" style="text-align:{{ \App\Support\Language::start() }}" aria-describedby="e-email" @error('email') aria-invalid="true" @enderror>
                     <span class="error" id="e-email">@error('email'){{ $message }}@enderror</span>
                 </div>
                 <div>

@@ -52,6 +52,9 @@ final class Product
         public readonly int $shipGrams = 0,
         // Above the name on the product page, and for search engines (docs/15-pre-launch.md, part 45, D-529).
         public readonly ?string $brand = null,
+        // The name, then the rest of its text, in the other language: for search only (docs/15-pre-launch.md, part 54).
+        public readonly string $otherName = '',
+        public readonly string $otherText = '',
     ) {}
 
     /**
@@ -124,6 +127,8 @@ final class Product
             fromGulf: $this->fromGulf,
             shipGrams: $this->shipGrams,
             brand: $this->brand,
+            otherName: $this->otherName,
+            otherText: $this->otherText,
         );
     }
 

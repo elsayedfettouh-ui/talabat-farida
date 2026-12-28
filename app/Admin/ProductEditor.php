@@ -19,10 +19,11 @@ final class ProductEditor
     /**
      * @param  array  $data  ProductData shape; 'images' is replaced by $images.
      * @param  list<array{id: ?int, path: ?string, file: ?UploadedFile}>  $images  In display order.
+     * @param  ?array{name_en: ?string, description_en: ?string, options_en: ?array<string, string>}  $english
      */
-    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null, ?string $brand = null): Product
+    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null): Product
     {
-        return self::save($product, $data, $images, null, fromGulf: $fromGulf, brand: $brand);
+        return self::save($product, $data, $images, null, fromGulf: $fromGulf, brand: $brand, english: $english);
     }
 
     /**
@@ -36,9 +37,9 @@ final class ProductEditor
         return self::save($product, $data, $images, null, $product === null);
     }
 
-    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission, ?bool $fromGulf = null, ?string $brand = null): Product
+    public static function saveMerchant(Product $product, array $data, array $images, Commission $commission, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null): Product
     {
-        return self::save($product, $data, $images, $commission, fromGulf: $fromGulf, brand: $brand);
+        return self::save($product, $data, $images, $commission, fromGulf: $fromGulf, brand: $brand, english: $english);
     }
 
     /** Soft delete one of the owner's products; old orders keep pointing at it (D-065). */
@@ -56,12 +57,14 @@ final class ProductEditor
     /**
      * @param  ?bool  $fromGulf  The "وارد الخليج" mark (part 35); null leaves it as it is.
      * @param  ?string  $brand  The brand for search engines (part 45); null leaves it as it is, '' clears it.
+     * @param  ?array  $english  The English texts (part 54); null leaves them as they are. Beside ProductData, like the brand:
+     *                           a merchant never writes them, so an approved edit does not touch them.
      */
-    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null, ?string $brand = null): Product
+    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null): Product
     {
         $stored = [];
         try {
-            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, $brand, &$stored) {
+            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, $brand, $english, &$stored) {
                 $isNew = $product === null;
                 if ($isNew) {
                     $product = new Product;
@@ -117,6 +120,17 @@ final class ProductEditor
                         $changes[__('admin.product.brand')] = [$product->brand, $brand === '' ? null : $brand];
                     }
                     $product->forceFill(['brand' => $brand === '' ? null : $brand])->save();
+                }
+
+                foreach ($english ?? [] as $field => $value) {
+                    if ($value == $product->{$field}) {
+                        continue;
+                    }
+                    if (! $isNew) {
+                        $text = fn (array|string|null $v) => is_array($v) ? implode('، ', array_map(fn ($ar, $en) => $ar.' = '.$en, array_keys($v), $v)) : $v;
+                        $changes[__('admin.product.'.$field)] = [$text($product->{$field}), $text($value)];
+                    }
+                    $product->forceFill([$field => $value])->save();
                 }
 
                 $action = $commission ? 'product.update' : ($isNew ? 'store_product.create' : 'store_product.update');

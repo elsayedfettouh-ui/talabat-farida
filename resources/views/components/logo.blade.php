@@ -3,5 +3,5 @@
      the light copy on the navy footer (D-212). --}}
 <a class="logo" href="{{ route('home') }}" aria-label="{{ __('store.name') }}">
     <img src="{{ asset($footer ? 'brand/mark-light.png' : 'brand/mark.png') }}" alt="" width="69" height="40">
-    <span>طلبات <b>فريدة</b></span>
+    <span>@if (\App\Support\Language::english())Talabat <b>Farida</b>@else طلبات <b>فريدة</b>@endif</span>
 </a>

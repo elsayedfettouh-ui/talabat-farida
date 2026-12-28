@@ -7,6 +7,7 @@ use App\Content\Content;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InfoController;
+use App\Support\Language;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -24,11 +25,14 @@ class ContentPreviewController extends Controller
             return redirect()->route('admin.content.edit', $key);
         }
         Content::preview($key, $draft);
+        if (Content::isEnglish($key)) {
+            app()->setLocale(Language::ENGLISH);
+        }
 
-        return match ($key) {
+        return match ($page = Content::page($key)) {
             'home', 'footer', 'whatsapp', 'ticker' => app(HomeController::class)(app(Catalog::class)),
             'merchant_terms' => view('panel.merchant.terms'),
-            default => app(InfoController::class)($key),
+            default => app(InfoController::class)($page),
         };
     }
 }

@@ -48,6 +48,8 @@ class ProductForm extends Component
 
     public const MAX_OPTIONS = 2;
 
+    private const BLANK_OPTION = ['name' => '', 'values' => '', 'name_en' => '', 'values_en' => ''];
+
     #[Locked]
     public ?int $productId = null;
 
@@ -79,7 +81,7 @@ class ProductForm extends Component
 
     public bool $has_variants = false;
 
-    /** @var list<array{name: string, values: string}> Values typed with commas, e.g. "أحمر، أزرق". */
+    /** @var list<array{name: string, values: string, name_en: string, values_en: string}> Values typed with commas, e.g. "أحمر، أزرق", the English ones in the same order. */
     public array $options = [];
 
     /** @var list<array{id: ?int, values: list<string>, sku: string, price: string, compare_at_price: string, qty: string}> */
@@ -99,6 +101,11 @@ class ProductForm extends Component
 
     /** The brand for search engines (docs/15-pre-launch.md, part 45, D-525): the super admin's form only. */
     public string $brand = '';
+
+    /** The English texts for the English pages (docs/15-pre-launch.md, part 54, D-540): the super admin's form only. */
+    public string $name_en = '';
+
+    public string $description_en = '';
 
     /** The longest brand Google takes. */
     public const MAX_BRAND = 70;
@@ -124,6 +131,8 @@ class ProductForm extends Component
         $this->merchantProduct = ! $forMerchant && ! $product->merchant->is_owner;
         $this->from_gulf = (bool) $product->from_gulf;
         $this->brand = $forMerchant ? '' : (string) $product->brand;
+        $this->name_en = $forMerchant ? '' : (string) $product->name_en;
+        $this->description_en = $forMerchant ? '' : (string) $product->description_en;
         // The merchant goes on from the edit that waits for review, if any (docs/13-merchant.md, part 3.4).
         $data = $forMerchant ? ($product->pendingRevision()->first()?->data ?? ProductData::from($product)) : ProductData::from($product);
 
@@ -135,7 +144,14 @@ class ProductForm extends Component
             $this->{$side} = (string) ($data[$side] ?? '');
         }
         $this->has_variants = $data['has_variants'];
-        $this->options = array_map(fn ($o) => ['name' => $o['name'], 'values' => implode('، ', $o['values'])], $data['options']);
+        $english = $forMerchant ? [] : ($product->options_en ?? []);
+        $this->options = array_map(fn ($o) => [
+            'name' => $o['name'],
+            'values' => implode('، ', $o['values']),
+            'name_en' => $english[$o['name']] ?? '',
+            // All of them or none, so each stays beside its Arabic one.
+            'values_en' => array_diff($o['values'], array_keys($english)) ? '' : implode(', ', array_map(fn ($v) => $english[$v], $o['values'])),
+        ], $data['options']);
         // A kept variant shows its quantity now, even when the waiting edit holds an older one (D-282).
         $current = ProductVariant::withTrashed()->whereIn('id', array_filter(array_column($data['variants'], 'id')))->pluck('qty', 'id');
         $this->variants = array_map(fn ($v) => [
@@ -207,7 +223,7 @@ class ProductForm extends Component
     public function addOption(): void
     {
         if (count($this->options) < self::MAX_OPTIONS) {
-            $this->options[] = ['name' => '', 'values' => ''];
+            $this->options[] = self::BLANK_OPTION;
         }
     }
 
@@ -221,7 +237,7 @@ class ProductForm extends Component
     public function updatedHasVariants(): void
     {
         if ($this->has_variants && ! $this->options) {
-            $this->options = [['name' => '', 'values' => '']];
+            $this->options = [self::BLANK_OPTION];
         }
         $this->rebuildVariants();
     }
@@ -306,6 +322,8 @@ class ProductForm extends Component
             'width' => ['nullable', 'required_with:length,height', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
             'height' => ['nullable', 'required_with:length,width', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
             'brand' => ['nullable', 'string', 'max:'.self::MAX_BRAND],
+            'name_en' => ['nullable', 'string', 'max:200'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
             'variants' => ['required', 'array', 'min:1'],
             'variants.*.sku' => ['required', 'regex:/^[A-Za-z0-9-]{1,50}$/'],
             'variants.*.price' => ['required', $money, 'not_regex:/^0+(\.0*)?$/'],
@@ -316,6 +334,8 @@ class ProductForm extends Component
             $rules['options'] = ['required', 'array', 'min:1', 'max:'.self::MAX_OPTIONS];
             $rules['options.*.name'] = ['required', 'string', 'max:50', 'distinct'];
             $rules['options.*.values'] = ['required', 'string', 'max:1000'];
+            $rules['options.*.name_en'] = ['nullable', 'string', 'max:50'];
+            $rules['options.*.values_en'] = ['nullable', 'string', 'max:1000'];
         }
         if ($this->merchantProduct) {
             $this->guardCommission(Product::query()->findOrFail($this->productId));
@@ -355,8 +375,8 @@ class ProductForm extends Component
         }
         try {
             $product = $this->merchantProduct
-                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value), $this->from_gulf, $this->brand)
-                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf, $this->brand);
+                ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value), $this->from_gulf, $this->brand, $this->english())
+                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf, $this->brand, $this->english());
         } catch (StaleState $e) {
             $this->addError('state', $this->merchantProduct ? __('admin.product.blocked') : $e->getMessage());
 
@@ -366,6 +386,27 @@ class ProductForm extends Component
         session()->flash('toast', __('admin.product.saved'));
 
         return $this->redirect($this->merchantProduct ? route('admin.products.show', $product) : route('admin.store.products'));
+    }
+
+    /** @return array{name_en: ?string, description_en: ?string, options_en: ?array<string, string>} */
+    private function english(): array
+    {
+        $words = [];
+        foreach ($this->has_variants ? $this->options : [] as $option) {
+            if (trim($option['name_en'] ?? '') !== '') {
+                $words[trim($option['name'])] = trim($option['name_en']);
+            }
+            $english = self::split($option['values_en'] ?? '');
+            foreach ($english ? self::split($option['values']) : [] as $i => $value) {
+                $words[$value] = $english[$i];
+            }
+        }
+
+        return [
+            'name_en' => trim($this->name_en) ?: null,
+            'description_en' => trim($this->description_en) ?: null,
+            'options_en' => $words ?: null,
+        ];
     }
 
     private function saveForMerchant(?Product $product, array $data, array $images)
@@ -408,6 +449,11 @@ class ProductForm extends Component
                 if (! self::split($option['values'])) {
                     $v->errors()->add("options.$i.values", __('admin.product.errors.variants'));
                 }
+                // Each English value sits under its Arabic one, so they come in the same number (part 54).
+                $english = self::split($option['values_en'] ?? '');
+                if ($english && count($english) !== count(self::split($option['values']))) {
+                    $v->errors()->add("options.$i.values_en", __('admin.product.errors.values_en'));
+                }
             }
         }
 
@@ -440,6 +486,10 @@ class ProductForm extends Component
             'width' => __('admin.product.width'),
             'height' => __('admin.product.height'),
             'brand' => __('admin.product.brand'),
+            'name_en' => __('admin.product.name_en'),
+            'description_en' => __('admin.product.description_en'),
+            'options.*.name_en' => __('admin.product.option_name_en'),
+            'options.*.values_en' => __('admin.product.option_values_en'),
             'options.*.name' => __('admin.product.option_name'),
             'options.*.values' => __('admin.product.option_values'),
             'variants.*.sku' => __('admin.product.sku'),

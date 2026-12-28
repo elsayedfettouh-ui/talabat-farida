@@ -1,12 +1,18 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="rtl">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Language::dir() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@hasSection('title')@yield('title') | {{ __('store.name') }}@else{{ __('store.name') }} | {{ __('store.tagline') }}@endif</title>
     @hasSection('description')<meta name="description" content="@yield('description')">@endif
     @if (! app()->isProduction() || View::hasSection('noindex'))<meta name="robots" content="noindex">@endif
-    @unless (View::hasSection('noindex'))<link rel="canonical" href="{{ url()->current() }}">@endunless
+    @unless (View::hasSection('noindex'))
+        <link rel="canonical" href="{{ url()->current() }}">
+        {{-- The same page in both languages, for search engines (docs/15-pre-launch.md, part 54). --}}
+        @foreach (['ar' => 'ar', 'en' => 'en', 'x-default' => 'ar'] as $for => $language)
+            <link rel="alternate" hreflang="{{ $for }}" href="{{ \App\Support\Language::current($language) }}">
+        @endforeach
+    @endunless
     <x-icons />
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])

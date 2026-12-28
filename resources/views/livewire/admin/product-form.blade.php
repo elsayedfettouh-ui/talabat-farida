@@ -73,6 +73,18 @@
                     <label class="check"><input type="checkbox" wire:model="from_gulf" aria-describedby="h-gulf"> {{ __('admin.product.from_gulf') }}</label>
                     <small class="muted" id="h-gulf">{{ __('admin.product.from_gulf_hint') }}</small>
                 </div>
+                {{-- The English pages' texts (docs/15-pre-launch.md, part 54, D-540). --}}
+                <div class="full">
+                    <label for="f-name-en">{{ __('admin.product.name_en') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                    <input class="input" id="f-name-en" type="text" dir="ltr" lang="en" wire:model="name_en" maxlength="200" @error('name_en') aria-invalid="true" @enderror aria-describedby="h-name-en e-name-en">
+                    <small class="muted" id="h-name-en">{{ __('admin.product.english_hint') }}</small>
+                    <span class="error" id="e-name-en">@error('name_en'){{ $message }}@enderror</span>
+                </div>
+                <div class="full">
+                    <label for="f-desc-en">{{ __('admin.product.description_en') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                    <textarea class="input" id="f-desc-en" rows="5" dir="ltr" lang="en" wire:model="description_en" maxlength="5000" @error('description_en') aria-invalid="true" @enderror aria-describedby="e-desc-en"></textarea>
+                    <span class="error" id="e-desc-en">@error('description_en'){{ $message }}@enderror</span>
+                </div>
             @endunless
         </section>
 
@@ -122,6 +134,19 @@
                             <input class="input" id="o-values-{{ $i }}" type="text" placeholder="{{ __('admin.product.option_values_hint') }}" wire:model.live.blur="options.{{ $i }}.values" @error('options.'.$i.'.values') aria-invalid="true" @enderror>
                             <span class="error">@error('options.'.$i.'.values'){{ $message }}@enderror</span>
                         </div>
+                        @unless ($forMerchant)
+                            <div>
+                                <label for="o-name-en-{{ $i }}">{{ __('admin.product.option_name_en') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                                <input class="input" id="o-name-en-{{ $i }}" type="text" dir="ltr" lang="en" maxlength="50" placeholder="Color" wire:model="options.{{ $i }}.name_en" @error('options.'.$i.'.name_en') aria-invalid="true" @enderror>
+                                <span class="error">@error('options.'.$i.'.name_en'){{ $message }}@enderror</span>
+                            </div>
+                            <div>
+                                <label for="o-values-en-{{ $i }}">{{ __('admin.product.option_values_en') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                                <input class="input" id="o-values-en-{{ $i }}" type="text" dir="ltr" lang="en" placeholder="Red, Blue" wire:model="options.{{ $i }}.values_en" aria-describedby="h-values-en-{{ $i }}" @error('options.'.$i.'.values_en') aria-invalid="true" @enderror>
+                                <small class="muted" id="h-values-en-{{ $i }}">{{ __('admin.product.option_values_en_hint') }}</small>
+                                <span class="error">@error('options.'.$i.'.values_en'){{ $message }}@enderror</span>
+                            </div>
+                        @endunless
                         <div class="full"><button class="link" type="button" wire:click="removeOption({{ $i }})">{{ __('admin.product.option_remove') }}</button></div>
                     </div>
                 @endforeach

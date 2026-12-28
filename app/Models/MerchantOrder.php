@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MerchantOrderStatus;
 use App\Support\Amount;
+use App\Support\Language;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,6 +58,12 @@ class MerchantOrder extends Model
     public function merchant(): BelongsTo
     {
         return $this->belongsTo(Merchant::class)->withTrashed();
+    }
+
+    /** The reason is saved in Arabic; the one the store writes itself has an English copy (docs/15-pre-launch.md, part 54). */
+    public function shownCancelReason(): ?string
+    {
+        return $this->cancel_reason === __('orders.unreachable_reason', locale: Language::ARABIC) ? __('orders.unreachable_reason') : $this->cancel_reason;
     }
 
     /**

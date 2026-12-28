@@ -19,7 +19,7 @@
                 @foreach ($categories as $c)
                     <tr wire:key="c-{{ $c->id }}">
                         <td class="num">{{ $c->sort_order }}</td>
-                        <td>{{ $c->name }}</td>
+                        <td>{{ $c->name }}@if ($c->name_en)<br><bdi class="small muted" lang="en">{{ $c->name_en }}</bdi>@endif</td>
                         <td><bdi>/c/{{ $c->slug }}</bdi></td>
                         <td>@if ($c->art)<span class="pthumb small"><x-art :name="$c->art" /></span>@endif</td>
                         <td class="num">{{ $c->products_count }}</td>
@@ -40,6 +40,12 @@
                 <label for="c-name">{{ __('admin.categories.name') }}</label>
                 <input class="input" id="c-name" type="text" maxlength="100" wire:model.live.blur="name" @error('name') aria-invalid="true" @enderror aria-describedby="e-c-name">
                 <span class="error" id="e-c-name">@error('name'){{ $message }}@enderror</span>
+            </div>
+            <div>
+                <label for="c-name-en">{{ __('admin.categories.name_en') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                <input class="input" id="c-name-en" type="text" dir="ltr" lang="en" maxlength="100" wire:model="name_en" @error('name_en') aria-invalid="true" @enderror aria-describedby="h-c-name-en e-c-name-en">
+                <small class="muted" id="h-c-name-en">{{ __('admin.categories.name_en_hint') }}</small>
+                <span class="error" id="e-c-name-en">@error('name_en'){{ $message }}@enderror</span>
             </div>
             <div>
                 <label for="c-slug">{{ __('admin.categories.slug') }}</label>

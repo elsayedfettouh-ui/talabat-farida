@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\RememberCoupon;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\StoreLanguage;
 use App\Support\Tracking;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // /en/... is the store in English (docs/15-pre-launch.md, part 54).
+        $middleware->prepend(StoreLanguage::class);
         // nosniff, frame, referrer and HSTS headers everywhere (docs/09-security.md, part 4.1).
         $middleware->append(SecurityHeaders::class);
         // A ?coupon= link keeps its code for checkout (docs/15-pre-launch.md, part 21.5).
