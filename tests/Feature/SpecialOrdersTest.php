@@ -321,6 +321,24 @@ class SpecialOrdersTest extends TestCase
         $this->assertContains('changed_mind', ReturnRequest::reasons($usual));
     }
 
+    public function test_the_store_may_still_take_one_back_like_any_order(): void
+    {
+        $order = $this->converted();
+        foreach ([M::Ready, M::Shipped, M::Delivered] as $to) {
+            $this->step($order, $to);
+        }
+        $part = $order->merchantOrders()->sole();
+        $this->assertContains(M::Returned, Transitions::next($part, Transitions::ADMIN));
+        Livewire::test(OrderShow::class, ['order' => $order])->call('move', $part->id, 'delivered', 'returned')->set('reason', 'المشتري غيّر رأيه ووافقنا')->call('confirmReason')->assertHasNoErrors();
+        $this->assertSame([M::Returned, 'المشتري غيّر رأيه ووافقنا', S::Delivered], [$part->fresh()->status, $part->fresh()->return_reason, $order->specialRequest->fresh()->status]);
+        $this->assertSame('0.000', $order->fresh()->liveTotal());
+
+        [$from, $to] = [now()->display()->startOfDay(), now()->display()->endOfDay()];
+        $this->assertSame([1, 1], [SalesReport::build($from, $to)['sum']['returned'], SalesReport::products($from, $to)[0]['returned']]);
+        $this->get('/admin/orders/'.$order->number)->assertOk()->assertSee('مرتجع');
+        $this->get('/admin/requests/'.$order->number)->assertOk();
+    }
+
     public function test_the_buyer_reads_the_rules_before_paying(): void
     {
         foreach (['/request' => ['id="cancel"', 'خلال 3 أيام من دفع العربون: نرد العربون كاملاً.', 'من اليوم 4 إلى اليوم 7: نخصم 5%', 'بعد اليوم 7: نخصم 10%', 'لا يُرجع المنتج السليم'],
