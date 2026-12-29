@@ -70,6 +70,9 @@ final class Transitions
         $moves = [];
         foreach (self::TABLE as [$f, $t, $w]) {
             // Confirming is for the whole order at once, from its own box (part 20.3).
+            if (self::elsewhere($part, $t)) {
+                continue;
+            }
             if ($f === $part->status && $w === $who && $who !== self::CUSTOMER && ! ($f === S::New && $t === S::Confirmed)
                 && ($t !== S::Returned || self::inReturnWindow($part))) {
                 $moves[] = $t;
@@ -77,6 +80,12 @@ final class Transitions
         }
 
         return $moves;
+    }
+
+    /** The order of a special request is cancelled from the request's page, which works out what goes back (docs/15-pre-launch.md, part 58.9, D-554). */
+    private static function elsewhere(MerchantOrder $part, S $to): bool
+    {
+        return $part->hasDeposit() && in_array($to, [S::Cancelled, S::New], true);
     }
 
     public static function inReturnWindow(MerchantOrder $part): bool
@@ -89,12 +98,13 @@ final class Transitions
      *
      * @param  S  $seen  The status the page showed; anything else means someone moved it first.
      * @param  ?string  $reason  Needed to cancel (shown to the buyer) and to return.
+     * @param  bool  $settled  Called by SpecialOrders, which settles the deposit.
      *
      * @throws StaleState
      */
-    public function move(MerchantOrder $part, S $seen, S $to, string $who, ?string $reason = null): MerchantOrder
+    public function move(MerchantOrder $part, S $seen, S $to, string $who, ?string $reason = null, bool $settled = false): MerchantOrder
     {
-        [$part, $tell] = DB::transaction(function () use ($part, $seen, $to, $who, $reason) {
+        [$part, $tell] = DB::transaction(function () use ($part, $seen, $to, $who, $reason, $settled) {
             $locked = MerchantOrder::query()->whereKey($part->id)->lockForUpdate()->firstOrFail();
             $from = $locked->status;
             if ($from !== $seen) {
@@ -102,6 +112,9 @@ final class Transitions
             }
             if (! self::allowed($from, $to, $who) || ! $locked->order->payment_status->shownToMerchants()) {
                 throw new StaleState(__('orders.not_allowed'));
+            }
+            if (! $settled && self::elsewhere($locked, $to)) {
+                throw new StaleState(__('special.admin.cancel_there'));
             }
             if ($to === S::Returned && ! self::inReturnWindow($locked)) {
                 throw new StaleState(__('orders.return_late', ['n' => self::RETURN_DAYS]));
@@ -159,7 +172,7 @@ final class Transitions
     {
         $seen = DB::transaction(function () use ($order) {
             $parts = MerchantOrder::query()->where('order_id', $order->id)->orderBy('id')->lockForUpdate()->get();
-            if ($parts->isEmpty() || $parts->contains(fn (MerchantOrder $p) => ! in_array($p->status, S::BUYER_CANCELS, true))) {
+            if ($parts->isEmpty() || $parts->contains(fn (MerchantOrder $p) => $p->hasDeposit() || ! in_array($p->status, S::BUYER_CANCELS, true))) {
                 throw new StaleState(__('orders.not_allowed'));
             }
             // Merchants hear of it only for shipments they were shown (D-412).
@@ -255,11 +268,18 @@ final class Transitions
             $part->forceFill(['returned_at' => now(), 'return_reason' => $reason]);
         }
         $part->save();
+        if ($part->hasDeposit()) {
+            SpecialOrders::follow($part);
+        }
     }
 
     /** Cancelled quantities go back to their variants, even deleted or suspended ones (part 3). */
     private function restock(MerchantOrder $part): void
     {
+        // What a special request brought never left the stock (docs/15-pre-launch.md, part 58.9, D-555).
+        if ($part->hasDeposit()) {
+            return;
+        }
         $items = $part->items()->orderBy('product_variant_id')->get();
         foreach ($items as $item) {
             Stock::move($item->product_variant_id, StockMovement::CANCEL, $item->qty, merchantOrderId: $part->id);

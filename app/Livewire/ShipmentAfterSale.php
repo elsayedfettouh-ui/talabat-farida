@@ -57,14 +57,16 @@ class ShipmentAfterSale extends Component
     public function sendReturn(BuyerOrders $orders, ReturnRequests $returns): void
     {
         $this->note = trim($this->note);
+        $order = $this->order($orders);
+        $part = $order->merchantOrders->firstWhere('id', $this->partId) ?? abort(404);
         $this->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*' => ['integer'],
-            'reason' => ['required', Rule::in(ReturnRequest::REASONS)],
+            'reason' => ['required', Rule::in(ReturnRequest::reasons($part))],
             'note' => ['nullable', 'string', 'max:500'],
         ], [], __('returns.fields'));
         try {
-            $returns->ask($this->order($orders), $this->partId, array_map('intval', $this->items), $this->reason, $this->note);
+            $returns->ask($order, $this->partId, array_map('intval', $this->items), $this->reason, $this->note);
         } catch (StaleState $e) {
             $this->addError('return', $e->getMessage());
 

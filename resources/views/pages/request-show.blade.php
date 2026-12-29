@@ -22,6 +22,7 @@
 
             @if ($current === null)
                 <p class="note">{{ __('special.cancelled', ['reason' => $request->cancel_reason]) }}</p>
+                @include('partials.special-refund')
             @else
                 <section class="ship">
                     <ol class="tl">
@@ -47,9 +48,10 @@
                 <div class="rev"><div>
                     <h3>{{ __('special.offer') }}</h3>
                     {{ __('special.price') }}: <strong><x-amount :stored="$request->price" /></strong><br>
-                    {{ __('special.deposit', ['percent' => $request->deposit_percent]) }}: <x-amount :stored="$request->deposit" /><br>
+                    {{ $request->paid() === null ? __('special.deposit', ['percent' => $request->deposit_percent]) : __('special.paid') }}: <x-amount :stored="$request->paid() ?? $request->deposit" /><br>
                     {{ __('special.rest') }}: <x-amount :stored="$request->rest()" /><br>
-                    <span class="small muted">{{ __($request->free_delivery ? 'special.delivery_free' : 'special.delivery_apart') }} {{ __('special.within', ['days' => \App\Support\Language::days($request->days ?: \App\Orders\SpecialRequests::days())]) }}@if ($request->status->priceOpen()) {{ __('special.confirm_first') }}@endif</span>
+                    <span class="small muted">{{ __($request->free_delivery ? 'special.delivery_free' : 'special.delivery_apart') }} {{ __('special.within', ['days' => \App\Support\Language::days($request->days ?: \App\Orders\SpecialRequests::days())]) }}@if ($request->status->priceOpen()) {{ __('special.confirm_first') }}@endif</span><br>
+                    <a class="link small" href="{{ route('request') }}#cancel">{{ __('special.policy.more') }}</a>
                 </div></div>
             @endif
 

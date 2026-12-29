@@ -34,7 +34,7 @@
                 @forelse ($requests as $r)
                     <tr wire:key="sr-{{ $r->id }}">
                         <td><a class="link num" href="{{ route('admin.requests.show', $r->number) }}">{{ $r->number }}</a></td>
-                        <td><span class="pbadge o-{{ $r->status->colour() }}">{{ $r->status->label() }}</span></td>
+                        <td><span class="pbadge o-{{ $r->status->colour() }}">{{ $r->status->label() }}</span>@if ($r->refundWaits())<br><span class="small muted">{{ __('special.admin.refund_waits', ['refund' => \App\Support\Money::fromStored($r->refund_due)]) }}</span>@endif</td>
                         <td style="min-width:200px;overflow-wrap:anywhere">{{ $r->title(70) }}</td>
                         <td class="num nowrap">{{ $r->created_at->display()->format('Y-m-d H:i') }}</td>
                         <td>{{ $r->name }}</td>

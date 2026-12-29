@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\SpecialRequest;
 use App\Notifications\Inbox;
 use App\Stock\StockAlerts;
+use App\Support\Amount;
 use App\Support\Currency;
 use App\Support\Language;
 use App\Support\Money;
@@ -155,7 +156,8 @@ final class SpecialRequests
     }
 
     /**
-     * One step forward or back, or cancelled with a reason the buyer sees.
+     * One step forward or back, or cancelled with a reason the buyer sees. The steps with money or an order in them are
+     * App\Orders\SpecialOrders': the deposit, a cancel after it, and the delivery, which follows the order.
      *
      * @param  S  $seen  The state the page showed; anything else means someone moved it first.
      *
@@ -170,9 +172,16 @@ final class SpecialRequests
             if ($from !== $seen || ! $allowed) {
                 throw new StaleState;
             }
-            // There is no deposit without a price the buyer agreed to.
-            if ($from === S::Contacted && $to === S::Deposit && $locked->price === null) {
-                throw new StaleState(__('special.admin.price_first'));
+            $refused = match (true) {
+                $from === S::Contacted && $to === S::Deposit => $locked->price === null ? 'price_first' : 'deposit_first',
+                $to === S::Delivered => 'order_first',
+                $to === S::Cancelled && $locked->held() => 'cancel_there',
+                $locked->order_id !== null => 'follows_order',
+                $from === S::Cancelled && $locked->deposit_paid !== null => 'no_reopen',
+                default => null,
+            };
+            if ($refused) {
+                throw new StaleState(__('special.admin.'.$refused));
             }
 
             // Going back forgets the dates after it.
@@ -181,7 +190,12 @@ final class SpecialRequests
             if ($to !== S::New) {
                 $dates[$to->value] = now()->toIso8601ZuluString();
             }
-            $locked->forceFill(['status' => $to, 'dates' => $dates ?: null, 'cancel_reason' => $to === S::Cancelled ? $reason : null])->save();
+            $locked->forceFill(['status' => $to, 'dates' => $dates ?: null, 'cancel_reason' => $to === S::Cancelled ? $reason : null]);
+            // Back before the deposit: it was written by mistake.
+            if ($from === S::Deposit && $to === S::Contacted) {
+                $locked->forceFill(['deposit_paid' => null, 'deposit_method' => null, 'deposit_paid_on' => null]);
+            }
+            $locked->save();
             Audit::record($to === S::Cancelled ? 'request.cancel' : 'request.move', $locked, [__('admin.status') => [$from->label(), $to->label()]], $reason);
 
             return $locked;
@@ -194,20 +208,32 @@ final class SpecialRequests
         return Language::in(Language::ARABIC, function () use ($request) {
             $amount = fn (?string $stored) => $stored === null ? '' : Money::fromStored($stored).' '.Currency::symbol();
             $delivery = __('special.whatsapp.'.($request->free_delivery ? 'delivery_free' : 'delivery_added'), ['city' => $request->city]);
-            $key = $request->status->priceOpen() ? ($request->price === null ? 'hello' : 'quote') : $request->status->value;
+            $order = $request->status === S::Arrived ? $request->order : null;
+            $key = match (true) {
+                $request->status->priceOpen() => $request->price === null ? 'hello' : 'quote',
+                $order !== null => 'order',
+                $request->refund_due !== null => Amount::milli($request->refund_fee) > 0 ? 'refund_part' : 'refund_all',
+                default => $request->status->value,
+            };
 
             return __('special.whatsapp.'.$key, [
                 'name' => $request->name,
                 'number' => $request->number,
                 'item' => $request->title(100),
                 'price' => $amount($request->price),
-                'deposit' => $amount($request->deposit),
+                'deposit' => $amount($request->paid() ?? $request->deposit),
                 'percent' => $request->deposit_percent,
                 'rest' => $amount($request->rest()),
                 'delivery' => $delivery,
                 'days' => $request->days ?: self::days(),
                 'reason' => $request->cancel_reason,
-            ]);
+                'address' => $order?->address(),
+                'due' => $amount($order?->liveTotal()),
+                'fee' => $amount($request->refund_fee),
+                'fee_percent' => $request->refund_percent,
+                'refund' => $amount($request->refund_due),
+                'terms' => url('/request#cancel'),
+            ] + SpecialRefund::numbers());
         });
     }
 

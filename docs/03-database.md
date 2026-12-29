@@ -299,14 +299,15 @@
 | `tax_total` | decimal(12,3) | لا | | |
 | `commission_total` | decimal(12,3) | لا | 0 | على المنتجات بس ([D-070](decisions.md)) |
 | `total` | decimal(12,3) | لا | | subtotal + shipping_fee + tax_total |
+| `deposit` | decimal(12,3) | لا | 0 | عربون الطلب الخاص، مدفوع قبل الطلب، وبيتخصم من المطلوب عند الاستلام ([D-555](decisions.md)) |
 - unique على (`order_id`، `merchant_id`).
 
 **17. `order_items`**
 | الحقل | النوع | null | الافتراضي | ملاحظة |
 |---|---|---|---|---|
 | `merchant_order_id` | FK → merchant_orders | لا | | restrict |
-| `product_id` | FK → products | لا | | restrict |
-| `product_variant_id` | FK → product_variants | لا | | restrict |
+| `product_id` | FK → products | نعم | null | restrict. فاضي لمنتج اتجاب بطلب خاص ومش من منتجات المتجر ([D-555](decisions.md)) |
+| `product_variant_id` | FK → product_variants | نعم | null | restrict. فاضي زي اللي فوق |
 | `product_name` | varchar(200) | لا | | منسوخ ([D-064](decisions.md)) |
 | `variant_name` | varchar(100) | نعم | null | منسوخ، مثل "أحمر / كبير" |
 | `sku` | varchar(50) | لا | | منسوخ |

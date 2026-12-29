@@ -24,7 +24,7 @@ class MerchantOrder extends Model
 
     public const SHIPPING_TO_STORE = 'store';
 
-    protected $attributes = ['status' => 'new', 'discount' => '0.000', 'shipping_waived' => '0.000'];
+    protected $attributes = ['status' => 'new', 'discount' => '0.000', 'shipping_waived' => '0.000', 'deposit' => '0.000'];
 
     protected function casts(): array
     {
@@ -45,6 +45,7 @@ class MerchantOrder extends Model
             'commission_total' => 'decimal:3',
             'total' => 'decimal:3',
             'discount' => 'decimal:3',
+            'deposit' => 'decimal:3',
             'shipping_waived' => 'decimal:3',
             'shipping_weight' => 'decimal:3',
         ];
@@ -87,10 +88,19 @@ class MerchantOrder extends Model
         return Amount::sub(Amount::sub($this->total, $this->commission_total), $this->storeShipping());
     }
 
-    /** What the merchant collects from the buyer: its total less the coupon's share, which the store pays (docs/15-pre-launch.md, part 21.3). */
+    /**
+     * What is collected from the buyer: the total less the coupon's share, which the store pays (docs/15-pre-launch.md, part 21.3),
+     * and less a special request's deposit, paid before (part 58.9, D-555).
+     */
     public function due(): string
     {
-        return Amount::sub((string) $this->total, (string) ($this->discount ?? '0.000'));
+        return Amount::sub(Amount::sub((string) $this->total, (string) ($this->discount ?? '0.000')), (string) ($this->deposit ?? '0.000'));
+    }
+
+    /** True for the order of a special request: part of it was paid before (docs/15-pre-launch.md, part 58.9, D-555). */
+    public function hasDeposit(): bool
+    {
+        return Amount::milli((string) ($this->deposit ?? '0.000')) > 0;
     }
 
     public function hasDiscount(): bool

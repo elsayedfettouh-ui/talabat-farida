@@ -63,7 +63,7 @@ final class ProductSchema
                     'description' => $description,
                     'sku' => $v->sku,
                     'image' => $image,
-                    'offers' => self::offer($v->price, $v->qty > 0, $url.'?sku='.urlencode($v->sku), $shipping),
+                    'offers' => self::offer($v->price, $v->qty > 0, $url.'?sku='.urlencode($v->sku), $shipping, $product->requestDays !== null),
                 ], fn ($value) => $value !== null), array_values($product->variants)),
             ], fn ($value) => $value !== null);
         }
@@ -77,7 +77,7 @@ final class ProductSchema
             'brand' => $brand,
             'image' => $image,
             'url' => $url,
-            'offers' => self::offer($product->price, $product->inStock(), $url, $shipping),
+            'offers' => self::offer($product->price, $product->inStock(), $url, $shipping, $product->requestDays !== null),
             'aggregateRating' => $rating,
         ], fn ($value) => $value !== null);
     }
@@ -86,9 +86,10 @@ final class ProductSchema
      * One price a buyer can pay. The shipping is free when this price alone reaches the free shipping amount.
      *
      * @param  ?array<string, mixed>  $shipping
+     * @param  bool  $byRequest  Sold on request when it runs out: the returns window is not for it then (part 58.9, D-556).
      * @return array<string, mixed>
      */
-    private static function offer(string $price, bool $inStock, string $url, ?array $shipping): array
+    private static function offer(string $price, bool $inStock, string $url, ?array $shipping, bool $byRequest): array
     {
         if ($shipping && FreeShipping::applies(Money::toMinor($price))) {
             $shipping['shippingRate'] = ['@type' => 'MonetaryAmount', 'value' => '0', 'currency' => Currency::code()];
@@ -100,8 +101,7 @@ final class ProductSchema
             'priceCurrency' => Currency::code(),
             'availability' => 'https://schema.org/'.($inStock ? 'InStock' : 'OutOfStock'),
             'url' => $url,
-            'hasMerchantReturnPolicy' => self::returns(),
-        ] + array_filter(['shippingDetails' => $shipping]);
+        ] + array_filter(['hasMerchantReturnPolicy' => $inStock || ! $byRequest ? self::returns() : null, 'shippingDetails' => $shipping]);
     }
 
     /** @return array<string, mixed> The store's returns page as Google reads it: the buyer pays to send it back. */

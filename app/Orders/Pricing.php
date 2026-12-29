@@ -17,6 +17,12 @@ final class Pricing
         return self::round($minor * self::hundredths($rate), 10000);
     }
 
+    /** The tax inside an amount that has it already: 171.35 at 15% holds 22.35. The opposite of tax(). */
+    public static function taxInside(int $minor, string $rate): int
+    {
+        return self::round($minor * self::hundredths($rate), 10000 + self::hundredths($rate));
+    }
+
     /**
      * Commission on a line, before tax (D-070): a percent of price × quantity,
      * or a fixed amount per unit (D-060). None for the owner's products (D-074).

@@ -71,8 +71,13 @@
                         {{ __('admin.orders.guest') }}
                     @endif
                 </dd></div>
+                @if ($order->hasDeposit())
+                    {{-- Cancelled from there, where what goes back is worked out (docs/15-pre-launch.md, part 58.9, D-554, D-555). --}}
+                    <div><dt>{{ __('special.admin.from_request') }}</dt><dd><a class="link" href="{{ route('admin.requests.show', $order->number) }}">{{ __('special.admin.from_request_link') }}</a></dd></div>
+                @else
                 {{-- The buyer terms version agreed to (docs/15-pre-launch.md, part 13.4, D-336). --}}
                 <div><dt>{{ __('admin.orders.terms') }}</dt><dd>{{ $order->terms_version ? __('admin.orders.terms_version', ['n' => $order->terms_version]) : __('admin.orders.terms_before') }}</dd></div>
+                @endif
             </dl>
             <div class="pactions">
                 <button class="btn line" type="button" wire:click="edit">{{ __('admin.orders.edit_details') }}</button>
@@ -91,7 +96,10 @@
                 <dt>{{ __('admin.orders.coupon', ['code' => $order->coupon_code]) }}</dt><dd>−<x-amount :stored="(string) $order->discount_total" /></dd>
             @endif
             <dt><strong>{{ __('admin.orders.total') }}</strong></dt><dd><strong><x-amount :stored="$order->total" /></strong></dd>
-            @if ($order->liveTotal() !== $order->total)
+            @if ($order->hasDeposit())
+                <dt>{{ __('special.paid') }}</dt><dd>−<x-amount :stored="$order->deposit()" /></dd>
+                <dt><strong>{{ __('special.admin.due') }}</strong></dt><dd><strong><x-amount :stored="$order->liveTotal()" /></strong></dd>
+            @elseif ($order->liveTotal() !== $order->total)
                 <dt>{{ __('store.orders.due') }}</dt><dd><x-amount :stored="$order->liveTotal()" /></dd>
             @endif
         </dl>

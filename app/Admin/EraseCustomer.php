@@ -40,9 +40,9 @@ final class EraseCustomer
 
             $open = $orders->filter(fn (Order $o) => $o->payment_status === PaymentStatus::Pending
                 || $o->merchantOrders->contains(fn ($m) => in_array($m->status, [MerchantOrderStatus::New, MerchantOrderStatus::Confirmed, MerchantOrderStatus::Ready, MerchantOrderStatus::Shipped], true)));
-            // Their special requests: one with a deposit paid is as open as an order (docs/15-pre-launch.md, part 58).
+            // Their special requests: one with a deposit paid, or waiting for its refund, is as open as an order (docs/15-pre-launch.md, part 58).
             $requests = SpecialRequest::query()->where(fn ($q) => $q->where('customer_id', $customer->id)->orWhereIn('phone', $phones))->lockForUpdate()->get();
-            $numbers = $open->pluck('number')->concat($requests->whereIn('status', SpecialRequestStatus::HELD)->pluck('number'));
+            $numbers = $open->pluck('number')->concat($requests->filter(fn (SpecialRequest $r) => $r->held() || $r->refundWaits())->pluck('number'))->unique();
             if ($numbers->isNotEmpty()) {
                 throw new RuntimeException(__('admin.customers.erase.open', ['numbers' => $numbers->implode('، ')]));
             }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Orders\PlaceOrder;
 use App\Orders\SpecialRequests;
 use App\Support\Language;
 use Illuminate\Contracts\View\View;
@@ -26,6 +27,12 @@ class SpecialRequestController extends Controller
     public function show(SpecialRequests $requests, string $no): View|RedirectResponse
     {
         $found = $requests->open((int) $no);
+        // Once it is an order it is followed as one, under the same number (part 58.9, D-555).
+        if ($found?->order) {
+            PlaceOrder::remember(session()->driver(), $found->order);
+
+            return redirect()->route('track', $no);
+        }
 
         return $found ? view('pages.request-show', ['request' => $found]) : redirect()->route('track', $no);
     }

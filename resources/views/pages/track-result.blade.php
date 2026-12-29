@@ -15,6 +15,21 @@
             </div>
             @include('partials.order-shipments', ['timeline' => true, 'afterSale' => true])
             @include('partials.order-payment')
+            {{-- The order of a special request: the deposit is paid already (docs/15-pre-launch.md, part 58.9, D-555). --}}
+            @if ($order->hasDeposit())
+                @if ($order->status() === \App\Enums\MerchantOrderStatus::Cancelled && $order->specialRequest)
+                    @include('partials.special-refund', ['request' => $order->specialRequest])
+                @else
+                    <div class="rev"><div>
+                        <h3>{{ __('special.amounts') }}</h3>
+                        {{ __('special.price') }}: <x-amount :stored="$order->itemsShown()" /><br>
+                        {{ __('store.cart.shipping') }}: @if ($order->shipsFree()){{ __('store.free_shipping.free') }}@else<x-amount :stored="$order->shippingShown()" />@endif<br>
+                        {{ __('special.paid') }}: <x-amount :stored="$order->deposit()" /><br>
+                        <strong>{{ __('special.due') }}: <x-amount :stored="$order->liveTotal()" /></strong><br>
+                        <a class="link small" href="{{ route('request') }}#cancel">{{ __('special.policy.more') }}</a>
+                    </div></div>
+                @endif
+            @endif
             <div class="co-acts">
                 @if ($mine)
                     <x-button :href="route('account.order', $order->number)">{{ __('store.track.details') }}</x-button>

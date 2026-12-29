@@ -47,6 +47,30 @@ return [
     'confirm_first' => 'We confirm the price with you on WhatsApp before you pay the deposit.',
     'your_item' => 'Product',
     'cancelled' => 'The request was cancelled. Reason: :reason',
+    'refund_all' => 'We refund your full deposit: :refund.',
+    'refund_part' => 'We kept :fee for costs (:percent% of the order value), and refund you :refund.',
+    'refunded' => 'We sent it back on :date.',
+    'paid' => 'Deposit paid',
+    'due' => 'To pay on delivery',
+    'amounts' => 'Amount',
+
+    'policy' => [
+        'title' => 'Cancelling a special request and getting the deposit back',
+        'lines' => [
+            'Within :free days of paying the deposit: we refund the full deposit.',
+            'From day :from to day :to: we keep :mid% of the order value for costs, and refund the rest of the deposit.',
+            'After day :to: we keep :late% of the order value for costs, and refund the rest of the deposit.',
+            'The order value is the price of the product without delivery.',
+            'If the product has a manufacturing defect or was damaged in delivery: we refund everything you paid.',
+            'If we are later than the time we agreed on: you can cancel, and we refund the full deposit.',
+            'We bring the product from the Gulf especially for you, so a sound product cannot be returned after delivery for a change of mind.',
+        ],
+        'label' => 'Cancelling and returns',
+        'short' => 'The deposit is refunded in full within :free days of paying it, then costs are kept. A sound product cannot be returned after delivery.',
+        'more' => 'Cancellation and refund terms',
+        'returns_title' => 'Products on request from the Gulf',
+        'returns_text' => 'A product we bring you on a special request has its own cancellation and return terms, not the return period above.',
+    ],
     'again' => 'Request another product',
 
     'status' => [

@@ -23,7 +23,7 @@
             </fieldset>
             <fieldset class="opts asgroup">
                 <legend class="f-label">{{ __('returns.why') }}</legend>
-                @foreach (\App\Models\ReturnRequest::REASONS as $r)
+                @foreach (\App\Models\ReturnRequest::reasons($part) as $r)
                     <label class="opt"><input type="radio" name="reason-{{ $part->id }}" value="{{ $r }}" wire:model="reason"> <span><strong>{{ __('returns.reasons.'.$r) }}</strong></span></label>
                 @endforeach
                 <span class="error" role="alert">@error('reason'){{ $message }}@enderror</span>

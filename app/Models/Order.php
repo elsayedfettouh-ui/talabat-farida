@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * The buyer's order (docs/03-database.md, table 15). Orders are never deleted (D-065).
@@ -58,6 +59,23 @@ class Order extends Model
         return $this->hasMany(MerchantOrder::class)->orderBy('id');
     }
 
+    /** The special request it was made from, if any (docs/15-pre-launch.md, part 58.9, D-555). */
+    public function specialRequest(): HasOne
+    {
+        return $this->hasOne(SpecialRequest::class);
+    }
+
+    /** Its deposit, paid before the order was made: stored form, "0.000" for every other order. */
+    public function deposit(): string
+    {
+        return Amount::add('0', ...$this->merchantOrders->map(fn (MerchantOrder $m) => (string) $m->deposit)->all());
+    }
+
+    public function hasDeposit(): bool
+    {
+        return Amount::milli($this->deposit()) > 0;
+    }
+
     /** Orders merchants see: not orders waiting for an online payment (docs/07-payments-shipping.md, part 5). */
     public function scopeShownToMerchants(Builder $query): void
     {
@@ -94,10 +112,10 @@ class Order extends Model
         return $onTheWay->sortBy(fn ($s) => $s->step())->first();
     }
 
-    /** The buyer may cancel while nothing is packed (D-124, D-535). */
+    /** The buyer may cancel while nothing is packed (D-124, D-535); with a deposit the store does it, as it may keep a fee (D-554). */
     public function cancellableByBuyer(): bool
     {
-        return $this->merchantOrders->isNotEmpty()
+        return $this->merchantOrders->isNotEmpty() && ! $this->hasDeposit()
             && $this->merchantOrders->every(fn (MerchantOrder $m) => in_array($m->status, MerchantOrderStatus::BUYER_CANCELS, true));
     }
 

@@ -76,6 +76,9 @@
     @if ($part->hasDiscount())
         {{-- The merchant collects less; the store pays the coupon's share back in the statement (docs/15-pre-launch.md, part 21.6). No code here. --}}
         <dt><strong>{{ __('panel.orders.due') }}</strong></dt><dd><strong><x-amount :stored="$part->due()" /></strong> <span class="small muted">{{ __('panel.orders.due_note', ['amount' => \App\Support\Money::fromStored((string) $part->discount)]) }}</span></dd>
+    @elseif ($part->hasDeposit())
+        <dt>{{ __('special.paid') }}</dt><dd>−<x-amount :stored="$part->deposit" /></dd>
+        <dt><strong>{{ __('special.admin.due') }}</strong></dt><dd><strong><x-amount :stored="$part->due()" /></strong></dd>
     @endif
     @if ($money)
         <dt>{{ __('panel.orders.commission') }}</dt><dd><x-amount :stored="$part->commission_total" /></dd>

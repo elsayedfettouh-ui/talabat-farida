@@ -126,7 +126,7 @@ final class SalesReport
     /**
      * One row per variant sold, cancelled or returned in the period, the largest sales first.
      *
-     * @return list<array{variant_id: int, product: string, variant: ?string, sku: string, merchant: ?Merchant, sold: int, amount: string, cancelled: int, returned: int}>
+     * @return list<array{variant_id: ?int, product: string, variant: ?string, sku: string, merchant: ?Merchant, sold: int, amount: string, cancelled: int, returned: int}>
      */
     public static function products(Carbon $from, Carbon $to, ?int $merchantId = null): array
     {
@@ -143,8 +143,9 @@ final class SalesReport
         $within = fn (?string $at) => $at !== null && Carbon::parse($at, 'UTC')->betweenIncluded($start, $end);
         $rows = [];
         foreach ($items as $item) {
-            $id = $item->product_variant_id;
-            $rows[$id] ??= ['variant_id' => $id, 'merchant_id' => $item->merchant_id, 'sold' => 0, 'amount' => 0, 'cancelled' => 0, 'returned' => 0];
+            // What a special request brought may not be a store product; its SKU is its own (docs/15-pre-launch.md, part 58.9).
+            $id = $item->product_variant_id ?? $item->sku;
+            $rows[$id] ??= ['variant_id' => $item->product_variant_id, 'merchant_id' => $item->merchant_id, 'sold' => 0, 'amount' => 0, 'cancelled' => 0, 'returned' => 0];
             // The latest name, as the product may have been renamed.
             $rows[$id] = ['product' => $item->product_name, 'variant' => $item->variant_name, 'sku' => $item->sku] + $rows[$id];
             $status = S::from($item->part_status);

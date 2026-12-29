@@ -174,6 +174,7 @@ class SpecialRequestsTest extends TestCase
 
         $page->set('price', '0')->call('savePrice')->assertHasErrors('price');
         $page->call('move', 'new', 'contacted')->assertHasNoErrors()->call('move', 'contacted', 'deposit')->assertHasErrors('state')->assertSee('احفظ السعر أولاً');
+        $page->call('askDeposit')->assertHasErrors('state')->assertSet('asking', null);
         $page->set('price', '١٢٥٥')->call('savePrice')->assertHasNoErrors()->assertSet('price', '1255.00');
 
         $request->refresh();
@@ -191,9 +192,10 @@ class SpecialRequestsTest extends TestCase
         $this->assertSame(['300.000', 30], [$request->fresh()->deposit, $request->fresh()->deposit_percent]);
 
         // Paid: the price is closed.
-        $page->call('move', 'contacted', 'deposit')->assertHasNoErrors()->set('price', '900')->call('savePrice')->assertHasErrors('state');
+        $page->call('move', 'contacted', 'deposit')->assertHasErrors('state')->assertSee('سجّل العربون بمبلغه وطريقته أولاً.');
+        $page->call('askDeposit')->assertSet('paid', '300.00')->set('method', 'instapay')->call('saveDeposit')->assertHasNoErrors()->set('price', '900')->call('savePrice')->assertHasErrors('state');
         $this->assertSame('1000.000', $request->fresh()->price);
-        $this->assertSame(['request.move', 'request.price', 'request.price', 'request.move'], AdminLog::query()->where('subject_type', 'request')->orderBy('id')->pluck('action')->all());
+        $this->assertSame(['request.move', 'request.price', 'request.price', 'request.deposit'], AdminLog::query()->where('subject_type', 'request')->orderBy('id')->pluck('action')->all());
         $this->get('/admin/logs')->assertOk()->assertSee('تسعير طلب خاص');
     }
 
@@ -218,20 +220,21 @@ class SpecialRequestsTest extends TestCase
         $page = Livewire::test(SpecialRequestShow::class, ['request' => $request]);
 
         $page->call('move', 'new', 'bought')->assertHasErrors('state');
-        foreach (['new' => 'contacted', 'contacted' => 'deposit', 'deposit' => 'bought', 'bought' => 'arrived', 'arrived' => 'delivered'] as $from => $to) {
-            $page->call('move', $from, $to)->assertHasNoErrors();
+        foreach (['new' => 'contacted', 'contacted' => 'deposit', 'deposit' => 'bought', 'bought' => 'arrived'] as $from => $to) {
+            $to === 'deposit' ? $page->call('askDeposit')->set('method', 'wallet')->call('saveDeposit')->assertHasNoErrors() : $page->call('move', $from, $to)->assertHasNoErrors();
             $this->assertStringContainsString((string) $request->number, SpecialRequests::message($request->fresh()));
         }
-        $this->assertSame(S::Delivered, $request->fresh()->status);
-        $this->assertEqualsCanonicalizing(['contacted', 'deposit', 'bought', 'arrived', 'delivered'], array_keys($request->fresh()->dates));
-        // A button from an old page changes nothing.
-        $page->call('move', 'arrived', 'delivered')->assertHasErrors('state');
-        // Back one step forgets its date.
-        $page->call('move', 'delivered', 'arrived')->assertHasNoErrors();
+        $this->assertSame(S::Arrived, $request->fresh()->status);
         $this->assertEqualsCanonicalizing(['contacted', 'deposit', 'bought', 'arrived'], array_keys($request->fresh()->dates));
+        // A button from an old page changes nothing, and it is delivered as an order only (SpecialOrdersTest).
+        $page->call('move', 'bought', 'arrived')->assertHasErrors('state')->call('move', 'arrived', 'delivered')->assertHasErrors('state')->assertSee('حوّله إلى طلب شحن');
+        // Back one step forgets its date.
+        $page->call('move', 'arrived', 'bought')->assertHasNoErrors();
+        $this->assertEqualsCanonicalizing(['contacted', 'deposit', 'bought'], array_keys($request->fresh()->dates));
+        $page->call('move', 'bought', 'arrived')->assertHasNoErrors();
 
         app(SpecialRequests::class)->find($request->number, $request->phone);
-        $this->get('/request/'.$request->number)->assertOk()->assertSeeInOrder(['استلمنا الطلب', 'وصل إلى مصر', 'لم يتم بعد', 'السعر', '1000.00', 'العربون (50%)', '500.00']);
+        $this->get('/request/'.$request->number)->assertOk()->assertSeeInOrder(['استلمنا الطلب', 'وصل إلى مصر', 'لم يتم بعد', 'السعر', '1000.00', 'العربون المدفوع', '500.00']);
     }
 
     public function test_cancelling_needs_a_reason_the_buyer_sees(): void

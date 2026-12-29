@@ -159,7 +159,7 @@ class OnRequestProductsTest extends TestCase
         // What was offered stays when the store ends the offer, until the price is saved again.
         Setting::write(FreeShipping::KEY, null);
         $two->forceFill(['status' => S::Arrived])->save();
-        $this->assertStringContainsString('الباقي 4500.00 ج.م، والتوصيل إلى القاهرة مجاني. ما الوقت', SpecialRequests::message($two->fresh()));
+        $this->assertStringContainsString('الباقي 4500.00 ج.م، والتوصيل إلى القاهرة مجاني. أرسل لنا العنوان', SpecialRequests::message($two->fresh()));
         $this->assertFalse($this->app->make(SpecialRequests::class)->quote($one, '20000.00')->free_delivery);
     }
 

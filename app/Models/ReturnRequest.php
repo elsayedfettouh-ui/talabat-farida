@@ -17,6 +17,16 @@ class ReturnRequest extends Model
     /** The reasons the buyer picks from (D-459). */
     public const REASONS = ['damaged', 'not_as_described', 'wrong_choice', 'changed_mind', 'other'];
 
+    /**
+     * What a special request brought is not returned for a change of mind (docs/15-pre-launch.md, part 58.9, D-556).
+     *
+     * @return list<string>
+     */
+    public static function reasons(MerchantOrder $part): array
+    {
+        return array_values(array_filter(self::REASONS, fn (string $r) => $r !== 'changed_mind' || ! $part->hasDeposit()));
+    }
+
     protected $guarded = ['id'];
 
     protected function casts(): array
