@@ -87,6 +87,17 @@
             </section>
         @endif
 
+        {{-- "Order from the Gulf" (docs/15-pre-launch.md, part 58). One column: there is no picture beside it. --}}
+        <section class="block wrap">
+            <div class="feature" style="grid-template-columns:1fr">
+                <div class="txt">
+                    <h2>{{ __('special.home_title') }}</h2>
+                    <p>{{ __('special.home_text', ['days' => \App\Support\Language::days(\App\Orders\SpecialRequests::days())]) }}</p>
+                    <x-button :href="route('request')">{{ __('special.title') }}</x-button>
+                </div>
+            </div>
+        </section>
+
         @if ($essentialsCategory && $essentials)
             <section class="block wrap">
                 <div class="head"><h2>{{ $text['essentials'] }}</h2><a class="link" href="{{ url('/c/'.$essentialsCategory->slug) }}">{{ __('store.home.see_all') }}</a></div>

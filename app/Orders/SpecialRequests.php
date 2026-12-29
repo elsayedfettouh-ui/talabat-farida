@@ -1,0 +1,237 @@
+<?php
+
+namespace App\Orders;
+
+use App\Account\Customer;
+use App\Admin\Audit;
+use App\Admin\StaleState;
+use App\Enums\AdminPermission;
+use App\Enums\SpecialRequestStatus as S;
+use App\Models\Setting;
+use App\Models\SpecialRequest;
+use App\Notifications\Inbox;
+use App\Support\Currency;
+use App\Support\Language;
+use App\Support\Money;
+use App\Support\ProductImages;
+use App\Support\WhatsApp;
+use Illuminate\Contracts\Session\Session;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+/**
+ * "Order from the Gulf" (docs/15-pre-launch.md, part 58, D-545 to D-550): a buyer asks for anything, the store
+ * answers on WhatsApp with a price, takes a deposit and brings it. Nothing here touches the cart, the stock or the orders.
+ */
+final class SpecialRequests
+{
+    /** The deposit's percent of the price, and how long it takes to bring it, from /admin/settings (D-547, D-549). */
+    public const PERCENT = 'special_deposit_percent';
+
+    public const DEFAULT_PERCENT = 50;
+
+    public const DAYS = 'special_days';
+
+    public const DEFAULT_DAYS = '20 إلى 30 يوماً';
+
+    /** Requests this browser sent, or opened by number and phone. */
+    private const SEEN = 'special.seen';
+
+    public const PHOTOS = 'special-requests';
+
+    public function __construct(
+        private readonly Session $session,
+        private readonly Customer $customer,
+        private readonly Inbox $inbox,
+    ) {}
+
+    public static function percent(): int
+    {
+        return (int) Setting::read(self::PERCENT, (string) self::DEFAULT_PERCENT);
+    }
+
+    /** As typed in the settings, in Arabic. */
+    public static function days(): string
+    {
+        return (string) Setting::read(self::DAYS, self::DEFAULT_DAYS);
+    }
+
+    /**
+     * @param  array{item: string, budget: ?string, name: string, phone: string, city: string}  $data  The budget in stored form.
+     *
+     * @throws ValidationException When the photo cannot be read.
+     */
+    public function send(array $data, ?UploadedFile $photo = null): SpecialRequest
+    {
+        $path = $photo ? self::keepPhoto($photo) : null;
+        try {
+            $request = DB::transaction(fn () => SpecialRequest::query()->create($data + [
+                'number' => PlaceOrder::nextNumber(),
+                'customer_id' => $this->customer->user()?->id,
+                'photo' => $path,
+            ]));
+        } catch (Throwable $e) {
+            self::dropPhoto($path);
+            throw $e;
+        }
+
+        $this->remember($request);
+        $this->inbox->admins('special.admin.bell', ['number' => $request->number, 'item' => $request->title(60)],
+            route('admin.requests.show', $request->number, absolute: false), AdminPermission::Orders);
+
+        return $request;
+    }
+
+    /** By number, if this buyer may open it: their own when signed in, or one this browser sent or unlocked. */
+    public function open(int $number): ?SpecialRequest
+    {
+        $request = SpecialRequest::query()->where('number', $number)->first();
+        $user = $this->customer->user();
+        $may = $request && (($user && $request->customer_id === $user->id) || in_array($request->id, $this->session->get(self::SEEN, []), true));
+
+        return $may ? $request : null;
+    }
+
+    /** Number and phone together, like an order (D-014). */
+    public function find(int $number, string $phone): ?SpecialRequest
+    {
+        $request = SpecialRequest::query()->where('number', $number)->where('phone', $phone)->first();
+        if ($request) {
+            $this->remember($request);
+        }
+
+        return $request;
+    }
+
+    /**
+     * The store's price without delivery, and the deposit on it at today's percent.
+     *
+     * @param  string  $price  As typed, with the currency's decimals.
+     *
+     * @throws StaleState once the deposit is paid: the price the buyer agreed to stays.
+     */
+    public function quote(SpecialRequest $request, string $price): SpecialRequest
+    {
+        return DB::transaction(function () use ($request, $price) {
+            $locked = $this->lock($request);
+            if (! $locked->status->priceOpen()) {
+                throw new StaleState;
+            }
+            $before = $locked->price;
+            $percent = self::percent();
+            $stored = Money::toStored($price);
+            $locked->forceFill([
+                'price' => $stored,
+                'deposit' => Money::toStored(Money::format(Pricing::tax(Money::toMinor(Money::fromStored($stored)), (string) $percent))),
+                'deposit_percent' => $percent,
+            ])->save();
+            Audit::record('request.price', $locked, [__('special.admin.price') => [$before === null ? null : Money::fromStored($before), Money::fromStored($stored)]]);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * One step forward or back, or cancelled with a reason the buyer sees.
+     *
+     * @param  S  $seen  The state the page showed; anything else means someone moved it first.
+     *
+     * @throws StaleState
+     */
+    public function move(SpecialRequest $request, S $seen, S $to, ?string $reason = null): SpecialRequest
+    {
+        return DB::transaction(function () use ($request, $seen, $to, $reason) {
+            $locked = $this->lock($request);
+            $from = $locked->status;
+            $allowed = $to === S::Cancelled ? $from->cancellable() && $reason !== null : in_array($to, [$from->next(), $from->previous()], true);
+            if ($from !== $seen || ! $allowed) {
+                throw new StaleState;
+            }
+            // There is no deposit without a price the buyer agreed to.
+            if ($from === S::Contacted && $to === S::Deposit && $locked->price === null) {
+                throw new StaleState(__('special.admin.price_first'));
+            }
+
+            // Going back forgets the dates after it.
+            $dates = $to === S::Cancelled ? (array) $locked->dates
+                : array_filter((array) $locked->dates, fn (string $key) => (S::tryFrom($key)?->step() ?? PHP_INT_MAX) < $to->step(), ARRAY_FILTER_USE_KEY);
+            if ($to !== S::New) {
+                $dates[$to->value] = now()->toIso8601ZuluString();
+            }
+            $locked->forceFill(['status' => $to, 'dates' => $dates ?: null, 'cancel_reason' => $to === S::Cancelled ? $reason : null])->save();
+            Audit::record($to === S::Cancelled ? 'request.cancel' : 'request.move', $locked, [__('admin.status') => [$from->label(), $to->label()]], $reason);
+
+            return $locked;
+        });
+    }
+
+    /** The store's WhatsApp message to the buyer for the state the request is in, always in Arabic. */
+    public static function message(SpecialRequest $request): string
+    {
+        return Language::in(Language::ARABIC, function () use ($request) {
+            $amount = fn (?string $stored) => $stored === null ? '' : Money::fromStored($stored).' '.Currency::symbol();
+            $key = $request->status->priceOpen() ? ($request->price === null ? 'hello' : 'quote') : $request->status->value;
+
+            return __('special.whatsapp.'.$key, [
+                'name' => $request->name,
+                'number' => $request->number,
+                'item' => $request->title(100),
+                'price' => $amount($request->price),
+                'deposit' => $amount($request->deposit),
+                'percent' => $request->deposit_percent,
+                'rest' => $amount($request->rest()),
+                'city' => $request->city,
+                'days' => self::days(),
+                'reason' => $request->cancel_reason,
+            ]);
+        });
+    }
+
+    /** The buyer's link to the store's WhatsApp with the request in it, or null when the store has no number. */
+    public static function buyerLink(SpecialRequest $request): ?string
+    {
+        return WhatsApp::link(Setting::read('contact_whatsapp'), __('special.buyer_message', ['number' => $request->number, 'item' => $request->title(200)]));
+    }
+
+    public static function dropPhoto(?string $path): void
+    {
+        if ($path) {
+            Storage::disk('local')->delete($path);
+        }
+    }
+
+    /**
+     * A clean JPG copy, at most 1200 pixels, on the private disk: what else was in the file (its place, hidden code) does not stay.
+     *
+     * @throws ValidationException
+     */
+    private static function keepPhoto(UploadedFile $file): string
+    {
+        $memory = ini_get('memory_limit');
+        ini_set('memory_limit', '512M');
+        try {
+            $jpeg = ProductImages::jpeg(ProductImages::fit(ProductImages::read((string) $file->getRealPath()), ProductImages::LARGE));
+        } finally {
+            ini_set('memory_limit', $memory);
+        }
+        Storage::disk('local')->put($path = self::PHOTOS.'/'.Str::random(40).'.jpg', $jpeg);
+
+        return $path;
+    }
+
+    private function lock(SpecialRequest $request): SpecialRequest
+    {
+        return SpecialRequest::query()->whereKey($request->id)->lockForUpdate()->first() ?? throw new StaleState;
+    }
+
+    private function remember(SpecialRequest $request): void
+    {
+        $seen = $this->session->get(self::SEEN, []);
+        $seen[] = $request->id;
+        $this->session->put(self::SEEN, array_values(array_unique($seen)));
+    }
+}

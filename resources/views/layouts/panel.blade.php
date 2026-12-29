@@ -48,6 +48,7 @@
                 $items = [
                     'home' => ['admin.home', 'admin.home', null, 'home'],
                     'orders' => ['admin.orders', 'admin.orders*', 'orders', 'orders'],
+                    'requests' => ['admin.requests', 'admin.requests*', 'orders', 'truck'],
                     'merchants' => ['admin.merchants', 'admin.merchants*', 'review', 'store'],
                     'products' => ['admin.products', 'admin.products*', 'review', 'review'],
                     'stock_requests' => ['admin.stock-requests', 'admin.stock-requests', 'review', 'transfer'],
@@ -70,7 +71,7 @@
                     'trash' => ['admin.trash', 'admin.trash', 'primary', 'trash'],
                 ];
                 $groups = [
-                    '' => ['home', 'orders'],
+                    '' => ['home', 'orders', 'requests'],
                     'review' => ['merchants', 'products', 'stock_requests', 'returns', 'ratings'],
                     'ours' => ['store', 'categories', 'low_stock', 'import'],
                     'money' => ['reports', 'payouts', 'coupons'],

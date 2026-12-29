@@ -15,9 +15,11 @@ use App\Models\Product;
 use App\Models\ProductRevision;
 use App\Models\ProductVariant;
 use App\Models\Setting;
+use App\Models\SpecialRequest;
 use App\Orders\FreeShipping;
 use App\Orders\OrderAlerts;
 use App\Orders\ShippingRates;
+use App\Orders\SpecialRequests;
 use App\Stock\LowStock;
 use App\Support\Currency;
 use App\Support\Digits;
@@ -103,6 +105,11 @@ class Settings extends Component
     /** Published variants at or under it are "low" in the reports (D-286, docs/16-reports.md, part 2.4). */
     public string $low_stock_threshold = '';
 
+    /** Special requests: the deposit's percent of the price, and how long they take (docs/15-pre-launch.md, part 58, D-547, D-549). */
+    public string $special_deposit_percent = '';
+
+    public string $special_days = '';
+
     public const SHARE_MAX_KB = 5120;
 
     public function mount(): void
@@ -139,6 +146,8 @@ class Settings extends Component
             'meta_pixel_id' => (string) Setting::read('meta_pixel_id', ''),
             'ga4_id' => (string) Setting::read('ga4_id', ''),
             'low_stock_threshold' => (string) LowStock::threshold(),
+            'special_deposit_percent' => (string) SpecialRequests::percent(),
+            'special_days' => SpecialRequests::days(),
         ];
     }
 
@@ -158,6 +167,8 @@ class Settings extends Component
             $this->{$key} = trim($this->{$key});
         }
         $this->low_stock_threshold = trim(Digits::western($this->low_stock_threshold));
+        $this->special_deposit_percent = str_replace(['%', '٪', ' '], '', Digits::western($this->special_deposit_percent));
+        $this->special_days = trim(Digits::western($this->special_days));
         $this->meta_pixel_id = preg_replace('/\s+/', '', Digits::western($this->meta_pixel_id));
         $this->ga4_id = mb_strtoupper(trim($this->ga4_id));
         $decimals = isset(Currency::LIST[$this->currency]) ? Currency::decimals($this->currency) : 2;
@@ -189,6 +200,8 @@ class Settings extends Component
             // Egyptian or international with + and the country code (D-363).
             'contact_whatsapp' => ['nullable', 'regex:'.WhatsApp::PATTERN],
             'low_stock_threshold' => ['required', 'regex:/^\d{1,4}$/', 'integer', 'min:0', 'max:1000'],
+            'special_deposit_percent' => ['required', 'regex:/^\d{1,3}$/', 'integer', 'min:1', 'max:100'],
+            'special_days' => ['required', 'string', 'max:50'],
             'meta_pixel_id' => ['nullable', 'regex:'.Tracking::META_PATTERN],
             'ga4_id' => ['nullable', 'regex:'.Tracking::GA_PATTERN],
         ];
@@ -240,6 +253,8 @@ class Settings extends Component
                 Setting::write($key, $this->{$key} === '' ? null : $this->{$key});
             }
             Setting::write(LowStock::KEY, (string) (int) $this->low_stock_threshold);
+            Setting::write(SpecialRequests::PERCENT, (string) (int) $this->special_deposit_percent);
+            Setting::write(SpecialRequests::DAYS, $this->special_days);
             Setting::write('meta_pixel_id', $this->meta_pixel_id === '' ? null : $this->meta_pixel_id);
             Setting::write('ga4_id', $this->ga4_id === '' ? null : $this->ga4_id);
 
@@ -325,6 +340,8 @@ class Settings extends Component
             'social_instagram' => __('admin.settings.social_instagram'),
             'social_tiktok' => __('admin.settings.social_tiktok'),
             'low_stock_threshold' => __('admin.settings.low_stock'),
+            'special_deposit_percent' => __('special.admin.percent'),
+            'special_days' => __('special.admin.days'),
             'meta_pixel_id' => __('admin.settings.meta_pixel'),
             'ga4_id' => __('admin.settings.ga4'),
         ];
@@ -356,7 +373,7 @@ class Settings extends Component
         return $stored === '' ? '' : Money::fromStored($stored);
     }
 
-    /** Products, edits waiting and shipping prices, the merchants' too, that need a third decimal. */
+    /** Products, edits waiting, special requests and shipping prices, the merchants' too, that need a third decimal. */
     private function amountsNotFitting(int $decimals): int
     {
         $fits = fn ($price, $compare) => Money::fits($price, $decimals) && ($compare === null || Money::fits($compare, $decimals));
@@ -374,7 +391,10 @@ class Settings extends Component
             ->concat(MerchantShippingRate::query()->get(['shipping_fee', 'extra_kg_fee']))
             ->reject(fn ($rate) => Money::fits($rate->shipping_fee, $decimals) && Money::fits($rate->extra_kg_fee, $decimals))->count();
 
-        return $products + $fees;
+        $requests = SpecialRequest::query()->get(['budget', 'price', 'deposit'])
+            ->reject(fn ($r) => collect([$r->budget, $r->price, $r->deposit])->filter()->every(fn ($amount) => Money::fits($amount, $decimals)))->count();
+
+        return $products + $fees + $requests;
     }
 
     public function render(): View

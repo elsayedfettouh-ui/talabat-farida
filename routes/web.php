@@ -18,6 +18,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\SpecialRequestController;
 use App\Http\Controllers\TrackController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AdminCan;
@@ -48,6 +49,9 @@ Route::get('/account/orders/{no}', [AccountController::class, 'order'])->where('
 Route::get('/account/notifications', [NotificationController::class, 'index'])->defaults('area', 'account')->name('account.notifications');
 Route::get('/account/notifications/{id}', [NotificationController::class, 'open'])->defaults('area', 'account')->name('account.notifications.open');
 Route::get('/track/{no?}', TrackController::class)->where('no', '[0-9]{1,12}')->name('track');
+// "Order from the Gulf" (docs/15-pre-launch.md, part 58).
+Route::get('/request', [SpecialRequestController::class, 'create'])->name('request');
+Route::get('/request/{no}', [SpecialRequestController::class, 'show'])->where('no', '[0-9]{1,12}')->name('request.show');
 Route::get('/orders/{no}/print', [TrackController::class, 'print'])->where('no', '[0-9]{1,12}')->name('order.print');
 foreach (InfoController::PAGES as $page) {
     Route::get('/'.$page, InfoController::class)->defaults('page', $page)->name('info.'.$page);
@@ -143,6 +147,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/orders/{order:number}/print', [ScreenController::class, 'orderPrint'])->whereNumber('order')->name('orders.print');
             // Buyers' return requests (docs/15-pre-launch.md, part 29).
             Route::get('/returns', [ScreenController::class, 'returns'])->name('returns');
+            // What buyers asked the store to bring from the Gulf (docs/15-pre-launch.md, part 58).
+            Route::get('/requests', [ScreenController::class, 'requests'])->name('requests');
+            Route::get('/requests/{request:number}', [ScreenController::class, 'request'])->whereNumber('request')->name('requests.show');
+            Route::get('/requests/{request:number}/photo', [ScreenController::class, 'requestPhoto'])->whereNumber('request')->name('requests.photo');
         });
 
         // Reports, statements and item cards (docs/16-reports.md).

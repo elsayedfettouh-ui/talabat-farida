@@ -4,12 +4,15 @@ namespace App\Admin;
 
 use App\Enums\MerchantOrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\SpecialRequestStatus;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\ProductRating;
+use App\Models\SpecialRequest;
 use App\Models\StockAlert;
 use App\Models\WishlistItem;
 use App\Notifications\Inbox;
+use App\Orders\SpecialRequests;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -37,8 +40,11 @@ final class EraseCustomer
 
             $open = $orders->filter(fn (Order $o) => $o->payment_status === PaymentStatus::Pending
                 || $o->merchantOrders->contains(fn ($m) => in_array($m->status, [MerchantOrderStatus::New, MerchantOrderStatus::Confirmed, MerchantOrderStatus::Ready, MerchantOrderStatus::Shipped], true)));
-            if ($open->isNotEmpty()) {
-                throw new RuntimeException(__('admin.customers.erase.open', ['numbers' => $open->pluck('number')->implode('، ')]));
+            // Their special requests: one with a deposit paid is as open as an order (docs/15-pre-launch.md, part 58).
+            $requests = SpecialRequest::query()->where(fn ($q) => $q->where('customer_id', $customer->id)->orWhereIn('phone', $phones))->lockForUpdate()->get();
+            $numbers = $open->pluck('number')->concat($requests->whereIn('status', SpecialRequestStatus::HELD)->pluck('number'));
+            if ($numbers->isNotEmpty()) {
+                throw new RuntimeException(__('admin.customers.erase.open', ['numbers' => $numbers->implode('، ')]));
             }
 
             $erased = __('admin.customers.erase.value');
@@ -56,6 +62,13 @@ final class EraseCustomer
             WishlistItem::query()->where('customer_id', $customer->id)->delete();
             // And what they wait for, by account or by a number of theirs (part 48).
             StockAlert::query()->where('customer_id', $customer->id)->orWhereIn('phone', $phones)->delete();
+            // Delivered requests stay with their amounts only; the rest go.
+            foreach ($requests as $request) {
+                SpecialRequests::dropPhoto($request->photo);
+                $request->status === SpecialRequestStatus::Delivered
+                    ? $request->forceFill(['name' => $erased, 'phone' => self::ERASED_PHONE, 'photo' => null])->save()
+                    : $request->delete();
+            }
             $customer->addresses()->delete();
             Inbox::forget($customer);
             $customer->forceFill(['name' => null, 'phone' => null, 'email' => null, 'google_id' => null])->save();

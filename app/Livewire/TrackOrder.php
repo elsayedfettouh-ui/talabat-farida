@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Orders\BuyerOrders;
+use App\Orders\SpecialRequests;
 use App\Support\Digits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
@@ -24,7 +25,7 @@ class TrackOrder extends Component
         $this->no = (string) $no;
     }
 
-    public function track(BuyerOrders $orders)
+    public function track(BuyerOrders $orders, SpecialRequests $requests)
     {
         $this->no = Digits::western(trim($this->no));
         $this->phone = Digits::phone($this->phone);
@@ -50,6 +51,10 @@ class TrackOrder extends Component
         RateLimiter::hit($key, 60);
 
         $order = $orders->find((int) $this->no, $this->phone);
+        // Special requests count with the orders, so the same form opens them (docs/15-pre-launch.md, part 58, D-546).
+        if (! $order && ($request = $requests->find((int) $this->no, $this->phone))) {
+            return $this->redirect(route('request.show', $request->number));
+        }
         if (! $order) {
             $this->addError('track', __('store.track.errors.not_found'));
 

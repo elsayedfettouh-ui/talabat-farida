@@ -19,12 +19,12 @@ class SeoTest extends TestCase
             $locs[] = (string) $url->loc;
         }
 
-        // Home, all products, 5 categories, 12 products, 6 static pages (the terms in docs/15-pre-launch.md, part 13.4), each in Arabic and English (part 54).
-        $this->assertCount(50, $locs);
-        $this->assertCount(25, array_filter($locs, fn (string $loc) => preg_match('~^'.preg_quote(url('/en'), '~').'(/|$)~', $loc)));
+        // Home, all products, "order from the Gulf", 5 categories, 12 products, 6 static pages (the terms in docs/15-pre-launch.md, part 13.4), each in Arabic and English (part 54).
+        $this->assertCount(52, $locs);
+        $this->assertCount(26, array_filter($locs, fn (string $loc) => preg_match('~^'.preg_quote(url('/en'), '~').'(/|$)~', $loc)));
         // Product pages are listed by id (docs/06-orders.md, part 8).
         $id = fn (string $sku) => ProductVariant::query()->where('sku', $sku)->value('product_id');
-        foreach (['/', '/en', '/en/products', '/en/c/cook', '/products', '/c/cook', '/products/'.$id('TF-001'), '/products/'.$id('TF-008'), '/about', '/privacy'] as $path) {
+        foreach (['/', '/en', '/en/products', '/en/c/cook', '/products', '/c/cook', '/products/'.$id('TF-001'), '/products/'.$id('TF-008'), '/about', '/privacy', '/request', '/en/request'] as $path) {
             $this->assertContains(url($path), $locs);
         }
         foreach (['/cart', '/checkout', '/account', '/login', '/track', '/search'] as $path) {

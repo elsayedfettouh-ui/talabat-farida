@@ -54,6 +54,9 @@
                                 <a href="{{ url('/c/'.$cat->slug) }}">{{ $cat->name }}</a>
                             @endforeach
                         </nav>
+                        {{-- The store can bring it (docs/15-pre-launch.md, part 58); the words searched for go with the link. --}}
+                        <p>{{ __('special.search') }}</p>
+                        <x-button :href="route('request', ['item' => \Illuminate\Support\Str::limit($query, 100, '')])">{{ __('special.search_button') }}</x-button>
                     @else
                         <p>{{ __('store.listing.none') }}</p>
                     @endif

@@ -87,7 +87,7 @@ class EnglishStoreTest extends TestCase
     {
         $product = Product::query()->where('name', 'قدر طبخ بغطاء')->firstOrFail();
         foreach (['/en', '/en/products', '/en/c/cook', '/en/products/'.$product->id, '/en/search?q=pot', '/en/search?q=zzzz', '/en/cart', '/en/login', '/en/track',
-            '/en/about', '/en/contact', '/en/returns', '/en/shipping', '/en/privacy', '/en/terms'] as $page) {
+            '/en/request', '/en/about', '/en/contact', '/en/returns', '/en/shipping', '/en/privacy', '/en/terms'] as $page) {
             $html = $this->get($page)->assertOk()->getContent();
             $this->assertStringContainsString('<html lang="en" dir="ltr">', $html, $page);
             $this->assertNoArabic($html, $page);
@@ -296,7 +296,7 @@ class EnglishStoreTest extends TestCase
         };
         $this->assertSame([], array_diff(array_keys($flat('ar/store.php')), array_keys($flat('en/store.php'))), 'store words with no English');
 
-        foreach (['store', 'orders', 'returns', 'ratings', 'alerts', 'errors', 'confirm', 'notifications', 'admin', 'panel', 'payments'] as $file) {
+        foreach (['store', 'orders', 'returns', 'ratings', 'alerts', 'special', 'errors', 'confirm', 'notifications', 'admin', 'panel', 'payments'] as $file) {
             $arabic = $flat("ar/$file.php");
             foreach ($flat("en/$file.php") as $key => $text) {
                 $this->assertArrayHasKey($key, $arabic, "$file.$key");

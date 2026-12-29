@@ -27,6 +27,7 @@ use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Customer;
 use App\Models\Setting;
+use App\Models\SpecialRequest;
 use App\Notifications\Inbox;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Routing\Route;
@@ -57,6 +58,9 @@ class AdminStaffTest extends TestCase
         'admin.orders.show' => 'orders',
         'admin.orders.print' => 'orders',
         'admin.returns' => 'orders',
+        'admin.requests' => 'orders',
+        'admin.requests.show' => 'orders',
+        'admin.requests.photo' => 'orders',
         'admin.reports' => 'money',
         'admin.reports.export' => 'money',
         'admin.payouts' => 'money',
@@ -150,12 +154,14 @@ class AdminStaffTest extends TestCase
         $customer = Customer::query()->forceCreate(['phone' => '01051234567', 'name' => 'نورة']);
         $change = $merchant->changeRequests()->create(['data' => ['trade_name' => 'اسم آخر']]);
         $other = $this->staff(['orders'], 'other@example.test');
+        $request = SpecialRequest::query()->create(['number' => 9001, 'name' => 'نورة', 'phone' => '01051234567', 'city' => 'القاهرة', 'item' => 'ماكينة قهوة']);
         $user = $account === 'primary' ? $this->boss() : $this->staff($account === 'none' ? [] : [$account]);
         $this->signIn($user);
 
         foreach (self::PAGES as $page => $needs) {
             $params = match ($page) {
                 'admin.orders.show', 'admin.orders.print' => ['order' => $order->number],
+                'admin.requests.show', 'admin.requests.photo' => ['request' => $request->number],
                 'admin.payouts.show', 'admin.payouts.export', 'admin.merchants.show' => ['merchant' => $merchant->id],
                 'admin.merchants.document' => ['merchant' => $merchant->id, 'type' => 'iban'],
                 'admin.merchants.change-document' => ['merchant' => $merchant->id, 'change' => $change->id, 'type' => 'iban'],
@@ -183,7 +189,7 @@ class AdminStaffTest extends TestCase
                 $this->assertSame(403, $status, $page.' as '.$account);
             } else {
                 // The files and drafts asked for here do not exist, so these answer without a page, not 403.
-                $this->assertContains($status, in_array($page, ['admin.merchants.document', 'admin.merchants.change-document', 'admin.content.preview'], true) ? [200, 302, 404] : [200], $page.' as '.$account);
+                $this->assertContains($status, in_array($page, ['admin.merchants.document', 'admin.merchants.change-document', 'admin.requests.photo', 'admin.content.preview'], true) ? [200, 302, 404] : [200], $page.' as '.$account);
             }
         }
     }

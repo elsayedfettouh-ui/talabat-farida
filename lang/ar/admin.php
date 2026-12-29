@@ -7,6 +7,7 @@ return [
         'menu' => 'القائمة',
         'home' => 'الرئيسية',
         'orders' => 'الطلبات',
+        'requests' => 'طلبات خاصة',
         'reports' => 'التقارير',
         'payouts' => 'المستحقات',
         'merchants' => 'التجار',
@@ -71,6 +72,7 @@ return [
     'home' => [
         'title' => 'الرئيسية',
         'pending' => '{0} لا توجد طلبات بانتظار التأكيد|{1} طلب واحد بانتظار التأكيد|[2,10] :count طلبات بانتظار التأكيد|[11,*] :count طلباً بانتظار التأكيد',
+        'requests' => '{0} لا توجد طلبات خاصة جديدة|{1} طلب خاص جديد|[2,10] :count طلبات خاصة جديدة|[11,*] :count طلباً خاصاً جديداً',
         'merchants' => '{0} لا يوجد تجار بانتظار المراجعة|{1} تاجر واحد بانتظار المراجعة|[2,10] :count تجار بانتظار المراجعة|[11,*] :count تاجراً بانتظار المراجعة',
         'products' => '{0} لا توجد منتجات جديدة|{1} منتج جديد واحد|[2,10] :count منتجات جديدة|[11,*] :count منتجاً جديداً',
         'edits' => '{0} لا توجد تعديلات|{1} تعديل واحد|[2,10] :count تعديلات|[11,*] :count تعديلاً',
@@ -144,7 +146,7 @@ return [
             'shop' => 'المتجر',
         ],
         'area_hints' => [
-            'orders' => 'الطلبات وتأكيدها، وطلبات الإرجاع',
+            'orders' => 'الطلبات وتأكيدها، والطلبات الخاصة، وطلبات الإرجاع',
             'store' => 'منتجات طلبات فريدة، والتصنيفات، والمخزون، والرفع من Excel',
             'review' => 'التجار ومنتجاتهم وطلبات مخزونهم، والتقييمات',
             'money' => 'التقارير، والمستحقات، والعمولات',
@@ -450,7 +452,7 @@ return [
         'from' => 'من',
         'to' => 'إلى',
         // One group per action prefix: a missing one hides its rows from the filter (BUG-007).
-        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'payout' => 'المستحقات', 'coupon' => 'الكوبونات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون', 'stock_alert' => 'تنبيهات التوفر', 'content' => 'النصوص', 'rating' => 'التقييمات', 'staff' => 'الموظفون'],
+        'groups' => ['merchant' => 'التجار', 'product' => 'المنتجات', 'revision' => 'التعديلات', 'store_product' => 'منتجات طلبات فريدة', 'category' => 'التصنيفات', 'settings' => 'الإعدادات', 'order' => 'الطلبات', 'request' => 'الطلبات الخاصة', 'payout' => 'المستحقات', 'coupon' => 'الكوبونات', 'customer' => 'المشترون', 'shipping' => 'الشحن', 'import' => 'الرفع من Excel', 'stock' => 'المخزون', 'stock_alert' => 'تنبيهات التوفر', 'content' => 'النصوص', 'rating' => 'التقييمات', 'staff' => 'الموظفون'],
         'actions' => [
             'staff.create' => 'إضافة موظف',
             'staff.update' => 'تعديل موظف',
@@ -507,6 +509,9 @@ return [
             'order.back' => 'إرجاع حالة طلب خطوة',
             'order.details' => 'تعديل بيانات توصيل طلب',
             'order.tracking' => 'تعديل شركة الشحن ورقم التتبع',
+            'request.price' => 'تسعير طلب خاص',
+            'request.move' => 'تغيير حالة طلب خاص',
+            'request.cancel' => 'إلغاء طلب خاص',
             'payout.created' => 'تسجيل حركة مستحقات',
             'payout.deleted' => 'حذف حركة مستحقات',
             'payout.restored' => 'استرجاع حركة مستحقات من السلة',
@@ -524,7 +529,7 @@ return [
             'stock_alert.done' => 'إبلاغ مشترٍ بتوفر منتج',
             'stock_alert.removed' => 'حذف رقم من تنبيهات التوفر',
         ],
-        'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'coupon' => 'كوبون', 'setting' => 'الإعدادات', 'order' => 'طلب', 'customer' => 'مشترٍ', 'content' => 'النصوص', 'staff' => 'موظف'],
+        'subjects' => ['merchant' => 'تاجر', 'product' => 'منتج', 'category' => 'تصنيف', 'coupon' => 'كوبون', 'setting' => 'الإعدادات', 'order' => 'طلب', 'request' => 'طلب خاص', 'customer' => 'مشترٍ', 'content' => 'النصوص', 'staff' => 'موظف'],
     ],
 
     // The editable store texts (docs/15-pre-launch.md, part 13).

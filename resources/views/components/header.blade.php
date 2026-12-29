@@ -45,6 +45,8 @@
         @foreach ($catalog->categories() as $category)
             <a href="{{ url('/c/'.$category->slug) }}" @if ($current === $category->slug) aria-current="page" @endif>{{ $category->name }}</a>
         @endforeach
+        {{-- "Order from the Gulf" (docs/15-pre-launch.md, part 58). --}}
+        <a href="{{ route('request') }}" @if (request()->routeIs('request*')) aria-current="page" @endif>{{ __('special.title') }}</a>
         {{-- Phones only: the language in full words (D-539). --}}
         <a class="cats-lang" href="{{ \App\Support\Language::current($other, query: true) }}" lang="{{ $other }}" hreflang="{{ $other }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>{{ $otherName }}</a>
         {{-- Phones only, last in the menu: sign in, or sign out (D-538). Wider screens have the account in the bar. --}}

@@ -1,0 +1,62 @@
+<?php
+
+// The buyer's part of lang/ar/special.php (docs/15-pre-launch.md, part 58). The store's messages to the buyer are sent in Arabic.
+return [
+    'title' => 'Order from the Gulf',
+    'intro' => 'Looking for a product from the Gulf that is not in the store? Tell us what it is, and we will send you the price on WhatsApp.',
+    'description' => 'Ask for any product from the Gulf and we will bring it to you in Egypt: we send you the price on WhatsApp, you pay a deposit once you agree, and it is delivered to your door.',
+    'how' => 'How it works',
+    'steps' => [
+        'Send us the product name or its link.',
+        'We message you on WhatsApp with the price.',
+        'If you agree, you pay a deposit of :percent% of the price.',
+        'You receive it within :days of paying the deposit, and pay the rest on delivery.',
+    ],
+    'note' => 'We may decline a product that is not allowed to be shipped or imported.',
+    'optional' => '(optional)',
+    'item' => 'The product you want',
+    'item_hint' => 'Its name or link, with the model, color and quantity if you know them.',
+    'photo' => 'Product photo',
+    'photo_hint' => 'JPG, PNG or WebP, up to 5 MB.',
+    'photo_ready' => 'Photo attached.',
+    'photo_remove' => 'Remove photo',
+    'photo_wait' => 'Uploading the photo…',
+    'budget' => 'Your approximate budget in Egyptian pounds',
+    'send' => 'Send request',
+    'errors' => [
+        'item' => 'Enter the product name or its link, up to 500 characters.',
+        'photo' => 'Choose a JPG, PNG or WebP photo.',
+        'photo_size' => 'The photo is larger than 5 MB.',
+        'budget' => 'Enter the budget in numbers, for example 5000.',
+        'too_many' => 'You have sent too many requests. Try again later, or contact us on WhatsApp.',
+    ],
+
+    'sent' => 'We received your request',
+    'keep' => 'Keep this number. You can follow your request from "Track order" with it and your phone number.',
+    'number' => 'Special request',
+    'chat' => 'Continue on WhatsApp',
+    'buyer_message' => 'Hello, I sent a special request from the Gulf, number :number: :item',
+    'offer' => 'Price offer',
+    'price' => 'Price',
+    'deposit' => 'Deposit (:percent%)',
+    'rest' => 'The rest, on delivery',
+    'delivery_apart' => 'Delivery to your governorate is added.',
+    'your_item' => 'Product',
+    'cancelled' => 'The request was cancelled. Reason: :reason',
+    'again' => 'Request another product',
+
+    'status' => [
+        'new' => 'Request received',
+        'contacted' => 'We contacted you',
+        'deposit' => 'Deposit paid',
+        'bought' => 'Bought in the Gulf',
+        'arrived' => 'Arrived in Egypt',
+        'delivered' => 'Delivered',
+        'cancelled' => 'Cancelled',
+    ],
+
+    'home_title' => 'Did not find it? Order it from the Gulf',
+    'home_text' => 'Send us the product name or a photo, and we will send you the price on WhatsApp. You receive it within :days of paying the deposit.',
+    'search' => 'We can bring you what you do not find in the store from the Gulf.',
+    'search_button' => 'Order it from the Gulf',
+];

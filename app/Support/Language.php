@@ -20,7 +20,7 @@ final class Language
 
     /** The first part of every address with an English page; '' is the home page. The rest stay as they are. */
     private const STORE = [
-        '', 'products', 'c', 'search', 'cart', 'checkout', 'login', 'logout', 'auth', 'account', 'wishlist', 'track', 'orders',
+        '', 'products', 'c', 'search', 'cart', 'checkout', 'login', 'logout', 'auth', 'account', 'wishlist', 'track', 'orders', 'request',
         'about', 'contact', 'returns', 'shipping', 'privacy', 'terms',
     ];
 

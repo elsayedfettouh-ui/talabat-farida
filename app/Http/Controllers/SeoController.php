@@ -15,7 +15,7 @@ class SeoController extends Controller
     public function sitemap(Catalog $catalog): Response
     {
         $urls = function () use ($catalog) {
-            $urls = [route('home'), route('products')];
+            $urls = [route('home'), route('products'), route('request')];
             foreach ($catalog->categories() as $category) {
                 $urls[] = route('category', $category->slug);
             }

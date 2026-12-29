@@ -13,6 +13,7 @@
         <ul class="pcards">
             @if ($orders)
                 <li><a href="{{ route('admin.orders', ['tab' => 'pending']) }}"><b class="num">{{ $pending }}</b> {{ trans_choice('admin.home.pending', $pending) }}</a></li>
+                <li><a href="{{ route('admin.requests', ['tab' => 'new']) }}"><b class="num">{{ $requests }}</b> {{ trans_choice('admin.home.requests', $requests) }}</a></li>
             @endif
             @if ($review)
                 <li><a href="{{ route('admin.merchants', ['status' => 'pending']) }}"><b class="num">{{ $merchants }}</b> {{ trans_choice('admin.home.merchants', $merchants) }}</a></li>
@@ -21,7 +22,7 @@
                 <li><a href="{{ route('admin.merchants', ['status' => 'changes']) }}"><b class="num">{{ $changes }}</b> {{ trans_choice('admin.home.changes', $changes) }}</a></li>
             @endif
         </ul>
-        @if (($orders ? $pending : 0) + ($review ? $merchants + $products + $edits + $changes : 0) === 0)
+        @if (($orders ? $pending + $requests : 0) + ($review ? $merchants + $products + $edits + $changes : 0) === 0)
             <p class="note">{{ __('admin.home.clear') }}</p>
         @endif
     @else

@@ -156,6 +156,25 @@
             </div>
         </section>
 
+        {{-- "Order from the Gulf" (docs/15-pre-launch.md, part 58, D-547, D-549). --}}
+        <section class="pbox">
+            <h2>{{ __('special.admin.settings') }}</h2>
+            <div class="pgrid">
+                <div>
+                    <label for="s-percent">{{ __('special.admin.percent') }}</label>
+                    <input class="input" id="s-percent" type="text" inputmode="numeric" dir="ltr" maxlength="4" wire:model="special_deposit_percent" aria-describedby="h-percent e-percent" @error('special_deposit_percent') aria-invalid="true" @enderror>
+                    <small class="muted" id="h-percent">{{ __('special.admin.percent_hint') }}</small>
+                    <span class="error" id="e-percent">@error('special_deposit_percent'){{ $message }}@enderror</span>
+                </div>
+                <div>
+                    <label for="s-days">{{ __('special.admin.days') }}</label>
+                    <input class="input" id="s-days" type="text" maxlength="50" wire:model="special_days" aria-describedby="h-days e-days" @error('special_days') aria-invalid="true" @enderror>
+                    <small class="muted" id="h-days">{{ __('special.admin.days_hint') }}</small>
+                    <span class="error" id="e-days">@error('special_days'){{ $message }}@enderror</span>
+                </div>
+            </div>
+        </section>
+
         <section class="pbox">
             <h2>{{ __('admin.settings.owner') }}</h2>
             <div class="pgrid">

@@ -126,7 +126,7 @@ final class PlaceOrder
             }
 
             $order = new Order(['city' => $governorate->name, 'email' => mb_strtolower($details['email']) ?: null] + $details + [
-                'number' => $this->nextNumber(),
+                'number' => self::nextNumber(),
                 'payment_method' => $pay,
                 'payment_status' => PaymentStatus::OnDelivery,
                 'currency' => Currency::code(),
@@ -231,8 +231,8 @@ final class PlaceOrder
         return $part;
     }
 
-    /** The next order number, under a lock on its settings row (D-127). */
-    private function nextNumber(): int
+    /** The next order number, under a lock on its settings row (D-127). Special requests count with the orders (D-546). */
+    public static function nextNumber(): int
     {
         $row = Setting::query()->whereKey('order_number')->lockForUpdate()->first();
         if (! $row) {

@@ -8,6 +8,7 @@ use App\Enums\MerchantOrderStatus;
 use App\Enums\MerchantStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
+use App\Enums\SpecialRequestStatus;
 use App\Http\Controllers\Controller;
 use App\Imports\Sheet;
 use App\Imports\Workbook;
@@ -21,6 +22,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductRevision;
 use App\Models\ProductVariant;
+use App\Models\SpecialRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -41,6 +43,8 @@ class ScreenController extends Controller
             'changes' => MerchantChangeRequest::query()->where('status', ReviewStatus::Pending)->whereHas('merchant')->count(),
             // Orders the store has to confirm with the buyer (docs/15-pre-launch.md, part 20.3).
             'pending' => Order::query()->shownToMerchants()->whereHas('merchantOrders', fn ($q) => $q->where('status', MerchantOrderStatus::New))->count(),
+            // Asked for from the Gulf and not answered yet (docs/15-pre-launch.md, part 58).
+            'requests' => SpecialRequest::query()->where('status', SpecialRequestStatus::New)->count(),
         ]);
     }
 
@@ -235,6 +239,24 @@ class ScreenController extends Controller
     public function returns(): View
     {
         return $this->screen('returns.admin.title', 'admin.return-requests');
+    }
+
+    public function requests(): View
+    {
+        return $this->screen('special.admin.title', 'admin.special-request-list');
+    }
+
+    public function request(SpecialRequest $request): View
+    {
+        return $this->screen('special.admin.title', 'admin.special-request-show', ['request' => $request], __('special.number').' '.$request->number);
+    }
+
+    /** The buyer's photo, from the private disk. */
+    public function requestPhoto(SpecialRequest $request): StreamedResponse
+    {
+        abort_unless($request->photo && Storage::disk('local')->exists($request->photo), 404);
+
+        return Storage::disk('local')->response($request->photo, null, ['Content-Type' => 'image/jpeg', 'X-Content-Type-Options' => 'nosniff'], 'inline');
     }
 
     public function ratings(): View
