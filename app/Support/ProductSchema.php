@@ -16,9 +16,9 @@ use Illuminate\Support\Str;
 
 /**
  * Product data for search engines on the product page (docs/15-pre-launch.md, part 27; D-441 to D-443):
- * schema.org Product with an Offer, or an AggregateOffer for a product with choices. Never the merchant's
- * name (D-036), no reviews. The brand is the one typed on the product (part 45, D-525). An Offer also has the
- * returns and the shipping (part 49, D-534, D-537); Google does not read them from an AggregateOffer.
+ * schema.org Product with an Offer, or a ProductGroup with an Offer for each choice (part 57, D-544). Never the
+ * merchant's name (D-036), no reviews. The brand is the one typed on the product (part 45, D-525). Every Offer
+ * also has the returns and the shipping (part 49, D-534, D-537).
  */
 final class ProductSchema
 {
@@ -32,49 +32,76 @@ final class ProductSchema
     public static function for(Product $product): array
     {
         $url = url('/products/'.$product->id);
-        $currency = Currency::code();
-        $variants = $product->hasChoices() ? $product->variants : [];
+        $description = Str::squish($product->description) ?: null;
+        $image = ShareImage::product($product->sharePath)['url'];
+        $brand = $product->brand ? ['@type' => 'Brand', 'name' => $product->brand] : null;
+        $shipping = self::shipping($product);
+        // Approved buyer ratings, when there are any (docs/15-pre-launch.md, part 30, D-464).
+        $rating = $product->ratingCount > 0 ? [
+            '@type' => 'AggregateRating',
+            'ratingValue' => Ratings::format($product->ratingTenths),
+            'reviewCount' => $product->ratingCount,
+            'bestRating' => 5,
+            'worstRating' => 1,
+        ] : null;
 
-        if ($variants) {
-            $prices = array_map(fn (Variant $v) => Money::toMinor($v->price), $variants);
-            $offers = [
-                '@type' => 'AggregateOffer',
-                'lowPrice' => Money::format(min($prices)),
-                'highPrice' => Money::format(max($prices)),
-                'offerCount' => count($variants),
-                'priceCurrency' => $currency,
-                'availability' => self::availability(collect($variants)->contains(fn (Variant $v) => $v->qty > 0)),
-            ];
-        } else {
-            $offers = [
-                '@type' => 'Offer',
-                'price' => $product->price,
-                'priceCurrency' => $currency,
-                'availability' => self::availability($product->inStock()),
+        if ($product->hasChoices()) {
+            return array_filter([
+                '@context' => 'https://schema.org',
+                '@type' => 'ProductGroup',
+                'productGroupID' => (string) $product->id,
+                'name' => $product->name,
+                'description' => $description,
+                'brand' => $brand,
+                'image' => $image,
                 'url' => $url,
-                'hasMerchantReturnPolicy' => self::returns(),
-            ] + array_filter(['shippingDetails' => self::shipping($product)]);
+                'aggregateRating' => $rating,
+                // Each at the address that opens the page on it, the one the page itself writes (D-132).
+                'hasVariant' => array_map(fn (Variant $v) => array_filter([
+                    '@type' => 'Product',
+                    'name' => $product->name.($v->label ? ' - '.$v->label : ''),
+                    'description' => $description,
+                    'sku' => $v->sku,
+                    'image' => $image,
+                    'offers' => self::offer($v->price, $v->qty > 0, $url.'?sku='.urlencode($v->sku), $shipping),
+                ], fn ($value) => $value !== null), array_values($product->variants)),
+            ], fn ($value) => $value !== null);
         }
 
         return array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $product->name,
-            'description' => Str::squish($product->description) ?: null,
+            'description' => $description,
             'sku' => $product->sku,
-            'brand' => $product->brand ? ['@type' => 'Brand', 'name' => $product->brand] : null,
-            'image' => ShareImage::product($product->sharePath)['url'],
+            'brand' => $brand,
+            'image' => $image,
             'url' => $url,
-            'offers' => $offers,
-            // Approved buyer ratings, when there are any (docs/15-pre-launch.md, part 30, D-464).
-            'aggregateRating' => $product->ratingCount > 0 ? [
-                '@type' => 'AggregateRating',
-                'ratingValue' => Ratings::format($product->ratingTenths),
-                'reviewCount' => $product->ratingCount,
-                'bestRating' => 5,
-                'worstRating' => 1,
-            ] : null,
+            'offers' => self::offer($product->price, $product->inStock(), $url, $shipping),
+            'aggregateRating' => $rating,
         ], fn ($value) => $value !== null);
+    }
+
+    /**
+     * One price a buyer can pay. The shipping is free when this price alone reaches the free shipping amount.
+     *
+     * @param  ?array<string, mixed>  $shipping
+     * @return array<string, mixed>
+     */
+    private static function offer(string $price, bool $inStock, string $url, ?array $shipping): array
+    {
+        if ($shipping && FreeShipping::applies(Money::toMinor($price))) {
+            $shipping['shippingRate'] = ['@type' => 'MonetaryAmount', 'value' => '0', 'currency' => Currency::code()];
+        }
+
+        return [
+            '@type' => 'Offer',
+            'price' => $price,
+            'priceCurrency' => Currency::code(),
+            'availability' => 'https://schema.org/'.($inStock ? 'InStock' : 'OutOfStock'),
+            'url' => $url,
+            'hasMerchantReturnPolicy' => self::returns(),
+        ] + array_filter(['shippingDetails' => $shipping]);
     }
 
     /** @return array<string, mixed> The store's returns page as Google reads it: the buyer pays to send it back. */
@@ -91,7 +118,7 @@ final class ProductSchema
     }
 
     /**
-     * Shipping of one piece. Google takes no governorates for Egypt, only the whole country, so it gets the
+     * Shipping of one piece, paid; offer() makes it free. Google takes no governorates for Egypt, only the whole country, so it gets the
      * highest price a buyer can meet, by the product's weight, and the shortest to the longest delivery time.
      * The store's times count from the order, and Google adds the packing days to the days on the road, so the
      * packing days come off the longest one (D-537): the two together are the time the buyer reads in the store.
@@ -109,18 +136,14 @@ final class ProductSchema
             return null;
         }
 
-        $cost = ['value' => '0'];
-        if (! FreeShipping::applies(Money::toMinor($product->price))) {
-            $grams = ShippingRates::grams(ProductModel::query()->findOrFail($product->id, ['id', 'weight', 'length', 'width', 'height']));
-            $minor = max(array_map(fn (ShippingRate $rate) => $rate->forGrams($grams), $rates));
-            $cost = ['maxValue' => Money::format($minor + ($product->taxed ? Pricing::tax($minor, (string) Setting::read('tax_rate', '0.00')) : 0))];
-        }
-
+        $grams = ShippingRates::grams(ProductModel::query()->findOrFail($product->id, ['id', 'weight', 'length', 'width', 'height']));
+        $minor = max(array_map(fn (ShippingRate $rate) => $rate->forGrams($grams), $rates));
+        $minor += $product->taxed ? Pricing::tax($minor, (string) Setting::read('tax_rate', '0.00')) : 0;
         $road = max(0, max($days) - self::HANDLING_DAYS);
 
         return [
             '@type' => 'OfferShippingDetails',
-            'shippingRate' => ['@type' => 'MonetaryAmount'] + $cost + ['currency' => Currency::code()],
+            'shippingRate' => ['@type' => 'MonetaryAmount', 'maxValue' => Money::format($minor), 'currency' => Currency::code()],
             'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => self::COUNTRY],
             'deliveryTime' => [
                 '@type' => 'ShippingDeliveryTime',
@@ -146,10 +169,5 @@ final class ProductSchema
     public static function json(Product $product): string
     {
         return json_encode(self::for($product), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR);
-    }
-
-    private static function availability(bool $inStock): string
-    {
-        return 'https://schema.org/'.($inStock ? 'InStock' : 'OutOfStock');
     }
 }

@@ -10,7 +10,7 @@ use App\Orders\ShippingRates;
 use Tests\Concerns\MakesOrders;
 use Tests\TestCase;
 
-/** Product data for search engines on the product page (docs/15-pre-launch.md, parts 27 and 49; D-441 to D-443, D-534, D-537). */
+/** Product data for search engines on the product page (docs/15-pre-launch.md, parts 27, 49 and 57; D-441 to D-443, D-534, D-537, D-544). */
 class ProductSchemaTest extends TestCase
 {
     use MakesOrders;
@@ -48,20 +48,81 @@ class ProductSchemaTest extends TestCase
         $this->assertSame('https://schema.org/OutOfStock', $this->schema('/products/'.$product->id)['offers']['availability']);
     }
 
-    public function test_a_product_with_choices_gives_its_lowest_and_highest_price(): void
+    /** The first product in three colours: red ran out, blue and green are in stock. */
+    private function colours(): Product
     {
         $product = Product::first();
         $product->update(['has_variants' => true]);
         $color = $product->options()->create(['name' => 'اللون', 'position' => 1]);
         $product->variants()->delete();
-        $product->variants()->create(['sku' => 'TF-001-R', 'price' => '149.00', 'qty' => 0, 'option_value1_id' => $color->values()->create(['value' => 'أحمر'])->id]);
-        $product->variants()->create(['sku' => 'TF-001-B', 'price' => '199.00', 'qty' => 2, 'option_value1_id' => $color->values()->create(['value' => 'أزرق'])->id]);
-        $product->variants()->create(['sku' => 'TF-001-G', 'price' => '179.00', 'qty' => 1, 'option_value1_id' => $color->values()->create(['value' => 'أخضر'])->id]);
+        foreach ([['TF-001-R', '149.00', 0, 'أحمر'], ['TF-001 B', '199.00', 2, 'أزرق'], ['TF-001-G', '179.00', 1, 'أخضر']] as [$sku, $price, $qty, $value]) {
+            $product->variants()->create(['sku' => $sku, 'price' => $price, 'qty' => $qty, 'option_value1_id' => $color->values()->create(['value' => $value])->id]);
+        }
 
+        return $product;
+    }
+
+    public function test_a_product_with_choices_is_a_group_with_an_offer_for_each(): void
+    {
+        $product = $this->colours();
+        $url = url('/products/'.$product->id);
+        $data = $this->schema('/products/'.$product->id);
+
+        $this->assertSame(['ProductGroup', (string) $product->id, $product->name, $url], [$data['@type'], $data['productGroupID'], $data['name'], $data['url']]);
+        $this->assertArrayNotHasKey('offers', $data);
+        $this->assertArrayNotHasKey('sku', $data);
         $this->assertSame([
-            '@type' => 'AggregateOffer', 'lowPrice' => '149.00', 'highPrice' => '199.00', 'offerCount' => 3,
-            'priceCurrency' => 'EGP', 'availability' => 'https://schema.org/InStock',
-        ], $this->schema('/products/'.$product->id)['offers']);
+            ['Product', $product->name.' - أحمر', 'TF-001-R', 'Offer', '149.00', 'EGP', 'https://schema.org/OutOfStock', $url.'?sku=TF-001-R'],
+            ['Product', $product->name.' - أزرق', 'TF-001 B', 'Offer', '199.00', 'EGP', 'https://schema.org/InStock', $url.'?sku=TF-001+B'],
+            ['Product', $product->name.' - أخضر', 'TF-001-G', 'Offer', '179.00', 'EGP', 'https://schema.org/InStock', $url.'?sku=TF-001-G'],
+        ], array_map(fn (array $v) => [$v['@type'], $v['name'], $v['sku'], $v['offers']['@type'], $v['offers']['price'], $v['offers']['priceCurrency'], $v['offers']['availability'], $v['offers']['url']], $data['hasVariant']));
+        foreach ($data['hasVariant'] as $variant) {
+            $this->assertSame([$data['image'], $data['description']], [$variant['image'], $variant['description']]);
+        }
+    }
+
+    public function test_the_address_of_a_choice_opens_the_page_on_it(): void
+    {
+        $data = $this->schema('/products/'.$this->colours()->id);
+
+        foreach ($data['hasVariant'] as $variant) {
+            $page = $this->get($variant['offers']['url'])->assertOk()
+                ->assertSee('<span x-text="sel ? sel.price : \'—\'">'.$variant['offers']['price'].'</span>', false)
+                ->assertSee('<link rel="canonical" href="'.$data['url'].'">', false);
+            $this->assertSame($variant['offers']['availability'] === 'https://schema.org/InStock', str_contains($page->getContent(), '<p class="stock"'));
+            // The same data whichever choice is open.
+            $this->assertSame($data, $this->schema($variant['offers']['url']));
+        }
+    }
+
+    public function test_every_choice_has_the_returns_and_its_own_shipping(): void
+    {
+        $this->governorates();
+        $product = $this->colours();
+        $product->forceFill(['weight' => '3.200', 'length' => null, 'width' => null, 'height' => null])->save();
+        Setting::write(FreeShipping::KEY, '199.000');
+
+        $offers = array_column($this->schema('/products/'.$product->id)['hasVariant'], 'offers');
+        $this->assertSame([14, 14, 14], array_map(fn (array $o) => $o['hasMerchantReturnPolicy']['merchantReturnDays'], $offers));
+        // The blue one reaches the free shipping amount on its own.
+        $this->assertSame([
+            ['@type' => 'MonetaryAmount', 'maxValue' => '167.00', 'currency' => 'EGP'],
+            ['@type' => 'MonetaryAmount', 'value' => '0', 'currency' => 'EGP'],
+            ['@type' => 'MonetaryAmount', 'maxValue' => '167.00', 'currency' => 'EGP'],
+        ], array_map(fn (array $o) => $o['shippingDetails']['shippingRate'], $offers));
+        foreach ($offers as $offer) {
+            $this->assertSame([2, 6], [$offer['shippingDetails']['deliveryTime']['transitTime']['minValue'], $offer['shippingDetails']['deliveryTime']['transitTime']['maxValue']]);
+        }
+    }
+
+    public function test_the_choices_on_an_english_page_are_in_english(): void
+    {
+        $product = $this->colours();
+        $product->forceFill(['name_en' => 'Cooking pot', 'options_en' => ['أحمر' => 'Red', 'أزرق' => 'Blue', 'أخضر' => 'Green']])->save();
+
+        $data = $this->schema('/en/products/'.$product->id);
+        $this->assertSame(['Cooking pot - Red', 'Cooking pot - Blue', 'Cooking pot - Green'], array_column($data['hasVariant'], 'name'));
+        $this->assertSame(url('/en/products/'.$product->id).'?sku=TF-001-R', $data['hasVariant'][0]['offers']['url']);
     }
 
     /** Two open governorates and a closed one, by the kilogram. */

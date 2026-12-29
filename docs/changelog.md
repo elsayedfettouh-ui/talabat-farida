@@ -333,3 +333,4 @@
 
 ## 2026-12-29
 - القسم 15، الجزء 56: "سعر السوق" بجانب سعر المتجر بدل "السعر قبل الخصم" (D-543). فيه migration، ومعه `public/build` جديد. الملفات: `app/Admin/ProductEditor.php`، `app/Catalog/{DbCatalog,Product,Variant}.php`، `app/Livewire/Admin/{ProductForm,Settings}.php`، `app/Models/Product.php`، `database/content/market_prices.php`، `lang/{ar,en}/store.php`، `lang/ar/admin.php`، `resources/css/storefront.css`، `resources/views/components/product-card.blade.php`، `resources/views/pages/product.blade.php`، `resources/views/livewire/admin/product-form.blade.php`، `tests/Feature/MarketPriceTest.php`، `docs/{03-database,08-admin,15-pre-launch,decisions,changelog}.md`.
+- القسم 15، الجزء 57: المنتج اللي له اختيارات في بيانات جوجل صار `ProductGroup`، ولكل اختيار سعره وشحنه واسترجاعه (D-544). ما فيه migration ولا `public/build`. الملفات: `app/Support/ProductSchema.php`، `tests/Feature/ProductSchemaTest.php`، `docs/{15-pre-launch,decisions,changelog}.md`.
