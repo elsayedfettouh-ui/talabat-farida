@@ -2,6 +2,7 @@
 
 namespace App\Orders;
 
+use App\Models\Setting;
 use App\Models\SpecialRequest;
 use App\Support\Amount;
 use App\Support\Money;
@@ -9,20 +10,20 @@ use Carbon\Carbon;
 
 /**
  * What goes back to the buyer when a special request with a deposit is cancelled (docs/15-pre-launch.md, part 58.9, D-554):
- * all of it within three days of paying, less a percent of the price after that, and all of it when the reason is the store's.
+ * all of it in the first days after paying, less a percent of the price after that, and all of it when the reason is the
+ * store's. The days and the percents are in /admin/settings; a request keeps the ones it was offered with (part 58.10, D-557).
  * The texts the buyer reads take their numbers from here.
  */
 final class SpecialRefund
 {
-    /** Days after the deposit with no fee, then the last day of the smaller one. */
-    public const FREE_DAYS = 3;
+    /**
+     * free: days after the deposit with no fee. to: the last day of the first fee. mid and late: the two fees, percents of
+     * the price without the delivery. Each with its settings key.
+     */
+    public const KEYS = ['free' => 'special_refund_free_days', 'to' => 'special_refund_mid_days', 'mid' => 'special_refund_mid_percent', 'late' => 'special_refund_late_percent'];
 
-    public const MID_DAYS = 7;
-
-    /** Percents of the price, without the delivery. */
-    public const MID_PERCENT = 5;
-
-    public const LATE_PERCENT = 10;
+    /** As the lawyer gave them (D-554). */
+    public const DEFAULTS = ['free' => 3, 'to' => 7, 'mid' => 5, 'late' => 10];
 
     /** The buyer changed their mind, the store is late or cancels, or the product is faulty or was damaged on the way. */
     public const CHANGED = 'changed';
@@ -33,15 +34,34 @@ final class SpecialRefund
 
     public const WHY = [self::CHANGED, self::STORE, self::FAULTY];
 
-    /** The fee's percent today, for a deposit paid on that Cairo day (Y-m-d). */
-    public static function percent(string $paidOn): int
+    /** @return array{free: int, to: int, mid: int, late: int} The terms in the settings now. */
+    public static function current(): array
+    {
+        return collect(self::KEYS)->map(fn (string $key, string $name) => (int) Setting::read($key, (string) self::DEFAULTS[$name]))->all();
+    }
+
+    /** @return array{free: int, to: int, mid: int, late: int} The terms of one request: what it was offered with. */
+    public static function termsOf(?SpecialRequest $request): array
+    {
+        $kept = $request?->refund_terms;
+
+        return $kept ? array_map(intval(...), array_replace(self::DEFAULTS, array_intersect_key($kept, self::DEFAULTS))) : self::current();
+    }
+
+    /**
+     * The fee's percent today.
+     *
+     * @param  string  $paidOn  The Cairo day of the deposit, Y-m-d.
+     * @param  array{free: int, to: int, mid: int, late: int}  $terms
+     */
+    public static function percent(string $paidOn, array $terms): int
     {
         $days = (int) Carbon::parse($paidOn, 'UTC')->diffInDays(Carbon::parse(now()->display()->toDateString(), 'UTC'));
 
         return match (true) {
-            $days <= self::FREE_DAYS => 0,
-            $days <= self::MID_DAYS => self::MID_PERCENT,
-            default => self::LATE_PERCENT,
+            $days <= $terms['free'] => 0,
+            $days <= $terms['to'] => $terms['mid'],
+            default => $terms['late'],
         };
     }
 
@@ -53,7 +73,7 @@ final class SpecialRefund
     public static function of(SpecialRequest $request, string $why): array
     {
         $paid = Money::toMinor(Money::fromStored((string) $request->paid()));
-        $percent = $why === self::CHANGED ? self::percent($request->paidOn()) : 0;
+        $percent = $why === self::CHANGED ? self::percent($request->paidOn(), self::termsOf($request)) : 0;
         $fee = min($paid, Pricing::tax(Money::toMinor(Money::fromStored((string) $request->price)), (string) $percent));
 
         return [
@@ -63,17 +83,21 @@ final class SpecialRefund
         ];
     }
 
-    /** @return array<string, int> The numbers the texts use. */
-    public static function numbers(): array
+    /** @return array<string, int|string> What the texts put in their places, for one request or for new ones. */
+    public static function numbers(?SpecialRequest $request = null): array
     {
-        return ['free' => self::FREE_DAYS, 'from' => self::FREE_DAYS + 1, 'to' => self::MID_DAYS, 'mid' => self::MID_PERCENT, 'late' => self::LATE_PERCENT];
+        $terms = self::termsOf($request);
+
+        return ['free' => trans_choice('special.policy.days', $terms['free'], ['n' => $terms['free']]), 'from' => $terms['free'] + 1] + $terms;
     }
 
-    /** @return list<string> The rules as the buyer reads them, one a line. */
-    public static function terms(): array
+    /** @return list<string> The rules as the buyer reads them, one a line: for one request, only the ones with its numbers. */
+    public static function terms(?SpecialRequest $request = null): array
     {
-        $numbers = collect(self::numbers())->mapWithKeys(fn (int $n, string $key) => [':'.$key => (string) $n])->all();
+        $numbers = collect(self::numbers($request))->mapWithKeys(fn (int|string $n, string $key) => [':'.$key => (string) $n])->all();
 
-        return array_map(fn (string $line) => strtr($line, $numbers), __('special.policy.lines'));
+        $lines = array_map(fn (string $line) => strtr($line, $numbers), __('special.policy.lines'));
+
+        return $request ? array_slice($lines, 0, 3) : $lines;
     }
 }

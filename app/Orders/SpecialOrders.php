@@ -58,6 +58,7 @@ final class SpecialOrders
                 'status' => S::Deposit,
                 'dates' => [S::Deposit->value => now()->toIso8601ZuluString()] + (array) $locked->dates,
                 'deposit_paid' => $paid, 'deposit_method' => $method, 'deposit_paid_on' => $day,
+                'refund_terms' => SpecialRefund::termsOf($locked),
             ])->save();
             Audit::record('request.deposit', $locked, [
                 __('special.admin.paid') => [null, Money::fromStored($paid)],

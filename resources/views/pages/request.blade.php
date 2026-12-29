@@ -29,6 +29,7 @@
                         <li>{{ $line }}</li>
                     @endforeach
                 </ul>
+                <p class="small muted" style="margin-block-start:8px">{{ __('special.policy.new_only') }}</p>
             </section>
         </div>
     </main>

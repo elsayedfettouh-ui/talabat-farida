@@ -50,8 +50,8 @@
                     {{ __('special.price') }}: <strong><x-amount :stored="$request->price" /></strong><br>
                     {{ $request->paid() === null ? __('special.deposit', ['percent' => $request->deposit_percent]) : __('special.paid') }}: <x-amount :stored="$request->paid() ?? $request->deposit" /><br>
                     {{ __('special.rest') }}: <x-amount :stored="$request->rest()" /><br>
-                    <span class="small muted">{{ __($request->free_delivery ? 'special.delivery_free' : 'special.delivery_apart') }} {{ __('special.within', ['days' => \App\Support\Language::days($request->days ?: \App\Orders\SpecialRequests::days())]) }}@if ($request->status->priceOpen()) {{ __('special.confirm_first') }}@endif</span><br>
-                    <a class="link small" href="{{ route('request') }}#cancel">{{ __('special.policy.more') }}</a>
+                    <span class="small muted">{{ __($request->free_delivery ? 'special.delivery_free' : 'special.delivery_apart') }} {{ __('special.within', ['days' => \App\Support\Language::days($request->days ?: \App\Orders\SpecialRequests::days())]) }}@if ($request->status->priceOpen()) {{ __('special.confirm_first') }}@endif</span>
+                    @include('partials.special-terms')
                 </div></div>
             @endif
 

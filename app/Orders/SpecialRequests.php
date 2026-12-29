@@ -233,7 +233,7 @@ final class SpecialRequests
                 'fee_percent' => $request->refund_percent,
                 'refund' => $amount($request->refund_due),
                 'terms' => url('/request#cancel'),
-            ] + SpecialRefund::numbers());
+            ] + SpecialRefund::numbers($request));
         });
     }
 
@@ -265,9 +265,9 @@ final class SpecialRequests
 
     /**
      * A price with the deposit on it at today's percent, in stored form, and free delivery when it reaches the store's
-     * free shipping amount, like an order (D-552).
+     * free shipping amount, like an order (D-552). The cancel terms of today stay with it (D-557).
      *
-     * @return array{price: string, deposit: string, deposit_percent: int, free_delivery: bool}
+     * @return array{price: string, deposit: string, deposit_percent: int, free_delivery: bool, refund_terms: array<string, int>}
      */
     private static function offer(int $minor): array
     {
@@ -278,6 +278,7 @@ final class SpecialRequests
             'deposit' => Money::toStored(Money::format(Pricing::tax($minor, (string) $percent))),
             'deposit_percent' => $percent,
             'free_delivery' => FreeShipping::applies($minor),
+            'refund_terms' => SpecialRefund::current(),
         ];
     }
 

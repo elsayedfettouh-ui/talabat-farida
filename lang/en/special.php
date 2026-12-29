@@ -57,7 +57,7 @@ return [
     'policy' => [
         'title' => 'Cancelling a special request and getting the deposit back',
         'lines' => [
-            'Within :free days of paying the deposit: we refund the full deposit.',
+            'Within :free of paying the deposit: we refund the full deposit.',
             'From day :from to day :to: we keep :mid% of the order value for costs, and refund the rest of the deposit.',
             'After day :to: we keep :late% of the order value for costs, and refund the rest of the deposit.',
             'The order value is the price of the product without delivery.',
@@ -66,7 +66,10 @@ return [
             'We bring the product from the Gulf especially for you, so a sound product cannot be returned after delivery for a change of mind.',
         ],
         'label' => 'Cancelling and returns',
-        'short' => 'The deposit is refunded in full within :free days of paying it, then costs are kept. A sound product cannot be returned after delivery.',
+        'days' => '{1} :n day|[2,*] :n days',
+        'yours' => 'Cancellation terms of your request:',
+        'new_only' => 'These are the terms for new requests. The terms of your own request are on its page.',
+        'short' => 'The deposit is refunded in full within :free of paying it, then costs are kept. A sound product cannot be returned after delivery.',
         'more' => 'Cancellation and refund terms',
         'returns_title' => 'Products on request from the Gulf',
         'returns_text' => 'A product we bring you on a special request has its own cancellation and return terms, not the return period above.',

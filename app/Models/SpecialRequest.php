@@ -36,6 +36,7 @@ class SpecialRequest extends Model
             'deposit_paid' => 'decimal:3',
             'deposit_method' => DepositMethod::class,
             'deposit_paid_on' => 'date',
+            'refund_terms' => 'array',
             'refund_percent' => 'integer',
             'refund_fee' => 'decimal:3',
             'refund_due' => 'decimal:3',

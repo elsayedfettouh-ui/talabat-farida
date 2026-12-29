@@ -25,8 +25,10 @@
                         {{ __('special.price') }}: <x-amount :stored="$order->itemsShown()" /><br>
                         {{ __('store.cart.shipping') }}: @if ($order->shipsFree()){{ __('store.free_shipping.free') }}@else<x-amount :stored="$order->shippingShown()" />@endif<br>
                         {{ __('special.paid') }}: <x-amount :stored="$order->deposit()" /><br>
-                        <strong>{{ __('special.due') }}: <x-amount :stored="$order->liveTotal()" /></strong><br>
-                        <a class="link small" href="{{ route('request') }}#cancel">{{ __('special.policy.more') }}</a>
+                        <strong>{{ __('special.due') }}: <x-amount :stored="$order->liveTotal()" /></strong>
+                        @if ($order->specialRequest)
+                            @include('partials.special-terms', ['request' => $order->specialRequest])
+                        @endif
                     </div></div>
                 @endif
             @endif

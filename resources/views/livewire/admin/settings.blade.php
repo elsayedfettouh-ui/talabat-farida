@@ -173,6 +173,19 @@
                     <span class="error" id="e-days">@error('special_days'){{ $message }}@enderror</span>
                 </div>
             </div>
+            {{-- What goes back when the buyer cancels after the deposit (part 58.10, D-557). --}}
+            <h3 style="margin-block:20px 4px;font-size:16px">{{ __('special.admin.refund_settings') }}</h3>
+            <p class="muted small" style="margin:0 0 12px">{{ __('special.admin.refund_settings_hint') }}</p>
+            <div class="pgrid">
+                @foreach (\App\Orders\SpecialRefund::KEYS as $key)
+                    <div>
+                        <label for="s-{{ $key }}">{{ __('special.admin.'.$key) }}</label>
+                        <input class="input" id="s-{{ $key }}" type="text" inputmode="numeric" dir="ltr" maxlength="4" wire:model="{{ $key }}" aria-describedby="h-{{ $key }} e-{{ $key }}" @error($key) aria-invalid="true" @enderror>
+                        <small class="muted" id="h-{{ $key }}">{{ __('special.admin.'.$key.'_hint') }}</small>
+                        <span class="error" id="e-{{ $key }}">@error($key){{ $message }}@enderror</span>
+                    </div>
+                @endforeach
+            </div>
         </section>
 
         <section class="pbox">

@@ -7,6 +7,7 @@ use App\Admin\StaleState;
 use App\Enums\MerchantOrderStatus as M;
 use App\Enums\SpecialRequestStatus as S;
 use App\Livewire\Admin\OrderShow;
+use App\Livewire\Admin\Settings;
 use App\Livewire\Admin\SpecialRequestShow;
 use App\Livewire\ShipmentAfterSale;
 use App\Livewire\TrackOrder;
@@ -112,8 +113,8 @@ class SpecialOrdersTest extends TestCase
 
         // A Cairo day, not a count of hours: paid late at night, the day after is one day.
         $this->travelTo(now()->display()->setTime(0, 30));
-        $this->assertSame(0, SpecialRefund::percent(now()->display()->subDays(3)->toDateString()));
-        $this->assertSame(5, SpecialRefund::percent(now()->display()->subDays(4)->toDateString()));
+        $this->assertSame(0, SpecialRefund::percent(now()->display()->subDays(3)->toDateString(), SpecialRefund::DEFAULTS));
+        $this->assertSame(5, SpecialRefund::percent(now()->display()->subDays(4)->toDateString(), SpecialRefund::DEFAULTS));
     }
 
     public function test_a_cancel_after_the_deposit_shows_and_keeps_what_goes_back(): void
@@ -342,6 +343,52 @@ class SpecialOrdersTest extends TestCase
         $product->variants()->update(['qty' => 0]);
         $this->app->forgetScopedInstances();
         $this->get('/products/'.$product->id)->assertSee('الإلغاء والاسترجاع:')->assertSee('#cancel', false)->assertDontSee('MerchantReturnPolicy', false);
+    }
+
+    public function test_the_terms_are_in_the_settings_and_a_request_keeps_its_own(): void
+    {
+        $old = $this->request(['price' => null, 'deposit' => null, 'deposit_percent' => null]);
+        $this->page($old)->set('price', '10000')->call('savePrice')->assertHasNoErrors();
+
+        $form = Livewire::test(Settings::class)->assertSet('special_refund_free_days', '3')->assertSet('special_refund_mid_days', '7')
+            ->assertSet('special_refund_mid_percent', '5')->assertSet('special_refund_late_percent', '10')->assertSee('آخر يوم للخصم الأول');
+        $form->set('special_refund_free_days', '0')->call('save')->assertHasErrors('special_refund_free_days');
+        $form->set('special_refund_free_days', '7')->call('save')->assertHasErrors('special_refund_mid_days')->assertSee('اكتب يوماً بعد أيام استرداد العربون كاملاً');
+        $form->set('special_refund_free_days', '٢')->set('special_refund_mid_days', '14')->set('special_refund_mid_percent', '20')->call('save')->assertHasErrors('special_refund_late_percent');
+        $form->set('special_refund_mid_percent', '٨%')->set('special_refund_late_percent', '12')->call('save')->assertHasNoErrors();
+        $this->assertSame(['free' => 2, 'to' => 14, 'mid' => 8, 'late' => 12], SpecialRefund::current());
+        $this->assertSame(['5', '8'], AdminLog::query()->where('action', 'settings.update')->latest('id')->firstOrFail()->changes['نسبة الخصم الأول %']);
+
+        // Every text says the new ones.
+        $this->get('/request')->assertSee('خلال يومين من دفع العربون: نرد العربون كاملاً.')->assertSee('من اليوم 3 إلى اليوم 14: نخصم 8%')->assertSee('بعد اليوم 14: نخصم 12%');
+        $this->get('/en/request')->assertSee('Within 2 days of paying the deposit');
+        $new = $this->request(['price' => null, 'deposit' => null, 'deposit_percent' => null]);
+        $this->page($new)->set('price', '10000')->call('savePrice')->assertHasNoErrors();
+        $this->assertStringContainsString('خلال يومين من دفعه. ومن اليوم 3 إلى 14 نخصم 8% من قيمة الطلب، وبعدها 12%.', SpecialRequests::message($new->fresh()));
+
+        // The one priced before keeps what it was offered with: in the message, on its page and in the refund.
+        $this->assertStringContainsString('خلال 3 أيام من دفعه. ومن اليوم 4 إلى 7 نخصم 5%', SpecialRequests::message($old->fresh()));
+        foreach ([$old, $new] as $request) {
+            $this->page($request)->call('askDeposit')->set('method', 'wallet')->call('saveDeposit')->assertHasNoErrors();
+        }
+        app(SpecialRequests::class)->find($old->number, $old->phone);
+        $this->get('/request/'.$old->number)->assertSee('من اليوم 4 إلى اليوم 7: نخصم 5%')->assertDontSee('نخصم 8%');
+        $this->travel(5)->days();
+        $this->assertSame([5, 8], [SpecialRefund::of($old->fresh(), 'changed')['refund_percent'], SpecialRefund::of($new->fresh(), 'changed')['refund_percent']]);
+        $this->travel(5)->days();
+        $this->assertSame([10, 8], [SpecialRefund::of($old->fresh(), 'changed')['refund_percent'], SpecialRefund::of($new->fresh(), 'changed')['refund_percent']]);
+
+        // Priced again before the deposit, it takes the terms of the day.
+        $again = $this->request(['refund_terms' => SpecialRefund::DEFAULTS]);
+        $this->page($again)->set('price', '10000')->call('savePrice');
+        $this->assertSame(14, SpecialRefund::termsOf($again->fresh())['to']);
+    }
+
+    public function test_the_days_read_right_in_arabic(): void
+    {
+        foreach ([1 => 'يوم واحد', 2 => 'يومين', 3 => '3 أيام', 10 => '10 أيام', 11 => '11 يوماً', 30 => '30 يوماً'] as $n => $text) {
+            $this->assertSame($text, trans_choice('special.policy.days', $n, ['n' => $n]));
+        }
     }
 
     public function test_a_buyer_waiting_for_a_refund_is_not_erased(): void
