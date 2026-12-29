@@ -52,6 +52,7 @@
         @if ($request->price !== null)
             <dl class="psums" style="margin-block-start:12px">
                 <dt>{{ __('special.price') }}</dt><dd><x-amount :stored="$request->price" /></dd>
+                <dt>{{ __('special.product.delivery') }}</dt><dd>{{ __($request->free_delivery ? 'store.free_shipping.free' : 'special.admin.delivery_added') }}</dd>
                 <dt>{{ __('special.deposit', ['percent' => $request->deposit_percent]) }}</dt><dd><x-amount :stored="$request->deposit" /></dd>
                 <dt>{{ __('special.rest') }}</dt><dd><x-amount :stored="$request->rest()" /></dd>
             </dl>

@@ -6,6 +6,7 @@ use App\Account\Customer;
 use App\Admin\Audit;
 use App\Admin\StaleState;
 use App\Catalog\Product;
+use App\Catalog\Variant;
 use App\Enums\AdminPermission;
 use App\Enums\SpecialRequestStatus as S;
 use App\Models\ProductVariant;
@@ -132,7 +133,7 @@ final class SpecialRequests
     }
 
     /**
-     * The store's price without delivery, and the deposit on it at today's percent.
+     * The store's price without delivery, the deposit on it at today's percent, and whether its delivery is free.
      *
      * @param  string  $price  As typed, with the currency's decimals.
      *
@@ -192,6 +193,7 @@ final class SpecialRequests
     {
         return Language::in(Language::ARABIC, function () use ($request) {
             $amount = fn (?string $stored) => $stored === null ? '' : Money::fromStored($stored).' '.Currency::symbol();
+            $delivery = __('special.whatsapp.'.($request->free_delivery ? 'delivery_free' : 'delivery_added'), ['city' => $request->city]);
             $key = $request->status->priceOpen() ? ($request->price === null ? 'hello' : 'quote') : $request->status->value;
 
             return __('special.whatsapp.'.$key, [
@@ -202,7 +204,7 @@ final class SpecialRequests
                 'deposit' => $amount($request->deposit),
                 'percent' => $request->deposit_percent,
                 'rest' => $amount($request->rest()),
-                'city' => $request->city,
+                'delivery' => $delivery,
                 'days' => $request->days ?: self::days(),
                 'reason' => $request->cancel_reason,
             ]);
@@ -215,7 +217,32 @@ final class SpecialRequests
         return WhatsApp::link(Setting::read('contact_whatsapp'), __('special.buyer_message', ['number' => $request->number, 'item' => $request->title(200)]));
     }
 
-    /** @return array{price: string, deposit: string, deposit_percent: int} A price with the deposit on it at today's percent, in stored form. */
+    /**
+     * What the product page says about the time and the delivery, for the cheapest variant that ran out: free, free from
+     * the store's amount (more pieces may reach it), or added (part 58.8, D-552).
+     */
+    public static function deliveryText(Product $product): string
+    {
+        $prices = array_map(fn (Variant $v) => Money::toMinor($v->price), array_filter($product->variants, fn (Variant $v) => $v->qty < 1));
+        $from = FreeShipping::stored();
+        $key = match (true) {
+            $from === null => 'delivery_text',
+            FreeShipping::applies($prices ? min($prices) : $product->priceMinor()) => 'delivery_free',
+            default => 'delivery_from',
+        };
+
+        return __('special.product.'.$key, [
+            'days' => $product->requestDays,
+            'amount' => $from === null ? '' : Money::fromStored($from).' '.Currency::symbol(),
+        ]);
+    }
+
+    /**
+     * A price with the deposit on it at today's percent, in stored form, and free delivery when it reaches the store's
+     * free shipping amount, like an order (D-552).
+     *
+     * @return array{price: string, deposit: string, deposit_percent: int, free_delivery: bool}
+     */
     private static function offer(int $minor): array
     {
         $percent = self::percent();
@@ -224,6 +251,7 @@ final class SpecialRequests
             'price' => Money::toStored(Money::format($minor)),
             'deposit' => Money::toStored(Money::format(Pricing::tax($minor, (string) $percent))),
             'deposit_percent' => $percent,
+            'free_delivery' => FreeShipping::applies($minor),
         ];
     }
 

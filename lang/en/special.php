@@ -42,6 +42,7 @@ return [
     'deposit' => 'Deposit (:percent%)',
     'rest' => 'The rest, on delivery',
     'delivery_apart' => 'Delivery to your governorate is added.',
+    'delivery_free' => 'Delivery is free.',
     'within' => 'You receive it within :days of paying the deposit.',
     'confirm_first' => 'We confirm the price with you on WhatsApp before you pay the deposit.',
     'your_item' => 'Product',
@@ -69,6 +70,8 @@ return [
         'pay_text' => 'A deposit of :percent% after we confirm the order, and the rest on delivery.',
         'delivery' => 'Delivery',
         'delivery_text' => 'Within :days of paying the deposit. Delivery to your governorate is added.',
+        'delivery_free' => 'Within :days of paying the deposit. Delivery is free.',
+        'delivery_from' => 'Within :days of paying the deposit. Delivery to your governorate is added on orders under :amount.',
     ],
 
     'home_title' => 'Did not find it? Order it from the Gulf',

@@ -31,6 +31,7 @@ class SpecialRequest extends Model
             'price' => 'decimal:3',
             'deposit' => 'decimal:3',
             'deposit_percent' => 'integer',
+            'free_delivery' => 'boolean',
         ];
     }
 
@@ -62,7 +63,7 @@ class SpecialRequest extends Model
         return $at ? Carbon::parse($at) : null;
     }
 
-    /** What is left of the price after the deposit, stored form; the delivery comes on top. */
+    /** What is left of the price after the deposit, stored form; the delivery comes on top, unless it is free. */
     public function rest(): ?string
     {
         return $this->price === null ? null : Amount::stored(Amount::milli($this->price) - Amount::milli((string) $this->deposit));

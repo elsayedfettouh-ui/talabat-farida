@@ -14,6 +14,7 @@ use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\SpecialRequest;
 use App\Models\StockMovement;
+use App\Orders\FreeShipping;
 use App\Orders\SpecialRequests;
 use App\Stock\Stock;
 use Illuminate\Http\UploadedFile;
@@ -126,6 +127,40 @@ class OnRequestProductsTest extends TestCase
         $this->get('/products/'.$variant->product_id)->assertSee('5130.00');
         $this->ask($variant)->call('send')->assertHasNoErrors();
         $this->assertSame(['5130.000', '2565.000'], [SpecialRequest::query()->sole()->price, SpecialRequest::query()->sole()->deposit]);
+    }
+
+    public function test_delivery_is_free_from_the_stores_amount_like_an_order(): void
+    {
+        $this->boss();
+        $variant = $this->onRequest();
+        $url = '/products/'.$variant->product_id;
+        $this->get($url)->assertSee('خلال 20 إلى 30 يوماً من دفع العربون، ويُضاف سعر التوصيل إلى محافظتك.');
+
+        // One piece is under the amount and two reach it.
+        Setting::write(FreeShipping::KEY, '9000.000');
+        $this->get($url)->assertSee('ويُضاف سعر التوصيل إلى محافظتك إذا كان الطلب أقل من 9000.00 ج.م.');
+        $this->get('/en'.$url)->assertSee('Delivery to your governorate is added on orders under 9000.00 EGP.');
+        $this->ask($variant)->call('send')->assertHasNoErrors();
+        $this->ask($variant, ['qty' => '2'])->call('send')->assertHasNoErrors();
+        [$one, $two] = SpecialRequest::query()->orderBy('id')->get()->all();
+        $this->assertSame([false, true], [$one->free_delivery, $two->free_delivery]);
+
+        $this->assertStringContainsString('السعر 4500.00 ج.م، ويُضاف التوصيل إلى القاهرة.', SpecialRequests::message($one));
+        $this->assertStringContainsString('السعر 9000.00 ج.م، والتوصيل إلى القاهرة مجاني.', SpecialRequests::message($two));
+        $this->get('/request/'.$one->number)->assertSee('يُضاف سعر التوصيل إلى محافظتك.')->assertDontSee('التوصيل مجاني.');
+        $this->get('/request/'.$two->number)->assertSee('التوصيل مجاني.')->assertDontSee('يُضاف سعر التوصيل');
+        $this->get('/admin/requests/'.$one->number)->assertSee('يُضاف حسب المحافظة');
+        $this->get('/admin/requests/'.$two->number)->assertSee('<dt>التوصيل</dt><dd>مجاني</dd>', false);
+
+        // One piece reaches it.
+        Setting::write(FreeShipping::KEY, '4500.000');
+        $this->get($url)->assertSee('خلال 20 إلى 30 يوماً من دفع العربون، والتوصيل مجاني.')->assertDontSee('يُضاف سعر التوصيل');
+
+        // What was offered stays when the store ends the offer, until the price is saved again.
+        Setting::write(FreeShipping::KEY, null);
+        $two->forceFill(['status' => S::Arrived])->save();
+        $this->assertStringContainsString('الباقي 4500.00 ج.م، والتوصيل إلى القاهرة مجاني. ما الوقت', SpecialRequests::message($two->fresh()));
+        $this->assertFalse($this->app->make(SpecialRequests::class)->quote($one, '20000.00')->free_delivery);
     }
 
     public function test_the_chosen_variant_is_the_one_requested(): void

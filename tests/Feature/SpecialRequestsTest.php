@@ -15,6 +15,7 @@ use App\Models\Customer;
 use App\Models\Setting;
 use App\Models\SpecialRequest;
 use App\Notifications\Inbox;
+use App\Orders\FreeShipping;
 use App\Orders\SpecialRequests;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -194,6 +195,20 @@ class SpecialRequestsTest extends TestCase
         $this->assertSame('1000.000', $request->fresh()->price);
         $this->assertSame(['request.move', 'request.price', 'request.price', 'request.move'], AdminLog::query()->where('subject_type', 'request')->orderBy('id')->pluck('action')->all());
         $this->get('/admin/logs')->assertOk()->assertSee('تسعير طلب خاص');
+    }
+
+    public function test_a_price_that_reaches_the_free_shipping_amount_delivers_free(): void
+    {
+        $this->boss();
+        Setting::write(FreeShipping::KEY, '10000.000');
+        $request = $this->request();
+        $page = Livewire::test(SpecialRequestShow::class, ['request' => $request]);
+
+        $page->set('price', '9999.99')->call('savePrice')->assertHasNoErrors()->assertSee('يُضاف حسب المحافظة');
+        $this->assertFalse($request->fresh()->free_delivery);
+        $page->set('price', '10000')->call('savePrice')->assertHasNoErrors()->assertDontSee('يُضاف حسب المحافظة');
+        $this->assertTrue($request->fresh()->free_delivery);
+        $this->assertStringContainsString('السعر 10000.00 ج.م، والتوصيل إلى القاهرة مجاني.', SpecialRequests::message($request->fresh()));
     }
 
     public function test_it_moves_one_step_at_a_time_and_the_buyer_sees_it(): void
