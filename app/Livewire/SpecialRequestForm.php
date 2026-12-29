@@ -3,16 +3,14 @@
 namespace App\Livewire;
 
 use App\Account\Customer;
+use App\Livewire\Concerns\AsksFromTheGulf;
 use App\Models\Governorate;
-use App\Orders\ChosenGovernorate;
 use App\Orders\SpecialRequests;
 use App\Support\Currency;
 use App\Support\Digits;
 use App\Support\Money;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -20,6 +18,7 @@ use Livewire\WithFileUploads;
 /** The "order from the Gulf" form (docs/15-pre-launch.md, part 58, D-545). Guests too, with an Egyptian mobile number. */
 class SpecialRequestForm extends Component
 {
+    use AsksFromTheGulf;
     use WithFileUploads;
 
     /** Requests one address may send in an hour. */
@@ -35,19 +34,11 @@ class SpecialRequestForm extends Component
 
     public string $budget = '';
 
-    public string $name = '';
-
-    public string $phone = '';
-
-    /** The governorate's name. */
-    public string $city = '';
-
     /** @param  string  $item  What the buyer searched for, when they came from a search with no results. */
     public function mount(Customer $customer, string $item = ''): void
     {
         $this->item = Str::limit(Str::squish($item), 100, '');
-        $this->name = (string) $customer->user()?->name;
-        $this->city = ChosenGovernorate::get()?->name ?? '';
+        $this->mountAsker($customer);
     }
 
     /** The wrong file is told right away, not after the whole form is filled. */
@@ -65,8 +56,7 @@ class SpecialRequestForm extends Component
     public function send(SpecialRequests $requests)
     {
         $this->item = trim($this->item);
-        $this->name = Str::squish($this->name);
-        $this->phone = Digits::phone($this->phone);
+        $this->cleanAsker();
         $this->budget = str_replace([',', '،', ' '], '', Digits::western(trim($this->budget)));
         $this->dispatch('form-checked');
         $decimals = Currency::decimals();
@@ -74,31 +64,22 @@ class SpecialRequestForm extends Component
             'item' => ['required', 'string', 'min:3', 'max:'.self::ITEM_MAX],
             'photo' => $this->photoRules(),
             'budget' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,'.$decimals.'})?$/', 'numeric', 'gt:0'],
-            'name' => ['required', 'string', 'min:3', 'max:100'],
-            'phone' => ['required', 'regex:'.Digits::PHONE_PATTERN],
-            'city' => ['required', 'string', Rule::in(Governorate::forCheckout()->pluck('name')->all())],
-        ], $this->errors());
+        ] + $this->askerRules(), $this->errors());
 
-        $key = 'special:'.request()->ip();
-        if (RateLimiter::tooManyAttempts($key, self::MAX)) {
-            $this->addError('send', __('special.errors.too_many'));
-
+        if ($this->tooMany()) {
             return null;
         }
         try {
             $request = $requests->send([
                 'item' => $this->item,
                 'budget' => $this->budget === '' ? null : Money::toStored($this->budget),
-                'name' => $this->name,
-                'phone' => $this->phone,
-                'city' => $this->city,
-            ], $this->photo);
+            ] + $this->asker(), $this->photo);
         } catch (ValidationException) {
             $this->addError('photo', __('special.errors.photo'));
 
             return null;
         }
-        RateLimiter::hit($key, 3600);
+        $this->countIt();
         session()->flash('special.sent', true);
 
         return $this->redirect(route('request.show', $request->number));
@@ -133,9 +114,6 @@ class SpecialRequestForm extends Component
             'photo.max' => __('special.errors.photo_size'),
             'photo.*' => __('special.errors.photo'),
             'budget.*' => __('special.errors.budget'),
-            'name.*' => __('store.checkout.errors.name'),
-            'phone.*' => __('store.track.errors.phone'),
-            'city.*' => __('store.checkout.errors.city'),
-        ];
+        ] + $this->askerErrors();
     }
 }

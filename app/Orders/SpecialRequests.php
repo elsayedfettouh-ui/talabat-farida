@@ -5,11 +5,14 @@ namespace App\Orders;
 use App\Account\Customer;
 use App\Admin\Audit;
 use App\Admin\StaleState;
+use App\Catalog\Product;
 use App\Enums\AdminPermission;
 use App\Enums\SpecialRequestStatus as S;
+use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\SpecialRequest;
 use App\Notifications\Inbox;
+use App\Stock\StockAlerts;
 use App\Support\Currency;
 use App\Support\Language;
 use App\Support\Money;
@@ -61,7 +64,7 @@ final class SpecialRequests
     }
 
     /**
-     * @param  array{item: string, budget: ?string, name: string, phone: string, city: string}  $data  The budget in stored form.
+     * @param  array<string, mixed>  $data  item, budget (stored form or null), name, phone and city; and for a product what sendProduct() adds.
      *
      * @throws ValidationException When the photo cannot be read.
      */
@@ -84,6 +87,27 @@ final class SpecialRequests
             route('admin.requests.show', $request->number, absolute: false), AdminPermission::Orders);
 
         return $request;
+    }
+
+    /**
+     * "Order it for me" on a store product that ran out (part 58.7, D-551): the price the page showed, tax included, and
+     * the deposit on it are in the request from the start; the store may still change them until the deposit is paid.
+     *
+     * @param  Product  $product  Set on the variant the buyer picked.
+     * @param  array{name: string, phone: string, city: string}  $asker
+     */
+    public function sendProduct(Product $product, int $qty, array $asker): SpecialRequest
+    {
+        $variant = ProductVariant::query()->with(['product', 'optionValue1', 'optionValue2'])->where('sku', $product->sku)->firstOrFail();
+
+        return $this->send($asker + [
+            // In Arabic, like every order, even from an English page.
+            'item' => StockAlerts::name($variant).($qty > 1 ? ' × '.$qty : ''),
+            'budget' => null,
+            'product_variant_id' => $variant->id,
+            'qty' => $qty,
+            'days' => $variant->product->on_request_days ?: self::days(),
+        ] + self::offer($product->priceMinor() * $qty));
     }
 
     /** By number, if this buyer may open it: their own when signed in, or one this browser sent or unlocked. */
@@ -122,14 +146,8 @@ final class SpecialRequests
                 throw new StaleState;
             }
             $before = $locked->price;
-            $percent = self::percent();
-            $stored = Money::toStored($price);
-            $locked->forceFill([
-                'price' => $stored,
-                'deposit' => Money::toStored(Money::format(Pricing::tax(Money::toMinor(Money::fromStored($stored)), (string) $percent))),
-                'deposit_percent' => $percent,
-            ])->save();
-            Audit::record('request.price', $locked, [__('special.admin.price') => [$before === null ? null : Money::fromStored($before), Money::fromStored($stored)]]);
+            $locked->forceFill(self::offer(Money::toMinor($price)))->save();
+            Audit::record('request.price', $locked, [__('special.admin.price') => [$before === null ? null : Money::fromStored($before), Money::fromStored($locked->price)]]);
 
             return $locked;
         });
@@ -185,7 +203,7 @@ final class SpecialRequests
                 'percent' => $request->deposit_percent,
                 'rest' => $amount($request->rest()),
                 'city' => $request->city,
-                'days' => self::days(),
+                'days' => $request->days ?: self::days(),
                 'reason' => $request->cancel_reason,
             ]);
         });
@@ -195,6 +213,18 @@ final class SpecialRequests
     public static function buyerLink(SpecialRequest $request): ?string
     {
         return WhatsApp::link(Setting::read('contact_whatsapp'), __('special.buyer_message', ['number' => $request->number, 'item' => $request->title(200)]));
+    }
+
+    /** @return array{price: string, deposit: string, deposit_percent: int} A price with the deposit on it at today's percent, in stored form. */
+    private static function offer(int $minor): array
+    {
+        $percent = self::percent();
+
+        return [
+            'price' => Money::toStored(Money::format($minor)),
+            'deposit' => Money::toStored(Money::format(Pricing::tax($minor, (string) $percent))),
+            'deposit_percent' => $percent,
+        ];
     }
 
     public static function dropPhoto(?string $path): void

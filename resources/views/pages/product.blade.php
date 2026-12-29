@@ -21,7 +21,7 @@
         <x-breadcrumb :items="array_values(array_filter([$category ? [$category->name, $categoryUrl] : null, [$product->name, null]]))" />
 
         {{-- The variant is picked on the page and kept in ?sku= (docs/06-orders.md, part 8, D-132). --}}
-        <div @class(['pd', 'off' => ! $product->inStock()])
+        <div @class(['pd', 'off' => ! $product->inStock() && ! $product->onRequest()])
             x-data="{
                 variants: @js($variants),
                 chosen: @js($chosenValues),
@@ -98,8 +98,16 @@
                     @endforeach
                 @endif
 
+                {{-- A store product that ran out may be sold on request (docs/15-pre-launch.md, part 58.7, D-551). --}}
+                @php($byRequest = $product->id && $product->requestDays !== null)
+                @if ($byRequest)
+                    @php($onRequestText = __('special.product.stock', ['days' => $product->requestDays]))
+                    <p class="stock" @unless ($product->inStock()) style="color:inherit" @endunless x-bind:style="{ color: sel && sel.qty > 0 ? '' : 'inherit' }"
+                        x-text="sel && sel.qty > 0 ? @js(__('store.product.in_stock')) : @js($onRequestText)">{{ $product->inStock() ? __('store.product.in_stock') : $onRequestText }}</p>
+                @else
                 <p @class(['stock', 'no' => ! $product->inStock()]) x-bind:class="{ no: ! sel || sel.qty < 1 }"
                     x-text="sel && sel.qty > 0 ? @js(__('store.product.in_stock')) : @js(__('store.product.out_of_stock'))">{{ $product->inStock() ? __('store.product.in_stock') : __('store.product.out_of_stock') }}</p>
+                @endif
                 <p class="desc pre"{!! \App\Support\Language::auto() !!}>{{ $product->description }}</p>
 
                 {{-- The cart button for a variant in stock, "tell me when it is back" for one that ran out (docs/15-pre-launch.md, part 48, D-533). --}}
@@ -108,7 +116,11 @@
                         <livewire:add-to-cart :sku="$product->sku" stepper />
                     </div>
                 @endif
-                @if ($product->id && collect($variants)->contains(fn ($v) => $v['qty'] < 1))
+                @if ($byRequest && collect($variants)->contains(fn ($v) => $v['qty'] < 1))
+                    <div id="request" x-show="sel && sel.qty < 1" style="scroll-margin-block-start:220px;@if ($product->inStock()) display:none @endif">
+                        <livewire:request-product :sku="$product->sku" />
+                    </div>
+                @elseif ($product->id && collect($variants)->contains(fn ($v) => $v['qty'] < 1))
                     <div id="notify" x-show="sel && sel.qty < 1" style="scroll-margin-block-start:220px;@if ($product->inStock()) display:none @endif">
                         <livewire:back-in-stock :sku="$product->sku" />
                     </div>
@@ -121,9 +133,14 @@
 
                 {{-- Payment, shipping and returns next to the button, in the store's existing words (docs/17-redesign.md, part 10, F16). --}}
                 @php($services = \App\Content\Content::services())
+                {{-- On request the deposit and the time are other than the store's usual ones, so these two lines say so. --}}
                 <ul class="assure">
-                    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span><strong>{{ $services[1][0] }}:</strong> {{ $services[1][1] }}</span></li>
-                    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg><livewire:shipping-estimate :taxed="$product->taxed" :product-id="$product->id ?: null" /></li>
+                    @if ($byRequest)
+                        <li x-show="sel && sel.qty < 1" @if ($product->inStock()) style="display:none" @endif><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span><strong>{{ __('special.product.pay') }}:</strong> {{ __('special.product.pay_text', ['percent' => \App\Orders\SpecialRequests::percent()]) }}</span></li>
+                        <li x-show="sel && sel.qty < 1" @if ($product->inStock()) style="display:none" @endif><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg><span><strong>{{ __('special.product.delivery') }}:</strong> {{ __('special.product.delivery_text', ['days' => $product->requestDays]) }}</span></li>
+                    @endif
+                    <li @if ($byRequest) x-show="! sel || sel.qty > 0" @unless ($product->inStock()) style="display:none" @endunless @endif><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span><strong>{{ $services[1][0] }}:</strong> {{ $services[1][1] }}</span></li>
+                    <li @if ($byRequest) x-show="! sel || sel.qty > 0" @unless ($product->inStock()) style="display:none" @endunless @endif><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg><livewire:shipping-estimate :taxed="$product->taxed" :product-id="$product->id ?: null" /></li>
                     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h11a5 5 0 0 1 0 10H8"/><path d="m8 6-4 4 4 4"/></svg><span><strong>{{ $services[2][0] }}:</strong> {{ $services[2][1] }}</span></li>
                 </ul>
 

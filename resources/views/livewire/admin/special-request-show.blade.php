@@ -13,6 +13,9 @@
         <h2>{{ __('special.admin.request') }}</h2>
         <dl class="pdl">
             <div class="full"><dt>{{ __('special.admin.item') }}</dt><dd style="white-space:pre-line;overflow-wrap:anywhere" dir="auto">{{ $request->item }}</dd></div>
+            @if ($request->variant?->product && ! $request->variant->product->trashed())
+                <div class="full"><dt>{{ __('special.admin.product') }}</dt><dd><a class="link" href="{{ \App\Stock\StockAlerts::url($request->variant) }}" target="_blank" rel="noopener">{{ $request->variant->product->name }}</a> <span class="num">× {{ $request->qty }}</span> <span class="muted small">{{ __('special.admin.product_note') }}</span></dd></div>
+            @endif
             @if ($request->photo)
                 <div class="full"><dt>{{ __('special.admin.photo') }}</dt><dd><a href="{{ route('admin.requests.photo', $request->number) }}" target="_blank" rel="noopener" aria-label="{{ __('special.admin.photo_open') }}"><img src="{{ route('admin.requests.photo', $request->number) }}" alt="" loading="lazy" style="display:block;max-width:240px;max-height:240px;border-radius:8px"></a></dd></div>
             @endif

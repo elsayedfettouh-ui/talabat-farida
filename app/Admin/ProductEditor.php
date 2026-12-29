@@ -21,10 +21,11 @@ final class ProductEditor
      * @param  array  $data  ProductData shape; 'images' is replaced by $images.
      * @param  list<array{id: ?int, path: ?string, file: ?UploadedFile}>  $images  In display order.
      * @param  ?array{name_en: ?string, description_en: ?string, options_en: ?array<string, string>}  $english
+     * @param  ?array{on_request: bool, on_request_days: ?string}  $onRequest  Sold on request when it runs out (part 58.7); null leaves it as it is.
      */
-    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null, ?string $marketPrice = null): Product
+    public static function saveStore(?Product $product, array $data, array $images, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null, ?string $marketPrice = null, ?array $onRequest = null): Product
     {
-        return self::save($product, $data, $images, null, fromGulf: $fromGulf, brand: $brand, english: $english, marketPrice: $marketPrice);
+        return self::save($product, $data, $images, null, fromGulf: $fromGulf, brand: $brand, english: $english, marketPrice: $marketPrice, onRequest: $onRequest);
     }
 
     /**
@@ -62,11 +63,11 @@ final class ProductEditor
      *                           a merchant never writes them, so an approved edit does not touch them.
      * @param  ?string  $marketPrice  The market price as stored, "5499.000" (part 56); null leaves it as it is, '' clears it.
      */
-    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null, ?string $marketPrice = null): Product
+    private static function save(?Product $product, array $data, array $images, ?Commission $commission, bool $draft = false, ?bool $fromGulf = null, ?string $brand = null, ?array $english = null, ?string $marketPrice = null, ?array $onRequest = null): Product
     {
         $stored = [];
         try {
-            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, $brand, $english, $marketPrice, &$stored) {
+            [$product, $removed] = DB::transaction(function () use ($product, $data, $images, $commission, $draft, $fromGulf, $brand, $english, $marketPrice, $onRequest, &$stored) {
                 $isNew = $product === null;
                 if ($isNew) {
                     $product = new Product;
@@ -115,6 +116,16 @@ final class ProductEditor
                         $changes[__('store.gulf')] = [__($product->from_gulf ? 'admin.yes' : 'admin.no'), __($fromGulf ? 'admin.yes' : 'admin.no')];
                     }
                     $product->forceFill(['from_gulf' => $fromGulf])->save();
+                }
+
+                if ($onRequest !== null) {
+                    if ($onRequest['on_request'] !== (bool) $product->on_request && ! $isNew) {
+                        $changes[__('admin.product.on_request')] = [__($product->on_request ? 'admin.yes' : 'admin.no'), __($onRequest['on_request'] ? 'admin.yes' : 'admin.no')];
+                    }
+                    if ($onRequest['on_request_days'] !== $product->on_request_days && ! $isNew) {
+                        $changes[__('admin.product.on_request_days')] = [$product->on_request_days, $onRequest['on_request_days']];
+                    }
+                    $product->forceFill($onRequest)->save();
                 }
 
                 if ($brand !== null && $brand !== (string) $product->brand) {

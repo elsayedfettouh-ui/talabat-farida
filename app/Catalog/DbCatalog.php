@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Orders\Pricing;
 use App\Orders\Ratings;
 use App\Orders\ShippingRates;
+use App\Orders\SpecialRequests;
 use App\Support\Language;
 use App\Support\Money;
 use App\Support\ProductPicture;
@@ -25,11 +26,15 @@ final class DbCatalog extends ListCatalog
     /** @var array<int, array{0: int, 1: int}> Approved ratings by product id, read once per load. */
     private array $ratings = [];
 
+    /** The time in the settings to bring a product on request, read once per load. */
+    private string $requestDays = '';
+
     protected function load(): array
     {
         $categories = CategoryModel::query()->orderBy('sort_order')->orderBy('id')->get();
         $rate = (string) Setting::read('tax_rate', '0.00');
         $this->ratings = Ratings::summary();
+        $this->requestDays = SpecialRequests::days();
 
         $products = ProductModel::query()
             ->visible()
@@ -110,6 +115,8 @@ final class DbCatalog extends ListCatalog
             brand: $p->brand,
             // The buyer finds "air fryer" on the Arabic pages too, and "خلاط" on the English ones.
             otherName: (string) (Language::english() ? $p->name : $p->name_en),
+            // The store's own products only (docs/15-pre-launch.md, part 58.7, D-551).
+            requestDays: $p->on_request && $p->merchant->is_owner ? Language::days($p->on_request_days ?: $this->requestDays) : null,
             otherText: Language::english() ? $p->description : implode(' ', [(string) $p->description_en, ...array_values($p->options_en ?? [])]),
         );
 

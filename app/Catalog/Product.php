@@ -57,6 +57,8 @@ final class Product
         // The name, then the rest of its text, in the other language: for search only (docs/15-pre-launch.md, part 54).
         public readonly string $otherName = '',
         public readonly string $otherText = '',
+        // How long it takes to bring it when it runs out and is sold on request, "20 إلى 30 يوماً"; null when it is not (part 58.7, D-551).
+        public readonly ?string $requestDays = null,
     ) {}
 
     /**
@@ -72,6 +74,12 @@ final class Product
     public function inStock(): bool
     {
         return $this->qty > 0;
+    }
+
+    /** Ran out, and the store brings it on request: "order it for me" in the place of the cart (docs/15-pre-launch.md, part 58.7, D-551). */
+    public function onRequest(): bool
+    {
+        return $this->requestDays !== null && ! $this->inStock();
     }
 
     /** Price in halalas, for exact arithmetic. */
@@ -132,6 +140,7 @@ final class Product
             brand: $this->brand,
             otherName: $this->otherName,
             otherText: $this->otherText,
+            requestDays: $this->requestDays,
         );
     }
 

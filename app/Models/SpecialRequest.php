@@ -24,6 +24,7 @@ class SpecialRequest extends Model
     {
         return [
             'number' => 'integer',
+            'qty' => 'integer',
             'status' => SpecialRequestStatus::class,
             'dates' => 'array',
             'budget' => 'decimal:3',
@@ -36,6 +37,12 @@ class SpecialRequest extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /** The store's product, when the request came from its page (docs/15-pre-launch.md, part 58.7). */
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id')->withTrashed();
     }
 
     /** What the buyer wrote, on one line, for lists and messages. */

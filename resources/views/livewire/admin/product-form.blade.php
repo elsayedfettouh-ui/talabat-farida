@@ -81,6 +81,21 @@
                     <label class="check"><input type="checkbox" wire:model="from_gulf" aria-describedby="h-gulf"> {{ __('admin.product.from_gulf') }}</label>
                     <small class="muted" id="h-gulf">{{ __('admin.product.from_gulf_hint') }}</small>
                 </div>
+                {{-- Sold on request when it runs out: the store's own products only (docs/15-pre-launch.md, part 58.7, D-551). --}}
+                @unless ($merchantProduct)
+                    <div class="full">
+                        <label class="check"><input type="checkbox" wire:model.live="on_request" aria-describedby="h-request"> {{ __('admin.product.on_request') }}</label>
+                        <small class="muted" id="h-request" style="display:block">{{ __('admin.product.on_request_hint') }}</small>
+                        @if ($on_request)
+                            <div style="margin-block-start:8px;max-width:420px">
+                                <label for="f-request-days">{{ __('admin.product.on_request_days') }} <span class="muted">{{ __('admin.optional') }}</span></label>
+                                <input class="input" id="f-request-days" type="text" wire:model="on_request_days" maxlength="50" placeholder="{{ \App\Orders\SpecialRequests::days() }}" @error('on_request_days') aria-invalid="true" @enderror aria-describedby="h-request-days e-request-days">
+                                <small class="muted" id="h-request-days" style="display:block">{{ __('admin.product.on_request_days_hint', ['days' => \App\Orders\SpecialRequests::days()]) }}</small>
+                                <span class="error" id="e-request-days">@error('on_request_days'){{ $message }}@enderror</span>
+                            </div>
+                        @endif
+                    </div>
+                @endunless
                 {{-- The English pages' texts (docs/15-pre-launch.md, part 54, D-540). --}}
                 <div class="full">
                     <label for="f-name-en">{{ __('admin.product.name_en') }} <span class="muted">{{ __('admin.optional') }}</span></label>

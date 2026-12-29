@@ -28,6 +28,7 @@ return [
         'photo' => 'Choose a JPG, PNG or WebP photo.',
         'photo_size' => 'The photo is larger than 5 MB.',
         'budget' => 'Enter the budget in numbers, for example 5000.',
+        'qty' => 'Enter a quantity from 1 to :max.',
         'too_many' => 'You have sent too many requests. Try again later, or contact us on WhatsApp.',
     ],
 
@@ -41,6 +42,8 @@ return [
     'deposit' => 'Deposit (:percent%)',
     'rest' => 'The rest, on delivery',
     'delivery_apart' => 'Delivery to your governorate is added.',
+    'within' => 'You receive it within :days of paying the deposit.',
+    'confirm_first' => 'We confirm the price with you on WhatsApp before you pay the deposit.',
     'your_item' => 'Product',
     'cancelled' => 'The request was cancelled. Reason: :reason',
     'again' => 'Request another product',
@@ -53,6 +56,19 @@ return [
         'arrived' => 'Arrived in Egypt',
         'delivered' => 'Delivered',
         'cancelled' => 'Cancelled',
+    ],
+
+    'product' => [
+        'flag' => 'On request',
+        'button' => 'Order it for me',
+        'label' => 'Order :name for me',
+        'stock' => 'Available on request, within :days of paying the deposit',
+        'qty' => 'Quantity',
+        'hint' => 'We confirm the order and the price with you on WhatsApp first, then you pay a deposit of :percent%.',
+        'pay' => 'Payment',
+        'pay_text' => 'A deposit of :percent% after we confirm the order, and the rest on delivery.',
+        'delivery' => 'Delivery',
+        'delivery_text' => 'Within :days of paying the deposit. Delivery to your governorate is added.',
     ],
 
     'home_title' => 'Did not find it? Order it from the Gulf',

@@ -99,6 +99,11 @@ class ProductForm extends Component
     /** "وارد الخليج" (docs/15-pre-launch.md, part 35): the super admin's form only, never the merchant's (D-474). */
     public bool $from_gulf = false;
 
+    /** Sold on request when it runs out, and its own time to bring it (docs/15-pre-launch.md, part 58.7, D-551): the store's own products only. */
+    public bool $on_request = false;
+
+    public string $on_request_days = '';
+
     /** The brand for search engines (docs/15-pre-launch.md, part 45, D-525): the super admin's form only. */
     public string $brand = '';
 
@@ -133,6 +138,8 @@ class ProductForm extends Component
         $this->productId = $product->id;
         $this->merchantProduct = ! $forMerchant && ! $product->merchant->is_owner;
         $this->from_gulf = (bool) $product->from_gulf;
+        $this->on_request = $product->merchant->is_owner && $product->on_request;
+        $this->on_request_days = $product->merchant->is_owner ? (string) $product->on_request_days : '';
         $this->brand = $forMerchant ? '' : (string) $product->brand;
         $this->market_price = $forMerchant || $product->market_price === null ? '' : Money::fromStored($product->market_price);
         $this->name_en = $forMerchant ? '' : (string) $product->name_en;
@@ -314,6 +321,7 @@ class ProductForm extends Component
             $this->{$field} = trim(Digits::western($this->{$field}));
         }
         $this->brand = Str::squish($this->brand);
+        $this->on_request_days = Str::squish(Digits::western($this->on_request_days));
         $this->market_price = $this->has_variants || $this->forMerchant ? '' : trim(Digits::western($this->market_price));
         $money = 'regex:/^\d{1,9}(\.\d{1,'.Currency::decimals().'})?$/';
 
@@ -328,6 +336,7 @@ class ProductForm extends Component
             'height' => ['nullable', 'required_with:length,width', 'integer', 'min:1', 'max:'.self::MAX_SIDE],
             'brand' => ['nullable', 'string', 'max:'.self::MAX_BRAND],
             'market_price' => ['nullable', $money],
+            'on_request_days' => ['nullable', 'string', 'max:50'],
             'name_en' => ['nullable', 'string', 'max:200'],
             'description_en' => ['nullable', 'string', 'max:5000'],
             'variants' => ['required', 'array', 'min:1'],
@@ -383,7 +392,8 @@ class ProductForm extends Component
         try {
             $product = $this->merchantProduct
                 ? ProductEditor::saveMerchant($product, $data, $images, Commission::fromInput($this->commission_type, $this->commission_value), $this->from_gulf, $this->brand, $this->english(), $market)
-                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf, $this->brand, $this->english(), $market);
+                : ProductEditor::saveStore($product, $data, $images, $this->from_gulf, $this->brand, $this->english(), $market,
+                    ['on_request' => $this->on_request, 'on_request_days' => $this->on_request_days ?: null]);
         } catch (StaleState $e) {
             $this->addError('state', $this->merchantProduct ? __('admin.product.blocked') : $e->getMessage());
 
@@ -498,6 +508,7 @@ class ProductForm extends Component
             'height' => __('admin.product.height'),
             'brand' => __('admin.product.brand'),
             'market_price' => __('admin.product.market_price'),
+            'on_request_days' => __('admin.product.on_request_days'),
             'name_en' => __('admin.product.name_en'),
             'description_en' => __('admin.product.description_en'),
             'options.*.name_en' => __('admin.product.option_name_en'),

@@ -49,7 +49,7 @@
                     {{ __('special.price') }}: <strong><x-amount :stored="$request->price" /></strong><br>
                     {{ __('special.deposit', ['percent' => $request->deposit_percent]) }}: <x-amount :stored="$request->deposit" /><br>
                     {{ __('special.rest') }}: <x-amount :stored="$request->rest()" /><br>
-                    <span class="small muted">{{ __('special.delivery_apart') }}</span>
+                    <span class="small muted">{{ __('special.delivery_apart') }} {{ __('special.within', ['days' => \App\Support\Language::days($request->days ?: \App\Orders\SpecialRequests::days())]) }}@if ($request->status->priceOpen()) {{ __('special.confirm_first') }}@endif</span>
                 </div></div>
             @endif
 
