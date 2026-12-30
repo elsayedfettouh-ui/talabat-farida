@@ -343,3 +343,4 @@
 ## 2026-12-30
 - القسم 14، الجزء 5.1: جملة الحساب بالحجم اتشالت من صفحة الشحن (D-558). من غير migration، وما يحتاج `public/build`. ومعاها في التوثيق نتيجة تجربة الاستعادة من R2 يوم 2026-12-27. الملفات: `lang/{ar,en}/store.php`، `tests/Feature/ShippingWeightTest.php`، `docs/{00-index,09-security,11-deployment,14-egypt,decisions,changelog}.md`.
 - القسم 16، الجزء 7: أمر `store:opening` للأرصدة الافتتاحية ومسح طلبات التجربة قبل الافتتاح (D-559). من غير migration، وما يحتاج `public/build`، وما يغيرش حاجة لوحده. الملفات: `app/Console/Commands/StoreOpening.php`، `tests/Feature/StoreOpeningTest.php`، `docs/{06-orders,16-reports,decisions,changelog}.md`.
+- القسم 16، الجزء 7: أمر `store:opening` اشتغل على staging و production واتشال من الكود مع اختباراته (D-559). من غير migration، وما يحتاج `public/build`. الملفات: `app/Console/Commands/StoreOpening.php` و `tests/Feature/StoreOpeningTest.php` (اتشالوا)، `docs/{16-reports,decisions,changelog}.md`.
