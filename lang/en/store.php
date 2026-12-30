@@ -320,7 +320,7 @@ return [
         'shipping_days' => 'Delivery time',
         'shipping_carrier' => 'Shipping company',
         'shipping_extra' => 'Each extra kilogram',
-        'shipping_weight' => 'The shipping price covers the first :kg kg of the shipment. A large, light product is charged by its size.',
+        'shipping_weight' => 'The shipping price covers the first :kg kg of the shipment.',
         'shipping_own' => 'The shipping price and delivery time may differ from one product to another. The final price is on the product page and at checkout.',
         'shipping_tax' => 'A tax of :rate% is added to the shipping price if the seller is registered for tax.',
     ],

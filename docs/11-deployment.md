@@ -1,5 +1,5 @@
 # القسم 11: النشر
-> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-24
+> الحالة: قيد التنفيذ — آخر تحديث: 2026-12-30
 >
 > staging و production شغالين على استضافة Hostinger المشتركة ([D-513](decisions.md))، والمنفذ فعلاً وأوامر الرفع في [الجزء 12](#12-المنفذ-فعلاً-استضافة-مشتركة-d-513). الأجزاء 2 إلى 4 خطة الـ VPS ([D-505](decisions.md) إلى [D-507](decisions.md)) وما تنفذت، وباقية مرجع لو انتقلنا له.
 
@@ -328,7 +328,7 @@ Cron في hPanel (Advanced ← Cron Jobs)، وتوقيت الخادم UTC:
 - [ ] `deploy/deploy.sh` وتعديل شغلتين النشر من Forge لـ SSH (الجزء 4).
 - [x] الحسابات والدومين: Hostinger و Resend و `talabat-farida.com`.
 - [x] تجهيز staging و production على الاستضافة المشتركة (الجزء 12).
-- [ ] Cloudflare R2 للنسخ، وتجربة استعادة ([D-508](decisions.md)).
+- [x] Cloudflare R2 للنسخ، وتجربة استعادة ([D-508](decisions.md))، نجحت 2026-12-27 ([09-security.md](09-security.md) الجزء 5.2).
 - [ ] تجربة staging (الجزء 5).
 - [ ] الحالات المؤجلة ([open-questions.md](open-questions.md)).
 - [ ] موافقتك على production، ثم الجزء 6 و 7.

@@ -153,6 +153,15 @@ class ShippingWeightTest extends TestCase
         $this->get('/shipping')->assertOk()->assertSee(__('store.info.shipping_own'))->assertSee('كل كيلوجرام زيادة');
     }
 
+    /** The shipping company charges by the real weight, so the page promises nothing about size (D-558). */
+    public function test_the_shipping_page_does_not_say_a_product_is_charged_by_its_size(): void
+    {
+        Governorate::query()->where('name', 'القاهرة')->update(['extra_kg_fee' => '7.000']);
+
+        $this->get('/shipping')->assertOk()->assertSee('سعر الشحن يغطي أول 5 كجم من الشحنة.')->assertDontSee('حسب حجمه');
+        $this->get('/en/shipping')->assertOk()->assertSee('covers the first 5 kg of the shipment.')->assertDontSee('by its size');
+    }
+
     public function test_the_shipping_page_says_nothing_new_until_weights_or_merchant_prices_are_used(): void
     {
         $this->get('/shipping')->assertOk()->assertDontSee(__('store.info.shipping_own'))->assertDontSee('كل كيلوجرام زيادة');

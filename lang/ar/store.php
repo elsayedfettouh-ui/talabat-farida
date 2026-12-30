@@ -339,7 +339,7 @@ return [
         'shipping_carrier' => 'شركة الشحن',
         // By weight (docs/14-egypt.md, part 5.1, D-510, D-511).
         'shipping_extra' => 'كل كيلوجرام زيادة',
-        'shipping_weight' => 'سعر الشحن يغطي أول :kg كجم من الشحنة. المنتج الكبير الخفيف يُحسب حسب حجمه.',
+        'shipping_weight' => 'سعر الشحن يغطي أول :kg كجم من الشحنة.',
         'shipping_own' => 'قد يختلف سعر الشحن ومدة التوصيل من منتج لآخر. السعر النهائي في صفحة المنتج وصفحة الدفع.',
         // Under the shipping table (docs/15-pre-launch.md, part 18, D-392).
         'shipping_tax' => 'تُضاف ضريبة :rate% على سعر الشحن إذا كان البائع مسجلاً في الضريبة.',
