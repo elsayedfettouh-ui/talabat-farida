@@ -7,6 +7,7 @@ use App\Livewire\Admin\ProductForm;
 use App\Livewire\BackInStock;
 use App\Livewire\RequestProduct;
 use App\Livewire\SpecialRequestForm;
+use App\Mail\StoreMessage;
 use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Product;
@@ -15,10 +16,12 @@ use App\Models\Setting;
 use App\Models\SpecialRequest;
 use App\Models\StockMovement;
 use App\Orders\FreeShipping;
+use App\Orders\OrderAlerts;
 use App\Orders\SpecialRequests;
 use App\Stock\Stock;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -96,11 +99,17 @@ class OnRequestProductsTest extends TestCase
     {
         $this->boss();
         $variant = $this->onRequest('10 إلى 15 يوماً');
+        Setting::write(OrderAlerts::KEY, 'info@example.test');
+        Mail::fake();
         $this->ask($variant, ['qty' => '٢'])->call('send', $variant->sku)->assertHasNoErrors()->assertRedirect(route('request.show', SpecialRequest::query()->sole()->number));
 
         $request = SpecialRequest::query()->sole();
         $this->assertSame([$variant->product->name.' × 2', $variant->id, 2, '9000.000', '4500.000', 50, '10 إلى 15 يوماً', S::New],
             [$request->item, $request->product_variant_id, $request->qty, $request->price, $request->deposit, $request->deposit_percent, $request->days, $request->status]);
+        // The store hears of it by email, like a request from the page (part 58.11, D-560).
+        Mail::assertQueued(StoreMessage::class, 1);
+        Mail::assertQueued(StoreMessage::class, fn (StoreMessage $m) => $m->hasTo('info@example.test')
+            && $m->title === 'طلب خاص جديد رقم '.$request->number && array_slice($m->lines, 1) === ['المنتج: '.$variant->product->name.' × 2']);
         // Nothing left the stock, and no order was made.
         $this->assertSame(0, $variant->fresh()->qty);
 

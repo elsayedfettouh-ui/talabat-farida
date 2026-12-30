@@ -52,6 +52,7 @@ final class SpecialRequests
         private readonly Session $session,
         private readonly Customer $customer,
         private readonly Inbox $inbox,
+        private readonly Notify $notify,
     ) {}
 
     public static function percent(): int
@@ -87,6 +88,7 @@ final class SpecialRequests
         $this->remember($request);
         $this->inbox->admins('special.admin.bell', ['number' => $request->number, 'item' => $request->title(60)],
             route('admin.requests.show', $request->number, absolute: false), AdminPermission::Orders);
+        $this->notify->specialAsked($request);
 
         return $request;
     }

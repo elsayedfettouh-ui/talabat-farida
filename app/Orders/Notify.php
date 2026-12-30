@@ -9,6 +9,7 @@ use App\Models\Merchant;
 use App\Models\MerchantOrder;
 use App\Models\Order;
 use App\Models\ReturnRequest;
+use App\Models\SpecialRequest;
 use App\Notifications\Inbox;
 use App\Support\Currency;
 use App\Support\Language;
@@ -130,6 +131,20 @@ final class Notify
         Language::in(Language::ARABIC, fn () => $this->toStore($request->order, 'admin_return', ['reason' => $request->reasonLabel()], route('admin.returns'), __('mail.returns')));
     }
 
+    /** A new "order from the Gulf"; the bell is written by SpecialRequests (part 58.11, D-560). Never the buyer's name or phone. */
+    public function specialAsked(SpecialRequest $request): void
+    {
+        Language::in(Language::ARABIC, function () use ($request) {
+            $more = [__('special.admin.item').': '.$request->title(200)];
+            if ($request->budget !== null) {
+                $more[] = __('special.admin.budget').': '.Money::fromStored($request->budget).' '.Currency::symbol();
+            }
+            foreach (OrderAlerts::emails() as $email) {
+                $this->send($email, 'admin_special', ['number' => $request->number, 'city' => $request->city], route('admin.requests.show', $request->number), __('mail.order'), $more);
+            }
+        });
+    }
+
     /** One email to each address in the settings page (D-520, D-521). Never the buyer's name or phone. */
     private function toStore(Order $order, string $key, array $replace = [], ?string $url = null, ?string $button = null): void
     {
@@ -167,8 +182,11 @@ final class Notify
         $this->inbox->merchant($merchant, 'orders.notify.'.$key.'.title', ['number' => $order->number], route('merchant.orders.show', $order->number, absolute: false), MerchantPermission::Orders->value);
     }
 
-    /** $key is under orders.notify, with a title and a text. */
-    private function send(?string $email, string $key, array $replace, ?string $url = null, ?string $button = null): void
+    /**
+     * @param  string  $key  Under orders.notify, with a title and a text.
+     * @param  list<string>  $more  Paragraphs after the text.
+     */
+    private function send(?string $email, string $key, array $replace, ?string $url = null, ?string $button = null, array $more = []): void
     {
         if (! $email) {
             return;
@@ -176,7 +194,7 @@ final class Notify
         try {
             Mail::to($email)->queue(new StoreMessage(
                 __('orders.notify.'.$key.'.title', $replace),
-                [__('orders.notify.'.$key.'.text', $replace)],
+                [__('orders.notify.'.$key.'.text', $replace), ...$more],
                 $url,
                 $button,
             ));

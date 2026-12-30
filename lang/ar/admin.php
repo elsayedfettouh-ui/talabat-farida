@@ -683,7 +683,7 @@ return [
         // Emails to the store about orders (docs/14-egypt.md, part 4, D-520, D-521).
         'order_alerts' => 'بريد الطلبات',
         'order_alert_emails' => 'البريد الذي تصله الطلبات',
-        'order_alert_emails_hint' => 'تصله رسالة عند كل طلب جديد، وعندما يلغي المشتري طلبه أو يطلب إرجاعاً. لا يظهر في المتجر. لأكثر من بريد افصل بينها بفاصلة، حتى 5. إذا كان فارغاً فلا تُرسل رسائل.',
+        'order_alert_emails_hint' => 'تصله رسالة عند كل طلب جديد أو طلب خاص جديد، وعندما يلغي المشتري طلبه أو يطلب إرجاعاً. لا يظهر في المتجر. لأكثر من بريد افصل بينها بفاصلة، حتى 5. إذا كان فارغاً فلا تُرسل رسائل.',
         'order_alert_emails_invalid' => 'هذا البريد غير صحيح: :email',
         'order_alert_emails_max' => 'اكتب 5 عناوين بريد على الأكثر.',
         // Traffic measurement (docs/15-pre-launch.md, part 22.2).

@@ -9,6 +9,7 @@ use App\Livewire\Admin\SpecialRequestList;
 use App\Livewire\Admin\SpecialRequestShow;
 use App\Livewire\SpecialRequestForm;
 use App\Livewire\TrackOrder;
+use App\Mail\StoreMessage;
 use App\Models\Admin;
 use App\Models\AdminLog;
 use App\Models\Customer;
@@ -16,8 +17,10 @@ use App\Models\Setting;
 use App\Models\SpecialRequest;
 use App\Notifications\Inbox;
 use App\Orders\FreeShipping;
+use App\Orders\OrderAlerts;
 use App\Orders\SpecialRequests;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -97,6 +100,50 @@ class SpecialRequestsTest extends TestCase
         $text = rawurlencode('مرحباً، أرسلت طلباً خاصاً من الخليج رقم '.$request->number.': ماكينة قهوة ديلونجي');
         $this->get('/request/'.$request->number)->assertOk()->assertSee('استلمنا طلبك.')->assertSee('https://wa.me/201099999999?text='.$text, false)->assertSee('noindex', false);
         $this->get('/admin/notifications')->assertSee('طلب خاص جديد رقم '.$request->number.': ماكينة قهوة ديلونجي');
+    }
+
+    /** Part 58.11, D-560. */
+    public function test_every_address_in_the_settings_hears_of_a_new_request(): void
+    {
+        Setting::write(OrderAlerts::KEY, 'info@example.test, boss@example.test');
+        Mail::fake();
+        $this->form(['item' => "ماكينة قهوة\nديلونجي", 'budget' => '5000'])->call('send')->assertHasNoErrors();
+        $request = SpecialRequest::query()->sole();
+
+        Mail::assertQueued(StoreMessage::class, 2);
+        foreach (['info@example.test', 'boss@example.test'] as $email) {
+            Mail::assertQueued(StoreMessage::class, fn (StoreMessage $m) => count($m->to) === 1 && $m->hasTo($email)
+                && $m->title === 'طلب خاص جديد رقم '.$request->number
+                && str_contains($m->lines[0], 'محافظة القاهرة') && array_slice($m->lines, 1) === ['المنتج: ماكينة قهوة ديلونجي', 'الميزانية: 5000.00 ج.م']
+                && ! str_contains(implode(' ', $m->lines), $request->phone) && ! str_contains(implode(' ', $m->lines), $request->name)
+                && $m->url === route('admin.requests.show', $request->number) && $m->button === 'افتح الطلب');
+        }
+
+        // From an English page, without a budget: the message is Arabic too, and the page stays English.
+        Mail::fake();
+        app()->setLocale('en');
+        $this->form()->call('send')->assertHasNoErrors();
+        $this->assertSame('en', app()->getLocale());
+        app()->setLocale('ar');
+        Mail::assertQueued(StoreMessage::class, fn (StoreMessage $m) => str_starts_with($m->title, 'طلب خاص جديد رقم ') && count($m->lines) === 2 && $m->button === 'افتح الطلب');
+
+        // The store's own steps after that send nothing.
+        $this->boss();
+        Mail::fake();
+        app(SpecialRequests::class)->quote($request, '4200');
+        Mail::assertNothingQueued();
+    }
+
+    public function test_no_address_or_a_failed_email_does_not_stop_a_request(): void
+    {
+        Mail::fake();
+        $this->form()->call('send')->assertHasNoErrors();
+        Mail::assertNothingQueued();
+
+        Setting::write(OrderAlerts::KEY, 'info@example.test');
+        Mail::shouldReceive('to')->once()->andThrow(new RuntimeException('down'));
+        $this->form()->call('send')->assertHasNoErrors()->assertRedirect();
+        $this->assertSame(2, SpecialRequest::query()->count());
     }
 
     public function test_the_fields_are_checked(): void

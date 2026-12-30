@@ -68,10 +68,11 @@ return [
         'cancelled_part' => ['title' => 'أُلغيت شحنة من طلبك رقم :number', 'text' => 'أُلغيت شحنة من طلبك رقم :number. السبب: :reason'],
         'cancelled_all' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number كما طلبت.'],
         'cancelled_unreachable' => ['title' => 'أُلغي طلبك رقم :number', 'text' => 'أُلغي طلبك رقم :number لأننا لم نتمكن من التواصل معك لتأكيده.'],
-        // To the store itself, the emails in the settings page (D-520, D-521).
+        // To the store itself, the emails in the settings page (D-520, D-521, D-560).
         'admin_new' => ['title' => 'طلب جديد رقم :number', 'text' => 'وصل طلب جديد رقم :number بمبلغ :total إلى محافظة :city. تواصل مع المشتري، ثم أكّد الطلب من لوحة الإدارة.'],
         'admin_cancelled' => ['title' => 'ألغى المشتري الطلب رقم :number', 'text' => 'ألغى المشتري الطلب رقم :number بمبلغ :total إلى محافظة :city، فلا تشحنه. رجعت الكميات إلى المخزون.'],
         'admin_return' => ['title' => 'طلب إرجاع جديد للطلب رقم :number', 'text' => 'طلب المشتري إرجاع شحنة من الطلب رقم :number. السبب: :reason. وافق أو ارفض من صفحة طلبات الإرجاع.'],
+        'admin_special' => ['title' => 'طلب خاص جديد رقم :number', 'text' => 'وصل طلب خاص جديد رقم :number إلى محافظة :city. تواصل مع المشتري على واتساب من صفحة الطلب في لوحة الإدارة.'],
         'merchant_new' => ['title' => 'لديك طلب جديد رقم :number', 'text' => 'لديك طلب جديد رقم :number. افتح لوحتك وجهّزه.'],
         'merchant_cancelled' => ['title' => 'ألغى المشتري الطلب رقم :number', 'text' => 'ألغى المشتري الطلب رقم :number، فلا تشحنه.'],
         // Returns (docs/15-pre-launch.md, part 29, D-460).
