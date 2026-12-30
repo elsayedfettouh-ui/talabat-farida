@@ -74,13 +74,27 @@ final class SpecialRefund
     {
         $paid = Money::toMinor(Money::fromStored((string) $request->paid()));
         $percent = $why === self::CHANGED ? self::percent($request->paidOn(), self::termsOf($request)) : 0;
-        $fee = min($paid, Pricing::tax(Money::toMinor(Money::fromStored((string) $request->price)), (string) $percent));
+        $fee = self::fee($request, $paid, $percent);
 
         return [
             'refund_percent' => $percent,
             'refund_fee' => Amount::stored(Amount::fromMinor($fee)),
             'refund_due' => Amount::stored(Amount::fromMinor($paid - $fee)),
         ];
+    }
+
+    /** What would go back of the deposit asked for, less a fee of this percent, in stored form: what the price message says. */
+    public static function left(SpecialRequest $request, int $percent): string
+    {
+        $deposit = Money::toMinor(Money::fromStored((string) ($request->deposit ?? '0.000')));
+
+        return Amount::stored(Amount::fromMinor($deposit - self::fee($request, $deposit, $percent)));
+    }
+
+    /** A percent of the price without the delivery, never more than what was paid. In the smallest unit. */
+    private static function fee(SpecialRequest $request, int $paid, int $percent): int
+    {
+        return min($paid, Pricing::tax(Money::toMinor(Money::fromStored((string) $request->price)), (string) $percent));
     }
 
     /** @return array<string, int|string> What the texts put in their places, for one request or for new ones. */

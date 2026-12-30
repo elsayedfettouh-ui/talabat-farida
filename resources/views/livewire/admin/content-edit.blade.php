@@ -32,7 +32,7 @@
                     <div wire:key="f-{{ $field }}">
                         <label for="c-{{ $field }}">{{ __('admin.content.fields.'.$field) }}@if (in_array($page_key.'.'.$field, \App\Livewire\Admin\ContentEdit::OPTIONAL, true)) <span class="muted">{{ __('admin.optional') }}</span>@endif</label>
                         @if ($max > 160)
-                            <textarea class="input" {{ $side }} id="c-{{ $field }}" rows="3" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror></textarea>
+                            <textarea class="input" {{ $side }} id="c-{{ $field }}" rows="{{ in_array($page_key.'.'.$field, \App\Livewire\Admin\ContentEdit::LINES, true) ? 22 : 3 }}" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror></textarea>
                         @else
                             <input class="input" {{ $side }} id="c-{{ $field }}" type="text" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror>
                         @endif
@@ -40,6 +40,34 @@
                         <span class="error">@error('fields.'.$field){{ $message }}@enderror</span>
                     </div>
                 @endforeach
+            </section>
+        @endif
+
+        @if ($places)
+            {{-- The places of the price message, each with what it becomes (docs/15-pre-launch.md, part 58.12, D-561). --}}
+            <section class="pbox">
+                <h2>{{ __('special.admin.quote_places') }}</h2>
+                <p class="muted small" style="margin:0">{{ __('special.admin.quote_places_hint') }}</p>
+                <div class="ptable">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>{{ __('special.admin.quote_place') }}</th>
+                                <th>{{ __('special.admin.quote_shows') }}</th>
+                                <th>{{ __('special.admin.quote_must') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (\App\Orders\QuoteMessage::PLACES as $place => $must)
+                                <tr>
+                                    <td class="nowrap">{{ '{'.$place.'}' }}</td>
+                                    <td><bdi>{{ $places['{'.$place.'}'] }}</bdi></td>
+                                    <td>{{ __('special.admin.'.($must ? 'quote_yes' : 'quote_no')) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </section>
         @endif
 

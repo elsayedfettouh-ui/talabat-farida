@@ -332,7 +332,8 @@ class EnglishStoreTest extends TestCase
 
     public function test_every_page_for_the_buyer_has_a_first_english_text(): void
     {
-        $arabic = array_diff(array_keys(Content::PAGES), array_filter(array_keys(Content::PAGES), Content::isEnglish(...)), ['merchant_terms']);
+        // The store's WhatsApp messages to the buyer are always in Arabic (docs/15-pre-launch.md, part 58.12).
+        $arabic = array_diff(array_keys(Content::PAGES), array_filter(array_keys(Content::PAGES), Content::isEnglish(...)), ['merchant_terms', 'special_quote']);
         foreach ($arabic as $key) {
             $this->assertArrayHasKey($key.'_en', Content::PAGES);
             $this->assertTrue(ContentVersion::query()->where('key', $key.'_en')->where('version', 1)->exists(), $key);

@@ -218,13 +218,17 @@ final class SpecialRequests
                 default => $request->status->value,
             };
 
+            // The store writes this one itself, in /admin/content (part 58.12, D-561).
+            if ($key === 'quote') {
+                return QuoteMessage::for($request);
+            }
+
             return __('special.whatsapp.'.$key, [
                 'name' => $request->name,
                 'number' => $request->number,
                 'item' => $request->title(100),
                 'price' => $amount($request->price),
                 'deposit' => $amount($request->paid() ?? $request->deposit),
-                'percent' => $request->deposit_percent,
                 'rest' => $amount($request->rest()),
                 'delivery' => $delivery,
                 'days' => $request->days ?: self::days(),
@@ -234,8 +238,7 @@ final class SpecialRequests
                 'fee' => $amount($request->refund_fee),
                 'fee_percent' => $request->refund_percent,
                 'refund' => $amount($request->refund_due),
-                'terms' => url('/request#cancel'),
-            ] + SpecialRefund::numbers($request));
+            ]);
         });
     }
 
@@ -271,7 +274,7 @@ final class SpecialRequests
      *
      * @return array{price: string, deposit: string, deposit_percent: int, free_delivery: bool, refund_terms: array<string, int>}
      */
-    private static function offer(int $minor): array
+    public static function offer(int $minor): array
     {
         $percent = self::percent();
 

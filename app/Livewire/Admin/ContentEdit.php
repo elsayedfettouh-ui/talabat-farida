@@ -6,6 +6,9 @@ use App\Admin\Audit;
 use App\Content\Content;
 use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\ContentVersion;
+use App\Orders\QuoteMessage;
+use App\Support\Language;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +32,9 @@ class ContentEdit extends Component
 
     /** Pages that may be saved with no text at all: that is how the moving bar is hidden (part 47). */
     public const MAY_BE_EMPTY = ['ticker'];
+
+    /** Fields that keep their line breaks. In the rest a text is one line. */
+    public const LINES = ['special_quote.message'];
 
     public string $key = '';
 
@@ -171,6 +177,8 @@ class ContentEdit extends Component
             'english' => Content::isEnglish($this->key),
             'versions' => ContentVersion::query()->with('admin:id,name')->where('key', $this->key)->orderByDesc('version')->limit(50)->get(),
             'links' => array_keys(Content::LINKS),
+            // What each place in the price message becomes, on a made-up request.
+            'places' => $this->key === QuoteMessage::PAGE ? Language::in(Language::ARABIC, fn () => QuoteMessage::values(QuoteMessage::sample())) : [],
         ]);
     }
 
@@ -187,7 +195,13 @@ class ContentEdit extends Component
     private function checked(): ?array
     {
         $trim = fn ($v) => is_string($v) ? trim(preg_replace('/\s+/u', ' ', $v)) : '';
-        $this->fields = array_map($trim, array_intersect_key($this->fields, $this->page()['fields']) + array_fill_keys(array_keys($this->page()['fields']), ''));
+        $fields = array_intersect_key($this->fields, $this->page()['fields']) + array_fill_keys(array_keys($this->page()['fields']), '');
+        foreach ($fields as $field => $value) {
+            // Line by line, and never more than one empty line together.
+            $this->fields[$field] = in_array(Content::page($this->key).'.'.$field, self::LINES, true) && is_string($value)
+                ? trim(preg_replace('/\n{3,}/', "\n\n", implode("\n", array_map($trim, preg_split('/\R/u', $value))))) : $trim($value);
+        }
+        $this->fields = array_intersect_key($this->fields, $fields);
         $this->intro = array_map($trim, $this->intro);
         foreach ($this->sections as $s => $section) {
             $this->sections[$s] = [
@@ -224,6 +238,15 @@ class ContentEdit extends Component
         $rules = [];
         foreach ($this->page()['fields'] as $field => $max) {
             $rules['fields.'.$field] = [in_array(Content::page($this->key).'.'.$field, self::OPTIONAL, true) ? 'nullable' : 'required', 'string', 'max:'.$max];
+        }
+        // A place missing from the price message would reach the buyer without a number (part 58.12, D-561).
+        if ($this->key === QuoteMessage::PAGE) {
+            $rules['fields.'.QuoteMessage::FIELD][] = function (string $attribute, mixed $value, Closure $fail): void {
+                $problem = QuoteMessage::problem((string) $value);
+                if ($problem !== null) {
+                    $fail($problem);
+                }
+            };
         }
         $rules['intro'] = ['array', 'max:'.Content::MAX_ITEMS];
         $rules['intro.*'] = ['nullable', 'string', 'max:'.Content::TEXT_MAX];

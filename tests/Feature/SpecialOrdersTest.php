@@ -351,7 +351,7 @@ class SpecialOrdersTest extends TestCase
             }
         }
         $message = SpecialRequests::message($this->request());
-        foreach (['العربون يُرد كاملاً خلال 3 أيام من دفعه', 'ومن اليوم 4 إلى 7 نخصم 5%', 'وبعدها 10%', 'لا يُرجع بعد استلامه', url('/request#cancel'), 'هل تؤكد الطلب؟'] as $part) {
+        foreach (['خلال 3 أيام من الدفع: يرجع لك', 'من اليوم 4 إلى 7: يرجع لك', '(خصم 5% من سعر المنتج)', 'بعد اليوم 7: يرجع لك', '(خصم 10% من سعر المنتج)', 'المنتج السليم لا يُسترجع', url('/request#cancel'), 'هل تؤكد الطلب؟'] as $part) {
             $this->assertStringContainsString($part, $message);
         }
 
@@ -382,10 +382,14 @@ class SpecialOrdersTest extends TestCase
         $this->get('/en/request')->assertSee('Within 2 days of paying the deposit');
         $new = $this->request(['price' => null, 'deposit' => null, 'deposit_percent' => null]);
         $this->page($new)->set('price', '10000')->call('savePrice')->assertHasNoErrors();
-        $this->assertStringContainsString('خلال يومين من دفعه. ومن اليوم 3 إلى 14 نخصم 8% من قيمة الطلب، وبعدها 12%.', SpecialRequests::message($new->fresh()));
+        foreach (['خلال يومين من الدفع: يرجع لك 5000.00', 'من اليوم 3 إلى 14: يرجع لك 4200.00', '(خصم 8% من سعر المنتج)', 'بعد اليوم 14: يرجع لك 3800.00', '(خصم 12% من سعر المنتج)'] as $part) {
+            $this->assertStringContainsString($part, SpecialRequests::message($new->fresh()));
+        }
 
         // The one priced before keeps what it was offered with: in the message, on its page and in the refund.
-        $this->assertStringContainsString('خلال 3 أيام من دفعه. ومن اليوم 4 إلى 7 نخصم 5%', SpecialRequests::message($old->fresh()));
+        foreach (['خلال 3 أيام من الدفع: يرجع لك 5000.00', 'من اليوم 4 إلى 7: يرجع لك 4500.00', '(خصم 5% من سعر المنتج)', 'بعد اليوم 7: يرجع لك 4000.00'] as $part) {
+            $this->assertStringContainsString($part, SpecialRequests::message($old->fresh()));
+        }
         foreach ([$old, $new] as $request) {
             $this->page($request)->call('askDeposit')->set('method', 'wallet')->call('saveDeposit')->assertHasNoErrors();
         }

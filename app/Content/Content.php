@@ -3,6 +3,7 @@
 namespace App\Content;
 
 use App\Models\ContentVersion;
+use App\Orders\QuoteMessage;
 use App\Support\Language;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,8 @@ final class Content
         'footer' => ['fields' => ['about' => 300], 'intro' => false, 'sections' => false],
         // The floating WhatsApp button's two messages (docs/15-pre-launch.md, part 28; D-444 to D-446).
         'whatsapp' => ['fields' => ['general' => 300, 'product' => 300], 'intro' => false, 'sections' => false],
+        // The WhatsApp message with a special request's price; always in Arabic, so it has no English text (part 58.12; D-561).
+        'special_quote' => ['fields' => ['message' => QuoteMessage::MAX], 'intro' => false, 'sections' => false],
         // The moving bar's lines, under the header of every store page (docs/15-pre-launch.md, part 47; D-531).
         'ticker' => ['fields' => ['line_1' => 160, 'line_2' => 160, 'line_3' => 160, 'line_4' => 160, 'line_5' => 160], 'intro' => false, 'sections' => false],
     ];
