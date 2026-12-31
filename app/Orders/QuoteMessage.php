@@ -3,6 +3,7 @@
 namespace App\Orders;
 
 use App\Content\Content;
+use App\Content\Places;
 use App\Enums\SpecialRequestStatus;
 use App\Models\SpecialRequest;
 use App\Support\Currency;
@@ -52,15 +53,16 @@ final class QuoteMessage
     {
         $text = Content::field(self::PAGE, self::FIELD) ?: Content::defaults()[self::PAGE]['fields'][self::FIELD];
 
-        return strtr($text, self::values($request));
+        return Places::fill($text, self::values($request));
     }
 
-    /** @return array<string, string> What goes in each place, as "{place}" => value. */
+    /** @return array<string, string> What goes in each place. */
     public static function values(SpecialRequest $request): array
     {
         $amount = fn (?string $stored) => $stored === null ? '' : Money::fromStored($stored).' '.Currency::symbol();
         $terms = SpecialRefund::numbers($request);
-        $values = [
+
+        return array_map(strval(...), [
             'اسم العميل' => $request->name,
             'رقم الطلب' => $request->number,
             'المنتج' => $request->title(100),
@@ -78,23 +80,7 @@ final class QuoteMessage
             'نسبة الخصم الثاني' => $terms['late'].'%',
             'يرجع بعد الخصم الثاني' => $amount(SpecialRefund::left($request, $terms['late'])),
             'رابط الشروط' => url('/request#cancel'),
-        ];
-
-        return collect($values)->mapWithKeys(fn (mixed $value, string $place) => ['{'.$place.'}' => (string) $value])->all();
-    }
-
-    /** What is wrong with a text before it is saved, or null: a place that is not known, or a required one that is gone. */
-    public static function problem(string $text): ?string
-    {
-        $known = array_map(fn (string $place) => '{'.$place.'}', array_keys(self::PLACES));
-        $rest = str_replace($known, '', $text);
-        if (preg_match('/\{[^{}\n]*\}?|\}/u', $rest, $wrong)) {
-            return __('special.admin.quote_unknown', ['place' => $wrong[0]]);
-        }
-
-        $gone = array_filter(array_keys(array_filter(self::PLACES)), fn (string $place) => ! str_contains($text, '{'.$place.'}'));
-
-        return $gone ? __('special.admin.quote_missing', ['places' => implode('، ', array_map(fn (string $place) => '{'.$place.'}', $gone))]) : null;
+        ]);
     }
 
     /** A made-up request at today's percents, for the preview and the list of places. Never saved. */

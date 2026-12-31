@@ -244,6 +244,24 @@ return [
         'intro' => [],
         'sections' => [],
     ],
+    // The cancel terms of special requests. The places in braces are in App\Orders\CancelTerms.
+    'special_cancel' => [
+        'fields' => [
+            'title' => 'إلغاء الطلب الخاص واسترداد العربون',
+            'free' => 'خلال {أيام الاسترداد الكامل} من دفع العربون: نرد لك العربون كاملاً.',
+            'mid' => 'من اليوم {أول يوم للخصم} إلى اليوم {آخر يوم للخصم الأول}: نخصم {نسبة الخصم الأول} من سعر المنتج، ونرد لك الباقي من العربون.',
+            'late' => 'بعد اليوم {آخر يوم للخصم الأول}: نخصم {نسبة الخصم الثاني} من سعر المنتج، ونرد لك الباقي من العربون.',
+            'more' => <<<'TEXT'
+                الخصم من سعر المنتج وحده، بدون التوصيل. مثال: منتج سعره {سعر المثال} وعربونه {عربون المثال}، يرجع لك {يرجع بعد الخصم الأول} بعد الخصم الأول، أو {يرجع بعد الخصم الثاني} بعد الخصم الثاني.
+                إذا كان في المنتج عيب صناعة أو تلف بسبب التوصيل: نرد لك كل ما دفعته بدون خصم.
+                إذا تأخرنا عن المدة المتفق عليها، أو تعذّر توفير المنتج: نرد لك العربون كاملاً.
+                نوفر المنتج خصيصاً لك من الخليج، لذلك لا يُرجع المنتج السليم بعد استلامه لتغيير الرأي.
+                TEXT,
+            'short' => 'العربون يُرد كاملاً خلال {أيام الاسترداد الكامل} من دفعه، ثم تُخصم مصاريف. ولا يُرجع المنتج السليم بعد استلامه.',
+        ],
+        'intro' => [],
+        'sections' => [],
+    ],
     'ticker' => [
         'fields' => ['line_1' => '', 'line_2' => '', 'line_3' => '', 'line_4' => '', 'line_5' => ''],
         'intro' => [],
@@ -540,6 +558,23 @@ return [
         'fields' => [
             'general' => 'Hello, I have a question about the Talabat Farida store.',
             'product' => 'Hello, I have a question about this product:',
+        ],
+        'intro' => [],
+        'sections' => [],
+    ],
+    'special_cancel_en' => [
+        'fields' => [
+            'title' => 'Cancelling a special request and getting the deposit back',
+            'free' => 'Within {free days} of paying the deposit: we refund the full deposit.',
+            'mid' => 'From day {first fee day} to day {last day of first fee}: we keep {first fee} of the product price, and refund the rest of the deposit.',
+            'late' => 'After day {last day of first fee}: we keep {second fee} of the product price, and refund the rest of the deposit.',
+            'more' => <<<'TEXT'
+                The fee is on the product price only, without delivery. Example: for a product at {example price} with a deposit of {example deposit}, you get back {back after first fee} after the first fee, or {back after second fee} after the second fee.
+                If the product has a manufacturing defect or was damaged in delivery: we refund everything you paid.
+                If we are later than the time we agreed on, or cannot get the product: we refund the full deposit.
+                We bring the product from the Gulf especially for you, so a sound product cannot be returned after delivery for a change of mind.
+                TEXT,
+            'short' => 'The deposit is refunded in full within {free days} of paying it, then costs are kept. A sound product cannot be returned after delivery.',
         ],
         'intro' => [],
         'sections' => [],

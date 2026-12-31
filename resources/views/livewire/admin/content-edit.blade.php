@@ -32,7 +32,7 @@
                     <div wire:key="f-{{ $field }}">
                         <label for="c-{{ $field }}">{{ __('admin.content.fields.'.$field) }}@if (in_array($page_key.'.'.$field, \App\Livewire\Admin\ContentEdit::OPTIONAL, true)) <span class="muted">{{ __('admin.optional') }}</span>@endif</label>
                         @if ($max > 160)
-                            <textarea class="input" {{ $side }} id="c-{{ $field }}" rows="{{ in_array($page_key.'.'.$field, \App\Livewire\Admin\ContentEdit::LINES, true) ? 22 : 3 }}" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror></textarea>
+                            <textarea class="input" {{ $side }} id="c-{{ $field }}" rows="{{ \App\Livewire\Admin\ContentEdit::LINES[$page_key.'.'.$field] ?? 3 }}" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror></textarea>
                         @else
                             <input class="input" {{ $side }} id="c-{{ $field }}" type="text" maxlength="{{ $max }}" wire:model="fields.{{ $field }}" aria-describedby="h-{{ $field }}" @error('fields.'.$field) aria-invalid="true" @enderror>
                         @endif
@@ -44,25 +44,25 @@
         @endif
 
         @if ($places)
-            {{-- The places of the price message, each with what it becomes (docs/15-pre-launch.md, part 58.12, D-561). --}}
+            {{-- The places inside the text, each with what it becomes now (docs/15-pre-launch.md, parts 58.12 and 58.13, D-561, D-562). --}}
             <section class="pbox">
-                <h2>{{ __('special.admin.quote_places') }}</h2>
-                <p class="muted small" style="margin:0">{{ __('special.admin.quote_places_hint') }}</p>
+                <h2>{{ __('admin.content.places.title') }}</h2>
+                <p class="muted small" style="margin:0">{{ __('admin.content.places.hint') }} {{ __('admin.content.places.hint_'.$page_key) }}</p>
                 <div class="ptable">
                     <table>
                         <thead>
                             <tr>
-                                <th>{{ __('special.admin.quote_place') }}</th>
-                                <th>{{ __('special.admin.quote_shows') }}</th>
-                                <th>{{ __('special.admin.quote_must') }}</th>
+                                <th>{{ __('admin.content.places.place') }}</th>
+                                <th>{{ __('admin.content.places.shows') }}</th>
+                                <th>{{ __('admin.content.places.must') }}</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (\App\Orders\QuoteMessage::PLACES as $place => $must)
+                            @foreach ($places as $row)
                                 <tr>
-                                    <td class="nowrap">{{ '{'.$place.'}' }}</td>
-                                    <td><bdi>{{ $places['{'.$place.'}'] }}</bdi></td>
-                                    <td>{{ __('special.admin.'.($must ? 'quote_yes' : 'quote_no')) }}</td>
+                                    <td class="nowrap"><bdi>{{ $row['place'] }}</bdi></td>
+                                    <td><bdi>{{ $row['shows'] }}</bdi></td>
+                                    <td>{{ $row['must'] }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

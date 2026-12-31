@@ -3,7 +3,7 @@
 <div class="small muted" style="margin-block-start:8px">
     {{ __('special.policy.yours') }}
     <ul style="margin:4px 0;padding-inline-start:20px;list-style:disc">
-        @foreach (\App\Orders\SpecialRefund::terms($request) as $line)
+        @foreach (\App\Orders\CancelTerms::lines($request) as $line)
             <li>{{ $line }}</li>
         @endforeach
     </ul>

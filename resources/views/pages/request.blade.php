@@ -23,9 +23,9 @@
             <livewire:special-request-form :item="$item" />
             {{-- What the buyer agrees to with the deposit (part 58.9, D-554, D-556); WhatsApp links here. --}}
             <section id="cancel" style="margin-block-start:28px;scroll-margin-block-start:220px">
-                <h2 style="font-size:18px">{{ __('special.policy.title') }}</h2>
+                <h2 style="font-size:18px">{{ \App\Orders\CancelTerms::title() }}</h2>
                 <ul style="margin:8px 0 0;padding-inline-start:22px;list-style:disc">
-                    @foreach (\App\Orders\SpecialRefund::terms() as $line)
+                    @foreach (\App\Orders\CancelTerms::lines() as $line)
                         <li>{{ $line }}</li>
                     @endforeach
                 </ul>

@@ -127,7 +127,7 @@ class SpecialOrdersTest extends TestCase
 
         $request->refresh();
         $this->assertSame([S::Cancelled, 5, '524.950', '4724.550', true], [$request->status, $request->refund_percent, $request->refund_fee, $request->refund_due, $request->refundWaits()]);
-        $this->assertStringContainsString('خصمنا 524.95 ج.م مصاريف (5% من قيمة الطلب)، ونرد لك 4724.55 ج.م.', SpecialRequests::message($request));
+        $this->assertStringContainsString('خصمنا 524.95 ج.م مصاريف (5% من سعر المنتج)، ونرد لك 4724.55 ج.م.', SpecialRequests::message($request));
         $this->get('/admin/requests')->assertSee('بانتظار رد 4724.55');
         // It is not opened again: the money of the first time would be lost.
         $page->call('move', 'cancelled', 'new')->assertHasErrors('state');
@@ -341,7 +341,7 @@ class SpecialOrdersTest extends TestCase
 
     public function test_the_buyer_reads_the_rules_before_paying(): void
     {
-        foreach (['/request' => ['id="cancel"', 'خلال 3 أيام من دفع العربون: نرد العربون كاملاً.', 'من اليوم 4 إلى اليوم 7: نخصم 5%', 'بعد اليوم 7: نخصم 10%', 'لا يُرجع المنتج السليم'],
+        foreach (['/request' => ['id="cancel"', 'خلال 3 أيام من دفع العربون: نرد لك العربون كاملاً.', 'من اليوم 4 إلى اليوم 7: نخصم 5%', 'بعد اليوم 7: نخصم 10%', 'لا يُرجع المنتج السليم'],
             '/en/request' => ['Within 3 days of paying the deposit', 'From day 4 to day 7: we keep 5%', 'After day 7: we keep 10%'],
             '/returns' => ['المنتجات حسب الطلب من الخليج', url('/request').'#cancel'],
             '/en/returns' => ['Products on request from the Gulf']] as $path => $texts) {
@@ -378,7 +378,7 @@ class SpecialOrdersTest extends TestCase
         $this->assertSame(['5', '8'], AdminLog::query()->where('action', 'settings.update')->latest('id')->firstOrFail()->changes['نسبة الخصم الأول %']);
 
         // Every text says the new ones.
-        $this->get('/request')->assertSee('خلال يومين من دفع العربون: نرد العربون كاملاً.')->assertSee('من اليوم 3 إلى اليوم 14: نخصم 8%')->assertSee('بعد اليوم 14: نخصم 12%');
+        $this->get('/request')->assertSee('خلال يومين من دفع العربون: نرد لك العربون كاملاً.')->assertSee('من اليوم 3 إلى اليوم 14: نخصم 8%')->assertSee('بعد اليوم 14: نخصم 12%');
         $this->get('/en/request')->assertSee('Within 2 days of paying the deposit');
         $new = $this->request(['price' => null, 'deposit' => null, 'deposit_percent' => null]);
         $this->page($new)->set('price', '10000')->call('savePrice')->assertHasNoErrors();

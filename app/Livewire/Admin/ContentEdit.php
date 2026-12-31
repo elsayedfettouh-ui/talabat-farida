@@ -4,8 +4,10 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Audit;
 use App\Content\Content;
+use App\Content\Places;
 use App\Livewire\Admin\Concerns\AdminScreen;
 use App\Models\ContentVersion;
+use App\Orders\CancelTerms;
 use App\Orders\QuoteMessage;
 use App\Support\Language;
 use Closure;
@@ -33,8 +35,8 @@ class ContentEdit extends Component
     /** Pages that may be saved with no text at all: that is how the moving bar is hidden (part 47). */
     public const MAY_BE_EMPTY = ['ticker'];
 
-    /** Fields that keep their line breaks. In the rest a text is one line. */
-    public const LINES = ['special_quote.message'];
+    /** Fields that keep their line breaks, with their height. In the rest a text is one line. */
+    public const LINES = ['special_quote.message' => 22, 'special_cancel.more' => 9];
 
     public string $key = '';
 
@@ -177,8 +179,7 @@ class ContentEdit extends Component
             'english' => Content::isEnglish($this->key),
             'versions' => ContentVersion::query()->with('admin:id,name')->where('key', $this->key)->orderByDesc('version')->limit(50)->get(),
             'links' => array_keys(Content::LINKS),
-            // What each place in the price message becomes, on a made-up request.
-            'places' => $this->key === QuoteMessage::PAGE ? Language::in(Language::ARABIC, fn () => QuoteMessage::values(QuoteMessage::sample())) : [],
+            'places' => $this->places(),
         ]);
     }
 
@@ -198,7 +199,7 @@ class ContentEdit extends Component
         $fields = array_intersect_key($this->fields, $this->page()['fields']) + array_fill_keys(array_keys($this->page()['fields']), '');
         foreach ($fields as $field => $value) {
             // Line by line, and never more than one empty line together.
-            $this->fields[$field] = in_array(Content::page($this->key).'.'.$field, self::LINES, true) && is_string($value)
+            $this->fields[$field] = isset(self::LINES[Content::page($this->key).'.'.$field]) && is_string($value)
                 ? trim(preg_replace('/\n{3,}/', "\n\n", implode("\n", array_map($trim, preg_split('/\R/u', $value))))) : $trim($value);
         }
         $this->fields = array_intersect_key($this->fields, $fields);
@@ -239,10 +240,10 @@ class ContentEdit extends Component
         foreach ($this->page()['fields'] as $field => $max) {
             $rules['fields.'.$field] = [in_array(Content::page($this->key).'.'.$field, self::OPTIONAL, true) ? 'nullable' : 'required', 'string', 'max:'.$max];
         }
-        // A place missing from the price message would reach the buyer without a number (part 58.12, D-561).
-        if ($this->key === QuoteMessage::PAGE) {
-            $rules['fields.'.QuoteMessage::FIELD][] = function (string $attribute, mixed $value, Closure $fail): void {
-                $problem = QuoteMessage::problem((string) $value);
+        // Without its place a text would reach the buyer without a number (parts 58.12 and 58.13, D-561, D-562).
+        foreach ($this->placed() as $field => $places) {
+            $rules['fields.'.$field][] = function (string $attribute, mixed $value, Closure $fail) use ($places): void {
+                $problem = Places::problem((string) $value, $places);
                 if ($problem !== null) {
                     $fail($problem);
                 }
@@ -259,6 +260,44 @@ class ContentEdit extends Component
         $rules['sections.*.link'] = ['nullable', Rule::in(array_keys(Content::LINKS))];
 
         return $rules;
+    }
+
+    private function language(): string
+    {
+        return Content::isEnglish($this->key) ? Language::ENGLISH : Language::ARABIC;
+    }
+
+    /** @return array<string, array<string, bool>> The fields with places inside: field => place => whether it must be there. */
+    private function placed(): array
+    {
+        return match (Content::page($this->key)) {
+            QuoteMessage::PAGE => [QuoteMessage::FIELD => QuoteMessage::PLACES],
+            CancelTerms::PAGE => collect(CancelTerms::MUST)->map(fn (array $must, string $field) => CancelTerms::places($field, $this->language()))->all(),
+            default => [],
+        };
+    }
+
+    /** @return list<array{place: string, shows: string, must: string}> The table under the texts: each place, what it becomes now, and where it must be. */
+    private function places(): array
+    {
+        $placed = $this->placed();
+        if (! $placed) {
+            return [];
+        }
+        $shows = Language::in($this->language(), fn () => $this->key === QuoteMessage::PAGE ? QuoteMessage::values(QuoteMessage::sample()) : CancelTerms::values());
+        $rows = [];
+        foreach ($shows as $place => $value) {
+            $in = array_keys(array_filter($placed, fn (array $places) => isset($places[$place])));
+            $must = array_keys(array_filter($placed, fn (array $places) => $places[$place] ?? false));
+            $rows[] = ['place' => Places::mark($place), 'shows' => $value, 'must' => match (true) {
+                $must && count($placed) > 1 => implode('، ', array_map(fn (string $field) => __('admin.content.fields.'.$field), $must)),
+                (bool) $must => __('admin.content.places.yes'),
+                $in === ['more'] => __('admin.content.places.only_more'),
+                default => __('admin.content.places.no'),
+            }];
+        }
+
+        return $rows;
     }
 
     private function attributes(): array
@@ -285,7 +324,8 @@ class ContentEdit extends Component
     {
         session()->put('content.preview.'.$this->key, $body);
 
-        return route('admin.content.preview', $this->key);
+        // The cancel terms are under the form of their page.
+        return route('admin.content.preview', $this->key).(Content::page($this->key) === CancelTerms::PAGE ? '#cancel' : '');
     }
 
     private function version(int $version): ?ContentVersion

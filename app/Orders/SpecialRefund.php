@@ -12,7 +12,7 @@ use Carbon\Carbon;
  * What goes back to the buyer when a special request with a deposit is cancelled (docs/15-pre-launch.md, part 58.9, D-554):
  * all of it in the first days after paying, less a percent of the price after that, and all of it when the reason is the
  * store's. The days and the percents are in /admin/settings; a request keeps the ones it was offered with (part 58.10, D-557).
- * The texts the buyer reads take their numbers from here.
+ * The texts the buyer reads (CancelTerms, QuoteMessage) take their numbers from here.
  */
 final class SpecialRefund
 {
@@ -103,15 +103,5 @@ final class SpecialRefund
         $terms = self::termsOf($request);
 
         return ['free' => trans_choice('special.policy.days', $terms['free'], ['n' => $terms['free']]), 'from' => $terms['free'] + 1] + $terms;
-    }
-
-    /** @return list<string> The rules as the buyer reads them, one a line: for one request, only the ones with its numbers. */
-    public static function terms(?SpecialRequest $request = null): array
-    {
-        $numbers = collect(self::numbers($request))->mapWithKeys(fn (int|string $n, string $key) => [':'.$key => (string) $n])->all();
-
-        $lines = array_map(fn (string $line) => strtr($line, $numbers), __('special.policy.lines'));
-
-        return $request ? array_slice($lines, 0, 3) : $lines;
     }
 }

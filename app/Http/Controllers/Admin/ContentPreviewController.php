@@ -7,6 +7,8 @@ use App\Content\Content;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InfoController;
+use App\Http\Controllers\SpecialRequestController;
+use App\Orders\CancelTerms;
 use App\Orders\QuoteMessage;
 use App\Orders\SpecialRequests;
 use App\Support\Language;
@@ -35,6 +37,7 @@ class ContentPreviewController extends Controller
             'home', 'footer', 'whatsapp', 'ticker' => app(HomeController::class)(app(Catalog::class)),
             'merchant_terms' => view('panel.merchant.terms'),
             QuoteMessage::PAGE => view('panel.admin.quote-preview', ['message' => SpecialRequests::message(QuoteMessage::sample())]),
+            CancelTerms::PAGE => app(SpecialRequestController::class)->create(request()),
             default => app(InfoController::class)($page),
         };
     }

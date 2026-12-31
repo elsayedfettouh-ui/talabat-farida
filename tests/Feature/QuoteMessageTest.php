@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Content\Content;
+use App\Content\Places;
 use App\Livewire\Admin\ContentEdit;
 use App\Models\Admin;
 use App\Models\ContentVersion;
@@ -104,7 +105,7 @@ class QuoteMessageTest extends TestCase
         $form = Livewire::test(ContentEdit::class, ['key' => 'special_quote']);
 
         $form->set('fields.message', str_replace('{يرجع بعد الخصم الأول}', '1890', $text))->call('save')->assertHasErrors('fields.message')->assertSee('ينقص النص: {يرجع بعد الخصم الأول}.');
-        $form->set('fields.message', str_replace('{السعر}', '{السعرر}', $text))->call('save')->assertHasErrors('fields.message')->assertSee('هذا المكان غير معروف: {السعرر}.');
+        $form->set('fields.message', str_replace('{السعر}', '{السعرر}', $text))->call('save')->assertHasErrors('fields.message')->assertSee('هذا المكان غير معروف هنا: {السعرر}.');
         $form->set('fields.message', str_replace('{السعر}،', '{السعر،', $text))->call('save')->assertHasErrors('fields.message');
         $form->set('fields.message', $text.' }')->call('save')->assertHasErrors('fields.message');
         $form->set('fields.message', '')->call('save')->assertHasErrors(['fields.message' => 'required']);
@@ -119,8 +120,8 @@ class QuoteMessageTest extends TestCase
 
     public function test_every_place_is_filled_and_what_a_buyer_wrote_is_not_a_place(): void
     {
-        $this->assertSame(array_map(fn (string $place) => '{'.$place.'}', array_keys(QuoteMessage::PLACES)), array_keys(QuoteMessage::values(QuoteMessage::sample())));
-        $this->assertNull(QuoteMessage::problem(Content::field('special_quote', 'message')));
+        $this->assertSame(array_keys(QuoteMessage::PLACES), array_keys(QuoteMessage::values(QuoteMessage::sample())));
+        $this->assertNull(Places::problem(Content::field('special_quote', 'message'), QuoteMessage::PLACES));
 
         $message = SpecialRequests::message($this->priced()->forceFill(['name' => '{السعر}', 'item' => '{رابط الشروط}']));
         $this->assertStringContainsString('مرحباً {السعر}، معك متجر طلبات فريدة بخصوص طلبك رقم 1001: {رابط الشروط}', $message);

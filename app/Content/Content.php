@@ -37,6 +37,7 @@ final class Content
         'home_en' => self::ARABIC['home'],
         'footer_en' => self::ARABIC['footer'],
         'whatsapp_en' => self::ARABIC['whatsapp'],
+        'special_cancel_en' => self::ARABIC['special_cancel'],
         'ticker_en' => self::ARABIC['ticker'],
     ];
 
@@ -63,6 +64,8 @@ final class Content
         'whatsapp' => ['fields' => ['general' => 300, 'product' => 300], 'intro' => false, 'sections' => false],
         // The WhatsApp message with a special request's price; always in Arabic, so it has no English text (part 58.12; D-561).
         'special_quote' => ['fields' => ['message' => QuoteMessage::MAX], 'intro' => false, 'sections' => false],
+        // The cancel terms of special requests; "more" is one term a line (part 58.13; D-562).
+        'special_cancel' => ['fields' => ['title' => self::TITLE_MAX, 'free' => 300, 'mid' => 300, 'late' => 300, 'more' => self::TEXT_MAX, 'short' => 300], 'intro' => false, 'sections' => false],
         // The moving bar's lines, under the header of every store page (docs/15-pre-launch.md, part 47; D-531).
         'ticker' => ['fields' => ['line_1' => 160, 'line_2' => 160, 'line_3' => 160, 'line_4' => 160, 'line_5' => 160], 'intro' => false, 'sections' => false],
     ];
