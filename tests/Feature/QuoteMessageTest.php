@@ -104,7 +104,7 @@ class QuoteMessageTest extends TestCase
         $text = Content::field('special_quote', 'message');
         $form = Livewire::test(ContentEdit::class, ['key' => 'special_quote']);
 
-        $form->set('fields.message', str_replace('{يرجع بعد الخصم الأول}', '1890', $text))->call('save')->assertHasErrors('fields.message')->assertSee('ينقص النص: {يرجع بعد الخصم الأول}.');
+        $form->set('fields.message', str_replace('{يرجع بعد الخصم الأول}', '1890', $text))->call('save')->assertHasErrors('fields.message')->assertSee('لم يُحفظ النص. ينقص النص: {يرجع بعد الخصم الأول}.');
         $form->set('fields.message', str_replace('{السعر}', '{السعرر}', $text))->call('save')->assertHasErrors('fields.message')->assertSee('هذا المكان غير معروف هنا: {السعرر}.');
         $form->set('fields.message', str_replace('{السعر}،', '{السعر،', $text))->call('save')->assertHasErrors('fields.message');
         $form->set('fields.message', $text.' }')->call('save')->assertHasErrors('fields.message');

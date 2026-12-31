@@ -135,6 +135,8 @@
             <div><button class="btn line" type="button" wire:click="addSection">{{ __('admin.content.add_section') }}</button></div>
         @endif
 
+        {{-- The text can be long: what stopped the save shows by its button too, not only up by the field (part 58.12). --}}
+        @if ($errors->any()) <p class="error" role="alert">{{ __('admin.content.check', ['problem' => $errors->first()]) }}</p> @endif
         <div class="pactions">
             <button class="btn" type="submit" data-confirm="{{ __('confirm.save') }}" wire:loading.attr="disabled">{{ __('admin.save') }}</button>
             <x-form-discard />
